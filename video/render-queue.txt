@@ -176,3 +176,6 @@
 # Tiny Worlds 1 (2026-11-30 evening): the author's fixes (log of mass up the side, the sciences named, one move onto DNA),
 # whole tonight right after the zoom
 # next: short-06a-living
+# Tiny Worlds 3 (2026-11-30 evening): the wavelength animation (Fable's), arrows clear of the labels, the photon along the
+# line; whole tonight after Tiny Worlds 1 (the author: "Fix that and we can add it to the full render queue tonight")
+# next: short-06c-compton
