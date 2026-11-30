@@ -110,7 +110,7 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
       if (r.width < 2 || r.right < plot.left || r.left > plot.right || r.bottom < plot.top || r.top > plot.bottom) continue;
       const alpha = opacityOf(img) * dim(img);   // dim: a dive's mist (main.js), except on the dived object
       if (alpha < 0.01) continue;
-      shown.push({ slug: img.dataset.slug, r, alpha, spin: img.dataset.spin ? +img.dataset.spin : null });
+      shown.push({ slug: img.dataset.slug, r, alpha, spin: img.dataset.spin ? +img.dataset.spin : null, rot: img.dataset.rot ? +img.dataset.rot : 0 });
     }
     if (!shown.length) return;
     // one render size per frame (the shared targets aren't reallocated per icon), in 64px steps
@@ -120,7 +120,7 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
     ctx.beginPath();
     ctx.rect((plot.left - box.left) * dpr, (plot.top - box.top) * dpr, plot.width * dpr, plot.height * dpr);
     ctx.clip();
-    for (const { slug, r, alpha, spin } of shown) {
+    for (const { slug, r, alpha, spin, rot } of shown) {
       const view = viewFor(slug);
       if (view.particle.resolution !== undefined) view.res = resolutionAt(r.width);
       // a slow turn of its own, plus the parallax: where it sits across the frame
@@ -129,7 +129,12 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
       view.pitch = view.pitch0 + TURN_Y * ny;
       view.update(t, OPTS);
       ctx.globalAlpha = alpha;
+      if (rot) {   // a scene's pic turned in the frame (rot, degrees: the photon along the Compton line)
+        const cx = (r.left - box.left + r.width / 2) * dpr, cy = (r.top - box.top + r.height / 2) * dpr;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.translate(-cx, -cy);
+      }
       renderer.render(view, OPTS, [ctx, (r.left - box.left) * dpr, (r.top - box.top) * dpr, r.width * dpr, r.height * dpr]);
+      if (rot) ctx.restore();
     }
     ctx.restore();
   }

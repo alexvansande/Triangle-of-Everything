@@ -2832,9 +2832,22 @@ export async function startNarration(app) {
   /** A level of constant mass, dotted from the energy ruler (left) to the mass ruler (right), with arrowheads at both
    *  ends: { level: logM, label?: "1 MeV", note?: "energy ←→ mass" (over the middle) } — the same height read
    *  as an energy on one side and a mass on the other (video 6, after E = mc²; the author, 2026-11-30). */
+  /** How far a level line at height y can run without crossing the rulers' own labels there: { left, right } (the
+   *  author, 2026-11-30: "only wide enough to point to the labels, not cross them"). */
+  function rulerClear(y) {
+    const SW = layer.clientWidth, xR = massAxisX(SW), xL = SW - xR;
+    let left = xL + 6, right = xR - 6;
+    for (const t of [...gEnergy.selectAll("text").nodes(), ...gUnits.selectAll("text").nodes()]) {
+      if (t.getAttribute("transform")) continue;
+      let b; try { b = t.getBBox(); } catch { continue; }
+      if (!b.width || b.y > y + 7 || b.y + b.height < y - 7) continue;
+      if (b.x + b.width / 2 < SW / 2) left = Math.max(left, b.x + b.width + 7); else right = Math.min(right, b.x - 7);
+    }
+    return { left, right };
+  }
   function drawLevel(el, h, age) {
-    const SW = layer.clientWidth, xR = massAxisX(SW), xL = SW - xR, y = sy(h.level);
-    const grow = d3.easeCubicOut(clamp01(age / 0.8)), cx = SW / 2, half = (xR - xL) / 2 - 6;
+    const SW = layer.clientWidth, y = sy(h.level), clr = rulerClear(y);
+    const grow = d3.easeCubicOut(clamp01(age / 0.8)), cx = (clr.left + clr.right) / 2, half = (clr.right - clr.left) / 2;
     const x1 = cx - half * grow, x2 = cx + half * grow, col = h.color || "#ffe9a3";
     el.append("line").attr("x1", x1).attr("x2", x2).attr("y1", y).attr("y2", y).attr("stroke", col).attr("stroke-width", 1.8)
       .attr("stroke-dasharray", "3 5").attr("stroke-linecap", "round");
@@ -2915,9 +2928,10 @@ export async function startNarration(app) {
       // its energy, on the energy ruler
       const ke = d3.easeCubicOut(clamp01((age - 0.3) / 0.7));
       if (ke > 0) {
-        const xe = px - R - (px - R - xL) * ke;
+        // (it stops at the energy ruler's label there, pointing at it, not through it)
+        const xStop = Math.min(px - R - 4, rulerClear(py).left), xe = px - R - (px - R - xStop) * ke;
         dash(px - R, py, xe, py, 1);
-        if (ke > 0.95) p.append("path").attr("d", `M${xL - 10},${py}l9,-6v12Z`).attr("fill", gold);
+        if (ke > 0.95) p.append("path").attr("d", `M${xStop},${py}l9,-6v12Z`).attr("fill", gold);
       }
       // its size, on the size ruler
       const sz = steps.find(q => q.size), zAge = sz ? t - sz.t0 : -1;
@@ -3085,7 +3099,9 @@ export async function startNarration(app) {
     }
     const size = h.size ?? 140, x = sx(at[0]), y = sy(at[1]);
     const a = h.instant || (h.chain && chainStart(h) < h.t0 - 0.01) ? 1 : smooth(age / 0.8), grow = 0.85 + 0.15 * a;
-    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic).attr("data-spin", h.spin ?? null)
+    // `along: slope` (decades of mass per decade of size, −1 for the Compton line): the picture turned to lie along it
+    const rot = h.along != null ? Math.atan2(sy(at[1] + h.along) - y, sx(at[0] + 1) - x) * 180 / Math.PI : (h.rot ?? null);
+    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic).attr("data-spin", h.spin ?? null).attr("data-rot", rot)
       .attr("href", iconUrls[`../content/icons/${h.pic}.webp`] || "")
       .attr("x", x - size * grow / 2).attr("y", y - size * grow / 2).attr("width", size * grow).attr("height", size * grow)
       .attr("opacity", a);

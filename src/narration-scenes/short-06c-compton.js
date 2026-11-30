@@ -23,7 +23,8 @@ const WAVE = (o = {}) => ({ wave: true, chain: "wave", on: [-10.41, -27.04], lab
 // the atom lab's photon (the live Hopf particle: a ball end-on, a wave side-on), turning, sliding along the Compton line
 // through the kinds of light as they're named (the author, 2026-11-30). On the line, log M = −37.45 − log R.
 const ON = (r) => [r, +(-37.45 - r).toFixed(3)];
-const PHOTON = { pic: "photon", chain: "photon", size: 104, spin: 1.6, slide: 1.4,
+const PHOTON = { pic: "photon", chain: "photon", size: 104, spin: 1.6, slide: 1.4, along: -1,   // lying along the line (the author: "turn it 45°")
+ 
   path: [[0, ...ON(-5.053)], [1.6, ...ON(1.687)], [4.2, ...ON(-10.793)], [6.7, ...ON(1.687)]] };
 const CROSS = { r: -9.52, m: -27.93 };
 // the electron (log R = −10.41, log M = −27.04) and the crossing, both in frame
