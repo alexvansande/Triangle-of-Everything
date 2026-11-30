@@ -1126,6 +1126,12 @@ export async function startNarration(app) {
         if (h.since < h.t0 - 0.01) op = t >= h.t0 ? 1 - smooth((t - h.t1) / 0.5) : 0;
         if (t >= h.t1 && highlights.some(q => q !== h && q.density === h.density && q.since === h.since && q.t0 > h.t0)) op = 0;
       }
+      // a wave panel or a moving picture named again by the next cue (`chain`) carries on: only the first fades in
+      if (h.chain) {
+        const prev = highlights.some(q => q !== h && q.chain === h.chain && Math.abs(q.t1 - h.t0) < 0.05);
+        const next = highlights.some(q => q !== h && q.chain === h.chain && Math.abs(q.t0 - h.t1) < 0.05);
+        op = (prev ? (t >= h.t0 ? 1 : 0) : smooth(age / 0.45)) * (next ? (t < h.t1 ? 1 : 0) : 1 - smooth((t - h.t1) / 0.5));
+      }
       el.attr("opacity", op);
       h.op = op;
       if (h.el) elements.drawHl(el, h, age);
@@ -1150,7 +1156,8 @@ export async function startNarration(app) {
       else if (h.x) drawX(el, h, age);
       else if (h.score) drawScore(el, h, age);
       else if (h.text) drawText(el, h, age);
-      else if (h.pic) drawPic(el, h, age);
+      else if (h.pic) drawPic(el, h, age, t);
+      else if (h.wave) drawWave(el, h, t);
       else if (h.clip) drawClipHl(h, t);
       else if (h.fly) drawFly(el, h, age);
       else if (h.pixels) drawPixels(el, h, age);
@@ -2838,6 +2845,71 @@ export async function startNarration(app) {
     if (h.label) el.append("text").attr("class", "narr-tag").attr("text-anchor", "middle").attr("x", cx).attr("y", y - 8).attr("fill", col).attr("opacity", a).text(h.label.toUpperCase());
     if (h.note) el.append("text").attr("class", "narr-tag narr-hub").attr("text-anchor", "middle").attr("x", cx).attr("y", y - (h.label ? 34 : 10)).attr("fill", "#ffffff").attr("opacity", a).text(h.note.toUpperCase());
   }
+  /** The first cue's time of a `chain` of highlights (the same chain name in back-to-back cues). */
+  function chainStart(h) {
+    let start = h.t0;
+    if (!h.chain) return start;
+    for (let q; (q = highlights.find(o => o !== h && o.chain === h.chain && Math.abs(o.t1 - start) < 0.05 && o.t0 < start)); ) start = q.t0;
+    return start;
+  }
+  /** A wave panel over the top of the frame (video 6, the author, 2026-11-30: "a particle vibrating up and down and
+   *  that measuring the sine wave and showing the wavelength size and how that varies"): { wave: true, chain, lambda
+   *  (share of the width), measure?: true (the bracket: one wavelength back from the particle), label?, note? }. The
+   *  particle bobs on the right, the paper runs left at a steady speed, so its trace is the sine; a shorter wavelength is a
+   *  faster vibration. Each cue of the chain eases the wavelength to its own over 1.2 s; the trace keeps its history. */
+  const waveTabs = new Map();
+  function drawWave(el, h, t) {
+    const W = layer.clientWidth, H = layer.clientHeight;
+    const start = chainStart(h), steps = highlights.filter(q => q.chain === h.chain && q.wave).sort((a, b) => a.t0 - b.t0);
+    const lam = (s) => { let L = steps[0].lambda; for (const q of steps) if (s >= q.t0) L = L + (q.lambda - L) * d3.easeCubicInOut(clamp01((s - q.t0) / 1.2)); return L * W; };
+    const V = W * 0.2, DT = 1 / 120;
+    // phase(s): 2π ∫ v/λ from the start, tabulated once per chain
+    let tab = waveTabs.get(h.chain);
+    if (!tab || tab.start !== start) { tab = { start, ph: [0] }; waveTabs.set(h.chain, tab); }
+    const phase = (s) => {
+      const k = Math.max(0, (s - start) / DT), n = Math.ceil(k);
+      while (tab.ph.length <= n) { const j = tab.ph.length; tab.ph.push(tab.ph[j - 1] + 2 * Math.PI * V / lam(start + (j - 0.5) * DT) * DT); }
+      const i = Math.floor(k); return tab.ph[i] + (tab.ph[Math.min(n, tab.ph.length - 1)] - tab.ph[i]) * (k - i);
+    };
+    const x0 = W * 0.07, x1 = W * 0.93, cy = H * 0.19, A = H * 0.04, xp = W * 0.8, top = cy - H * 0.095, bot = cy + H * 0.115;
+    el.append("rect").attr("x", x0).attr("y", top).attr("width", x1 - x0).attr("height", bot - top).attr("rx", 14)
+      .attr("fill", "#06061a").attr("opacity", 0.82).attr("stroke", "#ffffff").attr("stroke-opacity", 0.15);
+    el.append("line").attr("x1", x0 + 14).attr("x2", x1 - 14).attr("y1", cy).attr("y2", cy).attr("stroke", "#ffffff").attr("stroke-opacity", 0.18).attr("stroke-dasharray", "2 6");
+    const ph = phase(t), age = t - start;
+    // the trace, back from the particle to the panel's edge (only as far as the paper has run)
+    const pts = [];
+    for (let x = xp; x >= x0 + 14; x -= 2) { const s = t - (xp - x) / V; if (s < start) break; pts.push([x, cy - A * Math.sin(phase(s))]); }
+    const segs = 5;
+    for (let k = 0; k < segs && pts.length > 1; k++) {
+      const a0 = Math.floor(pts.length * k / segs), a1 = Math.min(pts.length - 1, Math.floor(pts.length * (k + 1) / segs) + 1);
+      if (a1 <= a0) continue;
+      el.append("path").attr("d", "M" + pts.slice(a0, a1 + 1).map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"))
+        .attr("fill", "none").attr("stroke", "#80deea").attr("stroke-width", 2.6).attr("stroke-linecap", "round").attr("opacity", 1 - 0.75 * k / segs);
+    }
+    const yp = cy - A * Math.sin(ph);
+    el.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 17).attr("fill", "#ffe9a3").attr("opacity", 0.22);
+    el.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 7.5).attr("fill", "#fff8dc");
+    // one wavelength: from the particle back to where the trace was last at the same phase
+    const mAge = h.measure ? t - (steps.find(q => q.measure)?.t0 ?? t) : -1;
+    if (mAge > 0) {
+      let lo = start, hi = t;   // the time the phase was ph - 2π (phase is increasing)
+      if (phase(lo) <= ph - 2 * Math.PI) {
+        for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (phase(mid) < ph - 2 * Math.PI) lo = mid; else hi = mid; }
+        const xb = xp - (t - hi) * V, yb = cy + A + 18, a = smooth(mAge / 0.5), col = "#ffd54f";
+        const g = el.append("g").attr("opacity", a);
+        g.append("line").attr("x1", xb).attr("x2", xp).attr("y1", yp).attr("y2", yp).attr("stroke", col).attr("stroke-width", 1.4).attr("stroke-dasharray", "3 4");
+        for (const x of [xb, xp]) g.append("line").attr("x1", x).attr("x2", x).attr("y1", yb - 7).attr("y2", yb + 7).attr("stroke", col).attr("stroke-width", 2);
+        g.append("line").attr("x1", xb).attr("x2", xp).attr("y1", yb).attr("y2", yb).attr("stroke", col).attr("stroke-width", 2);
+        for (const [x, d] of [[xb, 1], [xp, -1]]) g.append("path").attr("d", `M${x + 8 * d},${yb - 5}L${x},${yb}L${x + 8 * d},${yb + 5}`).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2);
+        g.append("text").attr("class", "narr-tag").attr("text-anchor", "middle").attr("x", (xb + xp) / 2).attr("y", yb + 24).attr("fill", col).text("WAVELENGTH");
+      }
+    }
+    // the heading: the cue's note when it has one (more energy: shorter), else its label
+    const cur = steps.filter(q => q.t0 <= t + 0.001).pop() || steps[0], head = cur.note || cur.label;
+    const since = steps.filter(q => q.t0 <= t + 0.001 && (q.note || q.label) === head)[0]?.t0 ?? start;
+    if (head) el.append("text").attr("class", "narr-tag narr-hub").attr("x", x0 + 18).attr("y", top + 26).attr("fill", cur.note ? "#ffe9a3" : "#ffffff")
+      .attr("opacity", smooth((t - since) / 0.5)).style("font-size", "20px").text(head.toUpperCase());
+  }
   function drawText(el, h, age) {
     const [X, Y] = h.screen ? onScreen(h.at[0], h.at[1]) : [sx(h.at[0]), sy(h.at[1])];
     const t = el.append("text").attr("class", "narr-tag narr-hub").attr("x", X).attr("y", Y)
@@ -2928,10 +3000,21 @@ export async function startNarration(app) {
     el.append("circle").attr("cx", x).attr("cy", y).attr("r", 4).attr("fill", "#fff");
     if (h.label) el.append("text").attr("class", "narr-tag").attr("x", x + 12).attr("y", y + 4).attr("fill", col).text(h.label.toUpperCase());
   }
-  function drawPic(el, h, age) {
-    const size = h.size ?? 140, x = sx(h.at[0]), y = sy(h.at[1]);
-    const a = h.instant ? 1 : smooth(age / 0.8), grow = 0.85 + 0.15 * a;
-    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic)
+  function drawPic(el, h, age, t) {
+    // `path: [[s, r, m], …]`: seconds after the chain's first cue and the places it eases between (video 6's photon
+    // sliding along the Compton line); `spin`: its own turn in rad/s (the live Hopf particle: ball end-on, wave side-on)
+    let at = h.at;
+    if (h.path) {
+      // (each key: at s, start the slide to that place)
+      const local = t - chainStart(h), P = h.path;
+      let i = 0;
+      while (i + 1 < P.length && P[i + 1][0] <= local) i++;
+      const a0 = P[Math.max(0, i - 1)], u = i ? d3.easeCubicInOut(clamp01((local - P[i][0]) / Math.max(0.01, h.slide ?? 1.6))) : 1;
+      at = [a0[1] + (P[i][1] - a0[1]) * u, a0[2] + (P[i][2] - a0[2]) * u];
+    }
+    const size = h.size ?? 140, x = sx(at[0]), y = sy(at[1]);
+    const a = h.instant || (h.chain && chainStart(h) < h.t0 - 0.01) ? 1 : smooth(age / 0.8), grow = 0.85 + 0.15 * a;
+    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic).attr("data-spin", h.spin ?? null)
       .attr("href", iconUrls[`../content/icons/${h.pic}.webp`] || "")
       .attr("x", x - size * grow / 2).attr("y", y - size * grow / 2).attr("width", size * grow).attr("height", size * grow)
       .attr("opacity", a);
