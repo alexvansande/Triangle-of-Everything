@@ -312,3 +312,14 @@ why": "This creates this downward slope… nothing can exist below the line." 2:
 - "Right next to the electron itself": the crossing is ~65 keV, the electron 511 keV, 0.9 decades apart along the line.
   On a chart 90 decades high that is next door, so the script stands; the camera now pulls out to 7 decades so both sit
   close together in the frame. (A re-record could say "close to the electron" instead.)
+
+## Tiny Worlds 2: the author's notes on the second draft (2026-11-30, evening)
+
+- Neutron stars showed only their dots: they now show the neutron-star picture (a `pic` on each dot), in the collision and at the end.
+- The stars along the rail are labelled by what they burn: small stars (red dwarfs) hydrogen only, Sun-like ones then helium,
+  the biggest (R136a1) on to iron. The Sun's old label "helium, carbon … iron" is gone (the Sun never gets past carbon and oxygen).
+- **Fact check, the caption at 1:48:** the take says "need something stars **can** give them"; the meaning is "can't". The
+  caption now reads "can't". Even "can't" is loose, since the next line has old giant stars making some of them (the s-process);
+  what stars can't give is a flood of neutrons from ordinary burning. A re-recording could say: "The ones beyond iron need
+  something that burning can't give them: a flood of neutrons."
+- From palladium on: one slow zoom into the heavy rows (span 0.85 → 0.56), the light ones leaving at the bottom.
