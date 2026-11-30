@@ -15,9 +15,11 @@ const has = (c, at) => [].concat(c.at).includes(at);
 const cue = (at) => B.cues.find(c => has(c, at));
 const C = (r, m, span) => ({ r, m, span, glide: true });
 const WATER = { line: "water" }, COMPTON = { line: "compton" };
-// the wavelength panel (the author, 2026-11-30): a particle bobbing, its trace the sine, one wavelength measured;
-// shorter for more energy, longer for less
-const WAVE = (lambda, o = {}) => ({ wave: true, chain: "wave", lambda, label: "everything vibrates", ...o });
+// the wavelength-and-energy animation (the author, 2026-11-30): a panel where a particle bobs and its wave is measured,
+// tied to a ring on the Compton line that starts on the electron; sliding up the line the energy rises and the wave
+// tightens, sliding down it lengthens, and the stretch it swept is the slope (drawWave in src/narration.js)
+const ELECTRON = { obj: "Electron", label: false };
+const WAVE = (o = {}) => ({ wave: true, chain: "wave", on: [-10.41, -27.04], label: "everything vibrates", ...o });
 // the atom lab's photon (the live Hopf particle: a ball end-on, a wave side-on), turning, sliding along the Compton line
 // through the kinds of light as they're named (the author, 2026-11-30). On the line, log M = −37.45 − log R.
 const ON = (r) => [r, +(-37.45 - r).toFixed(3)];
@@ -50,13 +52,13 @@ export default {
     // energy on the left, mass on the right: the same heights (the author, 2026-11-30)
     { at: "speed of light squared", offset: 0.4, units: true, unitsFor: 8, energyAxis: true,
       hl: [COMPTON, { level: -26.75, label: "1 MeV" }, { level: -25.75, label: "10 MeV", note: "energy ←→ mass", delay: 0.4 }] },
-    { ...cue("deep down"), at: "has energy is vibrating", hl: [...cue("deep down").hl, WAVE(0.26)] },
-    { ...cue("also has a wavelength"), at: "its own wavelength", hl: [...cue("also has a wavelength").hl, WAVE(0.26, { measure: true })] },
-    { at: "measure of size", hl: [COMPTON, { obj: "Electron", label: "its wavelength = its size" }, WAVE(0.26, { measure: true })] },
-    { at: "horizontal line", units: true, unitsFor: 4, hl: [COMPTON, { obj: "Electron", label: false }, { axis: "bottom", label: "size" }, WAVE(0.26, { measure: true })] },
-    { ...cue("shorter its wavelength"), at: "the more energetic", hl: [...cue("shorter its wavelength").hl, WAVE(0.12, { measure: true, note: "more energy: shorter" })] },
-    { at: "the less energetic", hl: [COMPTON, { obj: "Proton", label: false }, { obj: "Electron", label: "less energy: bigger" }, WAVE(0.42, { measure: true, note: "less energy: longer" })] },
-    { ...cue("heavier something is"), at: "downward slope", hl: [{ ...COMPTON, label: "the quantum limit" }] },
+    { at: "has energy is vibrating", units: true, unitsFor: 21, hl: [COMPTON, ELECTRON, WAVE()] },
+    { at: "its own wavelength", cam: C(-9.9, -27.3, 3.6), hl: [COMPTON, ELECTRON, WAVE({ measure: true })] },
+    { at: "measure of size", hl: [COMPTON, ELECTRON, WAVE({ measure: true, size: true, label: "wavelength, a measure of size" })] },
+    { at: "horizontal line", hl: [COMPTON, ELECTRON, { axis: "bottom", label: "size" }, WAVE({ measure: true, size: true, label: "wavelength, a measure of size" })] },
+    { at: "the more energetic", cam: C(-11.0, -26.0, 3.9), hl: [COMPTON, ELECTRON, WAVE({ measure: true, size: true, up: 1.7, label: "more energetic, tighter" })] },
+    { at: "the less energetic", hl: [COMPTON, ELECTRON, WAVE({ measure: true, size: true, up: -0.9, label: "less energetic, longer" })] },
+    { ...cue("heavier something is"), at: "downward slope", hl: [...cue("heavier something is").hl.slice(0, 1).map(l => ({ ...l, label: "the quantum limit" })), ...cue("heavier something is").hl.slice(1), WAVE({ slope: true, label: null })] },
     { ...cue("no object can cross"), at: "nothing can exist below" },
     { ...cue("squeeze something smaller"), at: "squeeze something" },
     { ...cue("makes new particles"), at: "create new particles" },
