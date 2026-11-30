@@ -2832,9 +2832,22 @@ export async function startNarration(app) {
   /** A level of constant mass, dotted from the energy ruler (left) to the mass ruler (right), with arrowheads at both
    *  ends: { level: logM, label?: "1 MeV", note?: "energy ←→ mass" (over the middle) } — the same height read
    *  as an energy on one side and a mass on the other (video 6, after E = mc²; the author, 2026-11-30). */
+  /** How far a level line at height y can run without crossing the rulers' own labels there: { left, right } (the
+   *  author, 2026-11-30: "only wide enough to point to the labels, not cross them"). */
+  function rulerClear(y) {
+    const SW = layer.clientWidth, xR = massAxisX(SW), xL = SW - xR;
+    let left = xL + 6, right = xR - 6;
+    for (const t of [...gEnergy.selectAll("text").nodes(), ...gUnits.selectAll("text").nodes()]) {
+      if (t.getAttribute("transform")) continue;
+      let b; try { b = t.getBBox(); } catch { continue; }
+      if (!b.width || b.y > y + 7 || b.y + b.height < y - 7) continue;
+      if (b.x + b.width / 2 < SW / 2) left = Math.max(left, b.x + b.width + 7); else right = Math.min(right, b.x - 7);
+    }
+    return { left, right };
+  }
   function drawLevel(el, h, age) {
-    const SW = layer.clientWidth, xR = massAxisX(SW), xL = SW - xR, y = sy(h.level);
-    const grow = d3.easeCubicOut(clamp01(age / 0.8)), cx = SW / 2, half = (xR - xL) / 2 - 6;
+    const SW = layer.clientWidth, y = sy(h.level), clr = rulerClear(y);
+    const grow = d3.easeCubicOut(clamp01(age / 0.8)), cx = (clr.left + clr.right) / 2, half = (clr.right - clr.left) / 2;
     const x1 = cx - half * grow, x2 = cx + half * grow, col = h.color || "#ffe9a3";
     el.append("line").attr("x1", x1).attr("x2", x2).attr("y1", y).attr("y2", y).attr("stroke", col).attr("stroke-width", 1.8)
       .attr("stroke-dasharray", "3 5").attr("stroke-linecap", "round");
@@ -2852,63 +2865,135 @@ export async function startNarration(app) {
     for (let q; (q = highlights.find(o => o !== h && o.chain === h.chain && Math.abs(o.t1 - start) < 0.05 && o.t0 < start)); ) start = q.t0;
     return start;
   }
-  /** A wave panel over the top of the frame (video 6, the author, 2026-11-30: "a particle vibrating up and down and
-   *  that measuring the sine wave and showing the wavelength size and how that varies"): { wave: true, chain, lambda
-   *  (share of the width), measure?: true (the bracket: one wavelength back from the particle), label?, note? }. The
-   *  particle bobs on the right, the paper runs left at a steady speed, so its trace is the sine; a shorter wavelength is a
-   *  faster vibration. Each cue of the chain eases the wavelength to its own over 1.2 s; the trace keeps its history. */
+  /** The wavelength-and-energy animation (video 6, the author, 2026-11-30: "a particle vibrating up and down and that
+   *  measuring the sine wave and showing the wavelength size and how that varies"): a panel over the top of the frame
+   *  tied to a probe on the Compton line. { wave: true, chain, on: [r, m] (where the probe starts: the electron), up?
+   *  (decades of energy above `on` this cue slides the probe to, along the line, over `move` s (2.4) after `wait` s
+   *  (0.3)), measure?: true (the bracket: one wavelength back from the particle), size?: true (the probe's guide down to
+   *  the size ruler, its value there), label? (the heading), slope?: true (the last step: the panel goes, the stretch the
+   *  probe swept stays lit with an arrow down it) }.
+   *  In the panel the particle bobs on the right and its wave runs left at a steady speed, so a shorter wavelength is a
+   *  faster vibration; the energy reads below it. On the chart a ring marks the particle, pulsing with the vibration,
+   *  with a guide to the energy ruler and (from `size`) one to the size ruler: sliding up the line the energy rises, the
+   *  wave tightens and the size guide moves left, all at once. The panel's wavelength is a diagram's, not to scale (it
+   *  goes as energy^-`squeeze`, 0.25: two decades of energy in a panel would be a flat line and a blur).
+   *  Everything is a function of t: the phase is the integral of the frequency from the chain's start, tabulated. */
   const waveTabs = new Map();
   function drawWave(el, h, t) {
     const W = layer.clientWidth, H = layer.clientHeight;
     const start = chainStart(h), steps = highlights.filter(q => q.chain === h.chain && q.wave).sort((a, b) => a.t0 - b.t0);
-    const lam = (s) => { let L = steps[0].lambda; for (const q of steps) if (s >= q.t0) L = L + (q.lambda - L) * d3.easeCubicInOut(clamp01((s - q.t0) / 1.2)); return L * W; };
+    const first = steps[0], [r0, m0] = first.on || [-10.41, -27.04], K = first.squeeze ?? 0.25, L0 = first.lambda ?? 0.26;
+    // u(s): the probe's place, in decades of energy above where it started
+    const uAt = (s) => { let u = 0; for (const q of steps) if (q.up != null && s >= q.t0) u += (q.up - u) * d3.easeCubicInOut(clamp01((s - q.t0 - (q.wait ?? 0.3)) / (q.move ?? 2.4))); return u; };
+    const lam = (s) => L0 * 10 ** (-K * uAt(s)) * W;
     const V = W * 0.2, DT = 1 / 120;
     // phase(s): 2π ∫ v/λ from the start, tabulated once per chain
+    const sig = start + "|" + steps.map(q => [q.t0, q.up, q.move, q.wait].join()).join(";");
     let tab = waveTabs.get(h.chain);
-    if (!tab || tab.start !== start) { tab = { start, ph: [0] }; waveTabs.set(h.chain, tab); }
+    if (!tab || tab.sig !== sig) { tab = { sig, ph: [0] }; waveTabs.set(h.chain, tab); }
     const phase = (s) => {
       const k = Math.max(0, (s - start) / DT), n = Math.ceil(k);
       while (tab.ph.length <= n) { const j = tab.ph.length; tab.ph.push(tab.ph[j - 1] + 2 * Math.PI * V / lam(start + (j - 0.5) * DT) * DT); }
       const i = Math.floor(k); return tab.ph[i] + (tab.ph[Math.min(n, tab.ph.length - 1)] - tab.ph[i]) * (k - i);
     };
-    const x0 = W * 0.07, x1 = W * 0.93, cy = H * 0.19, A = H * 0.04, xp = W * 0.8, top = cy - H * 0.095, bot = cy + H * 0.115;
-    el.append("rect").attr("x", x0).attr("y", top).attr("width", x1 - x0).attr("height", bot - top).attr("rx", 14)
-      .attr("fill", "#06061a").attr("opacity", 0.82).attr("stroke", "#ffffff").attr("stroke-opacity", 0.15);
-    el.append("line").attr("x1", x0 + 14).attr("x2", x1 - 14).attr("y1", cy).attr("y2", cy).attr("stroke", "#ffffff").attr("stroke-opacity", 0.18).attr("stroke-dasharray", "2 6");
-    const ph = phase(t), age = t - start;
-    // the trace, back from the particle to the panel's edge (only as far as the paper has run)
-    const pts = [];
-    for (let x = xp; x >= x0 + 14; x -= 2) { const s = t - (xp - x) / V; if (s < start) break; pts.push([x, cy - A * Math.sin(phase(s))]); }
-    const segs = 5;
-    for (let k = 0; k < segs && pts.length > 1; k++) {
-      const a0 = Math.floor(pts.length * k / segs), a1 = Math.min(pts.length - 1, Math.floor(pts.length * (k + 1) / segs) + 1);
-      if (a1 <= a0) continue;
-      el.append("path").attr("d", "M" + pts.slice(a0, a1 + 1).map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"))
-        .attr("fill", "none").attr("stroke", "#80deea").attr("stroke-width", 2.6).attr("stroke-linecap", "round").attr("opacity", 1 - 0.75 * k / segs);
-    }
-    const yp = cy - A * Math.sin(ph);
-    el.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 17).attr("fill", "#ffe9a3").attr("opacity", 0.22);
-    el.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 7.5).attr("fill", "#fff8dc");
-    // one wavelength: from the particle back to where the trace was last at the same phase
-    const mAge = h.measure ? t - (steps.find(q => q.measure)?.t0 ?? t) : -1;
-    if (mAge > 0) {
-      let lo = start, hi = t;   // the time the phase was ph - 2π (phase is increasing)
-      if (phase(lo) <= ph - 2 * Math.PI) {
-        for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (phase(mid) < ph - 2 * Math.PI) lo = mid; else hi = mid; }
-        const xb = xp - (t - hi) * V, yb = cy + A + 18, a = smooth(mAge / 0.5), col = "#ffd54f";
-        const g = el.append("g").attr("opacity", a);
-        g.append("line").attr("x1", xb).attr("x2", xp).attr("y1", yp).attr("y2", yp).attr("stroke", col).attr("stroke-width", 1.4).attr("stroke-dasharray", "3 4");
-        for (const x of [xb, xp]) g.append("line").attr("x1", x).attr("x2", x).attr("y1", yb - 7).attr("y2", yb + 7).attr("stroke", col).attr("stroke-width", 2);
-        g.append("line").attr("x1", xb).attr("x2", xp).attr("y1", yb).attr("y2", yb).attr("stroke", col).attr("stroke-width", 2);
-        for (const [x, d] of [[xb, 1], [xp, -1]]) g.append("path").attr("d", `M${x + 8 * d},${yb - 5}L${x},${yb}L${x + 8 * d},${yb + 5}`).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2);
-        g.append("text").attr("class", "narr-tag").attr("text-anchor", "middle").attr("x", (xb + xp) / 2).attr("y", yb + 24).attr("fill", col).text("WAVELENGTH");
+    const cur = steps.filter(q => q.t0 <= t + 0.001).pop() || first, age = t - start;
+    const slope = steps.find(q => q.slope), sAge = slope ? t - slope.t0 : -1;
+    const panel = 1 - smooth(sAge / 0.5);            // the panel and the probe's guides leave as the slope takes over
+    const u = uAt(t), ph = phase(t), L = lam(t), gold = "#ffd54f";
+    const logR = r0 - u, logM = m0 + u, px = sx(logR), py = sy(logM);
+    const x0 = W * 0.07, x1 = W * 0.93, cy = H * 0.185, A = H * 0.036, xp = W * 0.8, top = cy - H * 0.09, bot = cy + H * 0.118;
+
+    // ── on the chart ──
+    const g = el.append("g");
+    // the stretch of the line the probe has swept, lit behind it: by the end, the slope
+    let uLo = 0, uHi = 0;
+    for (const s of [...steps.map(q => q.t0), t]) if (s <= t) { const v = uAt(s); uLo = Math.min(uLo, v); uHi = Math.max(uHi, v); }
+    if (uHi - uLo > 0.01) {
+      const xa = sx(r0 - uHi), ya = sy(m0 + uHi), xb = sx(r0 - uLo), yb = sy(m0 + uLo);
+      const glow = sAge > 0 ? 0.75 + 0.25 * smooth(sAge / 0.5) : 0.75;
+      g.append("line").attr("x1", xa).attr("y1", ya).attr("x2", xb).attr("y2", yb).attr("stroke", gold).attr("stroke-width", 11).attr("stroke-linecap", "round").attr("opacity", 0.2 * glow);
+      g.append("line").attr("x1", xa).attr("y1", ya).attr("x2", xb).attr("y2", yb).attr("stroke", gold).attr("stroke-width", 3.4).attr("stroke-linecap", "round").attr("opacity", glow);
+      if (sAge > 0) {   // "this downwards slope": an arrowhead at its lower end, and a glint running down it
+        const d = Math.hypot(xb - xa, yb - ya) || 1, ux = (xb - xa) / d, uy = (yb - ya) / d, a = smooth(sAge / 0.5);
+        const tip = [xb + ux * 16, yb + uy * 16], w = 10;
+        g.append("path").attr("d", `M${tip[0]},${tip[1]}L${xb - ux * 6 - uy * w},${yb - uy * 6 + ux * w}L${xb - ux * 6 + uy * w},${yb - uy * 6 - ux * w}Z`).attr("fill", gold).attr("opacity", a);
+        const k = d3.easeCubicInOut(clamp01((sAge - 0.1) / 1.3));
+        if (k > 0 && k < 1) g.append("circle").attr("cx", xa + (xb - xa) * k).attr("cy", ya + (yb - ya) * k).attr("r", 7).attr("fill", "#fff8dc").attr("opacity", Math.sin(Math.PI * k));
       }
     }
-    // the heading: the cue's note when it has one (more energy: shorter), else its label
-    const cur = steps.filter(q => q.t0 <= t + 0.001).pop() || steps[0], head = cur.note || cur.label;
-    const since = steps.filter(q => q.t0 <= t + 0.001 && (q.note || q.label) === head)[0]?.t0 ?? start;
-    if (head) el.append("text").attr("class", "narr-tag narr-hub").attr("x", x0 + 18).attr("y", top + 26).attr("fill", cur.note ? "#ffe9a3" : "#ffffff")
-      .attr("opacity", smooth((t - since) / 0.5)).style("font-size", "20px").text(head.toUpperCase());
+    if (panel > 0.01) {
+      const p = g.append("g").attr("opacity", panel), R = 15 + 2.2 * Math.sin(ph);
+      const SW = W, xL = SW - massAxisX(SW), yB = H * (SCENE.rulerY ?? RULER_Y) - 10;
+      const dash = (x1_, y1_, x2_, y2_, a) => p.append("line").attr("x1", x1_).attr("y1", y1_).attr("x2", x2_).attr("y2", y2_).attr("stroke", gold).attr("stroke-width", 1.5).attr("stroke-dasharray", "4 4").attr("opacity", 0.85 * a);
+      // its energy, on the energy ruler
+      const ke = d3.easeCubicOut(clamp01((age - 0.3) / 0.7));
+      if (ke > 0) {
+        // (it stops at the energy ruler's label there, pointing at it, not through it)
+        const xStop = Math.min(px - R - 4, rulerClear(py).left), xe = px - R - (px - R - xStop) * ke;
+        dash(px - R, py, xe, py, 1);
+        if (ke > 0.95) p.append("path").attr("d", `M${xStop},${py}l9,-6v12Z`).attr("fill", gold);
+      }
+      // its size, on the size ruler
+      const sz = steps.find(q => q.size), zAge = sz ? t - sz.t0 : -1;
+      if (zAge > 0) {
+        const kz = d3.easeCubicOut(clamp01(zAge / 0.7));
+        dash(px, py + R, px, py + R + (yB - py - R) * kz, 1);
+        if (kz > 0.95) p.append("path").attr("d", `M${px},${yB + 10}l-6,-9h12Z`).attr("fill", gold);
+        p.append("text").attr("class", "narr-guide").attr("x", px + 7).attr("y", yB - 6).attr("text-anchor", "start").style("fill", gold)
+          .attr("opacity", clamp01((zAge - 0.5) / 0.4)).call(supText, valueLabel(logR + W_OFF, SIZE_BASES));
+      }
+      // the leader up to the panel, and the ring, breathing with the vibration
+      p.append("line").attr("x1", px).attr("y1", py - R).attr("x2", px).attr("y2", bot).attr("stroke", "#ffffff").attr("stroke-width", 1).attr("opacity", 0.35);
+      p.append("circle").attr("cx", px).attr("cy", bot).attr("r", 3).attr("fill", "#ffffff").attr("opacity", 0.7);
+      p.append("circle").attr("cx", px).attr("cy", py).attr("r", R + 5).attr("fill", "none").attr("stroke", gold).attr("stroke-width", 7).attr("opacity", 0.16);
+      p.append("circle").attr("cx", px).attr("cy", py).attr("r", R).attr("fill", "none").attr("stroke", gold).attr("stroke-width", 2.4);
+    }
+    if (panel <= 0.01) return;
+
+    // ── the panel ──
+    const P = el.append("g").attr("opacity", panel);
+    P.append("rect").attr("x", x0).attr("y", top).attr("width", x1 - x0).attr("height", bot - top).attr("rx", 14)
+      .attr("fill", "#06061a").attr("opacity", 0.94).attr("stroke", "#ffffff").attr("stroke-opacity", 0.18);
+    P.append("line").attr("x1", x0 + 14).attr("x2", x1 - 14).attr("y1", cy).attr("y2", cy).attr("stroke", "#ffffff").attr("stroke-opacity", 0.18).attr("stroke-dasharray", "2 6");
+    // the track the particle bobs on
+    P.append("line").attr("x1", xp).attr("x2", xp).attr("y1", cy - A - 9).attr("y2", cy + A + 9).attr("stroke", "#ffffff").attr("stroke-opacity", 0.22);
+    // its wave, running left from it (at first only as far as it has had time to run), fading towards the far end
+    const xEnd = Math.max(x0 + 14, xp - V * age), pts = [];
+    for (let x = xp; x >= xEnd; x -= 1.5) pts.push([x, cy - A * Math.sin(ph - 2 * Math.PI * (xp - x) / L)]);
+    const segs = 6, span = xp - (x0 + 14);
+    for (let k = 0; k < segs && pts.length > 1; k++) {
+      const n = Math.round(span / 1.5), a0 = Math.floor(n * k / segs), a1 = Math.min(pts.length - 1, Math.floor(n * (k + 1) / segs) + 1);
+      if (a0 >= pts.length - 1) break;
+      P.append("path").attr("d", "M" + pts.slice(a0, a1 + 1).map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"))
+        .attr("fill", "none").attr("stroke", "#80deea").attr("stroke-width", 2.6).attr("stroke-linecap", "round").attr("stroke-linejoin", "round").attr("opacity", 1 - 0.7 * k / (segs - 1));
+    }
+    const yp = cy - A * Math.sin(ph);
+    P.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 17).attr("fill", gold).attr("opacity", 0.25);
+    P.append("circle").attr("cx", xp).attr("cy", yp).attr("r", 8).attr("fill", "#fff8dc").attr("stroke", gold).attr("stroke-width", 2);
+    // one wavelength, measured back from the particle
+    const ms = steps.find(q => q.measure), mAge = ms ? t - ms.t0 : -1, yb = cy + A + 20;
+    if (mAge > 0) {
+      const a = smooth(mAge / 0.5), k = d3.easeCubicOut(clamp01(mAge / 0.6)), xb = xp - L * k;
+      const G = P.append("g").attr("opacity", a);
+      for (const x of [xp - L, xp]) G.append("line").attr("x1", x).attr("x2", x).attr("y1", cy - A - 6).attr("y2", yb + 7).attr("stroke", gold).attr("stroke-width", 1.2).attr("stroke-dasharray", "2 4").attr("opacity", 0.6 * (x === xp ? 1 : k));
+      G.append("line").attr("x1", xb).attr("x2", xp).attr("y1", yb).attr("y2", yb).attr("stroke", gold).attr("stroke-width", 2.2);
+      for (const [x, d] of [[xb, 1], [xp, -1]]) G.append("path").attr("d", `M${x + 7 * d},${yb - 5}L${x},${yb}L${x + 7 * d},${yb + 5}`).attr("fill", "none").attr("stroke", gold).attr("stroke-width", 2.2).attr("stroke-linejoin", "round");
+      G.append("text").attr("class", "narr-tag").attr("text-anchor", "end").attr("x", xp + 4).attr("y", yb + 25).attr("fill", gold).text("WAVELENGTH");
+    }
+    // its energy, the number the chart's energy ruler reads at the probe
+    const E = P.append("g").attr("opacity", smooth((age - 0.4) / 0.5));
+    E.append("text").attr("class", "narr-tag").attr("x", x0 + 18).attr("y", yb + 3).attr("fill", "#ffffff").attr("opacity", 0.7).style("font-size", "12px").text("ENERGY");
+    E.append("text").attr("class", "narr-tag narr-hub").attr("x", x0 + 18).attr("y", yb + 25).attr("fill", gold).style("font-size", "20px").call(supText, valueLabel(logM + EV_PER_G, ENERGY_BASES));
+    // the heading: each cue's label, cross-faded
+    const heads = steps.filter(q => q.label && q.t0 <= t + 0.001).filter((q, i, a) => !i || q.label !== a[i - 1].label);
+    heads.forEach((q, i) => {
+      const nx = heads[i + 1], a = smooth((t - q.t0 - (i ? 0.25 : 0)) / 0.4) * (nx ? 1 - smooth((t - nx.t0) / 0.25) : 1);
+      if (a <= 0.01) return;
+      const tx = P.append("text").attr("class", "narr-tag narr-hub").attr("x", x0 + 18).attr("y", top + 27).attr("fill", i ? "#ffe9a3" : "#ffffff")
+        .attr("opacity", a).style("font-size", "20px").text(q.label.toUpperCase());
+      const w = tx.node().getComputedTextLength(), room = x1 - x0 - 36;   // a long heading shrinks to the panel
+      if (w > room) tx.style("font-size", `${(20 * room / w).toFixed(1)}px`);
+    });
   }
   function drawText(el, h, age) {
     const [X, Y] = h.screen ? onScreen(h.at[0], h.at[1]) : [sx(h.at[0]), sy(h.at[1])];
@@ -3014,7 +3099,9 @@ export async function startNarration(app) {
     }
     const size = h.size ?? 140, x = sx(at[0]), y = sy(at[1]);
     const a = h.instant || (h.chain && chainStart(h) < h.t0 - 0.01) ? 1 : smooth(age / 0.8), grow = 0.85 + 0.15 * a;
-    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic).attr("data-spin", h.spin ?? null)
+    // `along: slope` (decades of mass per decade of size, −1 for the Compton line): the picture turned to lie along it
+    const rot = h.along != null ? Math.atan2(sy(at[1] + h.along) - y, sx(at[0] + 1) - x) * 180 / Math.PI : (h.rot ?? null);
+    el.append("image").attr("class", "narr-pic").attr("data-slug", h.pic).attr("data-spin", h.spin ?? null).attr("data-rot", rot)
       .attr("href", iconUrls[`../content/icons/${h.pic}.webp`] || "")
       .attr("x", x - size * grow / 2).attr("y", y - size * grow / 2).attr("width", size * grow).attr("height", size * grow)
       .attr("opacity", a);

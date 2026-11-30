@@ -628,6 +628,15 @@ Cue fields
                (the neutrino leaving)
              { text: "Dark matter?", at: [r, m], color?, size? } — a big free-standing word ("\n" stacks lines),
                a hub for arrows to point out from
+             { wave: true, chain: "wave", on: [r, m], up?, move?, wait?, measure?, size?, label?, slope? } — the
+               wavelength-and-energy animation (short-06c-compton): a panel over the top of the frame where a
+               particle bobs and its wave runs left, tied to a ring on the Compton line that starts at `on`.
+               Repeat it in back-to-back cues (same `chain`); each cue can add `measure` (the bracket over one
+               wavelength), `size` (the ring's guide down to the size ruler), `up` (slide the ring to that many
+               decades of energy above `on`, along the line, over `move` s after `wait` s: the wave tightens or
+               lengthens, the energy reads out), a new `label` (the heading), and last `slope: true` (the panel
+               goes; the stretch the ring swept stays lit with an arrow down it). The panel's wavelength is not
+               to scale (energy^-0.25, `squeeze` on the first cue).
              { pic: "deuterium", at: [r, m], size?, label?, sub? } — a particle's picture anywhere on
                the chart (size in px, default 140), its label and a smaller sub-line under it.
                The still is content/icons/<pic>.webp; the videos draw it live from the Hopf
