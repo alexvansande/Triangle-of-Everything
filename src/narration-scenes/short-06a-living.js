@@ -1,0 +1,67 @@
+// =============================================================
+// Scene: short-06a-living — Tiny Worlds, Short 1 (recorded 2026-11-30, "Tiny world part 1" and its ending;
+// video/sources/2026-11-30/NOTES.md). From us down the water line: a human measured as a ball, metric units and the
+// water line, the small animals and microbes, the centrifuge, then biology above and chemistry below, the molecules of
+// life and the viruses right on the line. It opens on the human with big "log of mass" / "log of size" labels (the
+// author, 2026-11-30); the map and the three limits moved to Short 3. The shots are short-06-tiny-world's (the October
+// take), re-anchored to this take's words.
+// =============================================================
+// Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
+
+import B from "./short-06-tiny-world.js";
+
+const has = (c, at) => [].concat(c.at).includes(at);
+const cue = (at) => B.cues.find(c => has(c, at));
+const WATER = { line: "water" };
+const C = (r, m, span) => ({ r, m, span, glide: true });
+const DOWN = (r, span = 1.8) => C(r, +(3 * r + 0.62).toFixed(2), span);
+const HUMAN = { r: 1.58, m: 5.36, span: 2.0 };
+// the axes named in big letters while the human is on screen (the author, 2026-11-30)
+const AXES = [
+  { text: "log of size →", at: [HUMAN.r + 0.1, HUMAN.m - 1.12], size: 30, color: "#ffffff", instant: true },
+  { text: "log of mass ↑", at: [HUMAN.r - 0.3, HUMAN.m + 0.62], size: 30, color: "#ffffff", instant: true },
+];
+
+export default {
+  ...B,
+  title: "Tiny Worlds, part 1",
+  blurb: "From us down the water line: insects, microbes, cells, viruses and the molecules of life.",
+  start: HUMAN,
+  cues: [
+    { at: "this is a human", cam: HUMAN, dur: 0.1, drift: 0.15, units: true, unitsUntil: "one gram of water", clear: true,
+      hl: [...AXES, { obj: "Human", label: "~2 m · ~100 kg", delay: 0.4 }] },
+    { at: "close enough", hl: [...AXES, { obj: "Human", label: "rounded: it's a log chart" }] },
+    { at: "measuring everything", hl: [{ obj: "Human", label: false }, { obj: "Cow", label: false, delay: 0.2 }] },
+    // the spherical cow pops, unnamed (the author dropped the line, 2026-11-30)
+    { at: "perfect sphere", offset: 0.3, swap: { Cow: "cow-spherical" }, pop: true,
+      hl: [{ obj: "Human", label: "measured as a ball" }, { obj: "Cow", label: false, delay: 0.35 }] },
+    { ...cue("we use the metric units"), at: "our ruler shows", unitsUntil: "this diagonal line" },
+    { ...cue("every unit fits"), at: "in metric it fits" },
+    cue("one gram of water"),
+    { ...cue("one diagonal line"), at: "this diagonal line" },
+    cue("denser and sinks"),
+    cue("like a soccer ball"),
+    { ...cue("most animals live"), at: "most animals will live" },
+    { ...cue("mostly made of water"), at: "we are mostly water" },
+    cue("smallest insects"),
+    cue("single grain of sand"),
+    cue("among the microorganisms"),
+    cue("grain of pollen"),
+    cue("red blood cell"),
+    cue("then bacteria"),
+    cue("almost all of microbiology"),
+    { ...cue("a little to the left"), at: "a little bit to the left" },
+    cue("centrifuge works"),
+    cue("denser than water sink"),
+    // biology above the line, chemistry below; the molecules; then back up to the viruses, right on the line
+    { ...cue("where biology ends"), at: "above this line" },
+    { ...cue("kingdom of molecules"), at: "the ribosome" },
+    cue("antibodies"),
+    cue("hemoglobin"),
+    cue("every one of us"),
+    cue("us dna"),
+    { at: "in between those", cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
+      hl: [WATER, { obj: "COVID Virus", label: false }, { obj: "Influenza", label: false, delay: 0.3 }, { obj: "Bacteriophage T4", label: "viruses", delay: 0.6 }] },
+    { ...cue("far more than just a molecule"), at: "far more than simple chemistry" },
+  ],
+};

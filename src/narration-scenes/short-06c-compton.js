@@ -1,0 +1,69 @@
+// =============================================================
+// Scene: short-06c-compton — Tiny Worlds, Short 3, particles and light (recorded 2026-11-30: "Particles and light",
+// improvised, with "Where the two lines meet" spliced in and Short 1's map-and-limits opening; video/sources/2026-11-30/
+// NOTES.md). The three edges, then down to the third: electron-volts and E = mc², everything with energy has a
+// wavelength, the slope and why nothing can be smaller, the photon and every kind of light, then the line of ordinary
+// matter meeting the line of particles right next to the electron, radioactive decay's gamma rays, and an electron
+// meeting its antimatter twin. The shots are short-06-tiny-world's, re-anchored to this take's words; the electron's
+// beats are new.
+// =============================================================
+// Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
+
+import B from "./short-06-tiny-world.js";
+
+const has = (c, at) => [].concat(c.at).includes(at);
+const cue = (at) => B.cues.find(c => has(c, at));
+const C = (r, m, span) => ({ r, m, span, glide: true });
+const WATER = { line: "water" }, COMPTON = { line: "compton" };
+const CROSS = { r: -9.52, m: -27.93 };
+// the electron (log R = −10.41, log M = −27.04) and the crossing, both in frame
+const NEAR = C(-9.95, -27.45, 2.4);
+
+export default {
+  ...B,
+  title: "Tiny Worlds, part 3",
+  blurb: "The third edge: the Compton line, where every particle and every kind of light sits, and where ordinary matter meets it, right next to the electron.",
+  start: { r: -2.2, m: -4.8, span: 84 },
+  cues: [
+    // ── The three edges ──
+    { ...cue("in this series"), at: "you can make a map" },
+    { at: "three limits", hl: [{ line: "triangle" }] },
+    { ...cue("first is the black hole line"), at: "the black hole line" },
+    { ...cue("there's a limit"), at: "more massive" },
+    { ...cue("the second is the hubble radius"), at: "the hubble radius" },
+    cue("nothing can be bigger"),
+    { ...cue("the third side"), at: "the third edge" },
+    // ── Down to the Compton line ──
+    { at: "down here physicists", periodic: false, cam: C(-9.6, -27.5, 4.4), dur: 3, clear: true, hl: [WATER, { ...COMPTON, label: "edge 3 · the Compton line" }] },
+    cue("electron volts"),
+    { ...cue("that's einstein"), at: "einstein famously" },
+    { ...cue("deep down"), at: "has energy is vibrating" },
+    { ...cue("also has a wavelength"), at: "its own wavelength" },
+    { at: "measure of size", hl: [COMPTON, { obj: "Electron", label: "its wavelength = its size" }] },
+    { ...cue("shorter its wavelength"), at: "the more energetic" },
+    { at: "the less energetic", hl: [COMPTON, { obj: "Proton", label: false }, { obj: "Electron", label: "less energy: bigger" }] },
+    { ...cue("heavier something is"), at: "downward slope", hl: [{ ...COMPTON, label: "the quantum limit" }] },
+    { ...cue("no object can cross"), at: "nothing can exist below" },
+    { ...cue("squeeze something smaller"), at: "squeeze something" },
+    { ...cue("makes new particles"), at: "create new particles" },
+    // ── Particles and light ──
+    { ...cue("something very cool"), at: "very special particle" },
+    { ...cue("so does light"), at: "different type of light" },
+    { ...cue("gamma rays"), at: "from gamma rays" },
+    cue("radio waves"),
+    // ── Where the two lines meet ──
+    { ...cue("interesting question"), at: "two interesting lines", hl: [{ ...WATER, label: "ordinary matter" }, { ...COMPTON, label: "particles and light", delay: 0.6 }] },
+    { at: "ordinary matter", hl: [{ ...WATER, label: "ordinary matter" }, { ...COMPTON, label: "particles and light" }] },
+    { ...cue("crosses the compton line"), at: "if you extend this line" },
+    { ...cue("gamma rays become"), at: "x-ray border" },
+    { at: "why there", hl: [WATER, COMPTON, { cross: CROSS }] },
+    { at: "drawn by the electrons", hl: [{ ...WATER, label: "drawn by electrons" }, COMPTON, { cross: CROSS }] },
+    { at: "right next to the electron", cam: NEAR, hl: [WATER, COMPTON, { cross: CROSS }, { obj: "Electron", label: "the electron", delay: 0.3 }] },
+    { ...cue("radioactive atom decays") },
+    { at: "right around here", hl: [WATER, COMPTON, { obj: "Uranium", label: false }, { obj: "Gamma Ray", label: "gamma rays" }, { cross: CROSS }] },
+    { at: "antimatter twin", cam: NEAR, hl: [COMPTON, { obj: "Electron", label: "electron + its antimatter twin" }] },
+    { at: "two gamma ray photons", hl: [COMPTON, { obj: "Electron", label: "→ 2 gamma rays, 511 keV each" }] },
+    // ── The hook: wavelengths ──
+    { ...cue("light itself"), at: "own story to tell" },
+  ],
+};
