@@ -2888,13 +2888,23 @@ export async function startNarration(app) {
       clipsEl().append(v, c); e = { v, c }; clipEls.set(h, e);
     }
     const { v, c } = e;
-    const local = t - h.t0, [s0, s1] = h.move || [0, 0];
+    // the same clip named by consecutive cues plays on as one (video 6's turning DNA), from the first one's start
+    let start = h.t0, prev = null;
+    for (let q; (q = highlights.find(o => o !== h && o.clip === h.clip && Math.abs(o.t1 - start) < 0.05 && o.t0 < start)); ) { prev = q; start = q.t0; }
+    const next = highlights.some(o => o !== h && o.clip === h.clip && Math.abs(o.t0 - h.t1) < 0.05);
+    const local = t - start, [s0, s1] = h.move || [0, 0];
     const u = h.to ? d3.easeCubicInOut(clamp01((local - s0) / Math.max(0.01, s1 - s0))) : 0;
     const r = h.from[0] + ((h.to || h.from)[0] - h.from[0]) * u, m = h.from[1] + ((h.to || h.from)[1] - h.from[1]) * u;
-    const size = h.size ?? 120, op = h.op ?? 1;
+    const size = h.size ?? 120;
+    let op = h.op ?? 1;
+    if (prev && t < h.t1) op = 1;          // handed over: no fade in
+    if (next && t >= h.t1) op = 0;         // handing over: the next one is already up
+    if (h.fade !== false && !prev) op = Math.min(op, smooth((t - h.t0) / 0.6));
     Object.assign(c.style, { left: `${(sx(r) - size / 2).toFixed(1)}px`, top: `${(sy(m) - size / 2).toFixed(1)}px`,
       width: `${size}px`, height: `${size}px`, opacity: op.toFixed(3) });
-    const want = Math.max(0, Math.min((v.duration || 1e9) - 0.04, local - (h.lead ?? 0)));
+    // loop: true wraps round (a seamless turn), else it holds on its last frame
+    const dur = v.duration || 1e9, raw = local - (h.lead ?? 0);
+    const want = h.loop && v.duration ? ((raw % dur) + dur) % dur : Math.max(0, Math.min(dur - 0.04, raw));
     let live = false;
     try { live = !RENDER && !audio.paused; } catch {}
     if (RENDER || !live) { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > 0.001) v.currentTime = want; }

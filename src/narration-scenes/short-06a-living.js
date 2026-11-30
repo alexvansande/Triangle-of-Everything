@@ -15,6 +15,7 @@ const cue = (at) => B.cues.find(c => has(c, at));
 const WATER = { line: "water" };
 const C = (r, m, span) => ({ r, m, span, glide: true });
 const noCam = ({ cam, dur, ...c }) => c;
+const DNA_TURN = { clip: "dna-turn", from: [-6.77, -19.95], size: 190, loop: true };
 const DOWN = (r, span = 1.8) => C(r, +(3 * r + 0.62).toFixed(2), span);
 const HUMAN = { r: 1.58, m: 5.36, span: 2.0 };
 // the axes named in big letters while the human is on screen (the author, 2026-11-30)
@@ -64,10 +65,11 @@ export default {
     { ...noCam(cue("kingdom of molecules")), at: "the ribosome" },
     { ...cue("antibodies"), cam: { ...cue("antibodies").cam, glide: false }, dur: 2.0 },
     cue("hemoglobin"),
-    // DNA's picture (a thin helix) shown and grown while it's named: the atoms' rows hide molecule pictures at this zoom
-    { ...cue("every one of us"), forceIcons: ["DNA"], hl: [{ obj: "DNA", grow: 3 }] },
-    { ...cue("us dna"), forceIcons: ["DNA"], hl: cue("us dna").hl.map(h => h.obj === "DNA" ? { ...h, grow: 3 } : h) },
-    { at: "in between those", forceIcons: null, cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
+    // DNA as the Powers of Ten zoom's 3D strand (1BNA), turning on its axis, in place of its faint picture (the author,
+    // 2026-11-30: "put it rotating as the object's image"); public/narration/photos/dna-turn.mp4, one turn in 8 s
+    { ...cue("every one of us"), hideIcons: ["DNA"], hl: [{ obj: "DNA", label: false }, DNA_TURN] },
+    { ...cue("us dna"), hl: [...cue("us dna").hl, DNA_TURN] },
+    { at: "in between those", hideIcons: null, cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
       hl: [WATER, { obj: "COVID Virus", label: false }, { obj: "Influenza", label: false, delay: 0.3 }, { obj: "Bacteriophage T4", label: "viruses", delay: 0.6 }] },
     { ...cue("far more than just a molecule"), at: "far more than simple chemistry" },
   ],
