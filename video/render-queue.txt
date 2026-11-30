@@ -170,3 +170,6 @@
 # 2026-11-26, afternoon (the author): The Outer Limit (long-02c-space-right) as a draft tonight before the others (by hand at
 # 23:00: output/videos/narration-overnight.sh.outer-draft, the nightly waits for it): one galaxy at a time, "See, here's the
 # speed of light again" cut, the zoom from the night sky out fixed (it sat on the CMB: timeline-05d.js's end mark)
+# The zoom with the fresh voice (2026-11-30), approved by the author after the second draft: render whole tonight, then replace
+# its YouTube upload (b-lm1W8wbM0, Dec 11 06:00)
+# next: short-00-powers-of-ten
