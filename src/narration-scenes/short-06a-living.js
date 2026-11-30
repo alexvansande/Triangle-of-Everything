@@ -16,12 +16,16 @@ const WATER = { line: "water" };
 const C = (r, m, span) => ({ r, m, span, glide: true });
 const noCam = ({ cam, dur, ...c }) => c;
 const DNA_TURN = { clip: "dna-turn", from: [-6.77, -19.95], size: 190, loop: true };
+// the sciences as big words on their side of the frame (it holds at r −5.1 on the water line)
+const SCI_BIO = { text: "biology", at: [-5.17, -13.75], size: 30, color: "#9fe8a8" };
+const SCI_CHEM = { text: "chemistry", at: [-4.75, -15.25], size: 30, color: "#9fd0ff" };
 const DOWN = (r, span = 1.8) => C(r, +(3 * r + 0.62).toFixed(2), span);
 const HUMAN = { r: 1.58, m: 5.36, span: 2.0 };
 // the axes named in big letters while the human is on screen (the author, 2026-11-30)
 const AXES = [
   { text: "log of size →", at: [HUMAN.r + 0.1, HUMAN.m - 1.12], size: 30, color: "#ffffff", instant: true },
-  { text: "log of mass ↑", at: [HUMAN.r - 0.3, HUMAN.m + 0.62], size: 30, color: "#ffffff", instant: true },
+  // up the side, turned 90° to read upwards (the author, 2026-11-30)
+  { text: "log of mass →", at: [HUMAN.r - 0.72, HUMAN.m - 0.1], size: 30, color: "#ffffff", instant: true, rotate: -90 },
 ];
 
 export default {
@@ -59,7 +63,9 @@ export default {
     // biology above the line, chemistry below; the molecules; then back up to the viruses, right on the line
     // "Our chart is also a chart of sciences": the camera on its way to the line between them while it's said
     { at: "chart of sciences", cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.6, clear: true, hl: [WATER] },
-    { ...noCam(cue("where biology ends")), at: "above this line" },
+    // each science named where it sits as it's said (the author, 2026-11-30): biology up the line, chemistry down it
+    { at: "above this line", hl: [WATER, SCI_BIO] },
+    { at: "below it we have", hl: [WATER, SCI_BIO, SCI_CHEM] },
     // one move from the line down to the antibodies, not two: the ribosome's flight was still on when the antibodies'
     // waypoint took over, a jump (the author, 2026-11-30: "1:17 there's a cut")
     { ...noCam(cue("kingdom of molecules")), at: "the ribosome" },
@@ -67,8 +73,10 @@ export default {
     cue("hemoglobin"),
     // DNA as the Powers of Ten zoom's 3D strand (1BNA), turning on its axis, in place of its faint picture (the author,
     // 2026-11-30: "put it rotating as the object's image"); public/narration/photos/dna-turn.mp4, one turn in 8 s
-    { ...cue("every one of us"), hideIcons: ["DNA"], hl: [{ obj: "DNA", label: false }, DNA_TURN] },
-    { ...cue("us dna"), hl: [...cue("us dna").hl, DNA_TURN] },
+    // one eased move onto DNA, framed for the strand and its label (two glide waypoints 1.2 s apart overshot and came
+    // back: the author, 2026-11-30)
+    { ...cue("every one of us"), cam: { r: -6.72, m: -19.75, span: 2.4 }, dur: 2.2, hideIcons: ["DNA"], hl: [{ obj: "DNA", label: false }, DNA_TURN] },
+    { ...noCam(cue("us dna")), hl: [...cue("us dna").hl, DNA_TURN] },
     { at: "in between those", hideIcons: null, cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
       hl: [WATER, { obj: "COVID Virus", label: false }, { obj: "Influenza", label: false, delay: 0.3 }, { obj: "Bacteriophage T4", label: "viruses", delay: 0.6 }] },
     { ...cue("far more than just a molecule"), at: "far more than simple chemistry" },
