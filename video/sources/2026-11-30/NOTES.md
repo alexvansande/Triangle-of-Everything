@@ -267,3 +267,48 @@ why": "This creates this downward slope… nothing can exist below the line." 2:
 - **Wrong:** nothing.
 - **Imprecise, fine:** "drawn by the electrons" (a picture of the argument above); "right around here" (decay gammas run
   from tens of keV to a few MeV, so around the crossing and up past the electron).
+
+## The drafts' notes (the author, 2026-11-30, afternoon)
+
+**Powers of Ten** (the zoom, in /Users/avsa/Dev/Triangle, uncommitted)
+- "As we zoom in, we are playing a history of": the CMB no longer sits still from 0:16 to 0:36. It holds whole to 0:28,
+  then the camera pushes in (27.02 → 26.62 by 0:36.6), so the CMB opens up and fills the frame, with the deep field's
+  galaxies coming in from 0:28.6 (`CAPTIONS.deep`, `cam.deepA`). The shell itself is still crossed at ~0:54, right after
+  "beyond our reach": crossing it sooner loses the event horizon's circle, which only fits whole from outside the shell
+  (camera 2.2–9.6 CMB radii out until then; inside, the horizon's 0.36 radius is wider than the frame). Five Hubble cutouts
+  now sit just inside the shell (`MAIN_DEEP_NEAR`), so the crossing passes galaxies.
+- After the quarks, "Images are abstract Lenia simulations" (2:20.6), then "Not meant as a literal depiction" (2:23.6),
+  under the picture, out at 2:31.5 (`CAPTIONS.lenia`).
+
+**Tiny Worlds 1**
+- "Our ruler shows all sorts of units": inch, foot, oz and lb lit on the rulers, then cm, metre, gram and kg on "in
+  metric" (`unitsHl`, a new cue field).
+- 1:17 "there's a cut": the ribosome's flight was still on when the antibodies' glide waypoint took over, and the camera
+  jumped. One move now, and the engine ends a glide's first flight at 60% of the gap to the next waypoint (src/narration.js).
+- "Our chart is also a chart of sciences" was cut: back in (the ending take, 32.85–35.34), with the camera on its way to
+  the biology/chemistry line while it's said.
+- DNA's picture forced on while it's named.
+
+**Tiny Worlds 2**
+- "plotted by mass and size": there's no gap between "mass" and "and" in the take (50 ms); the long pause was after
+  "size" (1.2 s): now a normal sentence pause.
+- 0:24 "hip": a cut-off "you" before "Add a second proton": dropped.
+- The atoms are now circles in the energy colours from the start (src/narration-elements.js, the BAKED colours of
+  video/plans/binding-energy/table-sequence.mjs): no type rings. "This is the poster": they move into the long table,
+  upside down, the lanthanides inline; "upside down": it turns over and the f-block slides out. The colour lines land on
+  the table: blue and green (fuse), browns and dark reds (split), the glowing radioactive ones, grey iron, arrows into iron.
+- "Forged in the cores of stars": back onto the chart, then a whip along the water line (it stays put on screen, a rail)
+  to the Sun on the main sequence; the old giants; a pan to the neutron stars on "neutron stars colliding"; the zoom back
+  to the table on "some atoms stand out", before palladium.
+
+**Tiny Worlds 3**
+- 0:27 "zooming into nothing": the glide's curve from the whole triangle (62 decades) to the Compton line overshot into an
+  empty zoom: now a plain move and hold.
+- After E = mc²: the energy ruler (left) and the mass ruler (right), 1 MeV and 10 MeV dotted across with arrows at both
+  ends, "energy ←→ mass".
+- "The horizontal line": the size axis glows.
+- 0:58: "This creates this downwards slope" is the third try (304.5–306.1), then "nothing can exist below the line".
+- 1:22 "mo- from gamma rays": the second "From" (438.68).
+- "Right next to the electron itself": the crossing is ~65 keV, the electron 511 keV, 0.9 decades apart along the line.
+  On a chart 90 decades high that is next door, so the script stands; the camera now pulls out to 7 decades so both sit
+  close together in the frame. (A re-record could say "close to the electron" instead.)

@@ -2630,7 +2630,8 @@ function mapIconShown(o, anyName = false) {
   if (_iconOnly && !anyName && !_iconOnly.has(o.name)) return false;
   if (_ogShot) return true; // preview cards always show the picture
   // projected objects carry the category key in catKey (cat is the style object)
-  return !(_atomIconsHidden && (o.catKey || o.cat) === "atomic"); // atoms and molecules
+  // (a narration's forced picture still shows: video 6's DNA, named while the atoms' rows are readable)
+  return !(_atomIconsHidden && (o.catKey || o.cat) === "atomic") || !!_iconForce?.has(o.name); // atoms and molecules
 }
 
 // Data/collision coordinates stay anchored; only presentation moves in depth.

@@ -17,7 +17,7 @@ const C = (r, m, span) => ({ r, m, span, glide: true });
 const WATER = { line: "water" }, COMPTON = { line: "compton" };
 const CROSS = { r: -9.52, m: -27.93 };
 // the electron (log R = −10.41, log M = −27.04) and the crossing, both in frame
-const NEAR = C(-9.95, -27.45, 2.4);
+const NEAR = C(-9.95, -27.5, 7);   // wide enough that the 0.9 decades between them read as next door (the author, 2026-11-30: "it's quite far")
 
 export default {
   ...B,
@@ -34,12 +34,18 @@ export default {
     cue("nothing can be bigger"),
     { ...cue("the third side"), at: "the third edge" },
     // ── Down to the Compton line ──
-    { at: "down here physicists", periodic: false, cam: C(-9.6, -27.5, 4.4), dur: 3, clear: true, hl: [WATER, { ...COMPTON, label: "edge 3 · the Compton line" }] },
+    // a move and a hold, not a glide waypoint: the glide's curve from the whole triangle (62 decades) overshot past this
+    // frame into an empty zoom below the line (the author, 2026-11-30: "0:27 you are zooming into nothing")
+    { at: "down here physicists", periodic: false, cam: { r: -9.6, m: -27.5, span: 4.4 }, dur: 3, drift: 0.03, clear: true, hl: [WATER, { ...COMPTON, label: "edge 3 · the Compton line" }] },
     cue("electron volts"),
     { ...cue("that's einstein"), at: "einstein famously" },
+    // energy on the left, mass on the right: the same heights (the author, 2026-11-30)
+    { at: "speed of light squared", offset: 0.4, units: true, unitsFor: 8, energyAxis: true,
+      hl: [COMPTON, { level: -26.75, label: "1 MeV" }, { level: -25.75, label: "10 MeV", note: "energy ←→ mass", delay: 0.4 }] },
     { ...cue("deep down"), at: "has energy is vibrating" },
     { ...cue("also has a wavelength"), at: "its own wavelength" },
     { at: "measure of size", hl: [COMPTON, { obj: "Electron", label: "its wavelength = its size" }] },
+    { at: "horizontal line", units: true, unitsFor: 4, hl: [COMPTON, { obj: "Electron", label: false }, { axis: "bottom", label: "size" }] },
     { ...cue("shorter its wavelength"), at: "the more energetic" },
     { at: "the less energetic", hl: [COMPTON, { obj: "Proton", label: false }, { obj: "Electron", label: "less energy: bigger" }] },
     { ...cue("heavier something is"), at: "downward slope", hl: [{ ...COMPTON, label: "the quantum limit" }] },

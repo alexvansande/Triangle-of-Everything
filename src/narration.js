@@ -33,6 +33,7 @@ import {
   RADIUS_UNITS, MASS_UNITS, REFERENCE_LINES, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
 import { supText } from "./sup-text.js";
+import { makeElements } from "./narration-elements.js";
 import { narrClassic, classicFrameClient, classicAxisNumbers, classicRect, classicScreen, classicFullView, classicWiden, classicTextScale, classicTextQuads } from "./classic.js";
 // Scene scripts, one per file in ./narration-scenes/ (lazy chunks)
 const SCENES = import.meta.glob("./narration-scenes/*.js");
@@ -419,6 +420,12 @@ export async function startNarration(app) {
     if (k.dur == null) k.dur = Math.max(1.4, Math.min(3.6, k.interp.duration / 1000 * 0.8));
     k.end = k.t + k.dur;
   }
+  // a glide's first flight still under way when the next waypoint is due: the pan skipped the leg to that waypoint and
+  // the camera jumped (video 6, "1:17 there's a cut"). The flight ends at 60% of the gap instead, the rest for the leg.
+  for (let i = 0; i + 1 < keys.length; i++) {
+    const k = keys[i], nx = keys[i + 1];
+    if (k.glide && nx.glide && k.from && k.end > nx.t - 0.3) { k.dur = Math.max(0.3, (nx.t - k.t) * 0.6); k.end = k.t + k.dur; }
+  }
   const P = (k) => [k.to.r, k.to.m, k.to.span];
   /** Camera at time t using key i (and the drift until key i+1). */
   function camAt(t, i) {
@@ -535,6 +542,8 @@ export async function startNarration(app) {
     for (const [k, set, now] of [["forceIcons", app.setIconForce, iconForceNow], ["hideIcons", app.setIconHide, iconHideNow], ["hideLabels", app.setLabelHide, labelHideNow], ["firstIcons", app.setIconFirst, iconFirstNow], ["hideObjects", app.setObjectsHidden, objHideNow]]) {
       let v = SCENE[k] ?? null;
       for (const c of cues) if (c[k] !== undefined && c.time <= t) v = c[k] ?? SCENE[k] ?? null;
+      // the element circles stand in for the atoms' own dots and pictures while they're up
+      if (k === "hideObjects" && elements.on(t)) v = [...(v || []), ...elements.objNames];
       // 16:9: the objects the cue on screen highlights are forced on too (the author, 2026-10-31: "make
       // sure ... the mentioned objects are in there"; Saturn gave way to Jupiter as it was named)
       if (k === "forceIcons" && WIDE !== 1 && names.length) {
@@ -718,6 +727,9 @@ export async function startNarration(app) {
   const gGuides = nsvg.append("g").attr("class", "narr-guides");   // the guides' values, at the rulers
   const gSketch = nsvg.append("g").attr("class", "narr-sketch");   // line drawings over a dived picture: stay up while the chart dims
   const gPop = nsvg.append("g").attr("class", "narr-pop");         // a swap cue's pop (drawPops)
+  // the element circles (cue `elements`: src/narration-elements.js), under the highlights
+  const elements = makeElements({ cues, d3, sx: (r) => sx(r), sy: (m) => sy(m), size: () => ({ w: layer.clientWidth, h: layer.clientHeight }),
+    root: nsvg.insert("g", ".narr-hl").attr("class", "narr-els"), defs: nsvg.append("defs") });
   const capEl = document.getElementById("narr-caption");
 
   // ---------- photo cutaways ----------
@@ -1054,6 +1066,8 @@ export async function startNarration(app) {
       gHl.attr("clip-path", "url(#narr-hl-clip)");
     } else gHl.attr("clip-path", null);
     const live = highlights.filter(h => t >= h.t0 - 0.01 && t < h.t1 + Math.max(0.5, h.out ?? 0));
+    elements.setDim(live.filter(h => t < h.t1));
+    elements.draw(t);
     const join = (grp, data) => {
       const g = grp.selectAll("g.hl").data(data, d => d.id);
       g.exit().remove();
@@ -1114,7 +1128,9 @@ export async function startNarration(app) {
       }
       el.attr("opacity", op);
       h.op = op;
-      if (h.obj) drawObj(el, h, age);
+      if (h.el) elements.drawHl(el, h, age);
+      else if (h.level != null) drawLevel(el, h, age);
+      else if (h.obj) drawObj(el, h, age);
       else if (h.spot) drawSpot(el, h, age);
       else if (h.line) drawLine(el, LINES[h.line], h, age);
       else if (h.density != null) drawLine(el, { pts: densitySegment(h.density), color: "#ffab40" }, h, t - (h.since ?? h.t0));
@@ -2806,6 +2822,22 @@ export async function startNarration(app) {
   // stays put while the camera moves under it (the author, 2026-11-23, the forces Short's two forces: "let these stick on
   // the screen instead of moving with the line")
   const onScreen = (fx, fy) => [layer.clientWidth * fx, layer.clientHeight * fy];
+  /** A level of constant mass, dotted from the energy ruler (left) to the mass ruler (right), with arrowheads at both
+   *  ends: { level: logM, label?: "1 MeV", note?: "energy ←→ mass" (over the middle) } — the same height read
+   *  as an energy on one side and a mass on the other (video 6, after E = mc²; the author, 2026-11-30). */
+  function drawLevel(el, h, age) {
+    const SW = layer.clientWidth, xR = massAxisX(SW), xL = SW - xR, y = sy(h.level);
+    const grow = d3.easeCubicOut(clamp01(age / 0.8)), cx = SW / 2, half = (xR - xL) / 2 - 6;
+    const x1 = cx - half * grow, x2 = cx + half * grow, col = h.color || "#ffe9a3";
+    el.append("line").attr("x1", x1).attr("x2", x2).attr("y1", y).attr("y2", y).attr("stroke", col).attr("stroke-width", 1.8)
+      .attr("stroke-dasharray", "3 5").attr("stroke-linecap", "round");
+    if (h.arrows !== false && grow > 0.9) for (const [x, d] of [[x1, 1], [x2, -1]])
+      el.append("path").attr("d", `M${x + 9 * d},${y - 5}L${x},${y}L${x + 9 * d},${y + 5}`).attr("fill", "none").attr("stroke", col)
+        .attr("stroke-width", 2).attr("stroke-linecap", "round").attr("stroke-linejoin", "round");
+    const a = smooth((age - 0.6) / 0.5);
+    if (h.label) el.append("text").attr("class", "narr-tag").attr("text-anchor", "middle").attr("x", cx).attr("y", y - 8).attr("fill", col).attr("opacity", a).text(h.label.toUpperCase());
+    if (h.note) el.append("text").attr("class", "narr-tag narr-hub").attr("text-anchor", "middle").attr("x", cx).attr("y", y - (h.label ? 34 : 10)).attr("fill", "#ffffff").attr("opacity", a).text(h.note.toUpperCase());
+  }
   function drawText(el, h, age) {
     const [X, Y] = h.screen ? onScreen(h.at[0], h.at[1]) : [sx(h.at[0]), sy(h.at[1])];
     const t = el.append("text").attr("class", "narr-tag narr-hub").attr("x", X).attr("y", Y)
@@ -3025,8 +3057,20 @@ export async function startNarration(app) {
     gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
       .attr("class", "narr-axname").text("ENERGY →");
   }
+  // a cue's `unitsHl: ["1 oz", "1 lb", …]`: those ruler labels lit (bold, gold, boxed) until a later cue's unitsHl
+  // (false: none); placed before the others so they always show (video 6: "our ruler shows all sorts of units")
+  const unitsHlCues = cues.filter(c => c.unitsHl !== undefined);
+  const unitsHlAt = (t) => { let v = null, t0 = 0; for (const c of unitsHlCues) if (c.time <= t) { v = c.unitsHl || null; t0 = c.time; } return v ? { set: new Set(v), age: t - t0 } : null; };
+  function litUnit(sel, x, y, anchor, label, U) {
+    if (!U?.set.has(label)) return;
+    const a = smooth(U.age / 0.5), w = label.length * 6.4 * AXIS_TEXT + 12, h = 17 * AXIS_TEXT;
+    const x0 = anchor === "end" ? x - w + 4 : x - w / 2;
+    gUnits.insert("rect", "text").attr("x", x0).attr("y", y - h + 4 * AXIS_TEXT).attr("width", w).attr("height", h).attr("rx", 4)
+      .attr("fill", "#ffd54f").attr("opacity", 0.22 * a);
+    sel.style("fill", "#ffd54f").style("font-weight", 700).style("opacity", 0.6 + 0.4 * a);
+  }
   function drawUnits(t) {
-    const o = unitsOpacity(t);
+    const o = unitsOpacity(t), U = unitsHlAt(t);
     gUnits.attr("opacity", o).style("display", o > 0.01 ? null : "none");
     if (o <= 0.01) return;
     gUnits.selectAll("*").remove();
@@ -3037,7 +3081,7 @@ export async function startNarration(app) {
       .attr("fill", "url(#narr-fade-h)");
     gUnits.append("line").attr("x1", 0).attr("x2", SW).attr("y1", yR).attr("y2", yR).attr("class", "narr-axis");
     const placed = [];
-    const runits = [...RADIUS_UNITS].filter(u => !/Planck|Hubble/.test(u.label)).sort((a, b) => a.row - b.row);
+    const runits = [...RADIUS_UNITS].filter(u => !/Planck|Hubble/.test(u.label)).sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0) || a.row - b.row);
     for (const u of runits) {
       const x = sx(u.logR);
       const w = u.label.length * 5.6 * AXIS_TEXT + 10;
@@ -3045,7 +3089,8 @@ export async function startNarration(app) {
       if (placed.some(p => Math.abs(p - x) < w)) continue;
       placed.push(x);
       gUnits.append("line").attr("x1", x).attr("x2", x).attr("y1", yR - 5).attr("y2", yR + 5).attr("class", "narr-tick");
-      gUnits.append("text").attr("x", x).attr("y", yR + 6 + 9 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").text(u.label);
+      litUnit(gUnits.append("text").attr("x", x).attr("y", yR + 6 + 9 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").text(u.label),
+        x, yR + 6 + 9 * AXIS_TEXT, "middle", u.label, U);
     }
     // the ruler reads diameter: the label at logR is for 2r
     const rppd = Math.abs(sx(1) - sx(0)), ix = (x) => (x - sx(0)) / (sx(1) - sx(0));
@@ -3064,14 +3109,15 @@ export async function startNarration(app) {
     gUnits.append("rect").attr("x", xR - 54 * AXIS_TEXT).attr("y", 0).attr("width", SW - xR + 54 * AXIS_TEXT).attr("height", SH).attr("fill", "url(#narr-fade-v)");
     gUnits.append("line").attr("x1", xR).attr("x2", xR).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
     const placedY = [];
-    for (const u of MASS_UNITS) {
+    for (const u of [...MASS_UNITS].sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0))) {
       if (/\/c²|Planck|electron|proton/.test(u.label)) continue;
       const y = sy(u.logM);
       if (y < SH * 0.1 || y > yR - 24) continue;
       if (placedY.some(p => Math.abs(p - y) < 17 * AXIS_TEXT)) continue;
       placedY.push(y);
       gUnits.append("line").attr("x1", xR - 5).attr("x2", xR + 5).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
-      gUnits.append("text").attr("x", xR - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").text(u.label);
+      litUnit(gUnits.append("text").attr("x", xR - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").text(u.label),
+        xR - 8, y + 3.5 * AXIS_TEXT, "end", u.label, U);
     }
     const mppd = Math.abs(sy(1) - sy(0)), iy = (y) => (y - sy(0)) / (sy(1) - sy(0));
     const mA = iy(SH * 0.1), mB = iy(yR - 24);

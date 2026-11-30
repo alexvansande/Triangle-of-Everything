@@ -14,6 +14,7 @@ const has = (c, at) => [].concat(c.at).includes(at);
 const cue = (at) => B.cues.find(c => has(c, at));
 const WATER = { line: "water" };
 const C = (r, m, span) => ({ r, m, span, glide: true });
+const noCam = ({ cam, dur, ...c }) => c;
 const DOWN = (r, span = 1.8) => C(r, +(3 * r + 0.62).toFixed(2), span);
 const HUMAN = { r: 1.58, m: 5.36, span: 2.0 };
 // the axes named in big letters while the human is on screen (the author, 2026-11-30)
@@ -35,10 +36,11 @@ export default {
     // the spherical cow pops, unnamed (the author dropped the line, 2026-11-30)
     { at: "perfect sphere", offset: 0.3, swap: { Cow: "cow-spherical" }, pop: true,
       hl: [{ obj: "Human", label: "measured as a ball" }, { obj: "Cow", label: false, delay: 0.35 }] },
-    { ...cue("we use the metric units"), at: "our ruler shows", unitsUntil: "this diagonal line" },
-    { ...cue("every unit fits"), at: "in metric it fits" },
-    cue("one gram of water"),
-    { ...cue("one diagonal line"), at: "this diagonal line" },
+    // the ruler's other units lit while they're named, then the metric ones (the author, 2026-11-30)
+    { ...cue("we use the metric units"), at: "our ruler shows", unitsUntil: "this diagonal line", unitsHl: ["1 inch", "1 foot", "1 oz", "1 lb"] },
+    { ...cue("every unit fits"), at: "in metric it fits", unitsHl: ["1 cm", "1 meter", "1 gram", "1 kg"] },
+    { ...cue("one gram of water"), unitsHl: ["1 cm", "1 gram"] },
+    { ...cue("one diagonal line"), at: "this diagonal line", unitsHl: false },
     cue("denser and sinks"),
     cue("like a soccer ball"),
     { ...cue("most animals live"), at: "most animals will live" },
@@ -54,13 +56,18 @@ export default {
     cue("centrifuge works"),
     cue("denser than water sink"),
     // biology above the line, chemistry below; the molecules; then back up to the viruses, right on the line
-    { ...cue("where biology ends"), at: "above this line" },
-    { ...cue("kingdom of molecules"), at: "the ribosome" },
-    cue("antibodies"),
+    // "Our chart is also a chart of sciences": the camera on its way to the line between them while it's said
+    { at: "chart of sciences", cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.6, clear: true, hl: [WATER] },
+    { ...noCam(cue("where biology ends")), at: "above this line" },
+    // one move from the line down to the antibodies, not two: the ribosome's flight was still on when the antibodies'
+    // waypoint took over, a jump (the author, 2026-11-30: "1:17 there's a cut")
+    { ...noCam(cue("kingdom of molecules")), at: "the ribosome" },
+    { ...cue("antibodies"), cam: { ...cue("antibodies").cam, glide: false }, dur: 2.0 },
     cue("hemoglobin"),
-    cue("every one of us"),
-    cue("us dna"),
-    { at: "in between those", cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
+    // DNA's picture (a thin helix) shown and grown while it's named: the atoms' rows hide molecule pictures at this zoom
+    { ...cue("every one of us"), forceIcons: ["DNA"], hl: [{ obj: "DNA", grow: 3 }] },
+    { ...cue("us dna"), forceIcons: ["DNA"], hl: cue("us dna").hl.map(h => h.obj === "DNA" ? { ...h, grow: 3 } : h) },
+    { at: "in between those", forceIcons: null, cam: { r: -5.1, m: +(3 * -5.1 + 0.62).toFixed(2), span: 2 }, dur: 2.4, clear: true,
       hl: [WATER, { obj: "COVID Virus", label: false }, { obj: "Influenza", label: false, delay: 0.3 }, { obj: "Bacteriophage T4", label: "viruses", delay: 0.6 }] },
     { ...cue("far more than just a molecule"), at: "far more than simple chemistry" },
   ],
