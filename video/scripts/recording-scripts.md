@@ -42,6 +42,11 @@ went silent after a minute when it ran out.
 
 ---
 
+## Next to record (2026-12-01): see `video/scripts/to-record-2026-12-01.md`
+
+The Periodic Table's second half (from 1:38: "can't" said clearly, uranium for rhenium, a new neutron-star ending)
+and the Wavelengths Short, all in the explorer, about 370 words. That file has both scripts and their fact checks.
+
 ## Notes to bring up when you record next
 
 Ideas from a conversation on 2026-10-31 (forces, iron and the island of stability). They're
