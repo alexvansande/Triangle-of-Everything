@@ -68,7 +68,7 @@ export default {
       hl: [WATER, { line: "mainsequence", delay: 2.6 }, { obj: "Sun", label: "stars forge them", delay: 2.9 }] },
     // which stars burn what (the author, 2026-11-30): a step back along the rail so the red dwarfs and R136a1 are both in
     // frame; small stars only ever burn hydrogen, Sun-like ones go on to helium, the biggest all the way to iron
-    { at: "biggest stars burn helium", cam: TRACK(10.8, 4.0), dur: 2.4, drift: 0,
+    { at: "biggest star burns helium", cam: TRACK(10.8, 4.0), dur: 2.4, drift: 0,
       hl: [WATER, { line: "mainsequence" }, { obj: "Red Dwarf", label: "small stars: hydrogen only", place: "right", delay: 0.3 },
         { obj: "Sun", label: "sun-like: then helium", delay: 0.9 }] },
     { at: "all the way up to iron", hl: [WATER, { line: "mainsequence" }, { obj: "Red Dwarf", label: "small stars: hydrogen only", place: "right" },
@@ -78,7 +78,7 @@ export default {
     { at: "neutron stars colliding", cam: C(6.15, 33.5, 1.8), hl: [NS(0, 1.0), NS(1, 1.2, "neutron stars")] },
     { at: "nuclear power plant", hl: [NS(0, 0, false, true), NS(1, 0, "where uranium was made", true)] },
     // and back down to the table
-    { at: "some atoms stand out", cam: { r: -8.0, m: -21.75, span: 1.4 }, dur: 3.4, elements: "rows", clear: true },
+    { at: "atoms do stand out", cam: { r: -8.0, m: -21.75, span: 1.4 }, dur: 3.4, elements: "rows", clear: true },
     // from palladium on, one slow zoom into the heavy rows: the light ones leave at the bottom, the heavy ones spread
     // apart (the author, 2026-11-30: "zoom in more, we don't need to see the bottom … keep smoothly zooming in")
     { ...cue("palladium jumps over"), at: "is palladium", cam: { r: -7.95, m: -21.5, span: 0.85 }, dur: 2.2,
@@ -86,13 +86,14 @@ export default {
     { ...cue("almost as compact"), hl: cue("almost as compact").hl.map(h => h.obj === "Palladium" ? { ...h, place: "right" } : h) },
     { ...cue("the lanthanides"), cam: C(-7.88, -21.47, 0.76) },
     { ...cue("every element is radioactive"), cam: C(-7.82, -21.43, 0.7) },
-    { ...cue("this is oganesson"), at: "is oganesson", cam: C(-7.85, -21.38, 0.62) },
-    { ...cue("a few atoms at a time"), cam: C(-7.86, -21.35, 0.56) },
+    // the second half re-recorded (2026-12-01): "this here is the heaviest element we've ever made. Oganesson."
+    { ...cue("this is oganesson"), at: "this here is the heaviest", cam: C(-7.85, -21.38, 0.62) },
+    { ...cue("a few atoms at a time"), at: "oganesson", cam: C(-7.86, -21.35, 0.56) },
     { at: "fraction of a second", hl: [{ obj: "Oganesson", label: "gone in under a millisecond" }] },
     { at: "island of stability", hl: [{ obj: "Oganesson", label: false },
       { text: "island of\nstability?", at: [-7.82, -21.12], size: 22, color: "#ffd54f", delay: 0.3 }] },
     // a long climb up the chart, from the atoms to the neutron stars
-    { at: "trillions of trillions", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
+    { at: "we do know that", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
     { at: "way up here", cam: { obj: "PSR J0740+6620", span: 6 }, dur: 2.5, hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 1.2, false, false, 84), chain: "ns-end" }] },
     { at: "neutron star", hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 0, "a neutron star", false, 84), chain: "ns-end" }] },
   ],
