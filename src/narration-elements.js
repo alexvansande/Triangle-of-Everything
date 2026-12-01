@@ -14,7 +14,7 @@
 //     arrows?: [["He", "Fe"], …] } — rings round those circles wherever they are (chart or table),
 //   the rest dimmed with dim, curved arrows between circles, the label over labelAt (default the last).
 // =============================================================
-import ELS from "./narration-elements.json";
+import ELS from "./narration-elements.json" with { type: "json" };
 
 const BY = new Map(ELS.map(e => [e.sym, e]));
 const RADIO = ELS.filter(e => e.glow > 0).map(e => e.sym);

@@ -14,7 +14,7 @@ const cue = (at) => B.cues.find(c => has(c, at));
 const C = (r, m, span) => ({ r, m, span, glide: true });
 const FULL = { r: -2.2, m: -4.8, span: 74 };
 const few = (names, label, delay = 0.15) => names.map((obj, i) => ({ obj, label: i === names.length - 1 ? label : false, delay: i * delay }));
-import ELS from "../narration-elements.json";
+import ELS from "../narration-elements.json" with { type: "json" };
 // element symbols from z0 to z1 (radio false: only the stable ones)
 const syms = (z0, z1, radio = true) => ELS.filter(e => e.z >= z0 && e.z <= z1 && (radio || !e.glow)).map(e => e.sym);
 const WATER = { line: "water" };
