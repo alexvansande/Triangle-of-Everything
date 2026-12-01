@@ -44,6 +44,9 @@ export default {
     { pic: "photon", at: ON(-12.85), size: 150, spin: 0, along: -1, instant: true },
     { text: "a photon", at: [-12.15, -23.85], size: 20, color: "#a2fff0", instant: true },
     { text: "THE LIMIT OF\nHOW SMALL\nSOMETHING CAN BE", at: [-10.35, -22.3], size: 31, color: "#ffd54f", instant: true },
+    // where the two lines meet (the author, 2026-12-01: an arrow and "what's here?")
+    { text: "what's here?", at: [-8.35, -30.25], size: 26, color: "#ffe066", instant: true },
+    { arrow: true, solid: true, width: 6, color: "#ffe066", from: { r: -8.75, m: -29.75 }, to: { r: -9.6, m: -27.72 }, draw: 0.01 },
     { text: "nothing can exist\nbelow the line", at: [-12.0, -30.6], size: 22, color: "#ff8a80", instant: true },
   ] }] },
   cues: [
