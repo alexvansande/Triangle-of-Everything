@@ -75,6 +75,21 @@ pick() {
       echo "$t"; return ;; esac ;; esac
   done
 }
+# a "# take turns: <name>" line in the queue (the author, 2026-11-30: "take turns with the hexagon trip videos"):
+# after each rendered take the other project gets a turn. output/videos/turn-<name>.cmd, if there, is run (it renders
+# their next video); otherwise output/videos/turn-<name> is created and the round waits until they delete it (4 h at most)
+turn() {
+  name=$(sed -n 's/^# take turns: *\([A-Za-z0-9_-]*\).*/\1/p' video/render-queue.txt | head -1)
+  [ -n "$name" ] || return 0
+  f="output/videos/turn-$name"
+  if [ -x "$f.cmd" ]; then log "turn: $name ($f.cmd)"; "$f.cmd" >> "$f.log" 2>&1; log "turn: $name done"; return 0; fi
+  echo waiting > "$f"; log "turn: $name (waiting for $f to go)"
+  # they write "rendering" into it when they start; nobody there after 20 minutes: go on
+  for i in $(seq 240); do [ -e "$f" ] || break
+    [ "$i" -ge 20 ] && grep -qx waiting "$f" 2>/dev/null && { rm -f "$f"; log "turn: $name didn't answer, going on"; return 0; }
+    sleep 60; done
+  [ -e "$f" ] && { rm -f "$f"; log "turn: $name took over 4 h, going on"; } || log "turn: $name done"
+}
 round() {
   TRIED="" DONE=""
   while :; do
@@ -83,7 +98,7 @@ round() {
     t=$(pick); [ -n "$t" ] || return
     out=$(scripts/narration-render-stale.sh "$t" 2>&1); echo "$out"
     # a take that failed isn't tried again this round; one that rendered is, if it changes again
-    case "$out" in *"web copy"*) publish "$t"; DONE="$DONE $t" ;; *) TRIED="$TRIED $t" ;; esac
+    case "$out" in *"web copy"*) publish "$t"; DONE="$DONE $t"; turn ;; *) TRIED="$TRIED $t" ;; esac
   done
 }
 

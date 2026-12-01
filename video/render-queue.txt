@@ -179,3 +179,11 @@
 # Tiny Worlds 3 (2026-11-30 evening): the wavelength animation (Fable's), arrows clear of the labels, the photon along the
 # line; whole tonight after Tiny Worlds 1 (the author: "Fix that and we can add it to the full render queue tonight")
 # next: short-06c-compton
+# 2026-11-30, night (the author): "it's ok if you can't render all of them. Order them by release date and take turns
+# with the hexagon trip videos". Release order: the zoom (Dec 11), then Tiny Worlds 1 and 3 (next slots); Tiny Worlds 2
+# waits for the author. The uploaded videos (Dec 1, 4, 8) aren't re-rendered: a new render wouldn't reach YouTube.
+# The takes as plain lines too (# only queued renders only those). After each one, Hexagon Earth renders a trip video.
+# take turns: hexagon
+short-00-powers-of-ten
+short-06a-living
+short-06c-compton
