@@ -175,7 +175,6 @@
 # Tiny Worlds 1 (2026-11-30 evening): the author's fixes (log of mass up the side, the sciences named, one move onto DNA),
 # whole tonight right after the zoom
 # Tiny Worlds 2 (approved 2026-11-30, night), between 1 and 3
-# next: short-06b-atoms
 # Tiny Worlds 3 (2026-11-30 evening): the wavelength animation (Fable's), arrows clear of the labels, the photon along the
 # line; whole tonight after Tiny Worlds 1 (the author: "Fix that and we can add it to the full render queue tonight")
 # next: short-06c-compton
@@ -184,5 +183,4 @@
 # approved later that night, with the neutron star's last picture held steady (it faded out and in at its label). The uploaded videos (Dec 1, 4, 8) aren't re-rendered: a new render wouldn't reach YouTube.
 # The takes as plain lines too (# only queued renders only those). After each one, Hexagon Earth renders a trip video.
 # take turns: hexagon
-short-06b-atoms
 short-06c-compton
