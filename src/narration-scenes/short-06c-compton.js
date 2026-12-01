@@ -35,6 +35,17 @@ export default {
   title: "Tiny Worlds, part 3",
   blurb: "The third edge: the Compton line, where every particle and every kind of light sits, and where ordinary matter meets it, right next to the electron.",
   start: { r: -2.2, m: -4.8, span: 84 },
+  // the YouTube thumbnail (scripts/narration-poster.mjs; 2026-12-01): the third edge, its photon, and where it meets
+  // the line of ordinary matter, next to the electron, in the narration's words
+  poster: { at: 3, cues: [{ t: 0, cam: { r: -10.1, m: -27.4, span: 7.4 }, dur: 0.1, drift: 0, labels: false, hl: [
+    { ...WATER, label: "ordinary matter", draw: 0.01 },
+    { ...COMPTON, label: "particles and light", labelAt: [-11.55, -25.9], draw: 0.01 },
+    { obj: "Electron", label: "the electron", place: "right", labelSize: 16, instant: true },
+    { pic: "photon", at: ON(-12.85), size: 150, spin: 0, along: -1, instant: true },
+    { text: "a photon", at: [-12.15, -23.85], size: 20, color: "#a2fff0", instant: true },
+    { text: "THE LIMIT OF\nHOW SMALL\nSOMETHING CAN BE", at: [-10.35, -22.3], size: 31, color: "#ffd54f", instant: true },
+    { text: "nothing can exist\nbelow the line", at: [-12.0, -30.6], size: 22, color: "#ff8a80", instant: true },
+  ] }] },
   cues: [
     // ── The three edges ──
     { ...cue("in this series"), at: "you can make a map" },

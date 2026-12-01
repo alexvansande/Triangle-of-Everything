@@ -156,6 +156,27 @@
         "Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0)",
         "Aerial photos: NAIP, USDA Farm Service Agency / USGS The National Map (Public domain)"
       ]
+    },
+    {
+      "take": "short-06a-living",
+      "title": "The Microscopic World",
+      "blurb": "Most animals live along a narrow band on the water line, because we are mostly water. Going down it we reach the smallest insects, then microorganisms, cells and bacteria. Our chart is also a chart of sciences: above the line we have biology, below it chemistry, and right on the line, the viruses.",
+      "music": "Relaxing Piano Music",
+      "publishAt": "2026-12-22T06:00:00-03:00"
+    },
+    {
+      "take": "short-06b-atoms",
+      "title": "The Periodic Table",
+      "blurb": "With every proton, atoms get heavier and smaller, until a new shell starts and they balloon out again. That's where the periods of the periodic table come from. Elements up to iron are forged in the cores of stars, the ones beyond it need a flood of neutrons, and the heaviest stable thing made of them is a neutron star.",
+      "music": "Relaxing Piano Music",
+      "publishAt": "2026-12-29T06:00:00-03:00"
+    },
+    {
+      "take": "short-06c-compton",
+      "title": "The Smallest Anything Can Be",
+      "blurb": "Down here physicists weigh things in electron-volts. Everything that has energy is vibrating, and every particle has its own wavelength, so squeezing something smaller takes more energy, and that energy just makes new particles. Particles and light sit on that edge, and the line of ordinary matter meets it right next to the electron.",
+      "music": "Relaxing Piano Music",
+      "publishAt": "2027-01-05T06:00:00-03:00"
     }
   ]
 }

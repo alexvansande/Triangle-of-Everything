@@ -33,6 +33,20 @@ export default {
   title: "Tiny Worlds, part 1",
   blurb: "From us down the water line: insects, microbes, cells, viruses and the molecules of life.",
   start: HUMAN,
+  // the YouTube thumbnail (scripts/narration-poster.mjs; 2026-12-01): the water line from the cells down to DNA,
+  // biology above it, chemistry below, the viruses on it (the narration's words)
+  poster: { at: 3, cues: [{ t: 0, cam: { r: -5.2, m: -15.4, span: 6.8 }, dur: 0.1, drift: 0, labels: false, hl: [
+    { ...WATER, draw: 0.01 },
+    { text: "BIOLOGY", at: [-6.55, -13.3], size: 34, color: "#9fe8a8", instant: true },
+    { text: "above the line", at: [-6.55, -13.62], size: 20, color: "#9fe8a8", instant: true },
+    { text: "CHEMISTRY", at: [-4.15, -19.25], size: 34, color: "#9fd0ff", instant: true },
+    { text: "below it", at: [-4.15, -19.57], size: 20, color: "#9fd0ff", instant: true },
+    { obj: "Red Blood Cell", label: "red blood cell", place: "left", labelSize: 15, instant: true },
+    { obj: "Bacterium", label: "bacteria", place: "right", labelSize: 15, instant: true },
+    { obj: "COVID Virus", label: "viruses: on the line", place: "right", labelSize: 15, instant: true },
+    { obj: "Ribosome", label: "ribosome", place: "left", labelSize: 15, instant: true },
+    { obj: "DNA", label: "DNA", place: "left", labelSize: 15, instant: true },
+  ] }] },
   cues: [
     { at: "this is a human", cam: HUMAN, dur: 0.1, drift: 0.15, units: true, unitsUntil: "one gram of water", clear: true,
       hl: [...AXES, { obj: "Human", label: "~2 m · ~100 kg", delay: 0.4 }] },

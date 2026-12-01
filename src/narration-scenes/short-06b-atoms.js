@@ -29,6 +29,12 @@ export default {
   title: "Tiny Worlds, part 2",
   blurb: "Atoms on the chart draw the periodic table themselves, and where the heavy ones come from.",
   start: { r: -2.2, m: -4.8, span: 84 },
+  // the YouTube thumbnail (scripts/narration-poster.mjs; 2026-12-01): the atoms on the chart, each period's
+  // sawtooth drawn through them, in the narration's words
+  poster: { at: 3, cues: [{ t: 0, cam: { r: -8.1, m: -22.45, span: 2.2 }, dur: 0.1, drift: 0, labels: false, elements: "rows", elementsDur: 0.01, hl: [
+    { text: "WHERE THE\nPERIODIC TABLE\nCOMES FROM", at: [-8.1, -20.92], size: 34, color: "#ffd54f", instant: true },
+    { text: "bigger and smaller,\nover and over", at: [-7.84, -23.62], size: 20, color: "#a2fff0", instant: true },
+  ] }] },
   cues: [
     // the map, whole, then down to the atoms' corner
     { at: "this is a map", cam: FULL, dur: 6, drift: 0.02, hl: [{ line: "triangle", delay: 1.2 }] },
