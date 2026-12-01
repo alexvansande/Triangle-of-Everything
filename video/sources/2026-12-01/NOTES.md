@@ -14,12 +14,14 @@ of all, except it's not on the periodic table. It's way up here, and it's called
 The first half (to "…heavier ones by splitting towards it") stays from the 2026-11-30 take; the second half is
 this one. The two are matched: this take sits closer to the mic, about 2.5 dB louder and brighter above 1.5 kHz,
 so it's turned down 2.3 dB with a −2 dB shelf from 1.5 kHz and −3 dB from 10 kHz (`SOURCE_FX`). Pauses a little
-shorter than the first cut (a full stop at most 0.8 s, 0.9 s between beats, was 1.0 and 1.1).
+shorter than the first cut (see below).
 
 **Left out for length** (a Short has to stay under 3:00; with everything in, it ran 3:13): "Once hydrogen runs
-out," (the picture shows it); "where the atoms will last longer"; "At least not here."; "It's just weird.";
-"except it's not on the periodic table". Each can come back if something else goes. The cut is 2:56 of voice,
-2:59 with the credits.
+out," (the picture shows it); "where the atoms will last longer"; "At least not here."; "It's just weird.".
+"except it's not on the periodic table" was left out too, then put back (the author, 2026-12-01: "I'd like to keep
+the 'not in the periodic table' part"), with an "if it…" restart cut from before "It is believed" (192.32–192.56)
+and the pauses shortened again: a full stop at most 0.7 s, a comma 0.4 s, 0.8 s between beats. The cut is 2:56.3
+of voice, 2:59.3 with the credits. The verbatim check (wav2vec2) finds no restarts left, only misheard words.
 
 ### Takes chosen
 The last clean try of each line: "Some are built slowly…" the third (59.8); "So a nuclear power plant actually runs

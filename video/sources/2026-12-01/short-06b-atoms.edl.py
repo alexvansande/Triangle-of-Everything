@@ -3,8 +3,8 @@ SOURCES = {"tw2": "Tiny worlds part 2 the periodic table.m4a",   # 2026-11-30, h
 TREATMENT = "plain"
 # the second-half take (2026-12-01) sits closer to the mic: about 2.5 dB louder and brighter above 1.5 kHz than the first
 SOURCE_FX = {"p2": "volume=-2.3dB,highshelf=f=1500:g=-2,highshelf=f=10000:g=-3"}
-PAUSES = {"word": 0.25, ",": 0.45, ".": 0.8}
-GAPS = {"same": 0.45, "beat": 0.9}
+PAUSES = {"word": 0.25, ",": 0.4, ".": 0.7}
+GAPS = {"same": 0.4, "beat": 0.8}
 ROOM = True
 EDL = [
  ("tw2","open", 32.56, 37.98, {'s': 32.8, 'e': 38.45}),   # This is a map of every single thing that has ever existed, plotted by mass and size.
@@ -29,8 +29,8 @@ EDL = [
  ("p2","heavy", 127.96, 129.86, {'s': 127.8, 'e': 130.63}),   # And past here, every element is radioactive. (the third)
  ("p2","heavy", 132.86, 137.32, {'s': 132.8, 'e': 138.13, 'cut': [(136.3, 137.1)]}),   # And this here is the heaviest element we've ever made: oganesson. (the second "this here")
  ("p2","heavy", 138.84, 140.94, {'s': 138.7, 'e': 141.53}),   # It only lasts a fraction of a second.
- ("p2","island", 191.98, 202.58, {'s': 191.85, 'e': 203.12, 'cut': [(197.98, 201.56)]}),   # It is believed that if you add enough protons and neutrons together, there might be an island of stability (where the atoms will last longer: left out for length), but we've never reached it. (the second)
+ ("p2","island", 191.98, 202.58, {'s': 192.58, 'e': 203.12, 'cut': [(197.98, 201.56)]}),   # (starts after an "if it…" restart, 192.32–192.56) It is believed that if you add enough protons and neutrons together, there might be an island of stability (where the atoms will last longer: left out for length), but we've never reached it. (the second)
  ("p2","ns", 251.84, 258.78, {'s': 251.7, 'e': 259.47}),   # But we do know that if you pack together as many neutrons as there are atoms in the Sun, then gravity will hold them together. (the last)
- ("p2","ns", 262.68, 265.56, {'s': 262.5, 'e': 266.1}),   # This giant nucleus will be the heaviest element of all. (except it's not on the periodic table: left out for length)
+ ("p2","ns", 262.68, 268.02, {'s': 262.5, 'e': 268.77}),   # This giant nucleus will be the heaviest element of all, except it's not on the periodic table. (kept: the author, 2026-12-01)
  ("p2","ns", 269.14, 272.22, {'s': 269.0, 'e': 272.87}),   # It's way up here, and it's called a neutron star.
 ]
