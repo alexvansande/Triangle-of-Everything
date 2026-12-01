@@ -182,3 +182,7 @@
 # approved later that night, with the neutron star's last picture held steady (it faded out and in at its label). The uploaded videos (Dec 1, 4, 8) aren't re-rendered: a new render wouldn't reach YouTube.
 # The takes as plain lines too (# only queued renders only those). After each one, Hexagon Earth renders a trip video.
 # take turns: hexagon
+# 2026-12-01, evening (the author): The Periodic Table approved after the third draft (the nucleus label in frame, the
+# gentle electron path, the zoom on into the superheavies, the neutron star steady): whole tonight, then uploaded for
+# Tue Dec 29 06:00 by a watcher on output/videos/short-06b-atoms.mp4
+short-06b-atoms
