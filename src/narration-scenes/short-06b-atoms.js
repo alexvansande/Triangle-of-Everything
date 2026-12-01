@@ -41,7 +41,10 @@ export default {
     { at: "down here", cam: C(-8.0, -22.6, 6), hl: [] },
     { at: "here we have the atoms", cam: C(-8.1, -23.0, 2.2), elements: "chart", hl: [{ el: ["H", "C", "Fe", "Au", "U"], label: "atoms", labelAt: "U" }] },
     cue("here's hydrogen"),
-    cue("for any atom the mass"),
+    // the nucleus's label above its dot, and the frame a little further left: it ran off the left edge (the author,
+    // 2026-12-01)
+    { ...cue("for any atom the mass"), cam: { ...cue("for any atom the mass").cam, r: -11.3 },
+      hl: cue("for any atom the mass").hl.map(h => h.obj === "Proton" ? { ...h, place: "above" } : h.obj === "Hydrogen" ? { ...h, place: "left" } : h) },
     cue("but the size comes"),
     cue("cloud of electrons"),
     cue("you get helium"),
@@ -87,11 +90,13 @@ export default {
     { ...cue("the lanthanides"), cam: C(-7.88, -21.47, 0.76) },
     { ...cue("every element is radioactive"), cam: C(-7.82, -21.43, 0.7) },
     // the second half re-recorded (2026-12-01): "this here is the heaviest element we've ever made. Oganesson."
-    { ...cue("this is oganesson"), at: "this here is the heaviest", cam: C(-7.85, -21.38, 0.62) },
-    { ...cue("a few atoms at a time"), at: "oganesson", cam: C(-7.86, -21.35, 0.56) },
-    { at: "fraction of a second", hl: [{ obj: "Oganesson", label: "gone in under a millisecond" }] },
-    { at: "island of stability", hl: [{ obj: "Oganesson", label: false },
-      { text: "island of\nstability?", at: [-7.82, -21.12], size: 22, color: "#ffd54f", delay: 0.3 }] },
+    // and on in, into the heaviest ones, so they come apart (the author, 2026-12-01: "keep on zooming in … it's all
+    // clubbed together")
+    { ...cue("this is oganesson"), at: "this here is the heaviest", cam: C(-7.89, -21.33, 0.38) },
+    { ...cue("a few atoms at a time"), at: "oganesson", cam: C(-7.91, -21.32, 0.27) },
+    { at: "fraction of a second", cam: C(-7.915, -21.315, 0.21), hl: [{ obj: "Oganesson", label: "gone in under a millisecond" }] },
+    { at: "island of stability", cam: C(-7.92, -21.29, 0.13), hl: [{ obj: "Oganesson", label: false },
+      { text: "island of\nstability?", at: [-7.905, -21.245], size: 22, color: "#ffd54f", delay: 0.3 }] },
     // a long climb up the chart, from the atoms to the neutron stars
     { at: "we do know that", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
     { at: "way up here", cam: { obj: "PSR J0740+6620", span: 6 }, dur: 2.5, hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 1.2, false, false, 84), chain: "ns-end" }] },

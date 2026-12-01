@@ -3589,6 +3589,10 @@ export async function startNarration(app) {
     if (BG_KEYS.length || SCENE.bgStart != null) app.setBgOpacity?.(bgAt(t));
     if (EDGE_KEYS.length || SCENE.edgesStart != null) app.setChartExtrasOpacity?.(edgesAt(t));
     overlay();
+    // a scene's star pictures (a `pic` of a live star) are drawn anew by overlay(), shown until the live stars hide
+    // them on their next frame: draw the live stars now, or the renderer can catch the still picture (short-06b-atoms'
+    // closing neutron star blinked blue, the author, 2026-12-01)
+    app.drawLiveStars?.();
   }
   function overlay() {
     drawUnits(curT);

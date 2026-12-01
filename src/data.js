@@ -500,6 +500,9 @@ export const CONNECTION_PATHS = [
       { logR: -10.41, logM: -27.04 },  // Electron
       { logR: -8.28,  logM: -23.78 },  // Hydrogen
     ],
+    // a gentle arc, not the S-curve, which swung far out (the author, 2026-12-01: "why is the electron cloud
+    // connection so curved?")
+    curve: "arc", bow: 0.06,
     zoomRange: [4, 800],
     neighborhood: { x: [-14, -6], y: [-29, -21] },
     style: {
