@@ -88,6 +88,6 @@ export default {
     // a long climb up the chart, from the atoms to the neutron stars
     { at: "trillions of trillions", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
     { at: "way up here", cam: { obj: "PSR J0740+6620", span: 6 }, dur: 2.5, hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 1.2, false, false, 84), chain: "ns-end" }] },
-    { at: "neutron star", hl: [{ obj: "PSR J0740+6620", label: false }, NS(0, 0, "a neutron star", false, 84)] },
+    { at: "neutron star", hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 0, "a neutron star", false, 84), chain: "ns-end" }] },
   ],
 };
