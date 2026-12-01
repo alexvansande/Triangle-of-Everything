@@ -49,3 +49,41 @@ instead of the…" breaks off).
 
 ### Captions
 "Iranian" → uranium; "Organism" → oganesson; "protons on neutrons" → protons and neutrons; "sun" → Sun.
+
+## "Wavelength take 1" (Wavelengths, the Short in the explorer)
+
+Uploaded to the session 2026-12-01 (ALAC 48 kHz stereo), 3:33. The script of `video/scripts/to-record-2026-12-01.md`,
+part 2, read whole, with retakes; both bracketed lines kept (the blazars, the radio sky). Whisper timings:
+`rec-wl/wl.words.json` (scratchpad). Not cut yet. The last clean try of each line runs about 2:48, so about 2:51
+with the credits: it fits, with little room.
+
+### Takes to use
+"Here's Earth and the stars behind it" from the second "here's" (5.06); ultraviolet the second try (35.9, "you can
+see Earth's smoke and dust"); X-rays the third (53.5–61.9, but see the fact check); radio the second ("and finally in
+the radio wavelength", 134.5 on); the ending: the first ("each one shows a different universe", 190.5) or the second
+("through each one, your eyes would see a completely different universe", 205.7).
+
+### Fact check
+- **Right:** colour as a label the brain puts on a wavelength; plants bright in near-infrared; a bee's eyes reach
+  ultraviolet; Earth's smoke and dust in ultraviolet; the air stopping X-rays; the X-ray sky's hot gas at millions of
+  degrees and dead stars eating their companions; the gamma-ray plane where cosmic rays hit gas, and the dots as
+  feeding black holes in other galaxies (blazars); infrared as heat (warm land bright, cold cloud tops dark); seeing
+  through the dust in near-infrared, and the cold dust itself further down; Earth's water, rain and ice in microwaves;
+  the microwave sky as the afterglow of the Big Bang; radio as electrons spiralling in the galaxy's magnetic field; the
+  Moon just over a light-second away, the Sun eight light-minutes, the nearest stars a few light-years; visible light
+  from nearby stars because dust hides the rest; infrared reaching the galaxy's centre; gamma rays from black holes
+  billions of light-years away; microwaves from the very edge.
+- **Wrong as said, in the X-ray try that ran cleanest (53.5–61.9): "Further up, X-rays, and you can't see
+  anything".** The next line says the sky lights up in X-rays, so it contradicts itself: it's *Earth* you can't see.
+  The first try (43.0: "Further up, X-rays, and Earth goes dark") is right, and is followed by "Our air stops them, which
+  is lucky for us" (48.1): use those two. To re-record if they don't sit well: *"Further up, in X-rays, Earth goes
+  dark, because our atmosphere, luckily for us, stops them."*
+- **Imprecise, fine:** "Turned the other way, like a bee" (tuned); "cold cloud stops" (tops, Whisper's); "your eyes
+  would see a completely different universe" (our eyes can't see these wavelengths; it reads as "if they could").
+- **Watch:** "Infrared reaches further, through the dust, all the way to the centre of the galaxy. Gamma rays come
+  from…": said as one run in the take (181.0); the cut needs a full stop's pause before "Gamma rays".
+
+### Captions
+"earth" → Earth (as a planet); "x -rays" → X-rays; "mash into gas" → smash; "dusty self" → dust itself; "cloud stops" →
+cloud tops; "rain, and icy" → rain and ice; "The sun ate light minutes" → The Sun, eight light-minutes; "Our ray" → Our
+air.
