@@ -42,6 +42,12 @@ went silent after a minute when it ran out.
 
 ---
 
+## Next to record (2026-12-02): the fire video, read back — see `video/scripts/fire-2026-12-01.md` (draft 3)
+
+The coldest temperatures, written down from the author's own telling (rec80, 2026-12-02), to read as a clean take.
+Two cuts of the telling are in `video/short-08-coldest/` (full 4:23, Short 2:56); notes and fact check in
+`video/sources/2026-12-02/NOTES.md`.
+
 ## Next to record (2026-12-01): see `video/scripts/to-record-2026-12-01.md`
 
 The Periodic Table's second half (from 1:38: "can't" said clearly, uranium for rhenium, a new neutron-star ending)
