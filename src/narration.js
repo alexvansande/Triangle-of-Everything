@@ -586,6 +586,8 @@ export async function startNarration(app) {
     app.setIconDensity?.(v ?? SCENE.iconDensity ?? 60);
   }
 
+  // the chart's own temperature arrows and energy bands off for a scene with its own thermometer (`chartTemps: false`)
+  document.body.classList.toggle("narr-no-bands", SCENE.chartTemps === false);
   // ---------- object labels: a cue's `labels: false` hides them from then on ----------
   const labelCues = cues.filter(c => c.labels !== undefined);
   let labelsNow;
@@ -3217,12 +3219,14 @@ export async function startNarration(app) {
   }
   // ---------- the thermometer: a cue's `tempAxis: true` (false to end it) puts temperature on the energy ruler's
   // other side (the author, 2026-12-02, the coldest temperatures: "a line with energy labels on one side and
-  // temperature labels on the other, with the Boltzmann equation on a label"). The temperature at a height is the one
-  // whose glow peaks at the photon on the Compton line there (Wien: λ = 2.9 mm·K / T, E ≈ 5 kT), so the Sun's 5,800 K
-  // lands on visible light, 0–100 °C on 8–11 µm and the CMB's 2.7 K on 1 mm, as the narration says.
+  // temperature labels on the other, with the Boltzmann equation on a label"): E = kT, the chart's own reading (its
+  // hover, its temperature arrows and its liquid-water bracket; the author, 2026-12-02: "our labels don't match the ones
+  // in the graph … fix the whole chart"). A thing's glow peaks at about 5 kT, so it shines a little up the line.
+  // The temperatures slide in on the left as the line moves right; `energyFade` s after (default 5), the energy
+  // labels fade and the temperatures stay (the author, 2026-12-02).
   // `tempMarks: [{ k, label }]` lights those temperatures (gold on the ruler, a dashed guide across to the Compton line,
   // the label by the line) until a later cue's tempMarks (false: none).
-  const K_PER_G = EV_PER_G + Math.log10(2.897771955e-3 / 1.23984198e-6);   // log10 K at 1 g, by the glow's peak
+  const K_PER_G = EV_PER_G + Math.log10(1 / 8.617333262e-5);   // log10 K at 1 g: E = kT (36.81, as the chart)
   const tempCues = cues.filter(c => c.tempAxis !== undefined);
   function tempOpacity(t) {
     let o = 0;
@@ -3233,6 +3237,7 @@ export async function startNarration(app) {
     }
     return o;
   }
+  const tempStartAt = (t) => { let s = null; for (let i = 0; i < tempCues.length; i++) { const c = tempCues[i]; if (c.time > t) break; if (c.tempAxis && !(i > 0 && tempCues[i - 1].tempAxis)) s = c.time + (c.energyFade ?? 5); if (!c.tempAxis) s = null; } return s; };
   const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
   const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
   const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
@@ -3254,14 +3259,20 @@ export async function startNarration(app) {
     gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
     const mppd = Math.abs(sy(1) - sy(0)), iy = (y) => (y - sy(0)) / (sy(1) - sy(0));
     const mA = iy(SH * 0.1), mB = iy(yR - 24), mLo = Math.min(mA, mB), mHi = Math.max(mA, mB);
-    const placedY = [];
-    for (const tk of fillTicks(mLo + EV_PER_G, mHi + EV_PER_G, mppd, ENERGY_BASES)) {
+    const placedY = [], fadeAt = tempStartAt(t), eO = fadeAt == null ? 1 : 1 - smooth((t - fadeAt) / 1.2);
+    // (zoomed out, under 70 px a decade, the ruler names only its units' steps: 1 meV, 1 eV, 1 keV …)
+    let eTicks = fillTicks(mLo + EV_PER_G, mHi + EV_PER_G, mppd, ENERGY_BASES);
+    if (!eTicks.some(k => !k.minor)) eTicks = [...ENERGY_BASES.map(([d, u]) => ({ at: d, label: `1 ${u}` })),
+      ...[21, 24, 27].map(d => ({ at: d, label: `10${SUP(d)} eV` })), ...[-6, -9, -12, -15, -18, -21, -24, -27, -30, -33].map(d => ({ at: d, label: `10${SUP(d)} eV` }))]
+      .filter(k => k.at >= mLo + EV_PER_G && k.at <= mHi + EV_PER_G);
+    const ge = gEnergy.append("g").attr("opacity", eO);
+    for (const tk of eTicks) {
       const y = sy(tk.at - EV_PER_G);
       if (y < SH * 0.1 || y > yR - 24) continue;
       if (placedY.some(p => Math.abs(p - y) < 17 * AXIS_TEXT)) continue;
       placedY.push(y);
-      gEnergy.append("line").attr("x1", xL - (tk.minor ? 3 : 5)).attr("x2", xL + (tk.minor ? 3 : 5)).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
-      gEnergy.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start")
+      ge.append("line").attr("x1", xL - (tk.minor ? 3 : 5)).attr("x2", xL + (tk.minor ? 3 : 5)).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
+      ge.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start")
         .attr("class", tk.minor ? "narr-unit narr-unit-minor" : "narr-unit").call(supText, tk.label);
     }
     if (tO < 0.5) gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
@@ -3288,13 +3299,13 @@ export async function startNarration(app) {
       g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit")
         .style("fill", "#ffd54f").style("font-weight", 700).attr("opacity", 0.6 + 0.4 * aM).text(kTxt);
       const x1 = xL + (X - xL) * smooth((M.age - 0.15) / 0.7);
-      if (X > xL + 4) {
+      if (X > xL + 4 && mk.guide !== false) {
         g.append("line").attr("x1", xL).attr("x2", x1).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 1.4)
           .attr("stroke-dasharray", "5 4").attr("opacity", 0.85 * aM);
         g.append("circle").attr("cx", X).attr("cy", y).attr("r", 4.5).attr("fill", "#ffd54f").attr("opacity", smooth((M.age - 0.8) / 0.3));
       }
       if (mk.label) {
-        const right = X < SW * 0.62, lx = X > xL + 4 ? X + (right ? 12 : -12) : xL + 12;
+        const right = X < SW * 0.62, lx = X > xL + 4 && mk.guide !== false ? X + (right ? 12 : -12) : xL + 12;
         g.append("text").attr("x", lx).attr("y", y - 9).attr("text-anchor", right || X <= xL + 4 ? "start" : "end").attr("class", "narr-tlabel")
           .attr("opacity", smooth((M.age - 0.7) / 0.5)).text(mk.label);
       }
@@ -3302,8 +3313,8 @@ export async function startNarration(app) {
     // the names over the ruler and the equation (Boltzmann's constant k)
     const hy = SH * 0.075;
     g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
-    g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").text("ENERGY");
-    g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E ≈ 5 kT");
+    g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
+    g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
   }
   // a cue's `unitsHl: ["1 oz", "1 lb", …]`: those ruler labels lit (bold, gold, boxed) until a later cue's unitsHl
   // (false: none); placed before the others so they always show (video 6: "our ruler shows all sorts of units")
@@ -4025,6 +4036,11 @@ body.narrating .minimap-group, body.narrating #keyhint, body.narrating #readout 
 .narr-cand { font-size: calc(15px * var(--narr-text, 1)); }
 .narr-hub { font-size: 30px; letter-spacing: 0.06em; }
 body.narr-no-text #chart text { visibility: hidden; }
+/* the chart's temperature arrows and band lines go with their names (they were left behind as orphan dotted lines while
+   a callout faded the text: the author, 2026-12-02), and a scene's chartTemps: false hides them all */
+body.narr-no-text #chart g.energy-bands :is(line, path) { visibility: hidden; }
+body.narr-label-focus #chart g.energy-bands :is(line, path) { opacity: calc(1 - var(--narr-label-fade, 1)) !important; }
+body.narr-no-bands #chart g.energy-bands { display: none; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */
 body.narr-obj-focus #chart :is(g.icon-g, g.obj-g, g.icon-shadow, text.obj-label):not(.narr-keep),
 body.narr-obj-focus #chart :is(.dust-layer, g.dust-picture, .dust-shadows, .dust-named, .dust-name) {

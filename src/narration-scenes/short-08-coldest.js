@@ -10,11 +10,12 @@
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
 //
-// The thermometer reads the temperature whose glow peaks at the photon on the Compton line at that height (Wien,
-// E ≈ 5 kT: `tempAxis` in src/narration.js), so the Sun's 5,800 K lands on visible light, 0–100 °C on 8–11 µm, the CMB
-// on 1 mm, as the narration says. (The chart's own hover reads E = kT, 0.7 decade lower.)
+// The thermometer reads E = kT, as the chart does everywhere (its hover, its temperature arrows, its liquid-water
+// bracket); the chart's own temperature arrows are hidden here (`chartTemps: false`), the thermometer names them.
+// A thing at temperature T glows brightest a little up the line (about 5 kT): the Sun's 5,800 K row is in the near
+// infrared, its glow's peak in visible light.
 
-const LOGK = Math.log10(2.897771955e-3 / 1.23984198e-6) + 32.75;   // log K at 1 g, by the glow's peak
+const LOGK = 36.81;                                                 // log K at 1 g: E = kT
 const mOf = (k) => Math.log10(k) - LOGK;                            // the height of a temperature
 const ON = (m) => [+(-37.454 - m).toFixed(3), +m.toFixed(3)];      // the Compton line at that height
 // a frame on the Compton line at a temperature: the point a little right of the middle, so the dashed guide from the
@@ -34,18 +35,22 @@ export default {
   blurb: "The chart is also a thermometer: from a billion degrees at the gamma rays, down past the stars, fire, water and us, to the coldest anything in our universe can be.",
   start: { r: -2.2, m: -4.8, span: 84 },
   credits: 3,
-  backing: "Universal",
+  chartTemps: false,
+  backing: "Promises to Keep",   // (not "Universal": the author, 2026-12-02, "don't use it again")
   // the fire catching as the gas lights up (the only sound effect)
   sound: [{ at: "they glow", fx: "ignite", offset: -0.2 }],
   cues: [
     // ── The map ──
     // never a static open: a slow push towards the line of ordinary matter
     { at: "We started this journey", cam: { r: -4, m: -10, span: 62 }, dur: 9, ease: "gentle", drift: 0.02 },
+    // the big axis names, as in the hook (the author, 2026-12-02)
+    { at: "big chart", hl: [{ axis: "right", label: "mass" }, { axis: "bottom", label: "size", delay: 0.6 }] },
     { at: "this diagonal line", hl: [{ ...WATER, label: "the density of atoms" }] },
     // ── Mass is energy ──
-    { at: "But then", cam: { r: -9.0, m: -28.6, span: 15 }, dur: 2.6, units: true, unitsFor: 7, hl: [WATER] },
-    { at: "speed of light squared", hl: [WATER, ...MC2(-9.0, -28.6, 15)] },
-    { at: "all mass is also energy", energyAxis: true, hl: [WATER, ...MC2(-9.0, -28.6, 15)] },
+    // both rulers through it: mass on the right, energy on the left (the author, 2026-12-02)
+    { at: "But then", cam: { r: -9.0, m: -28.6, span: 15 }, dur: 2.6, units: true, unitsUntil: "also find light", hl: [WATER, { axis: "right", label: "mass" }] },
+    { at: "speed of light squared", hl: [WATER, { axis: "right", label: "mass" }, ...MC2(-9.0, -28.6, 15)] },
+    { at: "all mass is also energy", energyAxis: true, hl: [WATER, { axis: "right", label: "mass" }, { axis: "left", label: "energy" }, ...MC2(-9.0, -28.6, 15)] },
     { at: "don't really have a size", hl: [WATER, { ...COMPTON, label: "a wavelength, not a size" }] },
     { at: "inversely proportional", hl: [WATER, { ...COMPTON, label: "all particles" }, { obj: "Electron", label: "the electron" }] },
     // ── Light ──
@@ -57,17 +62,19 @@ export default {
     { at: "matter becomes light", hl: [WATER, COMPTON, { cross: CROSS }, { obj: "Gamma Ray", label: "gamma rays" }, { obj: "X-ray", label: "X-rays", delay: 0.3 }] },
     // ── The thermometer ──
     { at: "another twist", cam: AT(1e9, 12, { glide: false }), dur: 2.4, hl: [COMPTON] },
-    { at: "Energy is also temperature", tempAxis: true },
-    { at: "also a thermometer", hl: [{ ...COMPTON, label: "a thermometer" }] },
+    { at: "Energy is also temperature", tempAxis: true, energyFade: 5, hl: [COMPTON, { axis: "left", label: "energy" }] },
+    { at: "also a thermometer", hl: [{ ...COMPTON, label: "a thermometer" }, { axis: "left", label: "temperature" }] },
     { at: "right here at the gamma rays", cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
     { at: "kelvin and Celsius", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
-    { at: "Fahrenheit", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }, { k: 1.8e9, ruler: "1.8 billion °F" }] },
+    // Fahrenheit: its own ticks lit, each just under the kelvin one (the author, 2026-12-02)
+    { at: "Fahrenheit", cam: AT(1e6, 9), tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" },
+      ...[[5.5556e8, "1 billion °F"], [5.5582e5, "1 million °F"], [810.9, "1,000 °F"]].map(([k, ruler]) => ({ k, ruler, guide: false }))] },
     { at: "this hot", cam: AT(5e8, 9), tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
     // ── Down the stars: one glide down the line ──
     { at: "A million degrees", cam: AT(1e6, 9), tempMarks: [{ k: 1e6, label: "a million degrees" }], hl: [COMPTON] },
     { at: "outer atmosphere of stars", tempMarks: [{ k: 1e6, label: "stars' outer atmospheres" }], hl: [COMPTON, { obj: "Soft X-ray", label: "X-rays" }] },
     { at: "you find blue stars", offset: -0.9, cam: AT(8e3, 7), tempMarks: [{ k: 1e4, label: "blue stars" }], hl: [COMPTON] },
-    { at: "our Sun", tempMarks: [{ k: 1e4, label: "blue stars" }, { k: 5800, ruler: "6,000 K", label: "the Sun" }] },
+    { at: "our Sun", tempMarks: [{ k: 1e4, label: "blue stars" }, { k: 5800, ruler: "6,000 K", label: "the Sun's surface" }] },
     { at: "glowing brightly", hl: [COMPTON, { obj: "Visible Light", label: "what our eyes see" }] },
     // ── Fire: the simulation, full screen (white balls on black; colour comes in on "they glow") ──
     { at: "If you take something", offset: -0.4, hold: 999, hl: [{ fire: { phase: "start" } }] },
@@ -79,7 +86,7 @@ export default {
     { at: "Further down", hl: [COMPTON, { poly: [[-12, mOf(273.15)], [6, mOf(273.15)], [6, mOf(373.15)], [-12, mOf(373.15)]], fill: "#4fc3f7", opacity: 0.32 }],
       tempMarks: [{ k: 373.15, ruler: "100 °C" }, { k: 273.15, ruler: "0 °C" }] },
     { at: "water can be liquid", hl: [COMPTON, { poly: [[-12, mOf(273.15)], [6, mOf(273.15)], [6, mOf(373.15)], [-12, mOf(373.15)]], fill: "#4fc3f7", opacity: 0.32, label: "liquid water", labelAt: [-3.2, mOf(330) + 0.35] }] },
-    { at: "look where it falls", cam: AT(320, 4.5), hl: [COMPTON, { obj: "Infrared", label: "infrared" }] },
+    { at: "look where it falls", cam: AT(320, 4.5), hl: [COMPTON, { obj: "Far Infrared", label: "infrared" }] },
     { at: "You, me", tempMarks: [{ k: 310, ruler: "37 °C", label: "you" }] },
     { at: "everything warm", tempMarks: [{ k: 310, ruler: "37 °C", label: "you, me, the walls…" }] },
     // ── Colder ──
@@ -91,9 +98,9 @@ export default {
     { at: "This is a log chart", cam: { ...AT(1e-12, 16), glide: false }, dur: 4.6, ease: "gentle", tempMarks: false, hl: [{ ...COMPTON, label: "never zero" }] },
     { at: "but there is a floor", cam: { r: FLOOR.r - 3.2, m: FLOOR.m + 1.2, span: 13 }, dur: 3.2, ease: "gentle", hl: [COMPTON, { line: "hubble" }] },
     { at: "bottom corner", hl: [COMPTON, { line: "hubble", label: "the size of the universe" }, { cross: FLOOR }] },
-    { at: "as big as the universe", tempMarks: [{ k: 3.4e-30, ruler: "10⁻³⁰ K", label: "the floor" }] },
+    { at: "as big as the universe", tempMarks: [{ k: 1.7e-29, ruler: "10⁻²⁹ K", label: "the floor" }] },
     { at: "Nothing in our universe", hl: [COMPTON, { line: "hubble" }, { cross: FLOOR }, { text: "nothing colder", at: [FLOOR.r - 5.5, FLOOR.m - 2.2], size: 22, color: "#ff8a80" }] },
     { at: "where the universe is heading", cam: { r: FLOOR.r - 4, m: FLOOR.m + 2, span: 16, glide: true }, dur: 6 },
-    { at: "heat death", tempMarks: [{ k: 3.4e-30, ruler: "10⁻³⁰ K", label: "the heat death" }], drift: 0.03 },
+    { at: "heat death", tempMarks: [{ k: 1.7e-29, ruler: "10⁻²⁹ K", label: "the heat death" }], drift: 0.03 },
   ],
 };
