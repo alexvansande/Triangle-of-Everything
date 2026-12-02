@@ -50,8 +50,8 @@ export default {
     // both rulers through it: mass on the right, energy on the left (the author, 2026-12-02)
     { at: "But then", cam: { r: -9.0, m: -28.6, span: 15 }, dur: 2.6, units: true, unitsUntil: "also find light", hl: [WATER, { axis: "right", label: "mass" }] },
     { at: "speed of light squared", hl: [WATER, { axis: "right", label: "mass" }, ...MC2(-9.0, -28.6, 15)] },
-    { at: "all mass is also energy", energyAxis: true, hl: [WATER, { axis: "right", label: "mass" }, { axis: "left", label: "energy" }, ...MC2(-9.0, -28.6, 15)] },
-    { at: "don't really have a size", hl: [WATER, { ...COMPTON, label: "a wavelength, not a size" }] },
+    { at: "all mass is also energy", energyAxis: true, rulerName: "energy", hl: [WATER, { axis: "right", label: "mass" }, ...MC2(-9.0, -28.6, 15)] },
+    { at: "don't really have a size", rulerName: false, hl: [WATER, { ...COMPTON, label: "a wavelength, not a size" }] },
     { at: "inversely proportional", hl: [WATER, { ...COMPTON, label: "all particles" }, { obj: "Electron", label: "the electron" }] },
     // ── Light ──
     { at: "also find light", cam: { r: -9.2, m: -28.8, span: 11, glide: true }, hl: [WATER, { ...COMPTON, label: "and light" }, PHOTON] },
@@ -62,14 +62,13 @@ export default {
     { at: "matter becomes light", hl: [WATER, COMPTON, { cross: CROSS }, { obj: "Gamma Ray", label: "gamma rays" }, { obj: "X-ray", label: "X-rays", delay: 0.3 }] },
     // ── The thermometer ──
     { at: "another twist", cam: AT(1e9, 12, { glide: false }), dur: 2.4, hl: [COMPTON] },
-    { at: "Energy is also temperature", tempAxis: true, energyFade: 5, hl: [COMPTON, { axis: "left", label: "energy" }] },
-    { at: "also a thermometer", hl: [{ ...COMPTON, label: "a thermometer" }, { axis: "left", label: "temperature" }] },
-    { at: "right here at the gamma rays", cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
+    { at: "Energy is also temperature", tempAxis: true, energyFade: 5, rulerName: "energy", hl: [COMPTON] },
+    { at: "also a thermometer", rulerName: "temperature", hl: [{ ...COMPTON, label: "a thermometer" }] },
+    { at: "right here at the gamma rays", rulerName: false, cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
     { at: "kelvin and Celsius", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
-    // Fahrenheit: its own ticks lit, each just under the kelvin one (the author, 2026-12-02)
-    { at: "Fahrenheit", cam: AT(1e6, 9), tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" },
-      ...[[5.5556e8, "1 billion °F"], [5.5582e5, "1 million °F"], [810.9, "1,000 °F"]].map(([k, ruler]) => ({ k, ruler, guide: false }))] },
-    { at: "this hot", cam: AT(5e8, 9), tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
+    // Fahrenheit: its ticks come in on the right of the line and stay, these three lit at first (the author, 2026-12-02)
+    { at: "Fahrenheit", cam: AT(1e6, 9), fTicks: { lit: [1e9, 1e6, 1000] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
+    { at: "this hot", fTicks: true, cam: AT(5e8, 9), tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
     // ── Down the stars: one glide down the line ──
     { at: "A million degrees", cam: AT(1e6, 9), tempMarks: [{ k: 1e6, label: "a million degrees" }], hl: [COMPTON] },
     { at: "outer atmosphere of stars", tempMarks: [{ k: 1e6, label: "stars' outer atmospheres" }], hl: [COMPTON, { obj: "Soft X-ray", label: "X-rays" }] },
@@ -95,7 +94,8 @@ export default {
     { at: "The whole universe", tempMarks: [{ k: 2.725, ruler: "2.7 K", label: "the whole universe" }] },
     { at: "cosmic microwave background", tempMarks: [{ k: 2.725, ruler: "2.7 K", label: "the cosmic microwave background" }] },
     // ── The floor: one long glide down the line to the bottom corner ──
-    { at: "This is a log chart", cam: { ...AT(1e-12, 16), glide: false }, dur: 4.6, ease: "gentle", tempMarks: false, hl: [{ ...COMPTON, label: "never zero" }] },
+    { at: "This is a log chart", cam: { ...AT(1e-12, 16), glide: false }, dur: 4.6, ease: "gentle", tempMarks: false,
+      hl: [COMPTON, { text: "every square divides by 10\ncan't reach 0", sub: 0.85, at: [0.56, 0.3], screen: true, size: 17 }] },
     { at: "but there is a floor", cam: { r: FLOOR.r - 3.2, m: FLOOR.m + 1.2, span: 13 }, dur: 3.2, ease: "gentle", hl: [COMPTON, { line: "hubble" }] },
     { at: "bottom corner", hl: [COMPTON, { line: "hubble", label: "the size of the universe" }, { cross: FLOOR }] },
     { at: "as big as the universe", tempMarks: [{ k: 1.7e-29, ruler: "10⁻²⁹ K", label: "the floor" }] },

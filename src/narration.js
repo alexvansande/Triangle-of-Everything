@@ -3238,11 +3238,13 @@ export async function startNarration(app) {
     return o;
   }
   const tempStartAt = (t) => { let s = null; for (let i = 0; i < tempCues.length; i++) { const c = tempCues[i]; if (c.time > t) break; if (c.tempAxis && !(i > 0 && tempCues[i - 1].tempAxis)) s = c.time + (c.energyFade ?? 5); if (!c.tempAxis) s = null; } return s; };
+  const fCues = cues.filter(c => c.fTicks !== undefined);
+  const fTicksAt = (t) => { let c = null, first = null; for (const q of fCues) if (q.time <= t) { c = q; if (q.fTicks && !first) first = q; } return c?.fTicks ? { age: t - first.time, lit: c.fTicks.lit, litAge: t - c.time } : null; };
   const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
   const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
   const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   function fmtK(n) {
-    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
+    const names = { [-5]: "0.00001 K", [-4]: "0.0001 K", [-3]: "0.001 K", [-2]: "0.01 K", [-1]: "0.1 K", 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
     return names[n] ?? `10${String(n).split("").map(ch => TSUP[ch]).join("")} K`;
   }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
@@ -3252,7 +3254,7 @@ export async function startNarration(app) {
     if (o <= 0.01) return;
     gEnergy.selectAll("*").remove();
     const SW = layer.clientWidth, SH = layer.clientHeight;
-    const tO = tempOpacity(t), shift = Math.round(62 * AXIS_TEXT * smooth(tO));
+    const tO = tempOpacity(t), shift = Math.round(96 * AXIS_TEXT * smooth(tO));
     const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = SW - massAxisX(SW) + shift;
     gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
       .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
@@ -3315,6 +3317,38 @@ export async function startNarration(app) {
     g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
     g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
     g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
+    // Fahrenheit, once it's named, on the right of the line where the energies were (the author, 2026-12-02: "keep the
+    // F ticks, including 1000F 100F, 0F"); `fTicks: { lit: [°F, …] }` lights some
+    const F = fTicksAt(t);
+    if (F) {
+      const fO = smooth(F.age / 0.8) * (1 - eO), fg = g.append("g").attr("opacity", fO), fPlaced = [];
+      const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e10 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3)) * 1} ${["million", "billion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
+      for (const f of [0, 100, ...Array.from({ length: 11 }, (_, i) => 10 ** (i + 3))]) {
+        const k = (f - 32) / 1.8 + 273.15, y = sy(Math.log10(k) - K_PER_G);
+        if (y < SH * 0.1 || y > yR - 24 || fPlaced.some(p => Math.abs(p - y) < 15 * AXIS_TEXT)) continue;
+        fPlaced.push(y);
+        const lit = F.lit?.includes(f), txt = fName(f);
+        fg.append("line").attr("x1", xL).attr("x2", xL + 5).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
+        if (lit) fg.append("rect").attr("x", xL + 4).attr("y", y - 9 * AXIS_TEXT).attr("width", txt.length * 6.0 * AXIS_TEXT + 10).attr("height", 17 * AXIS_TEXT)
+          .attr("rx", 4).attr("fill", "#ffd54f").attr("opacity", 0.22 * smooth(F.age / 0.6));
+        const tx = fg.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-unit").text(txt);
+        if (lit) tx.style("fill", "#ffd54f").style("font-weight", 700); else tx.style("fill", "#ffcfae");
+      }
+      fg.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").text("FAHRENHEIT");
+    }
+  }
+  // the rulers' big names (`rulerName: "energy"|"temperature"|false`): energy to the right of its numbers, temperature
+  // to the left of its own (the author, 2026-12-02: the axis band's name sat on top of the numbers)
+  const nameCues = cues.filter(c => c.rulerName !== undefined);
+  function drawRulerName(t) {
+    let c = null; for (const q of nameCues) if (q.time <= t) c = q;
+    gEnergy.selectAll(".narr-rulername").remove();
+    if (!c?.rulerName || energyOpacity(t) < 0.01) return;
+    const SW = layer.clientWidth, SH = layer.clientHeight, yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y));
+    const tO = tempOpacity(t), xL = SW - massAxisX(SW) + Math.round(96 * AXIS_TEXT * smooth(tO)), a = smooth((t - c.time) / 0.6);
+    const temp = c.rulerName === "temperature", x = temp ? 16 * AXIS_TEXT : xL + 74 * AXIS_TEXT, y = (SH * 0.1 + yR) / 2;
+    gEnergy.append("text").attr("class", "narr-axislabel narr-rulername").attr("text-anchor", "middle")
+      .attr("transform", `translate(${x},${y}) rotate(${temp ? -90 : 90})`).attr("fill", AXIS_GLOW).attr("opacity", a).text(c.rulerName.toUpperCase());
   }
   // a cue's `unitsHl: ["1 oz", "1 lb", …]`: those ruler labels lit (bold, gold, boxed) until a later cue's unitsHl
   // (false: none); placed before the others so they always show (video 6: "our ruler shows all sorts of units")
@@ -3675,7 +3709,7 @@ export async function startNarration(app) {
   }
   function overlay() {
     drawUnits(curT);
-    drawEnergy(curT);
+    drawEnergy(curT); drawRulerName(curT);
     drawDolly(curT);       // first, so drawings over a dive's picture measure this frame's copy
     drawHighlights(curT);
     drawPhoto(curT);

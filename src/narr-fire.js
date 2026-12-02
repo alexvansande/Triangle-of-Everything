@@ -35,7 +35,7 @@ const P = {
   smokeLife: 5,           // seconds a cooled puff stays visible as smoke, fading
   buoy: 0.32,             // buoyancy (screen widths / s² at T = 1): a slow rise
   drag: 2.2,              // the air's drag (per s)
-  swirl: 0.07,            // the turbulent flow's speed (screen widths / s)
+  swirl: 0.025,           // the turbulent flow's speed (screen widths / s)
   stickT: 0.7,            // pieces stick into soot when both are this hot
   stickP: 0.004,          // the chance two touching hot pieces stick, per contact
   entrain: 2.5,           // cool air drawn in from the sides under the rising hot gas (per s², by T)
@@ -120,7 +120,8 @@ function step(S, o) {
     if (g.burn > 0) g.burn -= dt; else g.T *= Math.exp(-P.cool * dt);
     if (g.T < 0.6) g.cold += dt;
     if (g.cold > P.smokeLife) { g.dead = true; continue; }
-    const [u, v] = flow(g.x * 1.0, g.y * 1.0, t);
+    // the room's air: a slow swirl that never blows the flame down (a candle in a still room: the author, 2026-12-02)
+    const [u, v0] = flow(g.x * 1.0, g.y * 1.0, t), v = Math.max(0, v0) * 0.5;
     const lift = P.buoy * Math.min(2.5, g.T) / Math.sqrt(g.m / P.puff) + 0.03;
     const ax = P.drag * (P.swirl * u / 0.08 - g.vx) - P.entrain * (g.x - xc) * Math.min(1.5, g.T) * Math.min(1, (g.y - A * P.base) / 0.15), ay = P.drag * (P.swirl * v / 0.08 - g.vy) + lift;
     g.vx += ax * dt + gauss(R) * 0.05 * Math.sqrt(g.T * dt);
