@@ -47,6 +47,8 @@ went silent after a minute when it ran out.
 The coldest temperatures, written down from the author's own telling (rec80, 2026-12-02), to read as a clean take.
 Two cuts of the telling are in `video/short-08-coldest/` (full 4:23, Short 2:56); notes and fact check in
 `video/sources/2026-12-02/NOTES.md`.
+**Recorded 2026-12-02 (take two, rec81):** cut full 3:51 and Short 2:55 (`edl-t2-*.py`); the script follows its
+wording now.
 
 ## Next to record (2026-12-01): see `video/scripts/to-record-2026-12-01.md`
 

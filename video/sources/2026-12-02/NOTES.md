@@ -75,10 +75,11 @@ a label.
     the last stars burn out. The leftover light reaches the floor sooner (about a trillion years); black holes go last
     (about 10¹⁰⁰ years). Script: *"Long after the last stars go out, in a hundred trillion years, it gets so cold that
     nothing can happen anymore."*
-  - "A state of matter so cold that not even the clock can tick, and time simply stops": a figure of speech. Time
-    doesn't stop; nothing is left that changes, so no clock can mark it (Penrose's argument). It's a state of the
-    universe more than of matter. Script: *"It's the heat death of the universe: so cold that not even a clock can
-    tick, and time, in a way, stops."*
+  - "A state of matter so cold that not even the clock can tick, and time simply stops": more than a figure of
+    speech, but one reading among several. At maximum entropy the arrow of time goes (no records, no clock can run),
+    and on Penrose's or relational views time loses its meaning; but space keeps expanding (distances double about
+    every 12 billion years) and fluctuations go on, so physics doesn't say time stops. It's a state of the universe
+    more than of matter. Take two says it hedged ("time in many ways stops existing"), which is fair.
   - "Kelvin Celsius are the same" (said without "and"), "a big short" (chart), spoken grammar.
 - **Wrong, in tries left out of both cuts:**
   - "Now at a thousand degrees, that's the peak of visible light" (916.5): at 1,000 °C the glow peaks at about 2 µm,
@@ -95,3 +96,62 @@ a label.
 ### Captions
 "short" → chart; "Kelvin Celsius" → kelvin and Celsius; "the gamma ray" → gamma-ray; "a soot" → the soot; "limits
 light" → emits light; "Cold or steel" → Colder still; "a long short" → a log chart; "That's a smoke" → That's the smoke.
+
+## rec81: "Coldest temperature take two" (the read-back of draft 3)
+
+Sent in the chat, ALAC 48 kHz stereo (used as mono), 13:14; kept in iCloud `Projects/triangle/recordings/Coldest
+temperature take two.m4a`. The author reading draft 3 of `video/scripts/fire-2026-12-01.md` in their own words, with
+retries, a mic test, and a new line on the Bose–Einstein condensate. Word timings: `rec81.words.json` (Whisper) and
+`rec81.ctc.json` (CTC, every try; the cuts are built on these).
+
+### The two cuts
+- **Full**, `video/short-08-coldest/edl-t2-full.py`: every line, the last clean try of each. 35 clips, **3:51**,
+  `enhance.py --plain`, pauses capped at 0.55 s, gaps 0.5/0.9 s, room tone in them.
+- **Short**, `edl-t2-short.py`: **2:55** of voice. Pauses 0.45 s, gaps 0.4/0.7 s. Left out (draft 3's brackets): "So
+  this is also a map of energy versus wavelength"; the lower limit; "And here we have all the wavelengths of light";
+  the radioactive decay line; the gamma-ray sky; the white dwarfs; "It's the soot particles shining in visible light";
+  the life line; "every one of us giving off light all the time"; the superfluid; the condensate. Kept, unlike the
+  rec80 Short: "light, which is both a particle and a wave" and "a line for matter and a line for light".
+- The CTC check on both cuts finds no try left twice. To listen for: "most of the **light** as we know it lives" (full
+  cut only; both models hear "light" where the line means "life").
+
+### Takes chosen (take seconds)
+Opening 23.9 (third try); energy 35.4, 48.5; lower limit 55.1; light 90.9 (from the second "and of course", inside
+the 87.8 try), 104.7, 166.0 (last of the "line for matter" tries), 171.7, 183.8; the twist 192.1; a billion 201.7,
+207.2; the gamma-ray sky 229.2; a million 248.7; white dwarfs 258.3; the stars 304.7 + the Sun 321.0 (its "glowing
+brightly … we evolved to see", then "at about a thousand degrees" in the same breath); fire 462.8, 472.6, 477.7,
+487.9, 512.0; water 522.7, 531.5, 542.6, 553.6; cold 598.9, 613.9, 624.4, 658.4; the floor 670.7, 678.4, 688.3,
+692.4; the ending 775.5 (the last try).
+
+Left out: the mic test (0–13); the first light tries (70–125); "where the Compton line meets the…" (125, 134); the
+"line for matter" restarts (142–162); the Sun's "no coincidence" tries (343–460, wrong, below); "Long after the last
+stars go out / in a hundred trillion years it gets so cold" (703–707, unfinished) and "heading in a hundred trillion
+years or so" (718; the clean 692 try without the date is used); the earlier heat-death tries (726–770).
+
+### Fact check
+- **Right:** everything rec80 got right, said again; and now: "the outer atmosphere of stars glowing X-rays" (the
+  coronas, the fix from draft 3); "our Sun glowing brightly in the wavelengths we evolved to see" (the Sun peaks near
+  500 nm, our eyes near 555 nm); "a line for matter and a line for light"; superfluid helium at two degrees (2.17 K).
+- **Wrong, in tries left out of both cuts:** "it's no coincidence that the range of a thousand degrees Celsius is
+  precisely the one we evolved to see, visible light" (and "about a thousand degrees … the glow we evolved to see",
+  385–459). A thousand-degree glow peaks at about 2 µm, in the near-infrared; what matches our eyes is the Sun's
+  6,000 K. A glow peaks in visible light (400–700 nm) between about 4,000 and 7,000 K, so *"thousands of degrees"*
+  would be right. The cuts use "you see our Sun glowing brightly in the wavelengths we evolved to see". Suggested
+  re-wording if the author wants the idea: *"And it's no coincidence: the light of a few thousand degrees is the
+  light our eyes evolved to see."*
+- **Imprecise:**
+  - "At a fraction of a kelvin, … the Bose–Einstein condensate": atom condensates form at about 100 nanokelvin, a
+    ten-millionth of a kelvin, seven decades below the line's one kelvin; "a fraction" undersells how far down that
+    is on a log chart. Suggested: *"At a ten-millionth of a degree, we have a new state of matter: the Bose–Einstein
+    condensate."* (Full cut only.)
+  - "A state with so little energy that nothing can ever change anymore": what runs out is *usable* energy
+    (differences in temperature); dark energy's density stays the same forever. Suggested: *"a state with no usable
+    energy left, where nothing can ever change anymore."* Fine to keep: it reads as plain speech.
+  - "Time in many ways stops existing": hedged, fair (see rec80's heat-death note above).
+  - "Three degrees kelvin" (kelvins aren't degrees); "Further down, and we have…", "we will find … glowing X-rays":
+    spoken grammar.
+
+### Captions
+"short" → chart; "math" → mass; "this then" / "thisbend" → this band; "blowing" → glowing; "invisible light" → in
+visible light; "making its mallec" → making its molecules; "aternal camera" → a thermal camera; "Bose condensate" →
+Bose–Einstein condensate; "light as we know it" → life as we know it (if the author re-records it).
