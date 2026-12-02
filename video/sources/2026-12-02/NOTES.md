@@ -112,6 +112,13 @@ retries, a mic test, and a new line on the Bose–Einstein condensate. Word timi
   the radioactive decay line; the gamma-ray sky; the white dwarfs; "It's the soot particles shining in visible light";
   the life line; "every one of us giving off light all the time"; the superfluid; the condensate. Kept, unlike the
   rec80 Short: "light, which is both a particle and a wave" and "a line for matter and a line for light".
+- **Chosen (the author, 2026-12-02): the Short, with changes** (now **2:53**): the gamma-ray sky back in ("A million
+  degrees, however, is much more common" needs it); "Through the Boltzmann constant" cut (194.02–195.52); the thermal
+  camera line out; "making **this** molecules" fixed with "its" from "and its glow is…" (619.89–620.13), since the
+  take has one try of the wood line; the first "Sun" (308.4) out, it sounded like "son" (its vowel's F2 about 980 Hz,
+  the other "sun"s and "up"/"us" about 1,300), the repeat at 310.1 used (cut 307.95–309.63); the 3.6 s of room tone
+  after "the heat death of the universe" cut (777.40–780.80), and 0.7 s from the pause before "At about a thousand
+  degrees" (324.10–324.80): the room there is a little over the build's silence threshold, so the cap missed them.
 - The CTC check on both cuts finds no try left twice. To listen for: "most of the **light** as we know it lives" (full
   cut only; both models hear "light" where the line means "life").
 
