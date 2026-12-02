@@ -26,10 +26,8 @@ EDL = [
  ("rec81","down", 248.74, 254.22, {}),   # A million degrees, however, is much more common: we will find the outer atmosphere of stars glowing X-rays.
 #("rec81","down", 258.34, 262.52, {}),   # At a hundred thousand degrees, we will find the hottest white dwarfs glowing ultraviolet.
  ("rec81","down", 304.70, 310.14, {'cut': [(307.95, 309.63)]}),   # At ten thousand you find blue stars, and at six thousand | you see our Sun (the second try: the first "Sun" sounded like "son", F2 980 Hz against about 1,300)
- ("rec81","down", 321.00, 329.02, {"cut": [(324.10, 324.80)]}),   # glowing brightly in the wavelengths that we evolved to see. At about a thousand degrees, the glow gets bright enough to see.
- ("rec81","fire", 462.80, 465.16, {'e': 465.26}),   # If you take something like wood and heat it up, you are making
- ("rec81","fire", 619.88, 619.88, {'s': 619.89, 'e': 620.13, 'gap': 0.0}),   # its (from "and its glow is…": the take says "this molecules", and it has one try of the line)
- ("rec81","fire", 465.70, 470.60, {'s': 465.49, 'gap': 0.0}),   # molecules shake faster until some pieces break off and fly up as hot gas.
+ ("rec81","down", 321.00, 323.62, {'e': 323.85}),   # glowing brightly in the wavelengths that we evolved to see. ("At about a thousand degrees…": left out, the author 2026-12-02, it repeats the line before)
+ ("rec81","fire", 462.80, 470.60, {'cut': [(464.80, 468.06)]}),   # If you take something like wood and heat it up, | until some pieces break off and fly up as hot gas. ("you are making this molecules shake faster" cut, the author 2026-12-02)
  ("rec81","fire", 472.58, 476.68, {}),   # Some of that gas will clump into tiny specks of soot, and they glow in visible light.
  ("rec81","fire", 477.72, 481.88, {}),   # As they rise, they cool down, stop shining, and turn grey. That's the smoke.
  ("rec81","fire", 487.90, 491.18, {}),   # So fire doesn't make smoke. Fire is the smoke.

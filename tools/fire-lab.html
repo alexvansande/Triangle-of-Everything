@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Fire lab</title>
+<style>body{margin:0;background:#111;color:#ccc;font:13px system-ui}canvas{display:block;margin:8px auto;background:#000}#c{width:405px;height:720px}p{text-align:center}</style>
+<p>Fire lab (src/narr-fire.js): heat at <b id=h></b> s, colour at <b id=k></b> s · <button id=r>restart</button> <span id=t></span></p>
+<canvas id=c width=720 height=1280></canvas>
+<script type=module>
+import { drawFire } from "/src/narr-fire.js";
+const q = new URLSearchParams(location.search), heatAt = +(q.get("heat") ?? 1.5), colorAt = +(q.get("color") ?? 7), seek = +(q.get("t") ?? -1);
+h.textContent = heatAt; k.textContent = colorAt;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"); let t0 = performance.now();
+r.onclick = () => { t0 = performance.now(); };
+window.fireAt = (s) => { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height); drawFire(ctx, cv.width, cv.height, { start: 0, heatAt, colorAt }, s, 1); };
+function frame() { const s = (performance.now() - t0) / 1000; t.textContent = s.toFixed(1) + " s"; window.fireAt(s); requestAnimationFrame(frame); }
+window.sheet = (times, w = 270, hh = 480) => { const S = document.createElement("canvas"); S.width = w * times.length; S.height = hh; const x = S.getContext("2d");
+  const o = document.createElement("canvas"); o.width = w; o.height = hh; const ox = o.getContext("2d");
+  for (const [i, s] of times.entries()) { ox.fillStyle = "#000"; ox.fillRect(0, 0, w, hh); drawFire(ox, w, hh, { start: 0, heatAt, colorAt }, s, 1); x.drawImage(o, i * w, 0); x.fillStyle = "#888"; x.fillText(s + " s", i * w + 6, 14); }
+  cv.style.display = "none"; S.style.cssText = "display:block;margin:8px auto;width:" + (w * times.length) + "px"; document.body.append(S); return "ok"; };
+if (seek >= 0) window.fireAt(seek); else frame();
+</script>

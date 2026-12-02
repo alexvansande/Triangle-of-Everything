@@ -24,6 +24,7 @@
 import { blackHoleFilter } from "./black-hole-palette.js";
 import * as d3 from "d3";
 import { iconUrls } from "./assets.js";
+import { drawFire } from "./narr-fire.js";
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
 import { drawCatalogue, cataloguePending } from "./narr-catalogue.js";
 import { drawP10, p10Pending, drawStar as drawNeutronStar } from "./narr-p10.js";
@@ -2315,7 +2316,7 @@ export async function startNarration(app) {
   // the phases of the crush and fusion diagrams: the time of each cue carrying { crush: { phase } } / { fuse: { phase } }
   // (the first one, without a phase, is "start"), so the drawing runs on the take's clock whatever cue is live
   const phaseTimes = (key) => Object.fromEntries(cues.filter(c => c.hl?.some(q => q[key])).map(c => [c.hl.find(q => q[key])[key].phase || "start", c.time]));
-  const CATALOGUE_T = phaseTimes("catalogue"), CRUSH_T = phaseTimes("crush"), FUSE_T = phaseTimes("fuse"), WEAK_T = phaseTimes("weak"), DEUT_T = phaseTimes("deut"), EDGE_T = phaseTimes("edge"), OBS_T = phaseTimes("obs"), DIAMONDS_T = phaseTimes("diamonds"), FUSION_T = phaseTimes("fusionSim"), ATOMS_T = phaseTimes("atoms"), ESCAPE_T = phaseTimes("escape");
+  const CATALOGUE_T = phaseTimes("catalogue"), CRUSH_T = phaseTimes("crush"), FUSE_T = phaseTimes("fuse"), WEAK_T = phaseTimes("weak"), DEUT_T = phaseTimes("deut"), EDGE_T = phaseTimes("edge"), OBS_T = phaseTimes("obs"), DIAMONDS_T = phaseTimes("diamonds"), FUSION_T = phaseTimes("fusionSim"), ATOMS_T = phaseTimes("atoms"), ESCAPE_T = phaseTimes("escape"), FIRE_T = phaseTimes("fire");
   const DIAGRAM_KINDS = { own: cues.some(c => c.hl?.some(q => q.own)), center: cues.some(c => c.hl?.some(q => q.center)), cosmos: cues.some(c => c.hl?.some(q => q.cosmos)),
     particles: cues.some(c => c.hl?.some(q => q.crush || q.fuse || q.weak || q.deut || q.squeeze || q.diamonds || q.fusionSim)), edge: cues.some(c => c.hl?.some(q => q.edge || q.obs)), catalogue: cues.some(c => c.hl?.some(q => q.catalogue)), p10: cues.some(c => c.hl?.some(q => q.p10)), atoms: cues.some(c => c.hl?.some(q => q.atoms)) };
   // fusion as the lab's run (mode 2) in fours, its events on the cues' words (the author, 2026-11-18: a simulation, not
@@ -2564,7 +2565,7 @@ export async function startNarration(app) {
     ctx.restore();
   }
   function drawDiagram(live, t) {
-    const cv = layer.querySelector("#narr-diagram"), h = live.filter(q => q.horizons || q.center || q.own || q.cosmos || q.crush || q.fuse || q.weak || q.deut || q.squeeze || q.diamonds || q.fusionSim || q.morph || q.escape || q.edge || q.obs || q.catalogue || q.p10 || q.atoms).sort((a, b) => b.t0 - a.t0)[0];   // the newest: an older one may still be live for its fade
+    const cv = layer.querySelector("#narr-diagram"), h = live.filter(q => q.horizons || q.center || q.own || q.cosmos || q.crush || q.fuse || q.weak || q.deut || q.squeeze || q.diamonds || q.fusionSim || q.morph || q.escape || q.edge || q.obs || q.catalogue || q.p10 || q.atoms || q.fire).sort((a, b) => b.t0 - a.t0)[0];   // the newest: an older one may still be live for its fade
     if (!h) { cv.hidden = true; return; }
     cv.hidden = false;
     const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(layer.clientWidth * dpr), H = Math.round(layer.clientHeight * dpr);
@@ -2585,6 +2586,9 @@ export async function startNarration(app) {
     else if (h.squeeze) drawSqueeze(ctx, W, H, { ...h.squeeze, start: h.t0, exact: RENDER }, t, dpr);
     else if (h.diamonds) drawDiamonds(ctx, W, H, { ...DIAMONDS_T }, t);
     else if (h.atoms) drawAtoms(ctx, W, H, { ...ATOMS_T }, t);
+    // fire as a simulation (src/narr-fire.js; the author, 2026-12-02): { fire: { phase } }, phases start (the wood, still),
+    // heat (the heater comes on), color (the colours come in); one run from start to the last fire cue's end
+    else if (h.fire) { const s0 = FIRE_T.start ?? h.t0; drawFire(ctx, W, H, { start: s0, heatAt: (FIRE_T.heat ?? s0 + 1) - s0, colorAt: FIRE_T.color != null ? FIRE_T.color - s0 : null, seed: h.fire.seed }, t, dpr); }
     // a powers-of-ten zoom out (src/narr-p10.js): { p10: { … } }, its clock from the cue
     else if (h.p10) {
       // (it opens on the squeeze run's last frame: that run's cue, at its exact time, so the frame is the one already stepped)
@@ -3211,6 +3215,31 @@ export async function startNarration(app) {
     }
     return o * (1 - clamp01(classicOpacity(t) * 2)) * (1 - (specFrame ? specFrame(t).show : 0)) * (1 - zoomShow(t));
   }
+  // ---------- the thermometer: a cue's `tempAxis: true` (false to end it) puts temperature on the energy ruler's
+  // other side (the author, 2026-12-02, the coldest temperatures: "a line with energy labels on one side and
+  // temperature labels on the other, with the Boltzmann equation on a label"). The temperature at a height is the one
+  // whose glow peaks at the photon on the Compton line there (Wien: λ = 2.9 mm·K / T, E ≈ 5 kT), so the Sun's 5,800 K
+  // lands on visible light, 0–100 °C on 8–11 µm and the CMB's 2.7 K on 1 mm, as the narration says.
+  // `tempMarks: [{ k, label }]` lights those temperatures (gold on the ruler, a dashed guide across to the Compton line,
+  // the label by the line) until a later cue's tempMarks (false: none).
+  const K_PER_G = EV_PER_G + Math.log10(2.897771955e-3 / 1.23984198e-6);   // log10 K at 1 g, by the glow's peak
+  const tempCues = cues.filter(c => c.tempAxis !== undefined);
+  function tempOpacity(t) {
+    let o = 0;
+    for (let i = 0; i < tempCues.length; i++) {
+      const c = tempCues[i], nx = tempCues.slice(i + 1).find(q => !q.tempAxis);
+      if (!c.tempAxis || (i > 0 && tempCues[i - 1].tempAxis)) continue;
+      o = Math.max(o, smooth((t - c.time) / 0.8) * (nx ? 1 - smooth((t - nx.time) / 0.6) : 1));
+    }
+    return o;
+  }
+  const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
+  const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
+  const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  function fmtK(n) {
+    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
+    return names[n] ?? `10${String(n).split("").map(ch => TSUP[ch]).join("")} K`;
+  }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
   function drawEnergy(t) {
     const o = energyOpacity(t);
@@ -3218,7 +3247,8 @@ export async function startNarration(app) {
     if (o <= 0.01) return;
     gEnergy.selectAll("*").remove();
     const SW = layer.clientWidth, SH = layer.clientHeight;
-    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = SW - massAxisX(SW);
+    const tO = tempOpacity(t), shift = Math.round(62 * AXIS_TEXT * smooth(tO));
+    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = SW - massAxisX(SW) + shift;
     gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
       .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
     gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
@@ -3234,8 +3264,46 @@ export async function startNarration(app) {
       gEnergy.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start")
         .attr("class", tk.minor ? "narr-unit narr-unit-minor" : "narr-unit").call(supText, tk.label);
     }
-    gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
-      .attr("class", "narr-axname").text("ENERGY →");
+    if (tO < 0.5) gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
+      .attr("class", "narr-axname").attr("opacity", 1 - 2 * tO).text("ENERGY →");
+    if (tO <= 0.01) return;
+    // the temperature side: every decade on the left of the line, the marks lit in gold
+    const g = gEnergy.append("g").attr("opacity", tO), M = tempMarksAt(t), aM = smooth(M.age / 0.6);
+    const markY = M.marks.map(mk => sy(Math.log10(mk.k) - K_PER_G));
+    const tPlaced = [...markY];
+    for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) {
+      const y = sy(n - K_PER_G);
+      if (y < SH * 0.1 || y > yR - 24) continue;
+      if (tPlaced.some(p => Math.abs(p - y) < 15 * AXIS_TEXT)) continue;
+      tPlaced.push(y);
+      g.append("line").attr("x1", xL - 5).attr("x2", xL).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
+      g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").text(fmtK(n));
+    }
+    M.marks.forEach((mk, i) => {
+      const y = markY[i], m = Math.log10(mk.k) - K_PER_G, X = sx(-m - 37.454);
+      if (y < SH * 0.06 || y > yR - 10) return;
+      const kTxt = mk.ruler ?? (Number.isInteger(Math.log10(mk.k)) ? fmtK(Math.log10(mk.k)) : `${Math.round(mk.k).toLocaleString("en-US")} K`);
+      const w = kTxt.length * 6.0 * AXIS_TEXT + 10, h = 17 * AXIS_TEXT;
+      g.append("rect").attr("x", xL - 8 - w + 4).attr("y", y - h / 2 - 1).attr("width", w).attr("height", h).attr("rx", 4).attr("fill", "#ffd54f").attr("opacity", 0.22 * aM);
+      g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit")
+        .style("fill", "#ffd54f").style("font-weight", 700).attr("opacity", 0.6 + 0.4 * aM).text(kTxt);
+      const x1 = xL + (X - xL) * smooth((M.age - 0.15) / 0.7);
+      if (X > xL + 4) {
+        g.append("line").attr("x1", xL).attr("x2", x1).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 1.4)
+          .attr("stroke-dasharray", "5 4").attr("opacity", 0.85 * aM);
+        g.append("circle").attr("cx", X).attr("cy", y).attr("r", 4.5).attr("fill", "#ffd54f").attr("opacity", smooth((M.age - 0.8) / 0.3));
+      }
+      if (mk.label) {
+        const right = X < SW * 0.62, lx = X > xL + 4 ? X + (right ? 12 : -12) : xL + 12;
+        g.append("text").attr("x", lx).attr("y", y - 9).attr("text-anchor", right || X <= xL + 4 ? "start" : "end").attr("class", "narr-tlabel")
+          .attr("opacity", smooth((M.age - 0.7) / 0.5)).text(mk.label);
+      }
+    });
+    // the names over the ruler and the equation (Boltzmann's constant k)
+    const hy = SH * 0.075;
+    g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
+    g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").text("ENERGY");
+    g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E ≈ 5 kT");
   }
   // a cue's `unitsHl: ["1 oz", "1 lb", …]`: those ruler labels lit (bold, gold, boxed) until a later cue's unitsHl
   // (false: none); placed before the others so they always show (video 6: "our ruler shows all sorts of units")
@@ -3981,6 +4049,8 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tick { stroke: rgba(255,255,255,0.9); stroke-width: 1.2; }
 .narr-unit { fill: rgba(255,255,255,0.92); font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; }
 .narr-unit-minor { fill: rgba(255,255,255,0.6); font-size: calc(8.5px * var(--narr-axis-text, 1)); font-weight: 500; }
+.narr-tlabel { fill: #ffe9a8; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
+.narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-axname { fill: rgba(255,255,255,0.6); font-size: calc(9px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.2em; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: block;
   src: url("${import.meta.env.BASE_URL}fonts/barlow-condensed-700-latin.woff2") format("woff2"); }
