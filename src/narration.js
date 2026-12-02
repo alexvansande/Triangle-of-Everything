@@ -3244,7 +3244,10 @@ export async function startNarration(app) {
   const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
   const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   function fmtK(n) {
-    const names = { [-5]: "0.00001 K", [-4]: "0.0001 K", [-3]: "0.001 K", [-2]: "0.01 K", [-1]: "0.1 K", 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
+    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
+    // below 1 K, by prefixes: 0.1 K, 0.01 K, 1 mK, 0.1 mK, 0.01 mK, 1 µK … (the author, 2026-12-02)
+    if (n < 0 && n >= -26) { const b = 3 * Math.ceil(n / 3), d = n - b, pre = { 0: "", [-3]: "m", [-6]: "µ", [-9]: "n", [-12]: "p", [-15]: "f", [-18]: "a", [-21]: "z", [-24]: "y" }[b];
+      return `${d === 0 ? "1" : d === -1 ? "0.1" : "0.01"} ${pre}K`; }
     return names[n] ?? `10${String(n).split("").map(ch => TSUP[ch]).join("")} K`;
   }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
@@ -3312,6 +3315,16 @@ export async function startNarration(app) {
           .attr("opacity", smooth((M.age - 0.7) / 0.5)).text(mk.label);
       }
     });
+    // the scene's fixed temperatures (`tempNotes: [{ k, label }]`), always there with the thermometer, as on the app's
+    // chart: a dotted arrow from the ruler to the line, the name over it (the author, 2026-12-02)
+    for (const nt of SCENE.tempNotes || []) {
+      const m = Math.log10(nt.k) - K_PER_G, y = sy(m), X = sx(-m - 37.454);
+      if (y < SH * 0.1 || y > yR - 24 || X < xL + 20) continue;
+      g.append("line").attr("x1", xL + 4).attr("x2", X - 6).attr("y1", y).attr("y2", y).attr("stroke", "rgba(255,255,255,0.6)")
+        .attr("stroke-width", 1).attr("stroke-dasharray", "2 3");
+      g.append("path").attr("d", `M${X - 2},${y} L${X - 8},${y - 3.5} L${X - 8},${y + 3.5}Z`).attr("fill", "rgba(255,255,255,0.75)");
+      g.append("text").attr("x", Math.min(X - 12, SW - 8)).attr("y", y - 6).attr("text-anchor", "end").attr("class", "narr-tnote").text(nt.label);
+    }
     // the names over the ruler and the equation (Boltzmann's constant k)
     const hy = SH * 0.075;
     g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
@@ -4100,6 +4113,7 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-unit { fill: rgba(255,255,255,0.92); font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; }
 .narr-unit-minor { fill: rgba(255,255,255,0.6); font-size: calc(8.5px * var(--narr-axis-text, 1)); font-weight: 500; }
 .narr-tlabel { fill: #ffe9a8; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
+.narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-axname { fill: rgba(255,255,255,0.6); font-size: calc(9px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.2em; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: block;

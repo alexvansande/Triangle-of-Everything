@@ -36,6 +36,8 @@ export default {
   start: { r: -2.2, m: -4.8, span: 84 },
   credits: 3,
   chartTemps: false,
+  // always on the thermometer, as on the app's chart (the author, 2026-12-02)
+  tempNotes: [{ k: 1.7e-7, label: "Bose–Einstein condensate" }, { k: 3.8e-11, label: "lowest temperature reached in a lab" }],
   backing: "Promises to Keep",   // (not "Universal": the author, 2026-12-02, "don't use it again")
   // the fire catching as the gas lights up (the only sound effect)
   sound: [{ at: "they glow", fx: "ignite", offset: -0.2 }],
