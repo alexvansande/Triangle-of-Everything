@@ -1119,8 +1119,11 @@
     let auroraA = 0;   // a video's auroral X-ray ovals on Earth (0–1; the globe's auroraGlow)
     let ringsLabelled = false;   // a video's rings: "labelled": only the rings and discs it names
     let ringsLy = false;         // a video's rings: "ly": every light-distance ring named, and the places as dotted rings
-    let lyNamesA = 1;            // and its names faded (0–1), all but the Milky Way's and the nearby stars'
-    const LY_KEEP = new Set(["the Milky Way", "nearby stars"]);
+    let lyNamesA = 1;            // and its names faded (0–1), all but LY_KEEP's; their rings to half, the rest to a tenth
+    // kept once zoomed all the way out (the author, 2026-12-03: the Milky Way's dotted ring and the 1 ly, 1,000 ly,
+    // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
+    const LY_KEEP = new Set(["the Milky Way", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"]);
+    const lyRingA = (name) => 1 - (LY_KEEP.has(name) ? 0.5 : 0.9) * (1 - lyNamesA);
     let namesA = null; // a video's fade of the names alone (0–1), in place of guideA once set
     let videoDot = 1;  // a video's dot size (×), each dot as bright as before: stronger dots
     const LBL = VIDEO ? 15 / 10.5 : 1;   // label widths scale with the video's bigger names
@@ -1151,7 +1154,7 @@
         for (const [L, name] of PLACES) {
           const r = radiusOf(L), R = r === null ? null : circleR(r);
           if (R === null || R < 3) continue;
-          back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}"/>`);
+          back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
           const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
           const op = LY_KEEP.has(name) ? 1 : lyNamesA;
           if (sp && op > 0.01) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text class="ref" x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${op.toFixed(2)}">${name}</text>`); }
@@ -1160,11 +1163,13 @@
           if (!/light|ly/.test(name)) continue;
           const r = radiusOf(L), R = r === null ? null : circleR(r);
           if (R === null || R < 6) continue;
-          back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}"/>`);
+          back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
           // names about every 1,000× (the author, 2026-12-02: "too many labels"), clear of the middle
-          if (!["1 light-second", "1 light-hour", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"].includes(name) || R < 30 || lyNamesA < 0.01) continue;
+          if (!["1 light-second", "1 light-hour", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"].includes(name) || R < 30) continue;
+          const op = LY_KEEP.has(name) ? 1 : lyNamesA;
+          if (op < 0.01) continue;
           const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
-          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${lyNamesA.toFixed(2)}">${name}</text>`); }
+          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${op.toFixed(2)}">${name}</text>`); }
         }
         const svg = (body) => `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}">${body}</svg>`;
         ringLabels.innerHTML = svg(back.join(""));

@@ -61,7 +61,8 @@ export default {
     { at: "observable universe", explorer: { ezoom: 8.8, dur: 4 } },
 
     // ── Every wavelength from its own place ──
-    // zoomed all the way out: the names fade but the Milky Way's and the nearby stars' (the author, 2026-12-02)
+    // zoomed all the way out: only the Milky Way and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings keep their names, at half
+    // opacity; every other ring to 10% (the author, 2026-12-02 and 12-03)
     { at: "through the spectrum again", explorer: { c: BAND.visible, line: 1, lyNames: 0, dur: 2 } },
     { at: "Infrared reaches further", explorer: { c: BAND.nearIR, dur: 2.5 } },
     { at: "Gamma rays come from", cam: lineView(-8.5, 15), dur: 3, explorer: { c: BAND.gamma, dur: 3 } },
