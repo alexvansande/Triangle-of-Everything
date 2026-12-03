@@ -12,12 +12,9 @@ Updated 2026-12-02.
   23:50 full render (`video/render-queue.txt`), with the last notes in (the thermometer near the left edge, kelvins
   before °F, the fire's colour legend). **Next:** check the full render in the morning, send the phone copy, then the
   YouTube upload on the next free Tuesday (2027-01-12, memory: publish schedule) once the author says so.
-- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). Wavelength take 1 (rec82, 2026-12-01), 2:21.
-  Draft 3 rendering 2026-12-02 night: "In ultraviolet" from the first try, "Our atmosphere, luckily for us, stops them"
-  from the third (no "ultraviolent", no "our ray"), ten mouth clicks damped (`DECLICK` in the EDL); the spectrum as a
-  radio tuner up the left edge (scene `tuner: true`); the distance zoom with light-distance rings and dotted rings for
-  Earth, the Moon, the Sun, the nearby stars, the Milky Way and the observable universe (explorer `rings: "ly"`).
-  *Waits on:* the author's notes; the author offered to re-record if the takes weren't good enough.
+- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Approved 2026-12-02 night**; full render
+  started by hand at once (then the nightly renders the coldest). **Next:** check the render, send the phone copy, then
+  the YouTube upload when the author picks a date.
 
 ## Waiting on the author
 

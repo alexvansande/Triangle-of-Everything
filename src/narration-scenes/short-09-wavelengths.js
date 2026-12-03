@@ -16,7 +16,9 @@ const BAND = {
 const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k * span, span, glide });
 const LINEVIEW = lineView(-5, 15);
 const ORBIT_RATE = 0.034;   // rad/s: the camera goes round a still Earth, eastward
-const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.05 - ORBIT_RATE * 70, gmst: 0.035, ezoom: 0.38 };
+// (the orbit puts longitude −60°, the Amazon, in front at 19 s, "the forest would light up": the author, 2026-12-02,
+// it was over the Pacific; video 7's 5.05 at its own 90 s)
+const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.05 - ORBIT_RATE * 19, gmst: 0.035, ezoom: 0.38 };
 const LOG_UNIT = Math.log10(1000 / 9.4607e12);   // the Cloud's log radius, from 1,000 km
 const ZOOM_OUT_LABELS = (n) => Object.fromEntries([["Earth", "Earth"], ["Proxima Centauri · 4.2 light-years", "nearby stars"],
   ["Milky Way", "Milky Way"], ["edge", "observable universe"]].slice(0, n));
@@ -59,7 +61,8 @@ export default {
     { at: "observable universe", explorer: { ezoom: 8.8, dur: 4 } },
 
     // ── Every wavelength from its own place ──
-    { at: "through the spectrum again", explorer: { c: BAND.visible, line: 1, dur: 1.5 } },
+    // zoomed all the way out: the names fade but the Milky Way's and the nearby stars' (the author, 2026-12-02)
+    { at: "through the spectrum again", explorer: { c: BAND.visible, line: 1, lyNames: 0, dur: 2 } },
     { at: "Infrared reaches further", explorer: { c: BAND.nearIR, dur: 2.5 } },
     { at: "Gamma rays come from", cam: lineView(-8.5, 15), dur: 3, explorer: { c: BAND.gamma, dur: 3 } },
     { at: "microwaves come from", cam: lineView(-1, 11, true), explorer: { c: BAND.cmb, dur: 2.5 } },
