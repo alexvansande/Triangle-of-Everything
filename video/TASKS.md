@@ -24,7 +24,9 @@ Updated 2026-12-03 afternoon.
   of light, and the shell crosses the view on the way out). Draft 4 sent 2026-12-03 15:20: band names in a column left
   of the dial on a panel fading from 50 % black; the fly-out runs along the galaxy's disc (pitch 0.01, log unit from
   3,000 km so the camera starts inside the disc); the ball turns about the galactic axis at 0.08 rad/s on the log
-  scale. **Waiting on the author:** a look at draft 4, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  scale. Draft 5 sent 2026-12-03 17:30: the tuning glides over 5 s (was 1.2), the switch to the log scale quicker (cross-fade
+  0.8 s, out through the shell in about 2.5 s), the explorer from the first frame (one frame of the chart showed). The
+  author likes the video and may re-record the voice. **Waiting on the author:** a look at draft 5, a possible re-record, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
