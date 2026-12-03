@@ -21,8 +21,10 @@ Updated 2026-12-03 afternoon.
   Milky Way and 1 ly…1 billion ly on the log scale; a slow orbit all the way through. Draft 3 sent 2026-12-03 14:56:
   plain bell curves on the dial, the values inside it at tick size, the pause and tongue click at 0:21 cut, and a
   fly-out at 1:40 (the Cloud starts inside the afterglow's shell with big dots, so the sky dissolves into the cloud
-  of light, and the shell crosses the view on the way out). **Waiting on the author:** a look
-  at draft 3, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  of light, and the shell crosses the view on the way out). Draft 4 sent 2026-12-03 15:20: band names in a column left
+  of the dial on a panel fading from 50 % black; the fly-out runs along the galaxy's disc (pitch 0.01, log unit from
+  3,000 km so the camera starts inside the disc); the ball turns about the galactic axis at 0.08 rad/s on the log
+  scale. **Waiting on the author:** a look at draft 4, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
