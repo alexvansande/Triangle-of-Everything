@@ -18,9 +18,15 @@ const RADIO = { c: 1, s: 1, gainG: 1 };
 // the afterglow (1.4 mm) as red, cold dust (0.85, 0.55 mm) as green and blue: the picture the author chose
 const MICRO = { c: 8, s: 1, gainG: 1 };
 const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k * span, span, glide });
-const SPIN = 0.006;   // rad/s: the camera drifts round a still Earth, slowly enough to keep the Amazon and the Sahara in view
-// orbit 5.4: the Amazon low on the left, the Sahara's plume over the Atlantic in the middle, the Sahara on the right
-const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.4, gmst: 0.035, ezoom: 0.75 };
+// the camera goes slowly round a still Earth the whole video, the log scale too (the author, 2026-12-03: "slowly orbiting
+// around so everything is moving … it helps see the 3D better"), timed so the orbit is 5.4 for the Amazon and the
+// Sahara (24–34 s: the Amazon low on the left, the dust over the Atlantic in the middle, the Sahara on the right) and
+// about 5.75–5.95 for the X-ray and gamma-ray sky (52–68 s: Vela, 3C 273 and 4C +21.35 in frame)
+const SPIN = 0.0145;   // rad/s
+const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 4.98, gmst: 0.035, ezoom: 0.75 };
+// the dial zooms out while the tuning jumps, and back in on the new slices (the author: "we will be zooming into it")
+const dialOut = { tz: 0.15, dur: 1.2 }, dialIn = { tz: 1, dur: 1.8 };
+const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
 const LOG_UNIT = Math.log10(1000 / 9.4607e12);   // the Cloud's log radius, from 1,000 km
 
 export default {
@@ -30,27 +36,43 @@ export default {
   credits: 3,
   backing: "Relaxing Piano Music",
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
-  tuner: "named",
+  tuner: true,
   explorer: { ...EARTH, ...VISIBLE, exposure: 0.9, rings: false, labels: {}, spin: SPIN },
 
   cues: [
-    // ── what our eyes are tuned to ──
-    { at: "Every kid", offset: -0.6, explorer: { show: true, fade: 0.8 } },
+    // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
+    { at: "Every kid", offset: -0.6, explorer: { show: true, fade: 0.8, tz: 0 } },
+    { at: "Red, green", explorer: { tz: 1, dur: 2.5 } },
     // ── wider: infrared to ultraviolet; the Amazon red low on the left, the Sahara's dust blue over the Atlantic ──
     { at: "Imagine we could extend", explorer: { ...WIDE, dur: 3 } },
+    { at: "the Amazon glowing", offset: -0.3, explorer: marks("amazon") },
+    { at: "the dust coming", offset: -0.6, explorer: marksOff },
+    { at: "the dust coming", offset: 0, explorer: marks("dust", "sahara") },
     // ── higher: X-rays and gamma rays; Earth dark but for the aurora ──
-    { at: "If we turn our eyes", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: 3 } },
+    { at: "If we turn our eyes", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: 3, ...dialOut, marksA: 0 } },
+    { at: "If we turn our eyes", offset: 1.6, explorer: dialIn },
+    { at: "Only this one ring", explorer: marks("aurora") },
     { at: "But the sky lights up", explorer: { ezoom: 1.6, dur: 5 } },
+    { at: "But the sky lights up", offset: 0.2, explorer: marksOff },
+    { at: "In red, X", explorer: marks("velax1", "vela") },
+    { at: "In green", explorer: marksOff },
+    { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
-    { at: "If we now tune down", explorer: { ...RADIO, ezoom: 1.2, aurora: 0, dur: 3 } },
-    { at: "A little higher to microwaves", explorer: { ...MICRO, dur: 3 } },
+    { at: "If we now tune down", explorer: { ...RADIO, ezoom: 1.2, aurora: 0, dur: 3, ...dialOut, marksA: 0 } },
+    { at: "If we now tune down", offset: 1.6, explorer: dialIn },
+    { at: "dry land", explorer: marks("land") },
+    { at: "What glows over it", offset: -0.5, explorer: marksOff },
+    { at: "What glows over it", offset: 0, explorer: marks("vapour") },
+    { at: "Now in red", explorer: { ...MICRO, dur: 3, ...dialOut, marksA: 0 } },
+    { at: "Now in red", offset: 1.6, explorer: dialIn },
     { at: "behind all the dust", explorer: { ezoom: 2.6, dur: 6 } },
-    // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"), one move out ──
-    { at: "So let's place them", explorer: { view: "cloud", xfade: 3, radius: "log", unit: LOG_UNIT, bright: "lin", line: 0.35, rings: "ly", pitch: 0.4, dur: 3 } },
+    // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"), one move out; only the
+    // Milky Way's disc and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
+    { at: "So let's place them", explorer: { view: "cloud", xfade: 3, radius: "log", unit: LOG_UNIT, bright: "lin", rings: "ly", lyNames: 0, pitch: 0.4, dur: 3 } },
     { at: "On this scale", explorer: { ezoom: 8.8, dur: 8.5 } },
-    // zoomed all the way out: only the Milky Way and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings keep their names
-    { at: "In microwaves, the red", explorer: { lyNames: 0, line: 1, dur: 2 } },
-    { at: "In the light we can see", explorer: { ...WIDE, dur: 2.5 } },
-    { at: "And high up", explorer: { ...HIGH, dur: 2.5 } },
+    { at: "In the light we can see", explorer: { ...WIDE, dur: 2.5, ...dialOut } },
+    { at: "In the light we can see", offset: 1.6, explorer: dialIn },
+    { at: "And high up", explorer: { ...HIGH, dur: 2.5, ...dialOut } },
+    { at: "And high up", offset: 1.6, explorer: dialIn },
   ],
 };

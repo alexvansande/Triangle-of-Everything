@@ -28,7 +28,8 @@ EDL = [
  ("rec84","low", 382.42, 383.16, {'gap': 0.3}),   # dry land will glow. (the second try)
  ("rec84","low", 384.06, 387.60, {}),    # The sea works as a mirror, reflecting the cold sky, so it looks dark.
  ("rec84","low", 388.72, 391.16, {}),    # What glows over it, in blue, is the water vapour.
- ("rec84","micro", 402.28, 402.92, {}),  # A little higher, to microwaves.
+ # ("rec84","micro", 402.28, 402.92, {}),  # A little higher, to microwaves. (out: "microwaves" mumbled, the author 2026-12-03:
+ #   "1:24 we hear a small mumbling"; no other try, and the next line names the microwaves)
  ("rec84","micro", 461.92, 468.24, {}),  # Now in red, we can see the microwaves. And behind all the dust, we see that the whole sky glows a faint red.
  ("rec84","micro", 469.36, 472.42, {}),  # That's the afterglow of the Big Bang, the oldest light there is.
  ("rec84","micro", 475.80, 481.58, {}),  # But it's also the furthest light there is, because each light comes from a different distance. So let's place them.

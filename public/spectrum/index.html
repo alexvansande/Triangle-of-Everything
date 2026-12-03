@@ -123,6 +123,12 @@
      there is nothing), their labels and the discs' names in front */
   #rings, #ringText { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #rings { z-index: 0; } #ringText { z-index: 2; }
+  /* a video's labels and arrows on Earth and the sky (Inside) */
+  #marks { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  #marks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #marks text { font: 700 15px var(--mono); fill: #ffe6a8; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+  #marks line, #marks path { stroke: #ffe6a8; stroke-width: 1.6; fill: none; }
+  #marks circle { fill: none; stroke: #ffe6a8; stroke-width: 1.6; }
   #rings svg, #ringText svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #rings circle { fill: none; stroke: rgba(233, 236, 245, 0.13); stroke-width: 1; }
   #rings circle.major { stroke: rgba(233, 236, 245, 0.3); }
@@ -199,6 +205,7 @@
 <div id="stage">
   <div id="rings"></div>
   <div id="ringText"></div>
+  <div id="marks"></div>
   <div id="views" class="seg" role="group" aria-label="View"></div>
 </div>
 <div id="options" class="pad">
@@ -1126,7 +1133,8 @@
     // kept once zoomed all the way out (the author, 2026-12-03: the Milky Way's dotted ring and the 1 ly, 1,000 ly,
     // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
     const LY_KEEP = new Set(["the Milky Way", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"]);
-    const lyRingA = (name) => 1 - (LY_KEEP.has(name) ? 0.5 : 0.9) * (1 - lyNamesA);
+    // (2026-12-03, later: "we don't need all the other labels and circles": the rest fade out altogether)
+    const lyRingA = (name) => 1 - (LY_KEEP.has(name) ? 0.5 : 1) * (1 - lyNamesA);
     let namesA = null; // a video's fade of the names alone (0–1), in place of guideA once set
     let videoDot = 1;  // a video's dot size (×), each dot as bright as before: stronger dots
     const LBL = VIDEO ? 15 / 10.5 : 1;   // label widths scale with the video's bigger names
@@ -1173,12 +1181,12 @@
               back.push(`<path class="named" d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}Z" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
               // its name centred over its top-most point, outside the disc
               const top = pts.reduce((a, q) => (q[1] < a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
-              const lx = Math.max(4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
+              const lx = Math.max(VIDEO ? 210 : 4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
               if (free(lx, ly, wd)) { taken.push({ x: lx, y: ly, wd }); front.push(`<text class="ref" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${name}</text>`); }
               continue;
             }
           }
-          back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
+          if (lyRingA(name) > 0.01) back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
           const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
           const op = LY_KEEP.has(name) ? 1 : lyNamesA;
           if (sp && op > 0.01) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text class="ref" x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${op.toFixed(2)}">${name}</text>`); }
@@ -1187,7 +1195,7 @@
           if (!/light|ly/.test(name)) continue;
           const r = radiusOf(L), R = r === null ? null : circleR(r);
           if (R === null || R < 6) continue;
-          back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
+          if (lyRingA(name) > 0.01) back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
           // names about every 1,000× (the author, 2026-12-02: "too many labels"), clear of the middle
           if (!["1 light-second", "1 light-hour", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"].includes(name) || R < 30) continue;
           const op = LY_KEEP.has(name) ? 1 : lyNamesA;
@@ -1342,12 +1350,81 @@
       const x = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
       return v.map((vi, i) => vi * c + x[i] * s + k[i] * d * (1 - c));
     };
+    let insideEye = [0, 0, 1];
+    // a video's labels with arrows (the author, 2026-12-03: "add labels and arrows pointing to some things we talk about").
+    // earth: [lon, lat] degrees; sky: [l, b] galactic degrees. `marks` names the ones shown, `marksA` fades them (0–1)
+    const MARKS = {
+      amazon: { earth: [-62, -4], text: "the Amazon", dir: [0.15, 1] },
+      sahara: { earth: [10, 23], text: "the Sahara", dir: [1, -0.6] },
+      dust: { earth: [-33, 16], text: "Sahara dust", dir: [-0.4, -1] },
+      aurora: { earth: [-62, 63], text: "northern lights", dir: [-1, -0.8] },
+      land: { earth: [8, 20], text: "dry land", dir: [1, -0.7] },
+      vapour: { earth: [-28, -8], text: "water vapour", dir: [-1, 0.7] },
+      // in the X-ray and gamma-ray sky the video faces (galactic l 200°–300°), checked against the pictures:
+      velax1: { sky: [263.06, 3.93], text: "Vela X-1", sub: "a dead star eating a star", dir: [-1, -0.7] },
+      vela: { sky: [263.9, -3.3], text: "Vela", sub: "gas at millions of degrees", dir: [0.25, 1] },
+      c273: { sky: [289.95, 64.36], text: "3C 273", sub: "a black hole's jet", dir: [1, -0.3] },
+      c2135: { sky: [255.07, 81.66], text: "4C +21.35", sub: "a black hole's jet", dir: [1, -0.6] },
+      gc: { sky: [0, 0], text: "the centre of our galaxy" },
+    };
+    let marksOn = [], marksA = 0;
+    const marksEl = document.getElementById("marks");
+    function drawMarks(VP, w, h) {
+      if (!VIDEO || marksA <= 0.01 || !marksOn.length || mode !== 1) { marksEl.innerHTML = ""; return; }
+      const dpr = w / canvas.getBoundingClientRect().width, W_ = w / dpr, H_ = h / dpr;
+      const proj = (x, y, z, ww) => {
+        const px = VP[0] * x + VP[4] * y + VP[8] * z + VP[12] * ww, py = VP[1] * x + VP[5] * y + VP[9] * z + VP[13] * ww;
+        const pw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15] * ww;
+        return pw <= 1e-6 ? null : [(px / pw * 0.5 + 0.5) * W_, (0.5 - py / pw * 0.5) * H_];
+      };
+      const e = insideEye, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], G = GAL_TO_EQ, r = Math.PI / 180;
+      const out = [];
+      for (const id of marksOn) {
+        const m = typeof id === "string" ? MARKS[id] : id;
+        if (!m) continue;
+        let p = null;
+        if (m.earth) {
+          const lon = m.earth[0] * r + GMST, lat = m.earth[1] * r;
+          const v = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+          const g = [0, 1, 2].map((i) => G[3 * i] * v[0] + G[3 * i + 1] * v[1] + G[3 * i + 2] * v[2]);   // equatorial → galactic
+          const n = [g[0], g[2], -g[1]];
+          if (dot(n, e) <= 1.02) continue;   // on the far side
+          p = proj(n[0], n[1], n[2], 1);
+        } else {
+          const d = toCloud(m.sky[0], m.sky[1]), ed = dot(e, d);
+          if (ed < 0 && dot(e, e) - ed * ed < 1.05) continue;   // behind Earth
+          p = proj(d[0], d[1], d[2], 0);
+        }
+        if (!p || p[0] < 140 || p[0] > W_ - 8 || p[1] < 60 || p[1] > H_ * 0.8) continue;
+        // the label away from the middle of the frame, an arrow back to the spot
+        const dx = m.dir ? m.dir[0] : p[0] - W_ * 0.58, dy = m.dir ? m.dir[1] : p[1] - H_ * 0.45, dl = Math.hypot(dx, dy) || 1;
+        // (clear of the video's dial and its numbers, the left 210 px)
+        const wd = Math.max(9 * m.text.length, 7.4 * (m.sub || "").length);
+        let right = dx >= 0, lx = p[0] + (dx / dl) * 85, ly = p[1] + (dy / dl) * 85;
+        // a side the label doesn't fit on: the other side, or centred above or below the spot
+        if (right && lx + wd > W_ - 8 && p[0] - 85 - wd >= 210) { right = false; lx = p[0] - 85; }
+        else if (!right && lx - wd < 210 && p[0] + 85 + wd <= W_ - 8) { right = true; lx = p[0] + 85; }
+        const mid = right ? lx + wd > W_ - 8 : lx - wd < 210;
+        if (mid) { lx = Math.max(210 + wd / 2, Math.min(W_ - 8 - wd / 2, p[0])); ly = p[1] + (dy >= 0 ? 85 : -85); }
+        ly = Math.max(40, Math.min(H_ * 0.78, ly));
+        const ux = p[0] - lx, uy = p[1] - (ly - 5), ul = Math.hypot(ux, uy) || 1, tip = [p[0] - (ux / ul) * 8, p[1] - (uy / ul) * 8];
+        const ax = tip[0] - (ux / ul) * 9, ay = tip[1] - (uy / ul) * 9, nx = -uy / ul * 4.5, ny = ux / ul * 4.5;
+        out.push(`<line x1="${lx.toFixed(1)}" y1="${(ly - 5).toFixed(1)}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}"/>`,
+          `<path d="M${(ax + nx).toFixed(1)},${(ay + ny).toFixed(1)}L${tip[0].toFixed(1)},${tip[1].toFixed(1)}L${(ax - nx).toFixed(1)},${(ay - ny).toFixed(1)}"/>`,
+          `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"/>`);
+        const anchor = mid ? "middle" : right ? "start" : "end", tx = mid ? lx : right ? lx + 4 : lx - 4, ty = ly + (dy >= 0 ? 14 : -4 - (mid && m.sub ? 18 : 0));
+        out.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${m.text}</text>`);
+        if (m.sub) out.push(`<text x="${tx.toFixed(1)}" y="${(ty + 18).toFixed(1)}" text-anchor="${anchor}" style="font-size:12px;font-weight:600">${m.sub}</text>`);
+      }
+      marksEl.innerHTML = `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}" style="opacity:${marksA.toFixed(3)}">${out.join("")}</svg>`;
+    }
     function insideViewProj(w, h) {
       const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch), cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
       const turn = ([x, y, z]) => { const y1 = cp * y - sp * z, z1 = sp * y + cp * z; return [cy * x + sy * z1, y1, -sy * x + cy * z1]; };
       const orb = orbitBy(view.orbit);
       const f = orb(turn([0, 0, -1])), u = orb(turn([0, 1, 0])), r = orb(turn([1, 0, 0])), D = 1 / Math.sin(EARTH_INSIDE);
       const eye = f.map((x) => -x * D), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      insideEye = eye;
       const V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
       const t = 1 / view.zoom, a = w / h, n = 0.05, fa = 100;
       const Pm = [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, (2 * fa * n) / (n - fa), 0];
@@ -1504,6 +1581,7 @@
       over();
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (mode === 1 && earthGlobe) drawCentre(0, insideViewProj(w, h), w, h, 1, h * Math.tan(EARTH_INSIDE) / view.zoom, 0);
+      if (mode === 1) drawMarks(insideViewProj(w, h), w, h); else marksEl.innerHTML = "";
       if (mode === 2 && explore === "sun" && sunFlat) {
         const E = objUniforms(sunFlat, 1), rad = 0.26 * Math.min(w, h);
         gl.uniform2f(E("cen"), w / 2, h / 2); gl.uniform1f(E("rad"), rad);
@@ -1595,6 +1673,8 @@
       if (st.rings != null) { ringsOn.checked = !!st.rings; ringsLabelled = st.rings === "labelled"; ringsLy = st.rings === "ly"; }
       if (st.lyNames != null) lyNamesA = Math.max(0, Math.min(1, st.lyNames));
       if (st.aurora != null) auroraA = Math.max(0, Math.min(1, st.aurora));
+      if (st.marks !== undefined) marksOn = st.marks || [];
+      if (st.marksA != null) marksA = Math.max(0, Math.min(1, st.marksA));
       if (st.c != null || st.s != null) { c = st.c ?? c; s = st.s ?? s; clamp(); layoutSelector(); }
       showScale(); draw();
       return true;

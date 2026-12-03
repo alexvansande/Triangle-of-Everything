@@ -17,17 +17,16 @@ rec84,low,69.29,72.62,376.69,380.01,"If we now tune down past the infrared to ra
 rec84,low,72.92,74.22,382.27,383.58,dry land will glow.
 rec84,low,74.67,78.95,383.92,388.20,The sea works as a mirror reflecting the cold sky so it looks dark.
 rec84,low,79.40,82.55,388.65,391.81,"What glows over it is blue, the water vapor."
-rec84,micro,83.35,85.02,402.02,403.69,A little higher to microwaves.
-rec84,micro,85.47,92.04,462.19,468.76,"Now in red, we can see the microwaves. And behind all the dust, we see that the whole sky glows at a faint red."
-rec84,micro,92.49,96.26,469.38,473.15,"That's the afterglow of the Big Bang, the oldest light there is."
-rec84,micro,96.71,103.16,475.52,481.97,But it's also the furthest light there is because each light comes from a different distance. So let's place them.
-rec84,log,103.96,112.32,482.17,490.54,"On this scale, each circle is a thousand times further than the last. A light year, a thousand light years, a million, a billion light years."
-rec84,logm,113.12,116.72,531.49,535.09,"In microwaves, the red is the afterglow at the very edge."
-rec84,logm,117.17,121.66,536.05,540.55,And the blue is the dust around us only a few hundred light -years deep.
-rec84,logm,122.11,129.39,509.81,517.09,"A longer galaxy disk, it reaches much further, the white band, on a log scale that flat disk buffs up into an almond."
-rec84,logv,130.19,138.02,571.70,579.52,"In the light we can see it's just a small ball, stars no more than a few thousand light -years away, the dust hides the rest."
-rec84,logv,138.47,142.43,583.46,587.42,Only the infrared in red reaches further along the disk
-rec84,logh,143.23,145.73,591.26,593.76,"And high up, we find another interesting shape."
-rec84,logh,146.18,155.06,593.98,602.87,"Gamma rays fuel a cloud around our galaxies where cosmic rays heat gas. And far out, billions of light years away, the X -rays make a shell,"
-rec84,logh,155.36,160.19,618.55,623.38,This is the glow of countless black holes in the galaxies surrounding us.
-rec84,end,160.99,167.20,651.70,659.88,"Go for every pair of eyes, the word is a different universe."
+rec84,micro,83.35,89.92,462.19,468.76,"Now in red, we can see the microwaves. And behind all the dust, we see that the whole sky glows at a faint red."
+rec84,micro,90.37,94.14,469.38,473.15,"That's the afterglow of the Big Bang, the oldest light there is."
+rec84,micro,94.59,101.04,475.52,481.97,But it's also the furthest light there is because each light comes from a different distance. So let's place them.
+rec84,log,101.84,110.20,482.17,490.54,"On this scale, each circle is a thousand times further than the last. A light year, a thousand light years, a million, a billion light years."
+rec84,logm,111.00,114.60,531.49,535.09,"In microwaves, the red is the afterglow at the very edge."
+rec84,logm,115.05,119.54,536.05,540.55,And the blue is the dust around us only a few hundred light -years deep.
+rec84,logm,119.99,127.27,509.81,517.09,"A longer galaxy disk, it reaches much further, the white band, on a log scale that flat disk buffs up into an almond."
+rec84,logv,128.07,135.90,571.70,579.52,"In the light we can see it's just a small ball, stars no more than a few thousand light -years away, the dust hides the rest."
+rec84,logv,136.35,140.31,583.46,587.42,Only the infrared in red reaches further along the disk
+rec84,logh,141.11,143.61,591.26,593.76,"And high up, we find another interesting shape."
+rec84,logh,144.06,152.94,593.98,602.87,"Gamma rays fuel a cloud around our galaxies where cosmic rays heat gas. And far out, billions of light years away, the X -rays make a shell,"
+rec84,logh,153.24,158.07,618.55,623.38,This is the glow of countless black holes in the galaxies surrounding us.
+rec84,end,158.87,165.08,651.70,659.88,"Go for every pair of eyes, the word is a different universe."

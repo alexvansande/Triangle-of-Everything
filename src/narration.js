@@ -3496,7 +3496,7 @@ export async function startNarration(app) {
   const SPEC_KEYS = cues.filter(c => c.explorer);
   const SPEC = SCENE.explorer || SPEC_KEYS.length ? { ...(SCENE.explorer || {}) } : null;
   let specFrame = null, specLastT = NaN;
-  const SPEC_SWITCH = ["view", "radius", "bright", "rings", "labels"];
+  const SPEC_SWITCH = ["view", "radius", "bright", "rings", "labels", "marks"];   // marks: a video's labelled arrows (the explorer's MARKS)
   const SPEC_LOG = new Set(["zoom", "ezoom"]);   // glides evenly in powers of ten
   // a cue's `ease` for its glides (default cubic in-out): "in", "out" or "linear", to chain
   // several glides into one move without stopping at each
@@ -3635,59 +3635,93 @@ export async function startNarration(app) {
   // channels as glows, and the name it's tuned to lit.
   const TUNER_BANDS = [["gamma rays", -99, -9], ["X-rays", -9, -6], ["ultraviolet", -6, -4.42], ["visible", -4.42, -4.15],
     ["infrared", -4.15, -1], ["microwaves", -1, 1], ["radio", 1, 99]];
+  // λ (log10 cm) in each band's own unit: radio and microwaves by frequency, infrared to ultraviolet by wavelength,
+  // X-rays and gamma rays by energy
+  const tunerFmt = (L, both = false) => {
+    const cm = 10 ** L, nice = (x) => (x >= 100 ? Math.round(x) : x >= 10 ? Math.round(x) : +x.toPrecision(2)).toLocaleString("en-US");
+    if (L >= -1) {
+      const hz = 2.998e10 / cm, f = hz >= 1e9 ? `${nice(hz / 1e9)} GHz` : `${nice(hz / 1e6)} MHz`;
+      const w = cm >= 100 ? `${nice(cm / 100)} m` : cm >= 1 ? `${nice(cm)} cm` : `${nice(cm * 10)} mm`;
+      return both ? `${f} · ${w}` : f;
+    }
+    if (L >= -6) { const nm = cm * 1e7; return nm >= 1000 ? `${nice(nm / 1000)} µm` : `${nice(nm)} nm`; }
+    const ev = 1239.84 / (cm * 1e7);
+    return ev >= 1e9 ? `${nice(ev / 1e9)} GeV` : ev >= 1e6 ? `${nice(ev / 1e6)} MeV` : `${nice(ev / 1e3)} keV`;
+  };
+  // a channel's wavelength: the sky's visible slots (Gaia RP, G, BP: 21, 22, 23) as the colours they play, 650, 550 and
+  // 450 nm (RP's own centre sits past 700 nm)
+  // (and 250 nm for the ultraviolet slot, so a curve's tail doesn't stretch to its 10–330 nm range's middle)
+  const TUNER_ANCHOR = [[20, null], [21, Math.log10(650e-7)], [22, Math.log10(550e-7)], [23, Math.log10(450e-7)], [24, Math.log10(250e-7)], [25, null]];
+  const tunerLam = (p) => {
+    if (p <= 20 || p >= 25) return lamAt(p);
+    const i = Math.floor(p) - 20, [p0, a0] = TUNER_ANCHOR[i], [p1, a1] = TUNER_ANCHOR[i + 1];
+    const A = a0 ?? lamAt(p0), B = a1 ?? lamAt(p1);
+    return A + (B - A) * (p - p0);
+  };
   function drawTuner(t, a, st) {
     gSpec.selectAll("*").remove();
     gSpec.attr("opacity", a);
     if (a <= 0 || !bandLam.length) return;
-    const SH = layer.clientHeight, x0 = 10, w = 104, yt = SH * 0.09, yb = SH * 0.72;
-    const Ltop = lamAt(28.6), Lbot = lamAt(-0.6), Y = (L) => yt + (L - Ltop) / (Lbot - Ltop) * (yb - yt), sxL = x0 + 16;
-    gSpec.append("rect").attr("x", x0).attr("y", yt - 14).attr("width", w).attr("height", yb - yt + 28).attr("rx", 10).attr("class", "narr-tuner-panel");
-    gSpec.append("line").attr("x1", sxL).attr("x2", sxL).attr("y1", yt).attr("y2", yb).attr("class", "narr-tuner-scale");
-    for (let L = Math.ceil(Ltop); L <= Lbot; L++) gSpec.append("line").attr("x1", sxL - 4).attr("x2", sxL + 4).attr("y1", Y(L)).attr("y2", Y(L)).attr("class", "narr-tuner-tick");
-    for (let nm = 380; nm < 750; nm += 10) {
-      const a0 = Math.log10(nm * 1e-7), a1 = Math.log10((nm + 10) * 1e-7);
-      gSpec.append("line").attr("x1", sxL).attr("x2", sxL).attr("y1", Y(a0)).attr("y2", Y(a1)).attr("stroke", seen(nm + 5)).attr("stroke-width", 5);
+    // the whole height (the author, 2026-12-03: "make the radio dial occupy the whole vertical line"), zooming in on
+    // what it's tuned to as `tz` goes 0 → 1, and more ticks and numbers the closer it gets
+    const SH = layer.clientHeight, x0 = 8, w = 118, yt = SH * 0.04, yb = SH * 0.96;
+    const c = st.c, sp = st.s ?? 1, tz = Math.max(0, Math.min(1, st.tz ?? 0));
+    const sig = Math.max(0.35, 0.45 * sp);   // the explorer's channel width, in bands
+    const fullT = lamAt(28.6), fullB = lamAt(-0.6);
+    // centred on the middle slice, wide enough for all three curves
+    const Lmid = tunerLam(c), half = Math.max(0.4, Lmid - tunerLam(c + sp + 2.4 * sig), tunerLam(c - sp - 2.4 * sig) - Lmid);
+    const zT = Lmid - half, zB = Lmid + half;
+    const Ltop = fullT + (zT - fullT) * tz, Lbot = fullB + (zB - fullB) * tz;
+    const Y = (L) => yt + (L - Ltop) / (Lbot - Ltop) * (yb - yt), inside = (y) => y >= yt - 1 && y <= yb + 1;
+    const xs = x0 + 12, ppd = (yb - yt) / (Lbot - Ltop);   // pixels per decade
+    gSpec.append("rect").attr("x", x0).attr("y", yt - 10).attr("width", w).attr("height", yb - yt + 20).attr("rx", 10).attr("class", "narr-tuner-panel");
+    const clip = gSpec.append("g");
+    clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", yt).attr("y2", yb).attr("class", "narr-tuner-scale");
+    // the colours we see, on the scale
+    for (let nm = 380; nm < 750; nm += 5) {
+      const y0 = Y(Math.log10(nm * 1e-7)), y1 = Y(Math.log10((nm + 5) * 1e-7));
+      if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6);
     }
-    const c = st.c, sp = st.s ?? 1, Lc = lamAt(c);
+    // ticks: every power of ten, then 2 and 5 between, numbered where there is room
+    const steps = ppd > 160 ? [1, 2, 5] : [1];
+    for (let L = Math.floor(Ltop) - 1; L <= Math.ceil(Lbot) + 1; L++) for (const m of steps) {
+      const Lt = L + Math.log10(m), y = Y(Lt);
+      if (!inside(y)) continue;
+      const major = m === 1;
+      clip.append("line").attr("x1", xs - (major ? 5 : 3)).attr("x2", xs + (major ? 5 : 3)).attr("y1", y).attr("y2", y).attr("class", "narr-tuner-tick");
+      if ((major && ppd > 26) || (!major && ppd > 220)) clip.append("text").attr("x", xs + 8).attr("y", y + 3.5).attr("class", "narr-tuner-num").text(tunerFmt(Lt));
+    }
+    // the bands, named along the right edge
+    const Lc = tunerLam(c);
     for (const [name, lo, hi] of TUNER_BANDS) {
-      const y0 = Y(Math.max(lo, Ltop)), y1 = Y(Math.min(hi, Lbot)), on = Lc >= lo && Lc < hi;
-      gSpec.append("line").attr("x1", sxL + 7).attr("x2", sxL + 7).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
-      gSpec.append("text").attr("x", sxL + 13).attr("y", (y0 + y1) / 2 + 4).attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
+      const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
+      if (y1 - y0 < 4) continue;
+      const on = Lc >= lo && Lc < hi, xb = x0 + w - 9;
+      clip.append("line").attr("x1", xb).attr("x2", xb).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
+      if (y1 - y0 > 7.5 * name.length) clip.append("text").attr("transform", `translate(${xb - 5},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
+        .attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
     }
-    const named = [];
-    for (const [col, k] of CHANNELS) {
-      const L = lamAt(c + k * sp), y = Y(L);
-      gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 9).attr("fill", col).attr("class", "narr-spec-halo");
-      gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 3.5).attr("fill", col);
-      // a scene's tuner "named": what each colour is showing, beside the dial (the author, 2026-12-03: "it's gonna say
-      // something like it's visible light at this frequency", not "red, green and blue"); visible light by its colour
-      if (SCENE.tuner === "named") {
-        // the sky's visible slots (Gaia RP, G, BP: 21, 22, 23) by the colours they play, as the explorer does (RP's
-        // centre sits past 700 nm, which would read "infrared")
-        const p = c + k * sp, band = TUNER_BANDS.find(([, lo, hi]) => L >= lo && L < hi)?.[0];
-        const name = p > 20.6 && p <= 21.5 ? "red light" : p > 21.5 && p <= 22.5 ? (sp > 1.2 ? "visible light" : "green light") : p > 22.5 && p <= 23.4 ? "blue light" : band;
-        named.push({ col, y, name });
-      }
-    }
-    // one name per band: channels in the same band share it, at their middle; spread apart so names never overlap
+    // each colour's slice as a curve off the scale (the author: "just colored curves to represent the ranges"), and
+    // what it's tuned to, beside the dial
     const labs = [];
-    for (let i = 0; i < named.length;) {
-      let j = i; while (j + 1 < named.length && named[j + 1].name === named[i].name) j++;
-      labs.push({ y: (named[i].y + named[j].y) / 2, col: j > i ? "#fff6d0" : named[i].col, name: named[i].name, x: named[i].y, z: named[j].y });
-      i = j + 1;
+    for (const [col, k] of CHANNELS) {
+      const pc = c + k * sp, pts = [];
+      for (let i = -32; i <= 32; i++) {
+        const p = pc + (i / 32) * 3 * sig, y = Y(tunerLam(p));
+        if (y < yt || y > yb) continue;
+        pts.push([xs + 2 + 58 * Math.exp(-((p - pc) ** 2) / (2 * sig * sig)), y]);
+      }
+      if (pts.length > 1) {
+        const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
+        clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve");
+      }
+      const y = Y(tunerLam(pc));
+      if (tz > 0.5 && inside(y)) labs.push({ col, y, text: tunerFmt(tunerLam(pc), true) });
     }
-    const GAP = 18, mid = labs.reduce((a, l) => a + l.y, 0) / (labs.length || 1);
-    labs.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + GAP);
-    const shift = labs.length ? (labs.reduce((a, l) => a + l.y, 0) / labs.length) - mid : 0;
-    for (const l of labs) {
-      const y = l.y - shift;
-      gSpec.append("line").attr("x1", sxL + 10).attr("x2", x0 + w + 4).attr("y1", (l.x + l.z) / 2).attr("y2", y).attr("class", "narr-tuner-lead").attr("stroke", l.col);
-      gSpec.append("text").attr("x", x0 + w + 8).attr("y", y + 5).attr("class", "narr-tuner-chan").attr("fill", l.col).text(l.name);
-    }
-    const yn = Y(Lc);
-    gSpec.append("line").attr("x1", x0 + 4).attr("x2", x0 + w - 4).attr("y1", yn).attr("y2", yn).attr("class", "narr-tuner-glow");
-    gSpec.append("line").attr("x1", x0 + 4).attr("x2", x0 + w - 4).attr("y1", yn).attr("y2", yn).attr("class", "narr-tuner-needle");
+    labs.sort((p, q) => p.y - q.y);
+    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 18);
+    for (const l of labs) gSpec.append("text").attr("x", x0 + w + 7).attr("y", l.y + 5).attr("class", "narr-tuner-chan").attr("fill", l.col)
+      .attr("opacity", Math.min(1, (tz - 0.5) * 4)).text(l.text);
   }
   function drawSpectrum(t) {
     if (!specFrame) return;
@@ -4174,7 +4208,7 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tuner-name { fill: rgba(255, 255, 255, 0.55); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
 .narr-tuner-name.on { fill: #ffd54f; font-weight: 800; }
 .narr-tuner-needle { stroke: #fff6d0; stroke-width: 2; }
-.narr-tuner-lead { stroke-width: 1; opacity: 0.6; }
+.narr-tuner-num { fill: rgba(255, 255, 255, 0.62); font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 2.5px; }
 .narr-tuner-chan { font-size: calc(14px * var(--narr-axis-text, 1)); font-weight: 800; paint-order: stroke; stroke: rgba(0,0,0,0.8); stroke-width: 3.5px; }
 .narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
