@@ -68,9 +68,10 @@ export default {
     { at: "also a thermometer", rulerName: "temperature", hl: [{ ...COMPTON, label: "a thermometer" }] },
     { at: "right here at the gamma rays", rulerName: false, cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
     { at: "kelvin and Celsius", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
-    // Fahrenheit: its ticks come in on the right of the line and stay, these three lit at first (the author, 2026-12-02)
-    { at: "Fahrenheit", cam: AT(1e6, 9), fTicks: { lit: [1e9, 1e6, 1000] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
-    { at: "this hot", fTicks: true, cam: AT(5e8, 9), tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
+    // Fahrenheit: its labels come in among the kelvins and stay, these three lit at first; the camera only ever goes
+    // down the line here (the author, 2026-12-02: back and forth at 1:00 was dizzying)
+    { at: "Fahrenheit", cam: AT(1e7, 11), fTicks: { lit: [1e9, 1e6, 1000] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
+    { at: "this hot", fTicks: true, tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
     // ── Down the stars: one glide down the line ──
     { at: "A million degrees", cam: AT(1e6, 9), tempMarks: [{ k: 1e6, label: "a million degrees" }], hl: [COMPTON] },
     { at: "outer atmosphere of stars", tempMarks: [{ k: 1e6, label: "stars' outer atmospheres" }], hl: [COMPTON, { obj: "Soft X-ray", label: "X-rays" }] },

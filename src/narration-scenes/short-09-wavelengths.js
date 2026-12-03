@@ -40,7 +40,7 @@ export default {
     { at: "Further up", cam: lineView(-8.5, 11, true), explorer: { c: BAND.xray, s: 0.5, ezoom: 1.1, aurora: 1, dur: 3 } },
     { at: "In gamma rays", cam: lineView(-10, 13, true), explorer: { c: BAND.gamma, s: 1, aurora: 0, dur: 3 } },
     { at: "go back down", cam: lineView(-3.5, 9, true), explorer: { c: BAND.heat, ezoom: 0.75, dur: 4 } },
-    { at: "And in the sky", cam: lineView(-4, 8, true), explorer: { c: BAND.nearIR, ezoom: 1.25, dur: 3 } },
+    { at: "And in the sky", explorer: { c: BAND.nearIR, ezoom: 1.25, dur: 3 } },
     { at: "the dust itself", cam: lineView(-2.6, 9, true), explorer: { c: BAND.coldDust, dur: 3 } },
     { at: "In microwaves", cam: lineView(-1, 11, true), explorer: { c: BAND.cmb, ezoom: 0.85, dur: 3 } },
     { at: "afterglow of the Big Bang", explorer: { ezoom: 1.5, dur: 4 } },
@@ -58,7 +58,7 @@ export default {
 
     // ── Every wavelength from its own place ──
     { at: "through the spectrum again", explorer: { c: BAND.visible, line: 1, dur: 1.5 } },
-    { at: "Infrared reaches further", cam: lineView(-4, 8, true), explorer: { c: BAND.nearIR, dur: 2.5 } },
+    { at: "Infrared reaches further", explorer: { c: BAND.nearIR, dur: 2.5 } },
     { at: "Gamma rays come from", cam: lineView(-8.5, 15), dur: 3, explorer: { c: BAND.gamma, dur: 3 } },
     { at: "microwaves come from", cam: lineView(-1, 11, true), explorer: { c: BAND.cmb, dur: 2.5 } },
     { at: "Every wavelength", cam: LINEVIEW, dur: 4, explorer: { c: BAND.visible, ezoom: 7.5, dur: 4 } },

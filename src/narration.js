@@ -3244,7 +3244,7 @@ export async function startNarration(app) {
   const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
   const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   function fmtK(n) {
-    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K" };
+    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K", 11: "100 billion K" };
     // below 1 K, by prefixes: 0.1 K, 0.01 K, 1 mK, 0.1 mK, 0.01 mK, 1 µK … (the author, 2026-12-02)
     if (n < 0 && n >= -26) { const b = 3 * Math.ceil(n / 3), d = n - b, pre = { 0: "", [-3]: "m", [-6]: "µ", [-9]: "n", [-12]: "p", [-15]: "f", [-18]: "a", [-21]: "z", [-24]: "y" }[b];
       return `${d === 0 ? "1" : d === -1 ? "0.1" : "0.01"} ${pre}K`; }
@@ -3287,13 +3287,24 @@ export async function startNarration(app) {
     const g = gEnergy.append("g").attr("opacity", tO), M = tempMarksAt(t), aM = smooth(M.age / 0.6);
     const markY = M.marks.map(mk => sy(Math.log10(mk.k) - K_PER_G));
     const tPlaced = [...markY];
-    for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) {
-      const y = sy(n - K_PER_G);
+    // every decade of kelvins, and once it's named, Fahrenheit among them as ordinary labels, the way lb and oz sit
+    // among the grams on the mass ruler (the author, 2026-12-02: "keep F at the left of the chart, as a normal label");
+    // `fTicks: { lit: [°F, …] }` lights some, placed first
+    const F = fTicksAt(t), fO = F ? smooth(F.age / 0.8) : 0;
+    const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e12 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3))} ${["million", "billion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
+    const fT = F ? [0, 100, ...Array.from({ length: 11 }, (_, i) => 10 ** (i + 3))].map(f => ({ y: sy(Math.log10((f - 32) / 1.8 + 273.15) - K_PER_G), txt: fName(f), f: true, lit: F.lit?.includes(f) })) : [];
+    const kT = []; for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) kT.push({ y: sy(n - K_PER_G), txt: fmtK(n), n });
+    for (const tk of [...fT.filter(q => q.lit), ...kT.filter(q => q.n % 3 === 0), ...fT.filter(q => !q.lit), ...kT.filter(q => q.n % 3 !== 0)]) {   // (the kelvins at every factor of 1,000 first, then °F, then the other kelvins)
+      const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;
       if (tPlaced.some(p => Math.abs(p - y) < 15 * AXIS_TEXT)) continue;
       tPlaced.push(y);
-      g.append("line").attr("x1", xL - 5).attr("x2", xL).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
-      g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").text(fmtK(n));
+      const op = tk.f ? fO : 1;
+      g.append("line").attr("x1", xL - 5).attr("x2", xL).attr("y1", y).attr("y2", y).attr("class", "narr-tick").attr("opacity", op);
+      if (tk.lit) g.append("rect").attr("x", xL - 8 - (tk.txt.length * 6.0 * AXIS_TEXT + 10) + 4).attr("y", y - 9 * AXIS_TEXT).attr("width", tk.txt.length * 6.0 * AXIS_TEXT + 10)
+        .attr("height", 17 * AXIS_TEXT).attr("rx", 4).attr("fill", "#ffd54f").attr("opacity", 0.22 * fO);
+      const tx = g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").attr("opacity", op).text(tk.txt);
+      if (tk.lit) tx.style("fill", "#ffd54f").style("font-weight", 700);
     }
     M.marks.forEach((mk, i) => {
       const y = markY[i], m = Math.log10(mk.k) - K_PER_G, X = sx(-m - 37.454);
@@ -3330,25 +3341,6 @@ export async function startNarration(app) {
     g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
     g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
     g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
-    // Fahrenheit, once it's named, on the right of the line where the energies were (the author, 2026-12-02: "keep the
-    // F ticks, including 1000F 100F, 0F"); `fTicks: { lit: [°F, …] }` lights some
-    const F = fTicksAt(t);
-    if (F) {
-      const fO = smooth(F.age / 0.8) * (1 - eO), fg = g.append("g").attr("opacity", fO), fPlaced = [];
-      const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e10 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3)) * 1} ${["million", "billion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
-      for (const f of [0, 100, ...Array.from({ length: 11 }, (_, i) => 10 ** (i + 3))]) {
-        const k = (f - 32) / 1.8 + 273.15, y = sy(Math.log10(k) - K_PER_G);
-        if (y < SH * 0.1 || y > yR - 24 || fPlaced.some(p => Math.abs(p - y) < 15 * AXIS_TEXT)) continue;
-        fPlaced.push(y);
-        const lit = F.lit?.includes(f), txt = fName(f);
-        fg.append("line").attr("x1", xL).attr("x2", xL + 5).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
-        if (lit) fg.append("rect").attr("x", xL + 4).attr("y", y - 9 * AXIS_TEXT).attr("width", txt.length * 6.0 * AXIS_TEXT + 10).attr("height", 17 * AXIS_TEXT)
-          .attr("rx", 4).attr("fill", "#ffd54f").attr("opacity", 0.22 * smooth(F.age / 0.6));
-        const tx = fg.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-unit").text(txt);
-        if (lit) tx.style("fill", "#ffd54f").style("font-weight", 700); else tx.style("fill", "#ffcfae");
-      }
-      fg.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").text("FAHRENHEIT");
-    }
   }
   // the rulers' big names (`rulerName: "energy"|"temperature"|false`): energy to the right of its numbers, temperature
   // to the left of its own (the author, 2026-12-02: the axis band's name sat on top of the numbers)

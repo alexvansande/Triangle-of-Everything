@@ -37,7 +37,7 @@ const P = {
   drag: 2.2,              // the air's drag (per s)
   swirl: 0.025,           // the turbulent flow's speed (screen widths / s)
   stickT: 0.7,            // pieces stick into soot when both are this hot
-  stickP: 0.004,          // the chance two touching hot pieces stick, per contact
+  stickP: 0,              // the chance two touching hot pieces stick, per contact
   entrain: 2.5,           // cool air drawn in from the sides under the rising hot gas (per s², by T)
 };
 
@@ -145,9 +145,39 @@ function step(S, o) {
     });
   }
   if (gas.length > 2000) S.gas = gas.filter(g => !g.dead);
+  track(S, dt);
   S.t += dt;
 }
 
+// where each state of matter is, for the brackets: [low, high, presence], eased over ~0.4 s on the run's own clock (so
+// every render worker gets the same), the gas trimmed of its stragglers
+function span(ys, lo, hi) {
+  if (ys.length < 3) return null;
+  ys.sort((a, b) => a - b);
+  return [ys[Math.floor(lo * (ys.length - 1))], ys[Math.ceil(hi * (ys.length - 1))]];
+}
+function track(S, dt) {
+  const k = 1 - Math.exp(-dt / 0.4), B = S.br || (S.br = {});
+  const cs = [], hs = [], hg = [], cg = [];
+  for (const p of S.wood) if (p.bound) (p.T < 0.5 ? cs : hs).push(p.y);
+  for (const g of S.gas) if (!g.dead) { if (g.T >= 0.6) hg.push(g.y); else if (g.cold < P.smokeLife * 0.7) cg.push(g.y); }
+  const now = { cs: span(cs, 0, 1), hs: span(hs, 0, 1), hg: span(hg, 0.03, 0.9), cg: span(cg, 0.05, 0.85) };
+  for (const key in now) {
+    const b = B[key] || (B[key] = { lo: 0, hi: 0, a: 0 }), v = now[key];
+    if (v) { if (b.a < 0.02) { b.lo = v[0]; b.hi = v[1]; } else { b.lo += (v[0] - b.lo) * k; b.hi += (v[1] - b.hi) * k; } }
+    b.a += ((v ? 1 : 0) - b.a) * k;
+  }
+}
+// a bracket on the right of the wood, its name beside it
+function bracket(ctx, x, y0, y1, label, color, a, W) {
+  if (a < 0.02 || Math.abs(y1 - y0) < 4) return;
+  const t = W * 0.012;
+  ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, W * 0.003);
+  ctx.beginPath(); ctx.moveTo(x - t, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x - t, y1); ctx.stroke();
+  ctx.font = `600 ${Math.round(W * 0.036)}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+  ctx.fillText(label, x + W * 0.02, (y0 + y1) / 2);
+  ctx.globalAlpha = 1;
+}
 // colours by temperature: the glow of a hot thing (dark red → orange → yellow → white)
 const mix = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
 const GLOW = [[0.5, [90, 12, 0]], [0.9, [200, 40, 0]], [1.3, [255, 105, 10]], [1.8, [255, 180, 40]], [2.3, [255, 230, 130]], [2.8, [255, 250, 230]]];
@@ -181,14 +211,14 @@ export function drawFire(ctx, W, H, o, t, dpr = 1) {
     if (!p.bound) continue;
     const c = mix(WHITE, p.T > 0.5 ? mix(BROWN, glowColor(p.T + 0.4), Math.min(1, (p.T - 0.5) / 0.8)) : BROWN, col);
     ctx.fillStyle = `rgb(${c})`;
-    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), rad * 0.92 * Math.cbrt(p.mass), 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), rad * 0.92, 0, 6.2832); ctx.fill();   // one size for every circle (the author, 2026-12-02)
   }
   // the gas: white first; in colour, glowing by temperature, then grey smoke, fading
   const glow = [];
   for (const g of S.gas) {
     if (g.dead) continue;
     // every puff is a ball's size (a clump of several a little bigger); it fades as smoke over smokeLife once cooled
-    const r = rad * 0.92 * Math.min(1.6, Math.cbrt(g.m / P.puff)), hot = Math.min(1, Math.max(0, (g.T - 0.35) / 0.6));
+    const r = rad * 0.92, hot = Math.min(1, Math.max(0, (g.T - 0.35) / 0.6));
     const smokeA = 0.85 * Math.max(0, 1 - g.cold / P.smokeLife);
     const bwA = Math.max(0, 1 - g.cold / P.smokeLife) * Math.max(0, 1 - Math.max(0, g.y - A * 0.95) / 0.2);
     const cc = mix(SMOKE, glowColor(g.T), hot);
@@ -209,6 +239,23 @@ export function drawFire(ctx, W, H, o, t, dpr = 1) {
       ctx.drawImage(tint(sp, cr, cg, cb), x - s, y - s, 2 * s, 2 * s);
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  }
+  // the brackets: four in white (the states), three in colour (what we call them): the author, 2026-12-02
+  const B = S.br;
+  if (B) {
+    const bx = X(0.5 + P.cols * P.r + 0.07), pad = rad * 1.2, yy = (b) => [Y(b.hi) - pad, Y(b.lo) + pad];
+    const show = (b) => b.a * (age > (o.heatAt ?? 0) || b === B.cs ? 1 : 0);
+    if (col < 1) {
+      for (const [key, name] of [["cs", "cold solid"], ["hs", "hot solid"], ["hg", "hot gas"], ["cg", "cold gas"]])
+        if (B[key]) { const [y0, y1] = yy(B[key]); bracket(ctx, bx, y0, y1, name, "#f2f2f2", show(B[key]) * (1 - col), W); }
+    }
+    if (col > 0) {
+      if (B.cs) { const [y0, y1] = yy(B.cs); bracket(ctx, bx, y0, y1, "combustible", "#d9a066", B.cs.a * col, W); }
+      const F = [B.hs, B.hg].filter(b => b && b.a > 0.05);
+      if (F.length) { const y0 = Math.min(...F.map(b => yy(b)[0])), y1 = Math.max(...F.map(b => yy(b)[1]));
+        bracket(ctx, bx, y0, y1, "flame", "#ffb347", Math.max(...F.map(b => b.a)) * col, W); }
+      if (B.cg) { const [y0, y1] = yy(B.cg); bracket(ctx, bx, y0, y1, "smoke", "#b8b8bc", B.cg.a * col, W); }
+    }
   }
   ctx.restore();
   return { gas: S.gas.filter(g => !g.dead).length, smoke: S.gas.filter(g => !g.dead && g.m >= 0.5).length };

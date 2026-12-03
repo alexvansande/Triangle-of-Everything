@@ -10,12 +10,12 @@ Updated 2026-12-02.
 
 - **The Coldest Temperatures** (`short-08-coldest`, the fire video). Take two (rec81) cut to 2:45 of voice; the scene
   goes down the thermometer (E = kT) with the fire as a candle simulation (`src/narr-fire.js`, tuned in
-  `tools/fire-lab.html`). Draft 3 sent 2026-12-02 18:40. In the code since (in the next draft): temperatures below
-  1 K by prefixes (0.1 K, 0.01 K, 1 mK …), the Bose–Einstein condensate (~170 nK) and the lowest lab temperature
-  (38 pK) always marked on the thermometer. *Waits on:* the author's notes on draft 3.
+  `tools/fire-lab.html`). Draft 4 rendering 2026-12-02 evening: °F as ordinary labels among the kelvins, the camera
+  only going down at 0:46–1:02, one-size circles and the state brackets on the fire, names to 100 billion K.
+  *Waits on:* the author's notes on draft 4.
 - **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). Wavelength take 1 (rec82, 2026-12-01) cut to
-  2:20 (`video/short-09-wavelengths/edl.py`), the explorer scene after video 7's, Relaxing Piano Music. Draft 1 sent
-  2026-12-02 18:40. *Waits on:* the author's notes.
+  2:20 (`video/short-09-wavelengths/edl.py`), the explorer scene after video 7's, Relaxing Piano Music. Draft 2 rendering
+  2026-12-02 evening (the camera no longer swings back at 1:00). *Waits on:* the author's notes.
 
 ## Waiting on the author
 
