@@ -126,7 +126,7 @@
   #rings svg, #ringText svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #rings circle { fill: none; stroke: rgba(233, 236, 245, 0.13); stroke-width: 1; }
   #rings circle.major { stroke: rgba(233, 236, 245, 0.3); }
-  #rings circle.named { stroke: rgba(255, 214, 140, 0.8); stroke-dasharray: 3 4; stroke-width: 1.5; }
+  #rings circle.named, #rings path.named { fill: none; stroke: rgba(255, 214, 140, 0.8); stroke-dasharray: 3 4; stroke-width: 1.5; }
   #ringText text { font: 10.5px var(--mono); fill: rgba(233, 236, 245, 0.7); paint-order: stroke; stroke: #000; stroke-width: 3px; }
   #ringText text.ref { fill: rgba(255, 214, 140, 0.9); }
   body.video #ringText text { font-size: 15px; }   /* a video's names, readable on a phone */
@@ -1151,9 +1151,30 @@
         };
         const PLACES = [[L_EARTH, "Earth"], [KM(384400), "the Moon"], [KM(1.496e8), "the Sun"], [Math.log10(4.246), "nearby stars"],
           [Math.log10(5e4), "the Milky Way"], [Math.log10(4.65e10), "the observable universe"]];
+        // the Milky Way is a disc, not a sphere round us: its real edge (the disc's), projected, so it tilts with the
+        // camera and goes edge-on with the plane (the author, 2026-12-03: "won't be a circle, would be a tilted disk")
+        const cs = Math.cos(spinA), sn = Math.sin(spinA);
+        const project = (p) => {
+          const x = cs * p[0] + sn * p[2], y = p[1], z = -sn * p[0] + cs * p[2];
+          const px = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], py = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], pw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+          return pw <= 0 ? null : [(px / pw * 0.5 + 0.5) * W_, (0.5 - py / pw * 0.5) * H_];
+        };
+        const mw = discs().find((d) => d.name === "Milky Way");
         for (const [L, name] of PLACES) {
           const r = radiusOf(L), R = r === null ? null : circleR(r);
           if (R === null || R < 3) continue;
+          if (name === "the Milky Way" && mw) {
+            const pts = [];
+            for (let i = 0; i < mw.edge.length; i += 3) { const sp = project(mw.edge.slice(i, i + 3)); if (sp) pts.push(sp); }
+            if (pts.length > 2) {
+              back.push(`<path class="named" d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}Z" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
+              // its name centred over its top-most point, outside the disc
+              const top = pts.reduce((a, q) => (q[1] < a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
+              const lx = Math.max(4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
+              if (free(lx, ly, wd)) { taken.push({ x: lx, y: ly, wd }); front.push(`<text class="ref" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${name}</text>`); }
+              continue;
+            }
+          }
           back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
           const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
           const op = LY_KEEP.has(name) ? 1 : lyNamesA;

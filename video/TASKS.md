@@ -12,12 +12,13 @@ Updated 2026-12-03.
   2026-12-03 01:28 (2:48, `output/videos/short-08-coldest.mp4`), phone copy sent. **Waiting on the author:** a look at
   the full render and an upload date (next free Tuesday 2027-01-12).
 - **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Approved 2026-12-02 night**; full render done
-  2026-12-02 23:32 (2:24), phone copy sent. 2026-12-03: the zoomed-out
-  rings dimmed (draft 4 sent). **Take two to record** (`video/scripts/wavelengths-take2-2026-12-03.md`, the
-  author's ask: more explanation, arrows and labels, a slower log scale with the shapes). **Next, without the
-  author:** build the arrows-and-labels layer in the explorer and the slower, tilting zoom, ready for the take.
-  2026-12-03: the GMI microwave map dropped (its NASA palette made the sea bright). **Waiting on the author:** the
-  recording.
+  2026-12-02 23:32 (2:24), phone copy sent. 2026-12-03: the zoomed-out rings dimmed (draft 4 sent); the GMI microwave
+  map dropped (its NASA palette made the sea bright). **Take three to record**
+  (`video/scripts/wavelengths-take3-2026-12-03.md`, from the author's ramble rec83: three stages, wider, higher,
+  lower, then the log scale through them). Built: the Milky Way's dashed line as a tilted disc. **Waiting on the
+  author:** the colour order for the microwave picture (red afterglow with dust, or with radio), whether to model
+  Earth's gamma-ray glow, then the recording. **Next, without the author:** the tuner zoomed in on its slices with
+  names, the arrows and labels, the slower zoom with holds.
 
 ## Waiting on the author
 
