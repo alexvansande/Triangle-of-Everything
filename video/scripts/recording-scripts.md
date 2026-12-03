@@ -55,6 +55,10 @@ wording now.
 The Periodic Table's second half (from 1:38: "can't" said clearly, uranium for rhenium, a new neutron-star ending)
 and the Wavelengths Short, all in the explorer, about 370 words. That file has both scripts and their fact checks.
 
+**Wavelengths was recorded 2026-12-01 (take one, rec82) and rendered 2026-12-02.** Take two to record:
+`video/scripts/wavelengths-take2-2026-12-03.md` (about 450 words, with arrows and labels on screen, and a slower log
+scale with the shapes). Screenshots are in `video/short-09-wavelengths/take2-shots/`.
+
 ## Notes to bring up when you record next
 
 Ideas from a conversation on 2026-10-31 (forces, iron and the island of stability). They're

@@ -12,7 +12,12 @@ Updated 2026-12-03.
   2026-12-03 01:28 (2:48, `output/videos/short-08-coldest.mp4`), phone copy sent. **Waiting on the author:** a look at
   the full render and an upload date (next free Tuesday 2027-01-12).
 - **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Approved 2026-12-02 night**; full render done
-  2026-12-02 23:32 (2:24), phone copy sent. **Waiting on the author:** a look and an upload date.
+  2026-12-02 23:32 (2:24), phone copy sent. 2026-12-03: the zoomed-out
+  rings dimmed (draft 4 sent). **Take two to record** (`video/scripts/wavelengths-take2-2026-12-03.md`, the
+  author's ask: more explanation, arrows and labels, a slower log scale with the shapes). **Next, without the
+  author:** build the arrows-and-labels layer in the explorer and the slower, tilting zoom, ready for the take.
+  **Waiting on the author:** the recording; whether to swap the GMI microwave map, whose colours make the sea
+  bright.
 
 ## Waiting on the author
 
