@@ -70,6 +70,8 @@ ALAC 48 kHz stereo, 11:23, **home** (sent in the chat; copied to iCloud recordin
 Cut: `video/short-09-wavelengths/edl.py`, 32 clips, **2:48** of voice (2:51 with the credits), `enhance.py --plain`.
 Draft 2 (the author's notes): the clip at 402.3, "A little higher to microwaves", dropped for the mumble at 1:24
 ("microwaves" comes out as "micrabes"; no other try in the take): 31 clips, **2:46** of voice.
+Draft 3: the 1.4 s pause and a tongue click between "our vision" and "so that" (0:21) cut: that clip split in two,
+the second starting at 250.37, after the click: 32 clips, **2:45** of voice.
 
 ### Takes chosen (take seconds)
 The opening 4.1, 15.8 ("We can't really know"), 35.5, 43.0; wider 247.1 ("Imagine we could extend our vision"),

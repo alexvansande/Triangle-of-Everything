@@ -18,8 +18,11 @@ Updated 2026-12-03 afternoon.
   14:13 with the author's notes: the dial full height, zooming in on each tuning with numbers (nm, GHz, keV…) and a
   coloured curve per channel; the side labels gone; labels and arrows (the Amazon, the Sahara and its dust, the
   northern lights, Vela X-1, Vela, 3C 273, 4C +21.35, dry land, water vapour; Cygnus X-1 is out of frame); only the
-  Milky Way and 1 ly…1 billion ly on the log scale; a slow orbit all the way through. **Waiting on the author:** a look
-  at draft 2, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  Milky Way and 1 ly…1 billion ly on the log scale; a slow orbit all the way through. Draft 3 sent 2026-12-03 14:56:
+  plain bell curves on the dial, the values inside it at tick size, the pause and tongue click at 0:21 cut, and a
+  fly-out at 1:40 (the Cloud starts inside the afterglow's shell with big dots, so the sky dissolves into the cloud
+  of light, and the shell crosses the view on the way out). **Waiting on the author:** a look
+  at draft 3, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
