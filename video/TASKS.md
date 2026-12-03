@@ -12,11 +12,14 @@ Updated 2026-12-03 afternoon.
   2026-12-03 01:28 (2:48, `output/videos/short-08-coldest.mp4`), phone copy sent. **Waiting on the author:** a look at
   the full render and an upload date (next free Tuesday 2027-01-12).
 - **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Take three recorded 2026-12-03** (rec84,
-  from the script `video/scripts/wavelengths-take3-2026-12-03.md`, itself from the author's ramble rec83): cut to 2:48
-  without the bees (the author's call in the take), the three-stage scene, the tuner naming each colour, the wide
-  picture's green toned down, the Milky Way as a tilted disc. Draft sent 2026-12-03 13:33. **Waiting on the author:**
-  a look at the draft, then an upload date (next free Tuesday 2027-01-12). **Not built yet:** arrows and labels on the
-  pictures, the tuner zooming in, Earth's gamma-ray glow (asked).
+  from the script `video/scripts/wavelengths-take3-2026-12-03.md`, itself from the author's ramble rec83): cut to 2:46
+  without the bees (the author's call in the take) and without the mumbled "A little higher, to microwaves" (1:24),
+  the three-stage scene, the wide picture's green toned down, the Milky Way as a tilted disc. Draft 2 sent 2026-12-03
+  14:13 with the author's notes: the dial full height, zooming in on each tuning with numbers (nm, GHz, keV…) and a
+  coloured curve per channel; the side labels gone; labels and arrows (the Amazon, the Sahara and its dust, the
+  northern lights, Vela X-1, Vela, 3C 273, 4C +21.35, dry land, water vapour; Cygnus X-1 is out of frame); only the
+  Milky Way and 1 ly…1 billion ly on the log scale; a slow orbit all the way through. **Waiting on the author:** a look
+  at draft 2, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
