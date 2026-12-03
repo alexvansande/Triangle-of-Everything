@@ -1,41 +1,45 @@
-# short-09-wavelengths: the Wavelengths Short, all in the spectrum explorer (script: video/scripts/to-record-2026-12-01.md,
-# part 2). Source: rec82, "Wavelength take 1" (sent in the chat 2026-12-01, 3:33, ALAC 48 kHz stereo used as mono;
-# iCloud recordings/"Wavelength take 1 (2026-12-01).m4a"). The last clean try of each line, as the take's notes chose
-# (video/sources/2026-12-01/NOTES.md); word times from the CTC pass (scripts/narration-verbatim.py).
+# short-09-wavelengths: the Wavelengths Short, all in the spectrum explorer, take three (script:
+# video/scripts/wavelengths-take3-2026-12-03.md, from the author's ramble rec83). Source: rec84, "Wavelengths take three"
+# (sent in the chat 2026-12-03, 11:23, ALAC 48 kHz stereo used as mono; iCloud recordings/"Wavelengths take three
+# (2026-12-03).m4a"). The last clean try of each line; the bees left out (the author, in the take at 3:34: "let's skip
+# the bees"). Word times from the CTC pass (scripts/narration-verbatim.py --write). Take one's cut: edl-t1.py.
 # (source, beat, first-word start, last-word start, {s, e, gap, cut}) in source seconds.
-SOURCES = {"rec82": "Wavelength take 1 (2026-12-01).m4a"}
+SOURCES = {"rec84": "Wavelengths take three (2026-12-03).m4a"}
 TREATMENT = "plain"
-PAUSES = {"word": 0.5, ",": 0.5, ".": 0.5}
+PAUSES = {"word": 0.5, ",": 0.5, ".": 0.55}
 GAPS = {"same": 0.45, "beat": 0.8}
 ROOM = True
-# mouth clicks damped (output seconds; the author, 2026-12-02: "there are also some clicks")
-DECLICK = [3.62, 19.79, 20.15, 35.46, 38.20, 40.10, 54.96, 114.20, 116.14, 124.77]
 EDL = [
- ("rec82","earth", 4.96, 10.14, {'s': 5.35}),   # Here's Earth and the stars behind it, in the light our eyes can see. (from the second "here's")
- ("rec82","earth", 11.02, 14.10, {}),    # But that's only a thin slice of all the light there is.
- ("rec82","colour", 15.42, 19.56, {}),   # Colour isn't something out there in the world. It's a label our brain puts on a wavelength.
- ("rec82","colour", 20.90, 26.88, {}),   # If our eyes were tuned a little towards the infrared, the forests would light up, because plants reflect a lot of infrared.
- ("rec82","colour", 28.22, 31.44, {}),   # Turned the other way, like a bee, and we'd see ultraviolet.
- ("rec82","uv", 32.92, 33.46, {}),       # In ultraviolet, (the first try: the second says "ultraviolent", the author 2026-12-02)
- ("rec82","uv", 37.32, 39.08, {'gap': 0.3}),   # you can see Earth's smoke and dust. (the second try)
- ("rec82","xray", 40.50, 42.64, {}),     # Further up, X-rays, and Earth goes dark. (the first try: the third says "you can't see anything")
- ("rec82","xray", 58.60, 61.60, {}),     # Our atmosphere, luckily for us, stops them. (the third try: the first says "our ray", the author 2026-12-02)
- ("rec82","xray", 67.72, 73.14, {}),     # But the sky lights up with gas at millions of degrees, and dead stars eating their companions.
- ("rec82","gamma", 75.76, 81.50, {}),    # In gamma rays, the most energetic light there is, our galaxy glows where cosmic rays smash into gas.
- ("rec82","gamma", 86.22, 90.32, {}),    # And those dots are giant black holes, feeding at the centre of other galaxies.
- ("rec82","ir", 92.58, 98.72, {}),       # Now let's go back down. In infrared, we see heat: warm land glows, cold cloud tops are dark.
- ("rec82","ir", 103.44, 106.84, {}),     # And in the sky, we see straight through the dust, to the stars behind it.
- ("rec82","ir", 107.88, 109.44, {}),     # Further down, we see the dust itself:
- ("rec82","ir", 110.68, 112.48, {}),     # cold clouds where new stars are born.
- ("rec82","micro", 113.84, 116.90, {}),  # In microwaves, Earth shows its water, rain and ice.
- ("rec82","micro", 117.70, 122.52, {}),  # And the sky is filled with the oldest light there is: the afterglow of the Big Bang.
- ("rec82","radio", 129.12, 134.06, {}),  # And finally in the radio wavelength, we see electrons spiralling through our galaxy's magnetic fields.
- ("rec82","far", 136.74, 136.92, {'e': 137.12}),          # But all
- ("rec82","far", 139.20, 146.94, {'gap': 0.0}),          # | of this light comes from very different distances. So let's put that on a log scale. If Earth is this big, the Moon is just over one light-second away.
- ("rec82","far", 150.50, 157.52, {}),    # The Sun, eight light-minutes. The nearest stars, a few light-years. Then our galaxy, and the whole observable universe.
- ("rec82","from", 158.66, 161.94, {}),   # Now let's go through the spectrum again, and see where each kind of light comes from.
- ("rec82","from", 164.24, 172.08, {}),   # Visible light comes mostly from the stars near us in our own galaxy, because the dust hides the rest. Infrared reaches further,
- ("rec82","from", 175.00, 176.96, {'gap': 0.25}),   # through the dust, all the way to the centre of the galaxy.
- ("rec82","from", 177.86, 184.86, {}),   # Gamma rays come from black holes billions of light-years away. And microwaves come from the very edge, the oldest light there is.
- ("rec82","end", 186.14, 190.10, {}),    # Every wavelength is a different window, and each one shows a different universe. (the first ending, as the fact check prefers)
+ ("rec84","open", 4.10, 7.66, {}),       # Every kid has asked this. Is the blue I see the same blue you see?
+ ("rec84","open", 15.82, 16.74, {'gap': 0.7}),   # We can't really know.
+ ("rec84","open", 35.48, 41.10, {}),     # But we do know something. Red, green and blue are labels our brain puts on three wavelengths of light.
+ ("rec84","open", 43.04, 44.52, {'gap': 0.3}),   # The three our eyes are tuned to.
+ ("rec84","wide", 247.10, 252.52, {}),   # Imagine we could extend our vision, so that we would see both infrared and ultraviolet. (the bees skipped)
+ ("rec84","wide", 262.06, 266.68, {}),   # In this image, we can see the Amazon glowing red, as the leaves reflect a lot of infrared.
+ ("rec84","wide", 287.20, 293.74, {}),   # And you can also see in blue, in the ultraviolet, the dust coming across the Sahara and feeding the Amazon forest. (the last try)
+ ("rec84","high", 323.04, 327.16, {}),   # If we turn our eyes much higher, to X-rays and gamma rays, the Earth goes dark.
+ ("rec84","high", 328.78, 330.38, {}),   # Our atmosphere, luckily, stops them.
+ ("rec84","high", 331.86, 338.60, {}),   # Only this one ring glows. It's the northern lights, where electrons from space crash into the air. But the sky lights up.
+ ("rec84","high", 339.56, 340.66, {}),   # In red, X-rays:
+ ("rec84","high", 343.10, 346.34, {'gap': 0.3}),   # gas falling onto dead stars and black holes, millions of degrees hot. ("gas lighting" out)
+ ("rec84","high", 347.50, 350.58, {}),   # In green, it's our galaxy, where cosmic rays smash into gas.
+ ("rec84","high", 369.48, 373.32, {}),   # And the blue dots are black holes in galaxies far, far away. (the last try, after the author's "No.")
+ ("rec84","low", 376.62, 379.40, {}),    # If we now tune down, past the infrared, to radio,
+ ("rec84","low", 382.42, 383.16, {'gap': 0.3}),   # dry land will glow. (the second try)
+ ("rec84","low", 384.06, 387.60, {}),    # The sea works as a mirror, reflecting the cold sky, so it looks dark.
+ ("rec84","low", 388.72, 391.16, {}),    # What glows over it, in blue, is the water vapour.
+ ("rec84","micro", 402.28, 402.92, {}),  # A little higher, to microwaves.
+ ("rec84","micro", 461.92, 468.24, {}),  # Now in red, we can see the microwaves. And behind all the dust, we see that the whole sky glows a faint red.
+ ("rec84","micro", 469.36, 472.42, {}),  # That's the afterglow of the Big Bang, the oldest light there is.
+ ("rec84","micro", 475.80, 481.58, {}),  # But it's also the furthest light there is, because each light comes from a different distance. So let's place them.
+ ("rec84","log", 482.46, 489.90, {}),    # On this scale, each circle is a thousand times further than the last. A light-year, a thousand light-years, a million, a billion light-years.
+ ("rec84","logm", 531.54, 534.48, {}),   # In microwaves, the red is the afterglow, at the very edge.
+ ("rec84","logm", 535.92, 539.72, {}),   # And the blue is the dust around us, only a few hundred light-years deep.
+ ("rec84","logm", 509.86, 516.58, {}),   # Along our galaxy's disk, it reaches much further, the white band. On a log scale, that flat disk puffs up into an almond. (the first try: the second stumbles)
+ ("rec84","logv", 571.76, 579.00, {}),   # In the light we can see, it's just a small ball: stars no more than a few thousand light-years away. The dust hides the rest.
+ ("rec84","logv", 583.64, 586.90, {}),   # Only the infrared, in red, reaches further along the disk.
+ ("rec84","logh", 591.58, 593.16, {}),   # And high up, we find another interesting shape.
+ ("rec84","logh", 594.36, 602.46, {}),   # Gamma rays fill a cloud around our galaxy, where cosmic rays hit gas. And far out, billions of light-years away, the X-rays make a shell:
+ ("rec84","logh", 618.90, 622.96, {'gap': 0.3}),   # this is the glow of countless black holes in the galaxies surrounding us. (the last try)
+ ("rec84","end", 651.90, 658.94, {}),    # So for every pair of eyes, the world is a different universe.
 ]

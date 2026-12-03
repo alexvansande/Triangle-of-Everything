@@ -3654,10 +3654,36 @@ export async function startNarration(app) {
       gSpec.append("line").attr("x1", sxL + 7).attr("x2", sxL + 7).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
       gSpec.append("text").attr("x", sxL + 13).attr("y", (y0 + y1) / 2 + 4).attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
     }
+    const named = [];
     for (const [col, k] of CHANNELS) {
-      const y = Y(lamAt(c + k * sp));
+      const L = lamAt(c + k * sp), y = Y(L);
       gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 9).attr("fill", col).attr("class", "narr-spec-halo");
       gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 3.5).attr("fill", col);
+      // a scene's tuner "named": what each colour is showing, beside the dial (the author, 2026-12-03: "it's gonna say
+      // something like it's visible light at this frequency", not "red, green and blue"); visible light by its colour
+      if (SCENE.tuner === "named") {
+        // the sky's visible slots (Gaia RP, G, BP: 21, 22, 23) by the colours they play, as the explorer does (RP's
+        // centre sits past 700 nm, which would read "infrared")
+        const p = c + k * sp, band = TUNER_BANDS.find(([, lo, hi]) => L >= lo && L < hi)?.[0];
+        const name = p > 20.6 && p <= 21.5 ? "red light" : p > 21.5 && p <= 22.5 ? (sp > 1.2 ? "visible light" : "green light") : p > 22.5 && p <= 23.4 ? "blue light" : band;
+        named.push({ col, y, name });
+      }
+    }
+    // one name per band: channels in the same band share it, at their middle; spread apart so names never overlap
+    const labs = [];
+    for (let i = 0; i < named.length;) {
+      let j = i; while (j + 1 < named.length && named[j + 1].name === named[i].name) j++;
+      labs.push({ y: (named[i].y + named[j].y) / 2, col: j > i ? "#fff6d0" : named[i].col, name: named[i].name, x: named[i].y, z: named[j].y });
+      i = j + 1;
+    }
+    const GAP = 18, mid = labs.reduce((a, l) => a + l.y, 0) / (labs.length || 1);
+    labs.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + GAP);
+    const shift = labs.length ? (labs.reduce((a, l) => a + l.y, 0) / labs.length) - mid : 0;
+    for (const l of labs) {
+      const y = l.y - shift;
+      gSpec.append("line").attr("x1", sxL + 10).attr("x2", x0 + w + 4).attr("y1", (l.x + l.z) / 2).attr("y2", y).attr("class", "narr-tuner-lead").attr("stroke", l.col);
+      gSpec.append("text").attr("x", x0 + w + 8).attr("y", y + 5).attr("class", "narr-tuner-chan").attr("fill", l.col).text(l.name);
     }
     const yn = Y(Lc);
     gSpec.append("line").attr("x1", x0 + 4).attr("x2", x0 + w - 4).attr("y1", yn).attr("y2", yn).attr("class", "narr-tuner-glow");
@@ -4148,6 +4174,8 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tuner-name { fill: rgba(255, 255, 255, 0.55); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
 .narr-tuner-name.on { fill: #ffd54f; font-weight: 800; }
 .narr-tuner-needle { stroke: #fff6d0; stroke-width: 2; }
+.narr-tuner-lead { stroke-width: 1; opacity: 0.6; }
+.narr-tuner-chan { font-size: calc(14px * var(--narr-axis-text, 1)); font-weight: 800; paint-order: stroke; stroke: rgba(0,0,0,0.8); stroke-width: 3.5px; }
 .narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }

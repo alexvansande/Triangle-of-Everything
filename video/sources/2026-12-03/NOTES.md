@@ -61,3 +61,43 @@ plan. Transcript: `rec83-ramble.transcript.txt` (Whisper small.en, for reading o
   - "Aren't green and blue gamma rays supposed to be black holes anyway?" (18:03): partly. Most of the gamma rays are
     our own galaxy's glow, near (thousands of light-years): the cloud. The black holes are the few dots, far away.
     The X-ray shell, billions of light-years out, is the many distant black holes too faint to see one by one.
+
+## rec84: "Wavelengths take three" (sent in the chat)
+
+ALAC 48 kHz stereo, 11:23, **home** (sent in the chat; copied to iCloud recordings as "Wavelengths take three
+(2026-12-03).m4a"). Read from `video/scripts/wavelengths-take3-2026-12-03.md`, with tries and asides. Word timings:
+`rec84.words.json` (Whisper medium.en, verbatim settings, then `narration-verbatim.py --write`) and `rec84.ctc.json`.
+Cut: `video/short-09-wavelengths/edl.py`, 32 clips, **2:48** of voice (2:51 with the credits), `enhance.py --plain`.
+
+### Takes chosen (take seconds)
+The opening 4.1, 15.8 ("We can't really know"), 35.5, 43.0; wider 247.1 ("Imagine we could extend our vision"),
+262.1, 287.2 (the last "and you can also see in blue"); higher 323.0, 328.8, 331.9, 339.6 + 343.1 ("gas lighting" cut),
+347.5, 369.5 (the last blue-dots try, after the author's "No."); lower 376.6, 382.4 (the second "dry land"), 384.1,
+388.7; microwaves 402.3, 461.9, 469.4, 475.8; the log scale 482.5, 531.5, 535.9, 509.9 (the first "along our galaxy's
+disk… almond": the second stumbles), 571.8, 583.6, 591.6, 594.4 + 618.9 (the last "glow of countless black holes");
+the ending 651.9.
+
+Left out: **the bees** (50–160; the author, at 213: "let's skip the bees and go directly"); the asides on the picture
+(300–320: "tone down the green… we are seeing a lot of yellow", done: the wide picture's green at 0.6), on radio and
+microwaves together (407–446), on the images loading (497); the "feeding, that's such weird" try (594–616); the first
+ending tries (633–650) and "Every kind of pair of eyes sees a different kind of universe" (675).
+
+### Fact check
+- **Right:**
+  - our air stops X-rays and gamma rays; the aurora glows in X-rays where electrons from space hit the air;
+  - the X-ray sky: gas falling onto dead stars and black holes, millions of degrees;
+  - the gamma-ray galaxy: cosmic rays smashing into gas; the blue dots: black holes in galaxies far away (blazars);
+  - radio: dry land glows, the sea reflects the cold sky and looks dark, water vapour glows over it;
+  - the microwave sky's faint red is the afterglow of the Big Bang, the oldest and furthest light;
+  - each labelled circle a thousand times the last; the dust a few hundred light-years deep around us, reaching
+    much further along the disc; the almond the log scale's doing; visible stars no more than a few thousand
+    light-years; the X-ray shell billions of light-years out, the glow of countless distant black holes.
+- **Imprecise (no re-record needed):**
+  - "the dust coming across the Sahara": the dust comes *from* the Sahara, across the Atlantic. The picture shows it.
+  - "What glows over it is blue, the water vapour": the script's "what glows over it, in blue, is water vapour"; it
+    reads as said.
+  - "Gamma rays fill a cloud around our galaxy": the cloud is the galaxy's gamma-ray glow, mostly in and near the
+    disc; "around" is fine for the log picture.
+  - "the galaxies surrounding us", for the X-ray shell billions of light-years away: "surrounding" in every
+    direction, which is what the shell shows.
+- **Wrong:** nothing.

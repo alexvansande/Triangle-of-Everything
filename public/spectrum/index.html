@@ -1119,6 +1119,9 @@
     let auroraA = 0;   // a video's auroral X-ray ovals on Earth (0–1; the globe's auroraGlow)
     let ringsLabelled = false;   // a video's rings: "labelled": only the rings and discs it names
     let ringsLy = false;         // a video's rings: "ly": every light-distance ring named, and the places as dotted rings
+    // a video's channel gains, red, green, blue (the author, 2026-12-03, of the wide infrared-to-ultraviolet picture:
+    // "we could tone down the green … we are seeing a lot of yellow")
+    let chanGain = [1, 1, 1];
     let lyNamesA = 1;            // and its names faded (0–1), all but LY_KEEP's; their rings to half, the rest to a tenth
     // kept once zoomed all the way out (the author, 2026-12-03: the Milky Way's dotted ring and the 1 ly, 1,000 ly,
     // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
@@ -1299,9 +1302,9 @@
       const pos = ob.spans ??= ob.meta.bands.map(barSpan);
       const groups = ob.meta.bands.map((b) => (b.id === "lights" ? 1 : 0)); // left out below; it mustn't take a share
       const pad = (x) => { const a = new Float32Array(OBJ_MAX); a.set(x); return a; };
-      gl.uniform1fv(E("oR"), pad(objWeights(pos, c - s, groups)));
-      gl.uniform1fv(E("oG"), pad(objWeights(pos, c, groups)));
-      gl.uniform1fv(E("oB"), pad(objWeights(pos, c + s, groups)));
+      gl.uniform1fv(E("oR"), pad(objWeights(pos, c - s, groups).map((x) => x * chanGain[0])));
+      gl.uniform1fv(E("oG"), pad(objWeights(pos, c, groups).map((x) => x * chanGain[1])));
+      gl.uniform1fv(E("oB"), pad(objWeights(pos, c + s, groups).map((x) => x * chanGain[2])));
       gl.uniform1f(E("gain"), +exposure.value); gl.uniform1f(E("gam"), +contrast.value);
       return E;
     }
@@ -1377,9 +1380,9 @@
     function common(p) {
       const U = (n) => gl.getUniformLocation(p, n);
       const pad = (x) => { const a = new Float32Array(P * 3); a.set(x); return a; };
-      gl.uniform1fv(U("wR"), pad(weights(c - s)));
-      gl.uniform1fv(U("wG"), pad(weights(c)));
-      gl.uniform1fv(U("wB"), pad(weights(c + s)));
+      gl.uniform1fv(U("wR"), pad(weights(c - s).map((x) => x * chanGain[0])));
+      gl.uniform1fv(U("wG"), pad(weights(c).map((x) => x * chanGain[1])));
+      gl.uniform1fv(U("wB"), pad(weights(c + s).map((x) => x * chanGain[2])));
       gl.uniform1f(U("gain"), +exposure.value);
       gl.uniform1f(U("gam"), +contrast.value);
       gl.uniform1f(U("dLo"), dlo <= DMIN + 0.01 ? -99 : dlo);
@@ -1585,6 +1588,7 @@
       if (st.spinA != null) spinA = st.spinA;
       if (st.gmst != null) GMST = st.gmst;
       if (st.exposure != null) exposure.value = st.exposure;
+      for (const [i, k] of [[0, "gainR"], [1, "gainG"], [2, "gainB"]]) if (st[k] != null) chanGain[i] = st[k];
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
       if (st.lift != null) lift.value = st.lift;
