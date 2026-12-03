@@ -187,7 +187,6 @@
 # Tue Dec 29 06:00 by a watcher on output/videos/short-06b-atoms.mp4
 # 2026-12-02, night (the author): "Temp is approved for a full render tonight": The Coldest Temperatures after draft 4
 # and its last notes (the thermometer near the left edge, kelvins before °F, °F the smaller labels, the fire's colour legend).
-short-08-coldest
 # 2026-12-02, night (the author): Wavelengths "ready to render tonight too … start the render as soon as you're done with
 # the fixes" (the Amazon in front at "the forest would light up", ring names about every 1,000×, the names faded but the
 # Milky Way's and the nearby stars' once zoomed out). Started by hand at once; the nightly follows with the coldest.
