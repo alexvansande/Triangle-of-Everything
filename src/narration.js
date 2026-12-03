@@ -3244,7 +3244,7 @@ export async function startNarration(app) {
   const tempMarksAt = (t) => { let v = null, t0 = 0, prev = null; for (const c of tempMarkCues) if (c.time <= t) { prev = v; v = c.tempMarks || null; t0 = c.time; } return { marks: v || [], age: t - t0 }; };
   const TSUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   function fmtK(n) {
-    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K", 11: "100 billion K" };
+    const names = { 0: "1 K", 1: "10 K", 2: "100 K", 3: "1,000 K", 4: "10,000 K", 5: "100,000 K", 6: "1 million K", 7: "10 million K", 8: "100 million K", 9: "1 billion K", 10: "10 billion K", 11: "100 billion K", 12: "1 trillion K", 13: "10 trillion K", 14: "100 trillion K" };   // (words, as CERN writes "5.5 trillion degrees", then exponents)
     // below 1 K, by prefixes: 0.1 K, 0.01 K, 1 mK, 0.1 mK, 0.01 mK, 1 µK … (the author, 2026-12-02)
     if (n < 0 && n >= -26) { const b = 3 * Math.ceil(n / 3), d = n - b, pre = { 0: "", [-3]: "m", [-6]: "µ", [-9]: "n", [-12]: "p", [-15]: "f", [-18]: "a", [-21]: "z", [-24]: "y" }[b];
       return `${d === 0 ? "1" : d === -1 ? "0.1" : "0.01"} ${pre}K`; }
@@ -3291,8 +3291,8 @@ export async function startNarration(app) {
     // among the grams on the mass ruler (the author, 2026-12-02: "keep F at the left of the chart, as a normal label");
     // `fTicks: { lit: [°F, …] }` lights some, placed first
     const F = fTicksAt(t), fO = F ? smooth(F.age / 0.8) : 0;
-    const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e12 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3))} ${["million", "billion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
-    const fT = F ? [0, 100, ...Array.from({ length: 11 }, (_, i) => 10 ** (i + 3))].map(f => ({ y: sy(Math.log10((f - 32) / 1.8 + 273.15) - K_PER_G), txt: fName(f), f: true, lit: F.lit?.includes(f) })) : [];
+    const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e15 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3))} ${["million", "billion", "trillion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
+    const fT = F ? [0, 100, ...Array.from({ length: 12 }, (_, i) => 10 ** (i + 3))].map(f => ({ y: sy(Math.log10((f - 32) / 1.8 + 273.15) - K_PER_G), txt: fName(f), f: true, lit: F.lit?.includes(f) })) : [];
     const kT = []; for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) kT.push({ y: sy(n - K_PER_G), txt: fmtK(n), n });
     for (const tk of [...fT.filter(q => q.lit), ...kT.filter(q => q.n % 3 === 0), ...fT.filter(q => !q.lit), ...kT.filter(q => q.n % 3 !== 0)]) {   // (the kelvins at every factor of 1,000 first, then °F, then the other kelvins)
       const y = tk.y;
@@ -3627,10 +3627,45 @@ export async function startNarration(app) {
         .attr("class", "narr-spec-name").attr("opacity", on).text(ph.name);
     }
   }
+  // A scene's `tuner: true`: the spectrum as a radio dial up the left edge in place of the chart's Compton line (the
+  // author, 2026-12-02: "the diagonal is weird, if someone hasn't seen the rest of the video it might not be clear …
+  // put all of that in a sort of a radio tuner in the vertical axis"). Gamma rays at the top, radio at the bottom, a
+  // tick for every power of ten, visible light in its own colours; the needle on the selector's middle band, the three
+  // channels as glows, and the name it's tuned to lit.
+  const TUNER_BANDS = [["gamma rays", -99, -9], ["X-rays", -9, -6], ["ultraviolet", -6, -4.42], ["visible", -4.42, -4.15],
+    ["infrared", -4.15, -1], ["microwaves", -1, 1], ["radio", 1, 99]];
+  function drawTuner(t, a, st) {
+    gSpec.selectAll("*").remove();
+    gSpec.attr("opacity", a);
+    if (a <= 0 || !bandLam.length) return;
+    const SH = layer.clientHeight, x0 = 10, w = 104, yt = SH * 0.09, yb = SH * 0.72;
+    const Ltop = lamAt(28.6), Lbot = lamAt(-0.6), Y = (L) => yt + (L - Ltop) / (Lbot - Ltop) * (yb - yt), sxL = x0 + 16;
+    gSpec.append("rect").attr("x", x0).attr("y", yt - 14).attr("width", w).attr("height", yb - yt + 28).attr("rx", 10).attr("class", "narr-tuner-panel");
+    gSpec.append("line").attr("x1", sxL).attr("x2", sxL).attr("y1", yt).attr("y2", yb).attr("class", "narr-tuner-scale");
+    for (let L = Math.ceil(Ltop); L <= Lbot; L++) gSpec.append("line").attr("x1", sxL - 4).attr("x2", sxL + 4).attr("y1", Y(L)).attr("y2", Y(L)).attr("class", "narr-tuner-tick");
+    for (let nm = 380; nm < 750; nm += 10) {
+      const a0 = Math.log10(nm * 1e-7), a1 = Math.log10((nm + 10) * 1e-7);
+      gSpec.append("line").attr("x1", sxL).attr("x2", sxL).attr("y1", Y(a0)).attr("y2", Y(a1)).attr("stroke", seen(nm + 5)).attr("stroke-width", 5);
+    }
+    const c = st.c, sp = st.s ?? 1, Lc = lamAt(c);
+    for (const [name, lo, hi] of TUNER_BANDS) {
+      const y0 = Y(Math.max(lo, Ltop)), y1 = Y(Math.min(hi, Lbot)), on = Lc >= lo && Lc < hi;
+      gSpec.append("line").attr("x1", sxL + 7).attr("x2", sxL + 7).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
+      gSpec.append("text").attr("x", sxL + 13).attr("y", (y0 + y1) / 2 + 4).attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
+    }
+    for (const [col, k] of CHANNELS) {
+      const y = Y(lamAt(c + k * sp));
+      gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 9).attr("fill", col).attr("class", "narr-spec-halo");
+      gSpec.append("circle").attr("cx", sxL).attr("cy", y).attr("r", 3.5).attr("fill", col);
+    }
+    const yn = Y(Lc);
+    gSpec.append("line").attr("x1", x0 + 4).attr("x2", x0 + w - 4).attr("y1", yn).attr("y2", yn).attr("class", "narr-tuner-glow");
+    gSpec.append("line").attr("x1", x0 + 4).attr("x2", x0 + w - 4).attr("y1", yn).attr("y2", yn).attr("class", "narr-tuner-needle");
+  }
   function drawSpectrum(t) {
     if (!specFrame) return;
     const { show, line, st } = specFrame(t);
-    drawSpecLine(t, show * line, st);   // follows the chart's camera, so every frame
+    if (SCENE.tuner) drawTuner(t, show * line, st); else drawSpecLine(t, show * line, st);   // follows the chart's camera, so every frame
     if (t === specLastT) return;
     specEl.style.opacity = show;
     specEl.style.visibility = show > 0 ? "visible" : "hidden";
@@ -4105,6 +4140,14 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-unit { fill: rgba(255,255,255,0.92); font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; }
 .narr-unit-minor { fill: rgba(255,255,255,0.6); font-size: calc(8.5px * var(--narr-axis-text, 1)); font-weight: 500; }
 .narr-tlabel { fill: #ffe9a8; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
+.narr-tuner-panel { fill: rgba(6, 8, 18, 0.55); stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+.narr-tuner-scale { stroke: rgba(255, 255, 255, 0.55); stroke-width: 2; }
+.narr-tuner-tick { stroke: rgba(255, 255, 255, 0.45); stroke-width: 1; }
+.narr-tuner-band { stroke: #ffd54f; stroke-width: 2; }
+.narr-tuner-name { fill: rgba(255, 255, 255, 0.55); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 3px; }
+.narr-tuner-name.on { fill: #ffd54f; font-weight: 800; }
+.narr-tuner-needle { stroke: #fff6d0; stroke-width: 2; }
+.narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-axname { fill: rgba(255,255,255,0.6); font-size: calc(9px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.2em; }

@@ -4,24 +4,25 @@ rec82,earth,5.16,8.68,10.99,14.51,but that's only a thin slice of all the light 
 rec82,colour,9.48,14.62,15.04,20.18,colar isn't something out there in the world it's a labe or brain puts on a waveland
 rec82,colour,15.07,22.00,20.53,27.45,if our eyes were turned a little toward the infered the forest was lightd up because plant reflects a lot of infered
 rec82,colour,22.45,26.33,28.19,32.06,turn the other way like a bee and we w'll see utra violet
-rec82,uv,27.13,30.46,36.23,39.56,in utra violent you can see earth's smoke and dust
-rec82,xray,31.26,34.25,40.15,43.14,further up x rays and earth goes dark
-rec82,xray,34.70,37.87,44.59,47.75,our ray stops then which is lucky for us
-rec82,xray,38.32,44.87,67.42,73.97,but the sky lights up with gas at millions of degrees and dead stars eating their companions
-rec82,gamma,45.66,52.07,75.67,82.08,in gamme rays the most energetic light there is or galaxy glows where cosmic rays mash into gas
-rec82,gamma,52.52,57.42,86.17,91.07,and those dots are giant black holes feeding at the centre of other galaxies
-rec82,ir,58.22,64.93,92.52,99.22,now let's go back down in infared we see heat warm land glows cold cloud stops are dark
-rec82,ir,65.38,69.11,103.38,107.11,and in the sky we see straight through the dust to the stars behind it
-rec82,ir,69.56,71.93,107.75,110.12,further down we see the dust itself
-rec82,ir,72.38,74.78,110.60,113.00,cold clouds where new stars are born
-rec82,micro,75.58,79.07,113.75,117.25,in micro waves earth shows its water rain and i se
-rec82,micro,79.52,85.07,117.39,122.94,and the sky is filled with the oldest light there is the after glow of the big bank
-rec82,radio,85.87,91.45,129.08,134.66,and finally in the radio wave length we see electrons sparing truer galaxies magnetic fields
-rec82,far,92.25,92.67,136.70,137.12,but all
-rec82,far,92.67,100.95,139.08,147.36,of this light comes from very different distances so let's put that on a log scale if earth is tis big the moon is just over one light second away
-rec82,far,101.40,109.41,150.16,158.17,the sun eight light minutes the nearest stars a few light years then ore a galaxy and the whole observable universe
-rec82,from,110.21,113.90,158.61,162.30,now let's go through the spectrum again and see where each kind of light comes from
-rec82,from,114.35,122.80,164.12,172.58,visible light come mostly from the stars nearest us in our own galaxy because the dust hides the rest infra red reaches further
-rec82,from,123.05,125.65,174.97,177.57,through the dust all the way to the centre of the galaxy
-rec82,from,126.10,133.56,177.71,185.23,gumma rays come from black holes billions of light years away and microave comes from the very edge the oldest light there is
-rec82,end,134.36,139.12,186.02,190.78,every wave length is a different window and each one shows a different universe
+rec82,uv,27.13,28.57,32.59,34.03,in utra violet
+rec82,uv,28.88,31.18,37.25,39.56,you can see earth's smoke and dust
+rec82,xray,31.98,34.97,40.15,43.14,further up x rays and earth goes dark
+rec82,xray,35.42,38.88,58.54,62.00,our atmosphere luckily for us stops them
+rec82,xray,39.33,45.88,67.42,73.97,but the sky lights up with gas at millions of degrees and dead stars eating their companions
+rec82,gamma,46.68,53.09,75.67,82.08,in gamme rays the most energetic light there is or galaxy glows where cosmic rays mash into gas
+rec82,gamma,53.54,58.44,86.17,91.07,and those dots are giant black holes feeding at the centre of other galaxies
+rec82,ir,59.24,65.94,92.52,99.22,now let's go back down in infared we see heat warm land glows cold cloud stops are dark
+rec82,ir,66.39,70.13,103.38,107.11,and in the sky we see straight through the dust to the stars behind it
+rec82,ir,70.58,72.95,107.75,110.12,further down we see the dust itself
+rec82,ir,73.40,75.79,110.60,113.00,cold clouds where new stars are born
+rec82,micro,76.59,80.09,113.75,117.25,in micro waves earth shows its water rain and i se
+rec82,micro,80.54,86.09,117.39,122.94,and the sky is filled with the oldest light there is the after glow of the big bank
+rec82,radio,86.89,92.46,129.08,134.66,and finally in the radio wave length we see electrons sparing truer galaxies magnetic fields
+rec82,far,93.26,93.68,136.70,137.12,but all
+rec82,far,93.68,101.96,139.08,147.36,of this light comes from very different distances so let's put that on a log scale if earth is tis big the moon is just over one light second away
+rec82,far,102.41,110.42,150.16,158.17,the sun eight light minutes the nearest stars a few light years then ore a galaxy and the whole observable universe
+rec82,from,111.22,114.92,158.61,162.30,now let's go through the spectrum again and see where each kind of light comes from
+rec82,from,115.37,123.82,164.12,172.58,visible light come mostly from the stars nearest us in our own galaxy because the dust hides the rest infra red reaches further
+rec82,from,124.07,126.67,174.97,177.57,through the dust all the way to the centre of the galaxy
+rec82,from,127.12,134.57,177.71,185.23,gumma rays come from black holes billions of light years away and microave comes from the very edge the oldest light there is
+rec82,end,135.37,140.13,186.02,190.78,every wave length is a different window and each one shows a different universe

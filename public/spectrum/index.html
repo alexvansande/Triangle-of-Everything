@@ -126,6 +126,7 @@
   #rings svg, #ringText svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #rings circle { fill: none; stroke: rgba(233, 236, 245, 0.13); stroke-width: 1; }
   #rings circle.major { stroke: rgba(233, 236, 245, 0.3); }
+  #rings circle.named { stroke: rgba(255, 214, 140, 0.8); stroke-dasharray: 3 4; stroke-width: 1.5; }
   #ringText text { font: 10.5px var(--mono); fill: rgba(233, 236, 245, 0.7); paint-order: stroke; stroke: #000; stroke-width: 3px; }
   #ringText text.ref { fill: rgba(255, 214, 140, 0.9); }
   body.video #ringText text { font-size: 15px; }   /* a video's names, readable on a phone */
@@ -1117,6 +1118,7 @@
     let guideA = 1;    // a video's fade of the rings, discs and their names (0–1), to let the dots show
     let auroraA = 0;   // a video's auroral X-ray ovals on Earth (0–1; the globe's auroraGlow)
     let ringsLabelled = false;   // a video's rings: "labelled": only the rings and discs it names
+    let ringsLy = false;         // a video's rings: "ly": every light-distance ring named, and the places as dotted rings
     let namesA = null; // a video's fade of the names alone (0–1), in place of guideA once set
     let videoDot = 1;  // a video's dot size (×), each dot as bright as before: stronger dots
     const LBL = VIDEO ? 15 / 10.5 : 1;   // label widths scale with the video's bigger names
@@ -1130,6 +1132,41 @@
       const circleR = (r) => (r >= 0.98 * D ? null : (H_ / 2) * Math.tan(Math.asin(r / D)) / T);
       const back = [], front = [], taken = [];
       const free = (x, y, wd) => !taken.some((t) => Math.abs(t.y - y) < 13 && x < t.x + t.wd && t.x < x + wd);
+      // rings: "ly" (the author, 2026-12-02, the Wavelengths Short: the discs that suddenly disappeared become "a series of
+      // circles of distances in light-years, and a dotted line for the Moon, the Sun, nearby stars, the Milky Way, the
+      // observable universe"): every light-distance ring with its name, the places as dotted rings, no discs
+      if (ringsLy) {
+        const spotFor = (R, wd) => {
+          for (const deg of [45, 60, 30, 75, 90, 105, 120, 135, 15, 150, 165, 0]) {
+            const a = deg * Math.PI / 180, px = cx + R * Math.cos(a), py = cy - R * Math.sin(a) - 3;
+            const lx = Math.cos(a) >= 0 ? px + 3 : px - 3 - wd;
+            if (lx >= 4 && lx + wd <= W_ - 4 && py >= 14 && py <= H_ - 4 && free(lx, py, wd)) return [lx, py];
+          }
+          return null;
+        };
+        const PLACES = [[L_EARTH, "Earth"], [KM(384400), "the Moon"], [KM(1.496e8), "the Sun"], [Math.log10(4.246), "nearby stars"],
+          [Math.log10(5e4), "the Milky Way"], [Math.log10(4.65e10), "the observable universe"]];
+        for (const [L, name] of PLACES) {
+          const r = radiusOf(L), R = r === null ? null : circleR(r);
+          if (R === null || R < 3) continue;
+          back.push(`<circle class="named" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}"/>`);
+          const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
+          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text class="ref" x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}">${name}</text>`); }
+        }
+        for (const [L, name, rank] of UNITS) {
+          if (!/light|ly/.test(name)) continue;
+          const r = radiusOf(L), R = r === null ? null : circleR(r);
+          if (R === null || R < 6) continue;
+          back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}"/>`);
+          if (rank !== 1 || R < 30) continue;   // names on every second power of ten, clear of the middle
+          const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
+          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}">${name}</text>`); }
+        }
+        const svg = (body) => `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}">${body}</svg>`;
+        ringLabels.innerHTML = svg(back.join(""));
+        ringText.innerHTML = svg(front.join(""));
+        return;
+      }
       if (!ringsLabelled) for (let L = -10; L <= 10; L++) {
         const r = radiusOf(L), R = r === null ? null : circleR(r);
         if (R !== null && R > 3) back.push(`<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}"/>`);
@@ -1521,7 +1558,7 @@
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
       if (st.lift != null) lift.value = st.lift;
-      if (st.rings != null) { ringsOn.checked = !!st.rings; ringsLabelled = st.rings === "labelled"; }
+      if (st.rings != null) { ringsOn.checked = !!st.rings; ringsLabelled = st.rings === "labelled"; ringsLy = st.rings === "ly"; }
       if (st.aurora != null) auroraA = Math.max(0, Math.min(1, st.aurora));
       if (st.c != null || st.s != null) { c = st.c ?? c; s = st.s ?? s; clamp(); layoutSelector(); }
       showScale(); draw();

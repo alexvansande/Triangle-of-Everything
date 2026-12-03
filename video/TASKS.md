@@ -13,9 +13,12 @@ Updated 2026-12-02.
   `tools/fire-lab.html`). Draft 4 rendering 2026-12-02 evening: °F as ordinary labels among the kelvins, the camera
   only going down at 0:46–1:02, one-size circles and the state brackets on the fire, names to 100 billion K.
   *Waits on:* the author's notes on draft 4.
-- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). Wavelength take 1 (rec82, 2026-12-01) cut to
-  2:20 (`video/short-09-wavelengths/edl.py`), the explorer scene after video 7's, Relaxing Piano Music. Draft 2 rendering
-  2026-12-02 evening (the camera no longer swings back at 1:00). *Waits on:* the author's notes.
+- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). Wavelength take 1 (rec82, 2026-12-01), 2:21.
+  Draft 3 rendering 2026-12-02 night: "In ultraviolet" from the first try, "Our atmosphere, luckily for us, stops them"
+  from the third (no "ultraviolent", no "our ray"), ten mouth clicks damped (`DECLICK` in the EDL); the spectrum as a
+  radio tuner up the left edge (scene `tuner: true`); the distance zoom with light-distance rings and dotted rings for
+  Earth, the Moon, the Sun, the nearby stars, the Milky Way and the observable universe (explorer `rings: "ly"`).
+  *Waits on:* the author's notes; the author offered to re-record if the takes weren't good enough.
 
 ## Waiting on the author
 

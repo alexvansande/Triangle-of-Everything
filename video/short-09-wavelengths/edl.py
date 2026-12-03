@@ -8,15 +8,18 @@ TREATMENT = "plain"
 PAUSES = {"word": 0.5, ",": 0.5, ".": 0.5}
 GAPS = {"same": 0.45, "beat": 0.8}
 ROOM = True
+# mouth clicks damped (output seconds; the author, 2026-12-02: "there are also some clicks")
+DECLICK = [3.62, 19.79, 20.15, 35.46, 38.20, 40.10, 54.96, 114.20, 116.14, 124.77]
 EDL = [
  ("rec82","earth", 4.96, 10.14, {'s': 5.35}),   # Here's Earth and the stars behind it, in the light our eyes can see. (from the second "here's")
  ("rec82","earth", 11.02, 14.10, {}),    # But that's only a thin slice of all the light there is.
  ("rec82","colour", 15.42, 19.56, {}),   # Colour isn't something out there in the world. It's a label our brain puts on a wavelength.
  ("rec82","colour", 20.90, 26.88, {}),   # If our eyes were tuned a little towards the infrared, the forests would light up, because plants reflect a lot of infrared.
  ("rec82","colour", 28.22, 31.44, {}),   # Turned the other way, like a bee, and we'd see ultraviolet.
- ("rec82","uv", 36.30, 39.08, {}),       # In ultraviolet, you can see Earth's smoke and dust. (the second try)
+ ("rec82","uv", 32.92, 33.46, {}),       # In ultraviolet, (the first try: the second says "ultraviolent", the author 2026-12-02)
+ ("rec82","uv", 37.32, 39.08, {'gap': 0.3}),   # you can see Earth's smoke and dust. (the second try)
  ("rec82","xray", 40.50, 42.64, {}),     # Further up, X-rays, and Earth goes dark. (the first try: the third says "you can't see anything")
- ("rec82","xray", 44.78, 47.34, {}),     # Our air stops them, which is lucky for us.
+ ("rec82","xray", 58.60, 61.60, {}),     # Our atmosphere, luckily for us, stops them. (the third try: the first says "our ray", the author 2026-12-02)
  ("rec82","xray", 67.72, 73.14, {}),     # But the sky lights up with gas at millions of degrees, and dead stars eating their companions.
  ("rec82","gamma", 75.76, 81.50, {}),    # In gamma rays, the most energetic light there is, our galaxy glows where cosmic rays smash into gas.
  ("rec82","gamma", 86.22, 90.32, {}),    # And those dots are giant black holes, feeding at the centre of other galaxies.

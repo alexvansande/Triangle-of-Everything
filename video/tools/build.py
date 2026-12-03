@@ -155,6 +155,13 @@ for item in EDL:
     out.append(clip); t += len(clip) / SR; prev = beat
 out.append(S.room(int(TAIL * SR)) if ROOM else np.zeros(int(TAIL * SR), np.float32))
 y = np.concatenate(out)
+# DECLICK (optional): [output seconds, …] mouth clicks to damp: about 6 ms round each brought down to the room's level,
+# with 1 ms ramps (found by a 3 kHz high-pass transient search; only clicks in silence or right at a word's edge)
+for tc in getattr(m, "DECLICK", []):
+    i0, i1, r = int((tc - 0.0015) * SR), int((tc + 0.0045) * SR), int(0.001 * SR)
+    g = np.ones(i1 - i0 + 2 * r, np.float32); g[r:-r] = 0.08
+    g[:r] = np.linspace(1, 0.08, r); g[-r:] = np.linspace(0.08, 1, r)
+    a0 = max(0, i0 - r); y[a0:a0 + len(g)] *= g[:len(y[a0:a0 + len(g)])]
 w = wave.open(f"{D}/audio/edit_raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 with open(f"{D}/cuts.csv", "w", newline="") as f:

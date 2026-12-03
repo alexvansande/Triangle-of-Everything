@@ -27,6 +27,8 @@ export default {
   start: lineView(-5, 15, false, 0.47),
   credits: 3,
   backing: "Relaxing Piano Music",
+  // the spectrum as a radio dial up the left edge, not the chart's diagonal (the author, 2026-12-02)
+  tuner: true,
   explorer: { ...EARTH, c: BAND.visible, s: 1, exposure: 0.9, rings: false, labels: {}, spin: ORBIT_RATE },
 
   cues: [
@@ -49,12 +51,12 @@ export default {
     // ── How far is the light from? ──
     { at: "very different distances", cam: LINEVIEW, dur: 3, explorer: { c: BAND.visible, ezoom: 0.9, dur: 2.5 } },
     { at: "log scale", explorer: { view: "cloud", xfade: 4, radius: "log", unit: LOG_UNIT, bright: "lin", line: 0.35, dur: 3 } },
-    { at: "If Earth is this big", explorer: { rings: true } },
-    { at: "the Moon", explorer: { ezoom: 1.86, dur: 3, labels: { "the Moon's orbit · 1.3 light-seconds": "the Moon's orbit · 1.3 light-seconds" } } },
-    { at: "The Sun", explorer: { ezoom: 2.5, dur: 2.5, labels: { "the Sun's path · 8 light-minutes": "the Sun's path · 8 light-minutes" } } },
-    { at: "nearest stars", explorer: { ezoom: 3.6, dur: 3, rings: "labelled", labels: ZOOM_OUT_LABELS(2) } },
-    { at: "our galaxy", explorer: { ezoom: 5.6, dur: 2.5, labels: ZOOM_OUT_LABELS(3) } },
-    { at: "observable universe", explorer: { ezoom: 8.8, dur: 4, labels: ZOOM_OUT_LABELS(4) } },
+    { at: "If Earth is this big", explorer: { rings: "ly" } },   // light-distance rings, the places as dotted rings (the author, 2026-12-02)
+    { at: "the Moon", explorer: { ezoom: 1.86, dur: 3 } },
+    { at: "The Sun", explorer: { ezoom: 2.5, dur: 2.5 } },
+    { at: "nearest stars", explorer: { ezoom: 3.6, dur: 3 } },
+    { at: "our galaxy", explorer: { ezoom: 5.6, dur: 2.5 } },
+    { at: "observable universe", explorer: { ezoom: 8.8, dur: 4 } },
 
     // ── Every wavelength from its own place ──
     { at: "through the spectrum again", explorer: { c: BAND.visible, line: 1, dur: 1.5 } },
