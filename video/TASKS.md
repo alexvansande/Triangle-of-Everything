@@ -8,11 +8,10 @@ Updated 2026-12-02.
 
 ## In progress
 
-- **The Coldest Temperatures** (`short-08-coldest`, the fire video). Take two (rec81) cut to 2:45 of voice; the scene
-  goes down the thermometer (E = kT) with the fire as a candle simulation (`src/narr-fire.js`, tuned in
-  `tools/fire-lab.html`). Draft 4 rendering 2026-12-02 evening: °F as ordinary labels among the kelvins, the camera
-  only going down at 0:46–1:02, one-size circles and the state brackets on the fire, names to 100 billion K.
-  *Waits on:* the author's notes on draft 4.
+- **The Coldest Temperatures** (`short-08-coldest`, the fire video). **Approved 2026-12-02 night**; queued for the
+  23:50 full render (`video/render-queue.txt`), with the last notes in (the thermometer near the left edge, kelvins
+  before °F, the fire's colour legend). **Next:** check the full render in the morning, send the phone copy, then the
+  YouTube upload on the next free Tuesday (2027-01-12, memory: publish schedule) once the author says so.
 - **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). Wavelength take 1 (rec82, 2026-12-01), 2:21.
   Draft 3 rendering 2026-12-02 night: "In ultraviolet" from the first try, "Our atmosphere, luckily for us, stops them"
   from the third (no "ultraviolent", no "our ray"), ten mouth clicks damped (`DECLICK` in the EDL); the spectrum as a

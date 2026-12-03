@@ -178,6 +178,37 @@ function bracket(ctx, x, y0, y1, label, color, a, W) {
   ctx.fillText(label, x + W * 0.02, (y0 + y1) / 2);
   ctx.globalAlpha = 1;
 }
+// The colour legend (the author, 2026-12-02: "a gradient of a line in the vertical axis … this is this temperature.
+// Brown and gray are of course the same temperature so … two parallel strips joined together to show they diverge"):
+// up the left, from room temperature to about 1,200 °C, the colours the simulation gives each temperature; below where
+// things start to glow, two strips side by side, the wood's brown and the smoke's grey.
+// Simulation temperature → °C: 0 is the room (20 °C), 0.6 where a glow starts to show (about 550 °C), 2.3 about 1,200 °C.
+const toC = (T) => T <= 0.6 ? 20 + T / 0.6 * 530 : 550 + (T - 0.6) / 1.7 * 650;
+const fromC = (c) => c <= 550 ? (c - 20) / 530 * 0.6 : 0.6 + (c - 550) / 650 * 1.7;
+function legend(ctx, W, H, a) {
+  const x = W * 0.07, w = W * 0.022, y0 = H * 0.2, y1 = H * 0.66, Tmax = 2.6, yOf = (T) => y1 - (T / Tmax) * (y1 - y0);
+  ctx.save(); ctx.globalAlpha = a;
+  for (let i = 0; i < 120; i++) {
+    const T0 = Tmax * i / 120, T1 = Tmax * (i + 1) / 120, yA = yOf(T1), yB = yOf(T0), T = (T0 + T1) / 2;
+    if (T >= 0.6) { ctx.fillStyle = `rgb(${glowColor(T)})`; ctx.fillRect(x, yA, w, yB - yA + 0.5); }
+    else {   // below the glow: the wood (brown) and the smoke (grey), side by side
+      const k = Math.max(0, (T - 0.35) / 0.25);
+      ctx.fillStyle = `rgb(${mix(BROWN, glowColor(T + 0.4), Math.max(0, (T - 0.5) / 0.1))})`; ctx.fillRect(x, yA, w / 2 - 1, yB - yA + 0.5);
+      ctx.fillStyle = `rgb(${mix(SMOKE, glowColor(T), k)})`; ctx.fillRect(x + w / 2 + 1, yA, w / 2 - 1, yB - yA + 0.5);
+    }
+  }
+  const fs = Math.round(W * 0.03);
+  ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#e8e8ec";
+  for (const c of [1200, 1000, 800, 600, 300, 20]) {
+    const y = yOf(fromC(c));
+    ctx.fillRect(x + w, y - 0.5, W * 0.012, 1);
+    ctx.fillText(`${c.toLocaleString("en-US")} °C`, x + w + W * 0.02, y);
+  }
+  ctx.font = `600 ${Math.round(fs * 0.85)}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = "#b8b8bc";
+  ctx.fillText("wood", x + w / 4, y1 + fs * 1.1); ctx.fillText("smoke", x + w * 0.75, y1 + fs * 2.2);
+  ctx.textAlign = "left"; ctx.fillStyle = "#e8e8ec"; ctx.fillText("temperature", x - w * 0.2, y0 - fs * 1.3);
+  ctx.restore();
+}
 // colours by temperature: the glow of a hot thing (dark red → orange → yellow → white)
 const mix = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
 const GLOW = [[0.5, [90, 12, 0]], [0.9, [200, 40, 0]], [1.3, [255, 105, 10]], [1.8, [255, 180, 40]], [2.3, [255, 230, 130]], [2.8, [255, 250, 230]]];
@@ -257,6 +288,7 @@ export function drawFire(ctx, W, H, o, t, dpr = 1) {
       if (B.cg) { const [y0, y1] = yy(B.cg); bracket(ctx, bx, y0, y1, "smoke", "#b8b8bc", B.cg.a * col, W); }
     }
   }
+  if (col > 0) legend(ctx, W, H, col);
   ctx.restore();
   return { gas: S.gas.filter(g => !g.dead).length, smoke: S.gas.filter(g => !g.dead && g.m >= 0.5).length };
 }

@@ -68,9 +68,10 @@ export default {
     { at: "also a thermometer", rulerName: "temperature", hl: [{ ...COMPTON, label: "a thermometer" }] },
     { at: "right here at the gamma rays", rulerName: false, cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
     { at: "kelvin and Celsius", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
-    // Fahrenheit: its labels come in among the kelvins and stay, these three lit at first; the camera only ever goes
+    // Fahrenheit: close in on a billion degrees, 1 billion °F lit just under 1 billion K (the author, 2026-12-02: "it's
+    // not very far from the other units"); °F stays where there's room, kelvins first; the camera only ever goes
     // down the line here (the author, 2026-12-02: back and forth at 1:00 was dizzying)
-    { at: "Fahrenheit", cam: AT(1e7, 11), fTicks: { lit: [1e9, 1e6, 1000] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
+    { at: "Fahrenheit", cam: AT(7e8, 4), dur: 2, fTicks: { lit: [1e9] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
     { at: "this hot", fTicks: true, tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
     // ── Down the stars: one glide down the line ──
     { at: "A million degrees", cam: AT(1e6, 9), tempMarks: [{ k: 1e6, label: "a million degrees" }], hl: [COMPTON] },

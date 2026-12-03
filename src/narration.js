@@ -3257,7 +3257,7 @@ export async function startNarration(app) {
     if (o <= 0.01) return;
     gEnergy.selectAll("*").remove();
     const SW = layer.clientWidth, SH = layer.clientHeight;
-    const tO = tempOpacity(t), shift = Math.round(96 * AXIS_TEXT * smooth(tO));
+    const tO = tempOpacity(t), shift = Math.round(70 * AXIS_TEXT * smooth(tO));   // (room for the longest name, the ruler near the edge: the author, 2026-12-02)
     const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = SW - massAxisX(SW) + shift;
     gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
       .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
@@ -3294,7 +3294,7 @@ export async function startNarration(app) {
     const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e15 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3))} ${["million", "billion", "trillion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
     const fT = F ? [0, 100, ...Array.from({ length: 12 }, (_, i) => 10 ** (i + 3))].map(f => ({ y: sy(Math.log10((f - 32) / 1.8 + 273.15) - K_PER_G), txt: fName(f), f: true, lit: F.lit?.includes(f) })) : [];
     const kT = []; for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) kT.push({ y: sy(n - K_PER_G), txt: fmtK(n), n });
-    for (const tk of [...fT.filter(q => q.lit), ...kT.filter(q => q.n % 3 === 0), ...fT.filter(q => !q.lit), ...kT.filter(q => q.n % 3 !== 0)]) {   // (the kelvins at every factor of 1,000 first, then °F, then the other kelvins)
+    for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;
       if (tPlaced.some(p => Math.abs(p - y) < 15 * AXIS_TEXT)) continue;
@@ -3303,7 +3303,8 @@ export async function startNarration(app) {
       g.append("line").attr("x1", xL - 5).attr("x2", xL).attr("y1", y).attr("y2", y).attr("class", "narr-tick").attr("opacity", op);
       if (tk.lit) g.append("rect").attr("x", xL - 8 - (tk.txt.length * 6.0 * AXIS_TEXT + 10) + 4).attr("y", y - 9 * AXIS_TEXT).attr("width", tk.txt.length * 6.0 * AXIS_TEXT + 10)
         .attr("height", 17 * AXIS_TEXT).attr("rx", 4).attr("fill", "#ffd54f").attr("opacity", 0.22 * fO);
-      const tx = g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit").attr("opacity", op).text(tk.txt);
+      // (°F, a curiosity next to the kelvins: the in-between ticks' smaller, fainter style unless lit)
+      const tx = g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", tk.f && !tk.lit ? "narr-unit narr-unit-minor" : "narr-unit").attr("opacity", op).text(tk.txt);
       if (tk.lit) tx.style("fill", "#ffd54f").style("font-weight", 700);
     }
     M.marks.forEach((mk, i) => {
@@ -3350,8 +3351,8 @@ export async function startNarration(app) {
     gEnergy.selectAll(".narr-rulername").remove();
     if (!c?.rulerName || energyOpacity(t) < 0.01) return;
     const SW = layer.clientWidth, SH = layer.clientHeight, yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y));
-    const tO = tempOpacity(t), xL = SW - massAxisX(SW) + Math.round(96 * AXIS_TEXT * smooth(tO)), a = smooth((t - c.time) / 0.6);
-    const temp = c.rulerName === "temperature", x = temp ? 16 * AXIS_TEXT : xL + 74 * AXIS_TEXT, y = (SH * 0.1 + yR) / 2;
+    const tO = tempOpacity(t), xL = SW - massAxisX(SW) + Math.round(70 * AXIS_TEXT * smooth(tO)), a = smooth((t - c.time) / 0.6);
+    const temp = c.rulerName === "temperature", x = temp ? 13 * AXIS_TEXT : xL + 74 * AXIS_TEXT, y = (SH * 0.1 + yR) / 2;
     gEnergy.append("text").attr("class", "narr-axislabel narr-rulername").attr("text-anchor", "middle")
       .attr("transform", `translate(${x},${y}) rotate(${temp ? -90 : 90})`).attr("fill", AXIS_GLOW).attr("opacity", a).text(c.rulerName.toUpperCase());
   }
