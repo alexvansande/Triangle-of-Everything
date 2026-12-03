@@ -3664,7 +3664,7 @@ export async function startNarration(app) {
     if (a <= 0 || !bandLam.length) return;
     // the whole height (the author, 2026-12-03: "make the radio dial occupy the whole vertical line"), zooming in on
     // what it's tuned to as `tz` goes 0 → 1, and more ticks and numbers the closer it gets
-    const SH = layer.clientHeight, x0 = 8, w = 118, yt = SH * 0.04, yb = SH * 0.96;
+    const SH = layer.clientHeight, x0 = 8, w = 140, yt = SH * 0.04, yb = SH * 0.96;
     const c = st.c, sp = st.s ?? 1, tz = Math.max(0, Math.min(1, st.tz ?? 0));
     const sig = Math.max(0.35, 0.45 * sp);   // the explorer's channel width, in bands
     const fullT = lamAt(28.6), fullB = lamAt(-0.6);
@@ -3701,26 +3701,29 @@ export async function startNarration(app) {
       if (y1 - y0 > 7.5 * name.length) clip.append("text").attr("transform", `translate(${xb - 5},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
         .attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
     }
-    // each colour's slice as a curve off the scale (the author: "just colored curves to represent the ranges"), and
-    // what it's tuned to, beside the dial
+    // each colour's slice as a bell curve off the scale (the author: "just colored curves to represent the ranges";
+    // 2026-12-03: "just make it a normal curve"), as wide on screen as the channel's band span, and what it's tuned to
+    // at its peak, in the ticks' size (the author: "make it inside and the size and style of the internal ticks").
+    // (The bands aren't evenly spaced in wavelength, so a bell in band steps came out lopsided on the dial.)
     const labs = [];
     for (const [col, k] of CHANNELS) {
-      const pc = c + k * sp, pts = [];
-      for (let i = -32; i <= 32; i++) {
-        const p = pc + (i / 32) * 3 * sig, y = Y(tunerLam(p));
+      const pc = c + k * sp, pts = [], yc = Y(tunerLam(pc));
+      const sy = Math.max(6, Math.abs(Y(tunerLam(pc + sig)) - Y(tunerLam(pc - sig))) / 2);
+      for (let i = -40; i <= 40; i++) {
+        const y = yc + (i / 40) * 3.2 * sy;
         if (y < yt || y > yb) continue;
-        pts.push([xs + 2 + 58 * Math.exp(-((p - pc) ** 2) / (2 * sig * sig)), y]);
+        pts.push([xs + 2 + 58 * Math.exp(-((y - yc) ** 2) / (2 * sy * sy)), y]);
       }
       if (pts.length > 1) {
         const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
         clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve");
       }
       const y = Y(tunerLam(pc));
-      if (tz > 0.5 && inside(y)) labs.push({ col, y, text: tunerFmt(tunerLam(pc), true) });
+      if (tz > 0.5 && inside(y)) labs.push({ col, y, text: tunerFmt(tunerLam(pc)) });
     }
     labs.sort((p, q) => p.y - q.y);
-    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 18);
-    for (const l of labs) gSpec.append("text").attr("x", x0 + w + 7).attr("y", l.y + 5).attr("class", "narr-tuner-chan").attr("fill", l.col)
+    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 12);
+    for (const l of labs) gSpec.append("text").attr("x", xs + 64).attr("y", l.y + 3.5).attr("class", "narr-tuner-chan").attr("fill", l.col)
       .attr("opacity", Math.min(1, (tz - 0.5) * 4)).text(l.text);
   }
   function drawSpectrum(t) {
@@ -4209,7 +4212,7 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tuner-name.on { fill: #ffd54f; font-weight: 800; }
 .narr-tuner-needle { stroke: #fff6d0; stroke-width: 2; }
 .narr-tuner-num { fill: rgba(255, 255, 255, 0.62); font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 2.5px; }
-.narr-tuner-chan { font-size: calc(14px * var(--narr-axis-text, 1)); font-weight: 800; paint-order: stroke; stroke: rgba(0,0,0,0.8); stroke-width: 3.5px; }
+.narr-tuner-chan { font-size: calc(9.5px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.7); stroke-width: 2.5px; }
 .narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }

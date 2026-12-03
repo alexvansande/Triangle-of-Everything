@@ -1181,7 +1181,7 @@
               back.push(`<path class="named" d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}Z" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
               // its name centred over its top-most point, outside the disc
               const top = pts.reduce((a, q) => (q[1] < a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
-              const lx = Math.max(VIDEO ? 210 : 4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
+              const lx = Math.max(VIDEO ? 160 : 4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
               if (free(lx, ly, wd)) { taken.push({ x: lx, y: ly, wd }); front.push(`<text class="ref" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${name}</text>`); }
               continue;
             }
@@ -1395,17 +1395,17 @@
           if (ed < 0 && dot(e, e) - ed * ed < 1.05) continue;   // behind Earth
           p = proj(d[0], d[1], d[2], 0);
         }
-        if (!p || p[0] < 140 || p[0] > W_ - 8 || p[1] < 60 || p[1] > H_ * 0.8) continue;
+        if (!p || p[0] < 156 || p[0] > W_ - 8 || p[1] < 60 || p[1] > H_ * 0.8) continue;
         // the label away from the middle of the frame, an arrow back to the spot
         const dx = m.dir ? m.dir[0] : p[0] - W_ * 0.58, dy = m.dir ? m.dir[1] : p[1] - H_ * 0.45, dl = Math.hypot(dx, dy) || 1;
-        // (clear of the video's dial and its numbers, the left 210 px)
+        // (clear of the video's dial and its numbers, the left 160 px)
         const wd = Math.max(9 * m.text.length, 7.4 * (m.sub || "").length);
         let right = dx >= 0, lx = p[0] + (dx / dl) * 85, ly = p[1] + (dy / dl) * 85;
         // a side the label doesn't fit on: the other side, or centred above or below the spot
-        if (right && lx + wd > W_ - 8 && p[0] - 85 - wd >= 210) { right = false; lx = p[0] - 85; }
-        else if (!right && lx - wd < 210 && p[0] + 85 + wd <= W_ - 8) { right = true; lx = p[0] + 85; }
-        const mid = right ? lx + wd > W_ - 8 : lx - wd < 210;
-        if (mid) { lx = Math.max(210 + wd / 2, Math.min(W_ - 8 - wd / 2, p[0])); ly = p[1] + (dy >= 0 ? 85 : -85); }
+        if (right && lx + wd > W_ - 8 && p[0] - 85 - wd >= 160) { right = false; lx = p[0] - 85; }
+        else if (!right && lx - wd < 160 && p[0] + 85 + wd <= W_ - 8) { right = true; lx = p[0] + 85; }
+        const mid = right ? lx + wd > W_ - 8 : lx - wd < 160;
+        if (mid) { lx = Math.max(160 + wd / 2, Math.min(W_ - 8 - wd / 2, p[0])); ly = p[1] + (dy >= 0 ? 85 : -85); }
         ly = Math.max(40, Math.min(H_ * 0.78, ly));
         const ux = p[0] - lx, uy = p[1] - (ly - 5), ul = Math.hypot(ux, uy) || 1, tip = [p[0] - (ux / ul) * 8, p[1] - (uy / ul) * 8];
         const ax = tip[0] - (ux / ul) * 9, ay = tip[1] - (uy / ul) * 9, nx = -uy / ul * 4.5, ny = ux / ul * 4.5;

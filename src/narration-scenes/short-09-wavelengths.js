@@ -65,11 +65,19 @@ export default {
     { at: "What glows over it", offset: 0, explorer: marks("vapour") },
     { at: "Now in red", explorer: { ...MICRO, dur: 3, ...dialOut, marksA: 0 } },
     { at: "Now in red", offset: 1.6, explorer: dialIn },
-    { at: "behind all the dust", explorer: { ezoom: 2.6, dur: 6 } },
-    // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"), one move out; only the
-    // Milky Way's disc and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
-    { at: "So let's place them", explorer: { view: "cloud", xfade: 3, radius: "log", unit: LOG_UNIT, bright: "lin", rings: "ly", lyNames: 0, pitch: 0.4, dur: 3 } },
-    { at: "On this scale", explorer: { ezoom: 8.8, dur: 8.5 } },
+    // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
+    // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
+    // We fly out of the cloud of light (the author, 2026-12-03: "like the powers of 10 video … it feels we are getting
+    // OUT of the cloud of light, and it crosses our view"): the Cloud starts with the camera inside the afterglow's
+    // shell (ezoom 1.2: 0.8 of its radius from Earth, the same Earth as Inside's), so the sky dissolves into the same sky
+    // drawn as points around us; then one move out, even in powers of ten, through the shell (ezoom 1.5) at about 3 s,
+    // and on until the whole cloud is in front of us. The rings wait until we're out.
+    // From inside, the same points are spread over the whole view and come out near black, so they start 4× the size
+    // (as bright each: then the cloud matches the sky we leave) and shrink back to 1× on the way out.
+    // (The unit set just before, at once: gliding with the move, it passed Earth's size and hid it.)
+    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, dot: 4, dur: 0.05 } },
+    { at: "So let's place them", explorer: { view: "cloud", xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, pitch: 0.4, ezoom: 8.8, dot: 1, dur: 11 } },
+    { at: "On this scale", offset: 1.2, explorer: { guides: 1, dur: 2 } },
     { at: "In the light we can see", explorer: { ...WIDE, dur: 2.5, ...dialOut } },
     { at: "In the light we can see", offset: 1.6, explorer: dialIn },
     { at: "And high up", explorer: { ...HIGH, dur: 2.5, ...dialOut } },

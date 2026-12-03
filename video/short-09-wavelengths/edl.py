@@ -14,7 +14,8 @@ EDL = [
  ("rec84","open", 15.82, 16.74, {'gap': 0.7}),   # We can't really know.
  ("rec84","open", 35.48, 41.10, {}),     # But we do know something. Red, green and blue are labels our brain puts on three wavelengths of light.
  ("rec84","open", 43.04, 44.52, {'gap': 0.3}),   # The three our eyes are tuned to.
- ("rec84","wide", 247.10, 252.52, {}),   # Imagine we could extend our vision, so that we would see both infrared and ultraviolet. (the bees skipped)
+  ("rec84","wide", 247.10, 248.44, {}),   # Imagine we could extend our vision, (the bees skipped)
+  ("rec84","wide", 250.23, 252.52, {"s": 250.37}),   # so that we would see both infrared and ultraviolet. (a 1.4 s pause and a tongue click cut before "so": the author, 2026-12-03, at 0:21)
  ("rec84","wide", 262.06, 266.68, {}),   # In this image, we can see the Amazon glowing red, as the leaves reflect a lot of infrared.
  ("rec84","wide", 287.20, 293.74, {}),   # And you can also see in blue, in the ultraviolet, the dust coming across the Sahara and feeding the Amazon forest. (the last try)
  ("rec84","high", 323.04, 327.16, {}),   # If we turn our eyes much higher, to X-rays and gamma rays, the Earth goes dark.
