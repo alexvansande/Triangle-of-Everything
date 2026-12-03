@@ -4,17 +4,15 @@ Kept by the Triangle video session (the author, 2026-12-02: "keep a document wit
 projects"). One entry per project: where it stands, the next step, and who it waits on. Items waiting on the author
 get asked about; items that don't need the author just get done.
 
-Updated 2026-12-02.
+Updated 2026-12-03.
 
 ## In progress
 
-- **The Coldest Temperatures** (`short-08-coldest`, the fire video). **Approved 2026-12-02 night**; queued for the
-  23:50 full render (`video/render-queue.txt`), with the last notes in (the thermometer near the left edge, kelvins
-  before °F, the fire's colour legend). **Next:** check the full render in the morning, send the phone copy, then the
-  YouTube upload on the next free Tuesday (2027-01-12, memory: publish schedule) once the author says so.
-- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Approved 2026-12-02 night**; full render
-  started by hand at once (then the nightly renders the coldest). **Next:** check the render, send the phone copy, then
-  the YouTube upload when the author picks a date.
+- **The Coldest Temperatures** (`short-08-coldest`, the fire video). **Approved 2026-12-02 night**; full render done
+  2026-12-03 01:28 (2:48, `output/videos/short-08-coldest.mp4`), phone copy sent. **Waiting on the author:** a look at
+  the full render and an upload date (next free Tuesday 2027-01-12).
+- **Wavelengths** (`short-09-wavelengths`, all in the spectrum explorer). **Approved 2026-12-02 night**; full render done
+  2026-12-02 23:32 (2:24), phone copy sent. **Waiting on the author:** a look and an upload date.
 
 ## Waiting on the author
 
