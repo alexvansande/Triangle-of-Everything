@@ -3673,8 +3673,13 @@ export async function startNarration(app) {
     const zT = Lmid - half, zB = Lmid + half;
     const Ltop = fullT + (zT - fullT) * tz, Lbot = fullB + (zB - fullB) * tz;
     const Y = (L) => yt + (L - Ltop) / (Lbot - Ltop) * (yb - yt), inside = (y) => y >= yt - 1 && y <= yb + 1;
-    const xs = x0 + 12, ppd = (yb - yt) / (Lbot - Ltop);   // pixels per decade
-    gSpec.append("rect").attr("x", x0).attr("y", yt - 10).attr("width", w).attr("height", yb - yt + 20).attr("rx", 10).attr("class", "narr-tuner-panel");
+    // the band names in a column on the left, the scale beside them (the author, 2026-12-03: "put the categories …
+    // to the left of the tuner"); the panel black at 50 % on the left fading to nothing on the right
+    const xs = x0 + 26, ppd = (yb - yt) / (Lbot - Ltop);   // pixels per decade
+    const grad = gSpec.append("linearGradient").attr("id", "narr-tuner-bg").attr("x1", 0).attr("x2", 1).attr("y1", 0).attr("y2", 0);
+    grad.append("stop").attr("offset", 0).attr("stop-color", "#000").attr("stop-opacity", 0.5);
+    grad.append("stop").attr("offset", 1).attr("stop-color", "#000").attr("stop-opacity", 0);
+    gSpec.append("rect").attr("x", x0 - 8).attr("y", yt - 10).attr("width", w + 8).attr("height", yb - yt + 20).attr("fill", "url(#narr-tuner-bg)");
     const clip = gSpec.append("g");
     clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", yt).attr("y2", yb).attr("class", "narr-tuner-scale");
     // the colours we see, on the scale
@@ -3691,14 +3696,14 @@ export async function startNarration(app) {
       clip.append("line").attr("x1", xs - (major ? 5 : 3)).attr("x2", xs + (major ? 5 : 3)).attr("y1", y).attr("y2", y).attr("class", "narr-tuner-tick");
       if ((major && ppd > 26) || (!major && ppd > 220)) clip.append("text").attr("x", xs + 8).attr("y", y + 3.5).attr("class", "narr-tuner-num").text(tunerFmt(Lt));
     }
-    // the bands, named along the right edge
+    // the bands, named in the left column
     const Lc = tunerLam(c);
     for (const [name, lo, hi] of TUNER_BANDS) {
       const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
       if (y1 - y0 < 4) continue;
-      const on = Lc >= lo && Lc < hi, xb = x0 + w - 9;
+      const on = Lc >= lo && Lc < hi, xb = x0 + 14;
       clip.append("line").attr("x1", xb).attr("x2", xb).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
-      if (y1 - y0 > 7.5 * name.length) clip.append("text").attr("transform", `translate(${xb - 5},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
+      if (y1 - y0 > 7.5 * name.length) clip.append("text").attr("transform", `translate(${xb - 4},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
         .attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
     }
     // each colour's slice as a bell curve off the scale (the author: "just colored curves to represent the ranges";

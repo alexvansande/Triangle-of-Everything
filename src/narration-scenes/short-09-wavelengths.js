@@ -27,7 +27,9 @@ const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 4.98, gmst: 0
 // the dial zooms out while the tuning jumps, and back in on the new slices (the author: "we will be zooming into it")
 const dialOut = { tz: 0.15, dur: 1.2 }, dialIn = { tz: 1, dur: 1.8 };
 const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
-const LOG_UNIT = Math.log10(1000 / 9.4607e12);   // the Cloud's log radius, from 1,000 km
+// the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
+// Way's disc (radius 0.57–0.71) and fly out through it
+const LOG_UNIT = Math.log10(3000 / 9.4607e12);
 
 export default {
   title: "Wavelengths",
@@ -65,6 +67,9 @@ export default {
     { at: "What glows over it", offset: 0, explorer: marks("vapour") },
     { at: "Now in red", explorer: { ...MICRO, dur: 3, ...dialOut, marksA: 0 } },
     { at: "Now in red", offset: 1.6, explorer: dialIn },
+    // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
+    // out runs along the disc (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
+    { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
     // We fly out of the cloud of light (the author, 2026-12-03: "like the powers of 10 video … it feels we are getting
@@ -76,8 +81,14 @@ export default {
     // (as bright each: then the cloud matches the sky we leave) and shrink back to 1× on the way out.
     // (The unit set just before, at once: gliding with the move, it passed Earth's size and hid it.)
     { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, dot: 4, dur: 0.05 } },
-    { at: "So let's place them", explorer: { view: "cloud", xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, pitch: 0.4, ezoom: 8.8, dot: 1, dur: 11 } },
-    { at: "On this scale", offset: 1.2, explorer: { guides: 1, dur: 2 } },
+    { at: "So let's place them", explorer: { view: "cloud", xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, dot: 1, dur: 11 } },
+    // out past the afterglow's shell (about 5.5 s in): tilt to the view the author likes, the rings in, the turn faster
+    // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
+    { at: "So let's place them", offset: 5.5, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
+    // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
+    // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
+    { at: "So let's place them", offset: 6, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
+    { at: "So let's place them", offset: 10, explorer: { spinA: 0.16 + 0.08 * 62, ease: "linear", dur: 62 } },
     { at: "In the light we can see", explorer: { ...WIDE, dur: 2.5, ...dialOut } },
     { at: "In the light we can see", offset: 1.6, explorer: dialIn },
     { at: "And high up", explorer: { ...HIGH, dur: 2.5, ...dialOut } },
