@@ -16,8 +16,8 @@ Updated 2026-12-03.
   rings dimmed (draft 4 sent). **Take two to record** (`video/scripts/wavelengths-take2-2026-12-03.md`, the
   author's ask: more explanation, arrows and labels, a slower log scale with the shapes). **Next, without the
   author:** build the arrows-and-labels layer in the explorer and the slower, tilting zoom, ready for the take.
-  **Waiting on the author:** the recording; whether to swap the GMI microwave map, whose colours make the sea
-  bright.
+  2026-12-03: the GMI microwave map dropped (its NASA palette made the sea bright). **Waiting on the author:** the
+  recording.
 
 ## Waiting on the author
 

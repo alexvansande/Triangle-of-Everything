@@ -84,17 +84,6 @@
    "channel": 2
   },
   {
-   "id": "gmi",
-   "name": "Microwave 89–166 GHz",
-   "wave": "1.8–3.4 mm",
-   "what": "rain, ice clouds, sea ice (GMI colour composite, read as brightness)",
-   "source": "GPM GMI, 2024-06-15 (gaps from 2024-06-12 to 2024-06-18)",
-   "region": "Microwave",
-   "empty": false,
-   "pack": 2,
-   "channel": 0
-  },
-  {
    "id": "fir",
    "name": "Far-IR (modelled)",
    "wave": "20 µm–1.5 mm",
@@ -103,7 +92,7 @@
    "region": "Far-IR",
    "empty": false,
    "pack": 2,
-   "channel": 1
+   "channel": 0
   },
   {
    "id": "t11",
@@ -114,7 +103,7 @@
    "region": "Thermal IR",
    "empty": false,
    "pack": 2,
-   "channel": 2
+   "channel": 1
   },
   {
    "id": "mir",
@@ -124,8 +113,8 @@
    "source": "model, from MODIS 11 µm",
    "region": "Mid-IR",
    "empty": false,
-   "pack": 3,
-   "channel": 0
+   "pack": 2,
+   "channel": 2
   },
   {
    "id": "b7",
@@ -136,7 +125,7 @@
    "region": "Near-IR",
    "empty": false,
    "pack": 3,
-   "channel": 1
+   "channel": 0
   },
   {
    "id": "b6",
@@ -147,7 +136,7 @@
    "region": "Near-IR",
    "empty": false,
    "pack": 3,
-   "channel": 2
+   "channel": 1
   },
   {
    "id": "b2",
@@ -157,8 +146,8 @@
    "source": "MODIS Terra corrected reflectance, 2024-06-15 (gaps from 2024-06-12 to 2024-06-18)",
    "region": "Near-IR",
    "empty": false,
-   "pack": 4,
-   "channel": 0
+   "pack": 3,
+   "channel": 2
   },
   {
    "id": "lights",
@@ -169,7 +158,7 @@
    "region": "Visible",
    "empty": false,
    "pack": 4,
-   "channel": 1
+   "channel": 0
   },
   {
    "id": "b1",
@@ -180,7 +169,7 @@
    "region": "Visible",
    "empty": false,
    "pack": 4,
-   "channel": 2
+   "channel": 1
   },
   {
    "id": "b4",
@@ -190,8 +179,8 @@
    "source": "MODIS Terra corrected reflectance, 2024-06-15 (gaps from 2024-06-12 to 2024-06-18)",
    "region": "Visible",
    "empty": false,
-   "pack": 5,
-   "channel": 0
+   "pack": 4,
+   "channel": 2
   },
   {
    "id": "b3",
@@ -202,7 +191,7 @@
    "region": "Visible",
    "empty": false,
    "pack": 5,
-   "channel": 1
+   "channel": 0
   },
   {
    "id": "uvai",
@@ -213,7 +202,7 @@
    "region": "UV",
    "empty": false,
    "pack": 5,
-   "channel": 2
+   "channel": 1
   }
  ]
 }

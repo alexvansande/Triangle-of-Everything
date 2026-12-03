@@ -90,8 +90,9 @@ longer waves, so the reddest clouds are the coldest, about −260 °C; bluer dus
 
 **On screen:** "the Arctic: 24-hour sun" at the red cap; "the Big Bang's afterglow" on the sky.
 
-**Colours, Earth:** red: oxygen 17 km up (57 GHz) · green: the ground and clouds (89 GHz) · blue: rain, ice clouds
-and sea ice. **Colours, sky:** red, green, blue: 70, 100 and 143 GHz. The afterglow is about as bright in all
+**Colours, Earth:** red: oxygen 17 km up (57 GHz), the air's own glow, over land and sea alike · green: the ground
+and clouds (89 GHz): land bright, the sea dark · blue: none (no map of Earth this short). So the land is green and
+the sea shows only the red air above it. **Colours, sky:** red, green, blue: 70, 100 and 143 GHz. The afterglow is about as bright in all
 three, so it reads grey. Our galaxy's plane is redder where electrons and hot gas glow, bluer where dust does.
 
 > In radio, the land glows white, and the sea hides under water vapour. *[In the sky, electrons spiral through our
@@ -172,11 +173,11 @@ universe: the shell is the glow of distant feeding black holes · blue: gamma ra
   - **red** is 57 GHz, oxygen in the lower stratosphere (~17 km): warmest over the Arctic in June's 24-hour sun,
     coldest over Antarctica's polar night;
   - **green** is 89 GHz, the ground's and clouds' own glow;
-  - **blue** is the GPM GMI composite (rain, ice clouds, sea ice).
-- **The blue sea in microwaves is partly a colour-map effect.** The GMI map is a NASA colour picture read as
-  brightness, and its colours make the cold sea bright. The real sea is dark at these wavelengths: water reflects
-  microwaves, so it shows the cold sky. The narration says what's physically true ("the sea looks cold"). To make
-  the picture agree, the GMI map would be swapped for real brightness temperatures (to do: ask).
+  - **blue** has no Earth map at 143 GHz, so Earth shows only red and green there.
+- **The GPM GMI map is gone** (the author, 2026-12-03: "it's ok to show a model, it's not ok to show something
+  bright when it shouldn't be because NASA decided to paint an ocean as blue"). GIBS has it only as a colour
+  picture, and read as brightness its palette made the sea bright, where the real sea is microwave-cold. Dropped from
+  `public/spectrum/earth-spectrum` (repacked) and from `scripts/build-earth-spectrum.mjs`.
 - **Radio**:
   - **red and green** are Earth's radio glow at 73 and 21 cm: dry land is bright, the sea dark;
   - **blue** is water vapour at 1.3 cm, which over the sea is what shows, so the land is white and the sea blue.

@@ -14,8 +14,10 @@
 //     drawn with colour palettes: GIBS publishes each palette's colour →
 //     value table, so the colours are turned back into values;
 //   - VIIRS city lights (2012 composite; its dark-blue landscape is removed
-//     by keeping only how much redder than blue each pixel is) and the GPM GMI
-//     microwave composite (89–166 GHz, read as its brightness).
+//     by keeping only how much redder than blue each pixel is).
+// (No GPM GMI: GIBS has it only as a colour picture, and read as brightness its palette made the sea bright, where
+// the real sea is microwave-cold. Dropped, the author, 2026-12-03: "it's ok to show a model, it's not ok to show
+// something bright when it shouldn't be".)
 // Microwave and radio from AMSU-A on NOAA-15 (23.8, 50.3, 57.3 and 89 GHz)
 // and SMAP (1.41 GHz). Three stretches of the spectrum have no global map,
 // so their bands are modelled and named so: 408 MHz from SMAP, the far-IR
@@ -184,7 +186,6 @@ const TRUE = "MODIS_Terra_CorrectedReflectance_TrueColor"; // R b1 645, G b4 555
 const B721 = "MODIS_Terra_CorrectedReflectance_Bands721"; // R b7 2.13 µm, G b2 858, B b1
 const B367 = "MODIS_Terra_CorrectedReflectance_Bands367"; // R b3, G b6 1.64 µm, B b7
 const T31 = "MODIS_Terra_Brightness_Temp_Band31_Day";
-const GMI = "GMI_Brightness_Temp_Asc";
 const UVAI = "OMI_UV_Aerosol_Index";
 const LIGHTS = await gibs("VIIRS_CityLights_2012", null);
 // lights are yellow-white, the landscape behind them blue: keep red minus blue
@@ -219,7 +220,6 @@ const BANDS = [
   { id: "amsu3", name: "Microwave 50.3 GHz", wave: "6.0 mm", what: "the lower air and the ground together", source: AMSU_SRC, region: "Microwave", vals: await band(AMSU(3), amsuRead, false), stretch: "lin" },
   { id: "amsu9", name: "Microwave 57.3 GHz", wave: "5.2 mm", what: "oxygen glow from the lower stratosphere (~17 km): the air, not the ground", source: AMSU_SRC, region: "Microwave", vals: await band(AMSU(9), amsuRead, false), stretch: "lin" },
   { id: "amsu15", name: "Microwave 89 GHz", wave: "3.4 mm", what: "ground and clouds; ice in storm tops scatters dark", source: AMSU_SRC, region: "Microwave", vals: await band(AMSU(15), amsuRead, false), stretch: "lin" },
-  { id: "gmi", name: "Microwave 89–166 GHz", wave: "1.8–3.4 mm", what: "rain, ice clouds, sea ice (GMI colour composite, read as brightness)", source: `GPM GMI, ${DATE}${FILLED}`, region: "Microwave", vals: await band(GMI, luminance, false), stretch: "lin" },
   { id: "fir", name: "Far-IR (modelled)", wave: "20 µm–1.5 mm", what: "Earth's heat glow beyond 20 µm, where the air itself absorbs and glows: modelled from the 11 µm map", source: "model, from MODIS 11 µm", region: "Far-IR", vals: T11, stretch: "lin" },
   { id: "t11", name: "Thermal 11 µm", wave: "11 µm", what: "heat: warm ground bright, cold cloud tops dark", source: `MODIS Terra band 31, ${DATE}${FILLED}`, region: "Thermal IR", vals: T11, stretch: "lin" },
   { id: "mir", name: "Mid-IR 3–5 µm (modelled)", wave: "3–5 µm", what: "heat glow, plus some reflected sunlight by day: modelled from the 11 µm map", source: "model, from MODIS 11 µm", region: "Mid-IR", vals: T11, stretch: "lin" },
