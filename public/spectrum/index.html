@@ -521,8 +521,14 @@
         int j0 = clamp(int(floor(f)), 0, 4);
         return mix(qv(kind, j0, uv), qv(kind, j0 + 1, uv), f - float(j0));
       }
-      void bands(vec2 uv, float lod, int layer, float q, out vec3 col, out float L, out float kept) {
-        float v[${P * 3}];
+      // pick (the Cloud, 0…1): the point takes one distance, a band's, chosen in proportion to the bands' light, and keeps
+      // only the light from about that distance (brightened by the share it stands for, so the sum stays the same). An
+      // average put a direction's near and far light at a made-up distance in between: in the gamma-ray Cloud a faint
+      // shell between 1,000 ly and a million ly (the gas glow, hundreds of ly, averaged with blazars and the X-ray
+      // background, billions; the author, 2026-12-04: "it's a second faint blue shell. What is it?"). pick < 0: the average.
+      void bands(vec2 uv, float lod, int layer, float q, float pick, out vec3 col, out float L, out float kept) {
+        float v[${P * 3}], ds[${P * 3}];
+        vec3 ws[${P * 3}];
         vec3 t;
         ${meta.packs.map((_, i) => `t = textureLod(p${i}, uv, lod).rgb; v[${3 * i}] = t.r; v[${3 * i + 1}] = t.g; v[${3 * i + 2}] = t.b;`).join("\n        ")}
         float depth[10] = float[10](0.0, 0.0, 0.0, 10.66, 10.66, 0.0, 0.0, 0.0, 0.0, 0.0);
@@ -547,6 +553,7 @@
         }
         col = vec3(0.0); L = 0.0; kept = 0.0;
         for (int k = 0; k < ${P * 3}; k++) {
+          ws[k] = vec3(0.0); ds[k] = 0.0;
           int kd = kind[k];
           bool cmbKind = kd == 3 || kd == 4, cxbKind = bgLevel[k] > 0.0;
           float cxb = cxbKind ? bgLevel[k] * exp(-nH * bgSigma[k]) : 0.0;
@@ -560,8 +567,26 @@
           col += w;
           float s = w.r + w.g + w.b;
           L += s * d; kept += s;
+          ws[k] = w; ds[k] = d;
         }
         L = kept > 1e-5 ? L / kept : 10.66;
+        if (pick >= 0.0 && kept > 1e-5) {
+          float target = pick * kept, acc = 0.0, dp = L;
+          for (int k = 0; k < ${P * 3}; k++) {
+            float s = ws[k].r + ws[k].g + ws[k].b;
+            if (s <= 0.0) continue;
+            dp = ds[k]; acc += s;
+            if (acc >= target) break;
+          }
+          // the light from within 0.35 dex of it: bands at one distance stay together
+          vec3 c = vec3(0.0); float sel = 0.0, Ls = 0.0;
+          for (int k = 0; k < ${P * 3}; k++) {
+            float s = ws[k].r + ws[k].g + ws[k].b;
+            if (s <= 0.0 || abs(ds[k] - dp) > 0.35) continue;
+            c += ws[k]; sel += s; Ls += s * ds[k];
+          }
+          if (sel > 1e-6) { col = c * (kept / sel); L = Ls / sel; }
+        }
       }`;
     const sh = (type, src) => {
       const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x);
@@ -611,7 +636,7 @@
           uv = dirUV(turn(normalize(vec3(p * zoom, -1.0))));
         }
         vec3 col; float L, kept;
-        bands(uv, lod, -1, 0.5, col, L, kept);
+        bands(uv, lod, -1, 0.5, -1.0, col, L, kept);
         o = vec4(pow(clamp(col * gain, 0.0, 1.0), vec3(gam)) * edge, 1.0);
       }`);
     // Cloud (sky): points spread evenly over the sky, each at radius = log of
@@ -643,7 +668,7 @@
         // a share pCmb of the points carry the CMB alone, the rest everything
         // else; each brightened by its share so the total stays the same
         int layer = useDepth && hash(i + 0.91) < pCmb ? 1 : 0;
-        bands(dirUV(d), 1.0, layer, hash(i + 0.57), col, L, kept);
+        bands(dirUV(d), 1.0, layer, hash(i + 0.57), hash(i + 0.43), col, L, kept);
         col *= layer == 1 ? 1.0 / pCmb : 1.0 / (1.0 - pCmb);
         float r, vis = 1.0;
         if (rmode == 0) r = L <= LGAL ? 0.8 * clamp((L - LMIN) / (LGAL - LMIN), 0.0, 1.0) : 0.8 + 0.2 * clamp((L - LGAL) / (LMAX - LGAL), 0.0, 1.0);
