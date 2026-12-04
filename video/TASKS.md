@@ -33,7 +33,11 @@ Updated 2026-12-03 afternoon.
   blue, visible green, all the infrared red); one long-wave view (radio red, the afterglow green at 100–143 GHz, dust
   blue): the microwave retune dropped, so the take's "Now in red … the sky glows a faint red" and the log scale's "the red
   is the afterglow" now need "green" (re-record); a flash across the galaxy's disc hides the switch to the log scale.
-  **Waiting on the author:** a look at draft 7, a possible re-record, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  Draft 8 sent 2026-12-04 06:20 (the author's notes of 12-04): the switch to the log scale is a flight out through the
+  near stars, streaking past (motion trail, the sky photo fading under them; no flash); the wide view's red only the
+  near infrared, each colour a curve, no plateaus; the microwaves stay green. Script for the re-record:
+  `video/scripts/wavelengths-take4-2026-12-04.md` (the microwave lines green, the log almond red radio).
+  **Waiting on the author:** a look at draft 8, the take-four recording, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
