@@ -40,6 +40,8 @@ const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
 const LOG_UNIT = Math.log10(3000 / 9.4607e12);
+// when the flight out into the log scale starts, s after "So let's zoom out" (it ends 2.1 s later, with "distance")
+const F = 1.2;
 
 export default {
   title: "Wavelengths",
@@ -90,55 +92,52 @@ export default {
     // It's passing through the cosmic microwave background … I want to see all those layers … pass through us"). The
     // camera starts inside the Cloud (log scale from 3,000 km: Earth as big as in the sky view, the nearest light at
     // radius 0.52, the camera at 0.44) and pulls back steadily through the dust and the stars (0.52–0.6), the galaxy's
-    // disc (0.6–0.71) and the afterglow's shell (1), each crossing a second or so, the points brighter and streaking
+    // disc (0.6–0.71) and the afterglow's shell (1), each crossing a third of a second or so, the points brighter and streaking
     // (shutter) as they pass the camera (nearB), the whole Cloud brighter while we're inside it (boost: spread over the
     // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
     // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
     // while the first layer covers it.
-    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.3, near: 0.06, nearB: 0.2, shellJ: 0.15, boost: 3.2, veil: 0, dur: 0.05 } },
-    // (1.25 s: a cue with no offset starts a quarter second before its words, and the next glide, at offset 1, a second
-    // after them; at 1 s the camera stood still in between, and the dots it was passing hung there as round blobs)
-    // The sky's photo stays whole for a second and a half, until the dots are streaking all over it, then fades over
-    // 2.3 s under them and is gone as the camera crosses the afterglow, before they thin out (the author, 2026-12-04, on
-    // the first blurred clip: "I can still see the transition in the background … fade out the background when we have
-    // like lots of dots passing over it and we slowly transition"; it faded from 0.4 s, under the first few). The
-    // Cloud's own points come in slower too (1.4 s) and less enlarged (dot 1.3, near 0.06, nearB 0.2; they were 1.6,
-    // 0.08, 0.3): their even lattice arriving over the photo was part of the change one could see, and the veil
-    // carries the flight now.
-    { at: "So let's zoom out", explorer: { view: "cloud", under: true, xdelay: 1.5, xfade: 2.3, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1.25 } },
-    { at: "So let's zoom out", explorer: { cloudA: 1, dur: 1.4 } },
-    // the Cloud's own streaks short (0.1 s; they were 0.25): the render's motion blur draws the rest (the author: "you
-    // don't actually need to make the streaks … when we record it with motion blur, then we'll see those streaks"), and
-    // with the veil's many dots a quarter second smeared them into a haze
-    { at: "So let's zoom out", explorer: { shutter: 0.1, dur: 0.6 } },
+    // The whole flight in about two seconds (the author, 2026-12-04, on the third blurred clip: "the zoom still last
+    // almost 8 seconds, I think we can drop the whole transition to maybe 2 seconds"), over "…a log chart of distance":
+    // from F s after "So let's zoom out" the camera speeds up from rest through the veil's red, white and green (to its
+    // end, 1.7, ezoom 6.2, in 1.1 s) and from there slows straight into the whole ball in one more second, the two
+    // glides meeting at the same speed (2.5 powers of e a second), so there's no step and no lull after the streaks
+    // ("no long after the streak zoom ends we are already decelerating at the furthest zoom out"). Until then the sky
+    // view stays, turning as before and backing off a hair. Everything keyed to the flight is on F.
+    { at: "So let's zoom out", offset: F - 0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.3, near: 0.06, nearB: 0.2, shellJ: 0.15, boost: 3.2, veil: 0, dur: 0.05 } },
+    { at: "So let's zoom out", offset: -0.25, explorer: { ezoom: 1.66, ease: "linear", dur: F + 0.25 } },
+    // The sky's photo stays whole until the dots are streaking all over it (0.45 s in), then fades under them in 0.7 s
+    // and is gone as the camera crosses the green, before they thin out (the author, on the first blurred clip: "I can
+    // still see the transition in the background … fade out the background when we have like lots of dots passing
+    // over it and we slowly transition"). The Cloud's own points less enlarged than they were (dot 1.3, near 0.06,
+    // nearB 0.2; once 1.6, 0.08, 0.3): their even lattice arriving over the photo was part of the change one could see,
+    // and the veil carries the flight.
+    { at: "So let's zoom out", offset: F, explorer: { view: "cloud", under: true, xdelay: 0.45, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 6.2, ease: "in", dur: 1.1 } },
+    { at: "So let's zoom out", offset: F + 1.1, explorer: { ezoom: 21, ease: "out", dur: 1 } },
+    { at: "So let's zoom out", offset: F, explorer: { cloudA: 1, dur: 0.4 } },
+    // the Cloud's own streaks short (0.05 s, a frame and a half; once 0.25): the render's motion blur draws the rest (the
+    // author: "you don't actually need to make the streaks … when we record it with motion blur, then we'll see those
+    // streaks"), and at this speed anything longer smears the veil's dots into a haze
+    { at: "So let's zoom out", offset: F, explorer: { shutter: 0.05, dur: 0.2 } },
     // the veil in as the camera picks up speed: while it's still slow its dots would sit there as blobs
-    { at: "So let's zoom out", explorer: { veil: 1, dur: 0.9 } },
-    { at: "So let's zoom out", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
-    { at: "So let's zoom out", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
-    { at: "So let's zoom out", offset: 3.6, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
-    // the Cloud kept bright until the whole ball is in view (about 6 s in): just past the shell we see only its far side
-    // and the almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9:
-    // "it should be the opposite so we see the stuff pass by")
-    { at: "So let's zoom out", offset: 4.6, explorer: { boost: 1, dur: 2 } },
-    // Out of the green the camera keeps speeding up (0.24, 0.33, then 0.7 powers of e a second through the last of the
-    // veil, to 1.7 at ezoom 6.2), and from there it is already slowing down into the whole ball, there 6.6 s in (the
-    // author, 2026-12-04, on the second blurred clip: "we see the streaks then they're gone and then we zoom out. So
-    // maybe accelerate the zoom out so that no long after the streak zoom ends we are already decelerating at the
-    // furthest zoom out"; it was one glide 4 → 21 over 5.5 s, most of it after the streaks)
-    { at: "So let's zoom out", offset: 3.8, explorer: { ezoom: 7, ease: "linear", dur: 0.8 } },
-    { at: "So let's zoom out", offset: 4.6, explorer: { ezoom: 21, ease: "out", dur: 2 } },
-    { at: "So let's zoom out", offset: 4.8, explorer: { shutter: 0, dot: 1, dur: 1.2 } },
+    { at: "So let's zoom out", offset: F, explorer: { veil: 1, dur: 0.3 } },
+    { at: "So let's zoom out", offset: F + 0.9, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 0.5 } },
+    // the Cloud kept bright until the whole ball is in view: just past the shell we see only its far side and the
+    // almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9: "it should
+    // be the opposite so we see the stuff pass by")
+    { at: "So let's zoom out", offset: F + 1.2, explorer: { boost: 1, dur: 0.7 } },
+    { at: "So let's zoom out", offset: F + 1.3, explorer: { shutter: 0, dot: 1, dur: 0.5 } },
     // the veil (the explorer's fake dots along the way out: red for the near stars, white for the disc, green for the
-    // afterglow; the author, 2026-12-04) fading very slowly once the camera is through (from 4.4 s: the green runs to
-    // 1.7, which the camera passes then)
-    { at: "So let's zoom out", offset: 4.4, explorer: { veil: 0, ease: "out", dur: 5.5 } },
-    // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
+    // afterglow; the author, 2026-12-04) fading once the camera is through
+    { at: "So let's zoom out", offset: F + 1.1, explorer: { veil: 0, ease: "out", dur: 1.5 } },
+    // out past the afterglow's shell: tilt to the view the author likes, the rings in (settled a good half second
+    // before "On this scale, each circle"), the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
-    { at: "So let's zoom out", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 3 } },   // (3 s, was 4: the zoom out ends sooner)
+    { at: "So let's zoom out", offset: F + 1.1, explorer: { pitch: 0.4, guides: 1, dur: 1.6 } },
     // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
-    // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
-    { at: "So let's zoom out", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
-    { at: "So let's zoom out", offset: 7.5, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 64 } },
+    // up to 0.08 rad/s over 2 s, then steady to the end, about two-thirds of a turn (ending where it did, at 7.5 + 64 s)
+    { at: "So let's zoom out", offset: F + 1, explorer: { spinA: 0.08, ease: "in", dur: 2 } },
+    { at: "So let's zoom out", offset: F + 3, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 71.5 - (F + 3) } },
     { at: "back to visible light", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
     { at: "back to visible light", explorer: marksOff },
     { at: "And higher up still", explorer: { ...HIGH, dur: TUNE - 1 } },
