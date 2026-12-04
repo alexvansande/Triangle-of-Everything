@@ -119,16 +119,22 @@ export default {
     // the Cloud kept bright until the whole ball is in view (about 6 s in): just past the shell we see only its far side
     // and the almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9:
     // "it should be the opposite so we see the stuff pass by")
-    { at: "So let's zoom out", offset: 5.2, explorer: { boost: 1, dur: 2.5 } },
-    { at: "So let's zoom out", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 5.5 } },
-    { at: "So let's zoom out", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
+    { at: "So let's zoom out", offset: 4.6, explorer: { boost: 1, dur: 2 } },
+    // Out of the green the camera keeps speeding up (0.24, 0.33, then 0.7 powers of e a second through the last of the
+    // veil, to 1.7 at ezoom 6.2), and from there it is already slowing down into the whole ball, there 6.6 s in (the
+    // author, 2026-12-04, on the second blurred clip: "we see the streaks then they're gone and then we zoom out. So
+    // maybe accelerate the zoom out so that no long after the streak zoom ends we are already decelerating at the
+    // furthest zoom out"; it was one glide 4 → 21 over 5.5 s, most of it after the streaks)
+    { at: "So let's zoom out", offset: 3.8, explorer: { ezoom: 7, ease: "linear", dur: 0.8 } },
+    { at: "So let's zoom out", offset: 4.6, explorer: { ezoom: 21, ease: "out", dur: 2 } },
+    { at: "So let's zoom out", offset: 4.8, explorer: { shutter: 0, dot: 1, dur: 1.2 } },
     // the veil (the explorer's fake dots along the way out: red for the near stars, white for the disc, green for the
     // afterglow; the author, 2026-12-04) fading very slowly once the camera is through (from 4.4 s: the green runs to
-    // 1.7, which the camera passes at about 4.6 s)
+    // 1.7, which the camera passes then)
     { at: "So let's zoom out", offset: 4.4, explorer: { veil: 0, ease: "out", dur: 5.5 } },
     // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
-    { at: "So let's zoom out", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
+    { at: "So let's zoom out", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 3 } },   // (3 s, was 4: the zoom out ends sooner)
     // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
     // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
     { at: "So let's zoom out", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
