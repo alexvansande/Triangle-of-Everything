@@ -61,9 +61,9 @@ question, then three stages, wider, higher and lower, and the log scale through 
 `video/short-09-wavelengths/take3-shots/`. It replaces take two's script (`wavelengths-take2-2026-12-03.md`, kept
 for its colour keys and fact check).
 
-**Next: Wavelengths take four (2026-12-04)**, `video/scripts/wavelengths-take4-2026-12-04.md`: take three as cut,
-with the afterglow green (one long-wave view since draft 7, no "a little higher to microwaves") and the log
-scale's almond red radio.
+**Next: Wavelengths take five (2026-12-04)**, `video/scripts/wavelengths-take5-2026-12-04.md`: take four (rec85)
+as cut now (the Dawkins opening, the blue question at the end), to read again in one go, with the fact check's optional
+fixes in italics. Take four's script: `video/scripts/wavelengths-take4-2026-12-04.md`.
 
 ## Notes to bring up when you record next
 

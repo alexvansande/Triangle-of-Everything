@@ -10,10 +10,10 @@ SOURCES = {"rec85": "Wavelengths take four (2026-12-04).m4a"}
 TREATMENT = "plain"
 # (a little tighter than take three: take four runs long, and a Short stays under 3:00 with its credits)
 PAUSES = {"word": 0.45, ",": 0.45, ".": 0.5}
-GAPS = {"same": 0.4, "beat": 0.6}
+GAPS = {"same": 0.4, "beat": 0.45}
 ROOM = True
 EDL = [
- ("rec85","open", 6.72, 18.84, {"cut": [(7.86, 15.6)]}),   # ("Famous biologist" out, for length) Richard Dawkins once wrote that it's possible that bats hear in colour. (two "once wrote" tries cut)
+ ("rec85","open", 5.76, 18.84, {"cut": [(7.86, 15.6)]}),   # Famous biologist Richard Dawkins once wrote that it's possible that bats hear in colour. (two "once wrote" tries cut)
  ("rec85","open", 24.74, 26.88, {}),     # Or that dogs might smell in colour. (after "might smile")
  ("rec85","open", 32.04, 36.90, {}),     # Colour is just a label our brain puts on a specific wavelength of light.
  ("rec85","wide", 110.50, 112.52, {}),   # So what would happen if we could extend our vision?
