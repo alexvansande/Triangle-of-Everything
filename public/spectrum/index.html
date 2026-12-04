@@ -1595,6 +1595,7 @@
     }
     function renderMode(mode, w, h, dpr, ontop = false) {
       if (mode === 3 && cloud) {
+        if (!ontop) marksEl.innerHTML = "";   // (the marks belong to Inside; a jump straight here left them up)
         gl.useProgram(cloud);
         const U = common(cloud);
         const VP = cloudViewProj(w, h);

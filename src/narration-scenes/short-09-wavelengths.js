@@ -17,8 +17,10 @@ const VISIBLE = { pr: 21, pg: 22, pb: 23, hr: 0, hg: 0, hb: 0, s: 1, gainG: 1, g
 const WIDE = { pr: 20.5, hr: 0, pg: 22, hg: 0, pb: 23.5, hb: 0, s: 1, gainG: 0.6, gainB: 1 };
 // the opening's dial: one window from the ultraviolet to the near infrared, so widening our eyes moves only the curves
 const OPEN_DIAL = { tfix: 1, tmid: -4.6, tspan: 1.15 };
-// X-rays as red, gamma rays as green and blue (c 26.75 keeps Earth's ultraviolet out of the red)
-const HIGH = { c: 26.75, s: 1.25, gainG: 1, gainB: 1, tfix: 0 };
+// X-rays (both X-ray bands) as red, gamma rays 0.3–1 GeV as green, 3–300 GeV as blue, each a narrow curve (the author,
+// 2026-12-04: "why does the green reach all the way down?" With c 26.75, s 1.25 the green sat between the hard X-rays
+// and the gamma rays and took in both, its tail drawn down into the ultraviolet on the dial)
+const HIGH = { pr: 25.5, hr: 0, pg: 27, hg: 0, pb: 28, hb: 0, s: 0.78, gainG: 1, gainB: 1, tfix: 0 };
 // one view for the long waves (the author, 2026-12-03: "why do we need to go up from the low frequency radio to see the
 // microwave background? … can it be seen in green?"): radio (1.4 GHz) as red, where dry land glows; the afterglow
 // (100–143 GHz, where it outshines all else; Earth's 89 GHz) as green; cold dust (353–545 GHz) as blue, toned down
