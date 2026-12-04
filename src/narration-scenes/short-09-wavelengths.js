@@ -138,9 +138,14 @@ export default {
     // up to 0.08 rad/s over 2 s, then steady to the end, about two-thirds of a turn (ending where it did, at 7.5 + 64 s)
     { at: "So let's zoom out", offset: F + 1, explorer: { spinA: 0.08, ease: "in", dur: 2 } },
     { at: "So let's zoom out", offset: F + 3, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 71.5 - (F + 3) } },
+    // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
+    // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
+    // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
+    { at: "On this scale", explorer: { ezoom: 27, dur: 25 } },
     { at: "back to visible light", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
     { at: "back to visible light", explorer: marksOff },
     { at: "And higher up still", explorer: { ...HIGH, dur: TUNE - 1 } },
+    { at: "And higher up still", explorer: { ezoom: 17, dur: 26 } },
     { at: "And higher up still", explorer: marksOff },
   ],
 };

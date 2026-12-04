@@ -190,3 +190,7 @@
 # 2026-12-02, night (the author): Wavelengths "ready to render tonight too … start the render as soon as you're done with
 # the fixes" (the Amazon in front at "the forest would light up", ring names about every 1,000×, the names faded but the
 # Milky Way's and the nearby stars' once zoomed out). Started by hand at once; the nightly follows with the coldest.
+# 2026-12-04, evening (the author): Wavelengths in full tonight: take five (rec87, "Color is just a label…" opening), the
+# 2-second flight out, each Cloud dot at one band's distance, the X-ray background as a volume, a slow zoom out on the
+# low frequencies and in on the high ones (draft 21)
+short-09-wavelengths
