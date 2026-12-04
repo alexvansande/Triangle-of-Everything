@@ -37,7 +37,7 @@ Updated 2026-12-03 afternoon.
   near stars, streaking past (motion trail, the sky photo fading under them; no flash); the wide view's red only the
   near infrared, each colour a curve, no plateaus; the microwaves stay green. Script for the re-record:
   `video/scripts/wavelengths-take4-2026-12-04.md` (the microwave lines green, the log almond red radio).
-  **Waiting on the author:** a look at draft 8, the take-four recording, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  Draft 9 (2026-12-04, 08:46): the flight out through the layers (dust, disc, afterglow streak past, kept bright), Earth's air glowing in gamma rays; take-four script updated (gamma line, radio as warmth, optional dog line). **Waiting on the author:** a look at draft 9, the take-four recording, then an upload date (next free Tuesday 2027-01-12).
 
 ## Waiting on the author
 

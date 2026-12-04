@@ -5,7 +5,8 @@ is **one long-wave view**: radio in red, the afterglow of the Big Bang in green,
 "I like the microwave as green … we skip one tuning"). So the microwave lines say green, and nothing tunes "a little
 higher". Everything else is take three's wording, tidied where the take stumbled. Read each part whole.
 
-About **330 words**, about 2:45 at take three's pace, under the 3:00 limit.
+About **440 words** without the two lines in *[brackets]*, as many as take three's cut (2:44 with the credits). Each
+bracketed line adds about 5 s; the dog line goes first if the take runs past 3:00.
 
 ---
 
@@ -15,6 +16,13 @@ About **330 words**, about 2:45 at take three's pace, under the 3:00 limit.
 >
 > We can't really know. But we do know something. Red, green and blue are labels our brain puts on three wavelengths
 > of light: the three our eyes are tuned to.
+>
+> *[Richard Dawkins once wondered if bats hear in colour. Maybe a dog smells in colour.]*
+
+*(new, optional, 2026-12-04: the author's "dogs smell in colour". Said as a wonder it's safe: Dawkins guessed bats
+might use colour sensations for their echoes; in dogs, a 2022 Cornell brain scan found smell wired into the part of
+the brain that sees. Nobody has shown dogs smell* in colour*, so don't say it as a fact. In brackets: it goes first
+if the take runs over 3:00.)*
 
 ## Stage 1: wider
 
@@ -28,8 +36,13 @@ the desert.)*
 
 ## Stage 2: higher
 
-> If we turn our eyes much higher, to X-rays and gamma rays, the Earth goes dark. Our atmosphere, luckily, stops them.
-> Only this one ring glows. It's the northern lights, where electrons from space crash into the air.
+> If we turn our eyes much higher, to X-rays and gamma rays, the ground goes dark. Our air, luckily, stops them. But
+> the air itself glows. Cosmic rays from space smash into it and make gamma rays, brightest at the edge. *[Seen from
+> orbit, it's the brightest thing in the gamma-ray sky.]* And this white ring on top is the northern lights, where
+> electrons from space crash into the air.
+
+*(changed, draft 9: Earth now glows in gamma rays, teal, brightest at its edge, as Fermi sees it; the aurora is the
+white cap. "The Earth goes dark … only this one ring glows" no longer matches.)*
 >
 > But the sky lights up. In red, X-rays: gas falling onto dead stars and black holes, millions of degrees hot. In
 > green, it's our galaxy, where cosmic rays smash into gas. And the blue dots are black holes in galaxies far, far
@@ -37,8 +50,13 @@ the desert.)*
 
 ## Stage 3: lower
 
-> If we now tune down, past the infrared, to radio, dry land glows. The sea works as a mirror, reflecting the cold
-> sky, so it looks dark. What glows over it, in blue, is water vapour.
+> If we now tune down, past the infrared, to radio, dry land glows, with its own warmth. The sea works as a mirror,
+> reflecting the cold sky, so in radio it looks dark. But in blue, the shortest microwaves, the warm sea and the wet
+> air over it glow.
+
+*(changed: in this view red is 1.4 GHz radio and blue is 0.55–0.85 mm, where Earth's picture is a heat map. Land is
+white because it glows in all three; the sea is dark in radio and only blue. "Water vapour" alone wasn't the whole
+story.)*
 >
 > And in green, behind all the dust, the whole sky glows faintly. That's the afterglow of the Big Bang: the oldest
 > light there is.
@@ -82,6 +100,20 @@ picture, the almond comes out red and pink, not blue and white: draft 8 at 1:48.
   "the galaxies around us" (was "surrounding us").
 
 ## Fact check (of the new lines)
+
+- "Dry land glows, with its own warmth": land gives off radio as any warm body does, in the far tail of its heat
+  glow, and does it well (high emissivity, about 0.9). It doesn't reflect radio back: right.
+- "The sea works as a mirror … so in radio it looks dark": water emits poorly at 1.4 GHz (emissivity about 0.4) and
+  reflects the cold sky instead: right.
+- "In blue … the warm sea and the wet air over it glow": the explorer's Earth at 0.55–0.85 mm is a model from the
+  11 µm heat map (warm tropical sea bright, cold poles dark). From space, real sub-millimetre light comes mostly from
+  the water vapour in the lower air, which is warm where the sea is. Both are in the line: right.
+- "The air itself glows … brightest at the edge … the brightest thing in the gamma-ray sky": cosmic rays hitting the
+  upper air make gamma rays (Earth's "albedo"); Fermi, in low orbit, sees Earth's limb as the brightest gamma-ray
+  source in its sky: right. The glow in the video is a model (no map of it exists), stronger toward the magnetic
+  poles, where more cosmic rays get in.
+- "The white ring on top is the northern lights": the aurora glows in X-rays (electrons braking in the air), the red
+  channel, over the gamma glow: right.
 
 - The afterglow of the Big Bang is brightest against everything else at 100–143 GHz, the green channel: right.
 - "Behind all the dust": the dust is the blue channel (353–545 GHz) and lies in front of the afterglow: right.
