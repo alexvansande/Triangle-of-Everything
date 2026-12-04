@@ -33,8 +33,8 @@ EDL = [
  ("rec87","log", 308.04, 311.12, {}),    # In green, the afterglow of the Big Bang is at the very edge.
  ("rec87","log", 312.20, 317.10, {}),    # Inside it, in red, is our own galaxy, glowing in radio along its disc.
  ("rec87","log", 365.86, 371.94, {}),    # And this brighter disc around that edge is actually the Milky Way, which in a log scale puffs up like an almond.
- ("rec87","logv", 381.78, 395.06, {"cut": [(385.20, 390.28)]}),   # If we turn back to visible light, we just see a small ball: stars no more than a few thousand light-years away, because the dust hides all the rest.
+ ("rec87","logv", 381.78, 395.06, {"cut": [(385.20, 390.06)]}),   # If we turn back to visible light, we just see a small ball: stars no more than a few thousand light-years away, because the dust hides all the rest.
  ("rec87","logv", 397.86, 401.92, {}),   # Only in the infrared, here in red, reaches further along the disc.
  ("rec87","logh", 403.18, 432.72, {"cut": [(409.98, 410.92), (412.70, 423.20)]}),   # And higher up still, we find yet another shape. Now gamma rays fill a cloud around the galaxy, where cosmic rays hit gas. And far out, many billions of light-years away, the X-rays make a shell. It's the glow of countless black holes in the galaxies all around us. (the "billions and billions" tries cut, and a "where cos…" the CTC heard in the pause before "where")
- ("rec87","end", 436.02, 446.98, {"cut": [(439.98, 441.44), (443.70, 445.72)]}),   # We might never know if the blue I see is the same that you see, but we do know that for every kind of eye, we see a completely different universe. (the first "we see a completely," cut, and whatever sat in the pause before "but": the CTC heard a "but we do know" there)
+ ("rec87","end", 436.02, 446.98, {"cut": [(439.78, 441.40), (443.70, 445.72)]}),   # We might never know if the blue I see is the same that you see, but we do know that for every kind of eye, we see a completely different universe. (the first "we see a completely," cut, and whatever sat in the pause before "but": the CTC heard a "but we do know" there)
 ]
