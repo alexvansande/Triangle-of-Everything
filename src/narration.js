@@ -3488,7 +3488,9 @@ export async function startNarration(app) {
   //   spin: a turn rate (rad/s) that never stops while it's on. With ezoom it's added to
   //   the orbit: Earth stays still and the camera goes round it (the author's note,
   //   2026-10-27); without, Earth turns on its axis in Inside (gmst), the Cloud turns (spinA)
-  //   xfade: with a view switch, the old view fades out over it over this many seconds
+  //   xfade: with a view switch, the old view fades out over it over this many seconds (xdelay: after this long;
+  //   under: the old view underneath, the Cloud laid over it at cloudA, 0–1)
+  //   shutter (s): the Cloud drawn from where the camera was that long ago to now, so near stars streak past
   //   line: 0–1 (default 1), the Compton line drawn over the explorer as its spectrum
   //   bar (the author's note, 2026-10-27): the line where the chart's camera puts it,
   //   the colours we see on it, the selector's red, green and blue ranges glowing on
@@ -3531,8 +3533,8 @@ export async function startNarration(app) {
       return v;
     };
     for (const c of SPEC_KEYS) for (const [f, to] of Object.entries(c.explorer)) {
-      if (f === "dur" || f === "fade" || f === "xfade" || f === "xdelay" || f === "ease") continue;
-      if (SPEC_SWITCH.includes(f)) { (specSwitch[f] ||= []).push({ t: c.time, v: to, xfade: c.explorer.xfade, xdelay: c.explorer.xdelay ?? 0 }); continue; }
+      if (f === "dur" || f === "fade" || f === "xfade" || f === "xdelay" || f === "under" || f === "ease") continue;
+      if (SPEC_SWITCH.includes(f)) { (specSwitch[f] ||= []).push({ t: c.time, v: to, xfade: c.explorer.xfade, xdelay: c.explorer.xdelay ?? 0, under: !!c.explorer.under }); continue; }
       const dur = f === "show" ? (c.explorer.fade ?? 1.2) : (c.explorer.dur ?? 2.5);
       const from = at(f, c.time) ?? (f === "zoom" ? 1 : 0);
       (specSegs[f] ||= []).push({ t0: c.time, dur, from: f === "show" ? +from : from, to: f === "show" ? +to : to, ease: c.explorer.ease });
@@ -3549,14 +3551,17 @@ export async function startNarration(app) {
       for (const k of specSwitch.view || []) {
         if (k.t > t) break;
         // (xdelay: the old view stays whole that long first)
-        if (k.xfade && t < k.t + k.xdelay + k.xfade) { st.from = prev; st.fromA = 1 - smooth((t - k.t - k.xdelay) / k.xfade); }
+        if (k.xfade && t < k.t + k.xdelay + k.xfade) { st.from = prev; st.fromA = 1 - smooth((t - k.t - k.xdelay) / k.xfade); st.under = k.under; }
         prev = k.v;
       }
       for (const f of new Set([...Object.keys(init), ...Object.keys(specSegs)])) {
-        if (SPEC_SWITCH.includes(f) || f === "spin" || f === "show" || f === "line") continue;
+        if (SPEC_SWITCH.includes(f) || f === "spin" || f === "show" || f === "line" || f === "shutter") continue;
         const v = at(f, t);
         if (v !== undefined) st[f] = v;
       }
+      // shutter (s): the Cloud drawn from the camera that long ago to now, so the near stars streak past
+      const sh = specSegs.shutter ? at("shutter", t) : 0;
+      if (sh > 0.001 && st.ezoom != null) st.trail = { ezoom: at("ezoom", t - sh), unit: at("unit", t - sh) ?? st.unit };
       const a = turned(t);
       if (a) {
         if (init.ezoom != null) st.orbit = (st.orbit ?? 0) + a;

@@ -10,12 +10,13 @@
 // The RGB selector on the sky's bar (29 bands, 0 = 408 MHz … 28 = gamma 3–300 GeV): `c` is the green channel's band
 // (pr, pg, pb: each channel's band; hr, hg, hb: how many bands either side it takes in full)
 const VISIBLE = { pr: 21, pg: 22, pb: 23, hr: 0, hg: 0, hb: 0, s: 1, gainG: 1, gainB: 1 };
-// all of the infrared as red (2MASS 1.25 µm to Planck's 550 µm), all we see as green, the ultraviolet as blue (the
-// author, 2026-12-03: "all of ultraviolet is blue, visible light is green and infrared is red"); green toned down so the
-// red forest and the blue dust read (the author, 2026-12-03, in the take: "tone down the green … yellow")
-const WIDE = { pr: 14.5, hr: 5.5, pg: 22, hg: 1, pb: 24, hb: 0, s: 1, gainG: 0.6, gainB: 1 };
-// the opening's dial: one window from the ultraviolet to the far infrared, so widening our eyes moves only the curves
-const OPEN_DIAL = { tfix: 1, tmid: -3.5, tspan: 2.9 };
+// the near infrared (about 1 µm) as red, the light we see as green, the ultraviolet as blue, each a curve (the author,
+// 2026-12-04: all of the infrared made Earth red all over, and "when a band is so large that the curve is clipped …
+// it's just almost a plateau"; "the infrared moment needs to be just like the trees, the Amazon"); green toned down so
+// the red forest and the blue dust read (the author, 2026-12-03, in the take: "tone down the green … yellow")
+const WIDE = { pr: 20.5, hr: 0, pg: 22, hg: 0, pb: 23.5, hb: 0, s: 1, gainG: 0.6, gainB: 1 };
+// the opening's dial: one window from the ultraviolet to the near infrared, so widening our eyes moves only the curves
+const OPEN_DIAL = { tfix: 1, tmid: -4.6, tspan: 1.15 };
 // X-rays as red, gamma rays as green and blue (c 26.75 keeps Earth's ultraviolet out of the red)
 const HIGH = { c: 26.75, s: 1.25, gainG: 1, gainB: 1, tfix: 0 };
 // one view for the long waves (the author, 2026-12-03: "why do we need to go up from the low frequency radio to see the
@@ -37,6 +38,9 @@ const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
 const LOG_UNIT = Math.log10(3000 / 9.4607e12);
+// the unit at the switch: Earth smaller in it, so the camera that shows Earth as big starts inside the nearby stars and
+// flies out through them as the unit glides to LOG_UNIT
+const NEAR_UNIT = Math.log10(4500 / 9.4607e12);
 
 export default {
   title: "Wavelengths",
@@ -80,24 +84,22 @@ export default {
     { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
-    // We fly out of the cloud of light (the author, 2026-12-03: "like the powers of 10 video … it feels we are getting
-    // OUT of the cloud of light, and it crosses our view"): the Cloud starts with the camera inside the afterglow's
-    // shell (ezoom 1.2: 0.8 of its radius from Earth, the same Earth as Inside's), so the sky dissolves into the same sky
-    // drawn as points around us; then one move out, even in powers of ten, through the shell (ezoom 3.6) at about 2.5 s (quick at first: ease "out"),
-    // and on until the whole cloud is in front of us. The rings wait until we're out.
-    // From inside, the same points are spread over the whole view and come out near black, so they start 4× the size
-    // (as bright each: then the cloud matches the sky we leave) and shrink back to 1× on the way out.
-    // (The unit set just before, at once: gliding with the move, it passed Earth's size and hid it.)
-    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, dot: 4, dur: 0.05 } },
-    // (the author, 2026-12-03: "we see the background for a long time": the cross-fade 0.8 s, was 2.2, and the move quick at
-    // first, out through the shell in about 2.5 s, was 5)
-    // The sky we leave stays until the galaxy's disc, blazing as we cross it, hides the switch (the author, 2026-12-03:
-    // "don't fade the background of the stars immediately … make the clouds and the galaxy edge very, very bright so
-    // that it obscures the camera, and only then fade out the stars"): exposure up to 3 as we move, the cross-fade
-    // under the glare, then back down as we come out of the afterglow's shell
-    { at: "So let's place them", explorer: { view: "cloud", xdelay: 1.1, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, dot: 1, ease: "out", dur: 11 } },
-    { at: "So let's place them", explorer: { exposure: 3, ease: "in", dur: 1.3 } },
-    { at: "So let's place them", offset: 1.8, explorer: { exposure: 0.9, ease: "out", dur: 2.2 } },
+    // The flight out through the stars (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
+    // stars, they are passing through the camera, and it creates this motion blur effect … as if you are going at light
+    // speed … and during that moment … we fade the background from one to the other, because we are sort of covering
+    // it"; the flash "too bright"). The Cloud starts with the camera among the nearby stars (NEAR_UNIT), laid over the sky
+    // we leave; the unit glides out to LOG_UNIT as the camera pulls back, the stars streak past (shutter: the camera's
+    // last 1/20 s), and the sky fades underneath while they cover it.
+    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: NEAR_UNIT, cloudA: 0, dot: 2.5, near: 0.12, dur: 0.05 } },
+    { at: "So let's place them", explorer: { view: "cloud", under: true, xdelay: 1, xfade: 1.6, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, ease: "out", dur: 11 } },
+    { at: "So let's place them", explorer: { cloudA: 1, dur: 0.6 } },
+    { at: "So let's place them", explorer: { unit: LOG_UNIT, dur: 3 } },
+    { at: "So let's place them", explorer: { shutter: 0.05, dur: 0.4 } },
+    // (the near stars back to their size before the afterglow's shell, about 2.3 s in: its evenly spread points, met
+    // close up and enlarged, made a moiré; the streaks on through the shell, the dots shrinking as we come out)
+    { at: "So let's place them", offset: 1, explorer: { near: 0, dur: 0.8 } },
+    { at: "So let's place them", offset: 1, explorer: { dot: 1, dur: 2.6 } },
+    { at: "So let's place them", offset: 2.8, explorer: { shutter: 0, dur: 0.8 } },
     // out past the afterglow's shell (about 2.5 s in): tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
     { at: "So let's place them", offset: 3, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
