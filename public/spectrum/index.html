@@ -24,8 +24,8 @@
   Galaxy shows its depth, not one average per direction.
   In the Cloud, microwave and X-ray light is split into a background that
   carries on behind the disc — the CMB (Planck's component-separated map) at
-  46 Gly, the cosmic X-ray background (uniform, dimmed by the Galaxy's gas) at
-  z ≈ 1 — and everything in front at its own depth.
+  46 Gly, the cosmic X-ray background (uniform, dimmed by the Galaxy's gas)
+  spread from 4 to 21 Gly (z ≈ 0.3–3) — and everything in front at its own depth.
   Zooming out past Inside's widest view hands over to the Cloud (log scale,
   Earth at the centre, same size, same side); zooming in on Earth returns.
   Then:  npm run dev  →  http://localhost:5173/spectrum/  (the chart opens it from
@@ -506,7 +506,7 @@
       // light with its background taken out, 1 is the background alone, which
       // carries on behind the disc: for microwave the CMB (Planck's
       // component-separated map, 46 Gly), for X-ray the cosmic X-ray background
-      // (uniform, dimmed by the Galaxy's gas, at z ≈ 1)
+      // (uniform, dimmed by the Galaxy's gas, spread over z ≈ 0.3–3)
       // the Cloud's per-point distance for starlight (0), dust (1) or the halo
       // (2): six quantiles of each kind's light per direction (depthq.png),
       // read at this point's own q in 0…1, linear between (and past) them
@@ -562,6 +562,10 @@
           else if (layer == 0 && cmbKind) v[k] *= kd == 3 ? fg3 : fg4;
           else if (layer == 0 && cxbKind) v[k] = max(v[k] - cxb, 0.0);
           float d = layer == 1 && cxbKind ? 10.03 : depth[kd];
+          // the cosmic X-ray background is countless black holes from z ≈ 0.3 to 3 (most near z ≈ 1), not a sheet at one
+          // distance: each point takes its own, 4 to 21 billion ly (log 9.6–10.33, comoving), so it reads as a volume (the
+          // author, 2026-12-04: "spread them out … so that we see a volume instead of a thin shell")
+          if (useDepth && (cxbKind || kd == 6) && abs(d - 10.03) < 0.05) d = mix(9.6, 10.33, fract(q * 7.31 + 0.17));
           float m = useDepth ? step(dLo, d) * step(d, dHi) : 1.0;
           vec3 w = vec3(wR[k], wG[k], wB[k]) * v[k] * m;
           col += w;
