@@ -95,14 +95,18 @@ export default {
     // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
     // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
     // while the first layer covers it.
-    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 2.2, dur: 0.05 } },
+    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, dur: 0.05 } },
     { at: "So let's place them", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
     { at: "So let's place them", explorer: { cloudA: 1, dur: 0.8 } },
     { at: "So let's place them", explorer: { shutter: 0.25, dur: 0.6 } },
     { at: "So let's place them", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
     { at: "So let's place them", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
-    { at: "So let's place them", offset: 3.6, explorer: { boost: 1, nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
-    { at: "So let's place them", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 7 } },
+    { at: "So let's place them", offset: 3.6, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
+    // the Cloud kept bright until the whole ball is in view (about 6 s in): just past the shell we see only its far side
+    // and the almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9:
+    // "it should be the opposite so we see the stuff pass by")
+    { at: "So let's place them", offset: 5.2, explorer: { boost: 1, dur: 2.5 } },
+    { at: "So let's place them", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 5.5 } },
     { at: "So let's place them", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
     // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
