@@ -676,7 +676,10 @@
     // close up; here ×6, and the dots stay small, so it's a crowd of fine lines, not a few bright blobs).
     // Each fades out as it closes on the middle of the frame (`s`, its place there, 1 at the top edge), so none heap
     // up on Earth: on the axis every dot ends there.
-    const VEIL_N = 900000;
+    // Two million, half of them green and a third white (the author, on the first blurred clip: "I still think we need
+    // more white dots … we barely see any of the green dots"): the green layer runs on past the afterglow's shell to
+    // 1.7, since the camera speeds up there and crossed a thinner one in a second, and its dots are 1.6× as bright.
+    const VEIL_N = 2000000;
     const veil = hasDepth ? link(`#version 300 es
       precision highp float;
       uniform mat4 viewProj;
@@ -687,16 +690,16 @@
       float hash(float n) { uint x = uint(gl_VertexID) * 747796405u + uint(n * 1000.0) * 2891336453u; x = ((x >> ((x >> 28u) + 4u)) ^ x) * 277803737u; x = (x >> 22u) ^ x; return float(x >> 8u) / 16777216.0; }
       void main() {
         float k = hash(0.31);
-        int layer = k < 0.34 ? 0 : k < 0.7 ? 1 : 2;
-        vec2 R = layer == 0 ? vec2(0.4, 0.66) : layer == 1 ? vec2(0.58, 0.94) : vec2(0.86, 1.22);
+        int layer = k < 0.17 ? 0 : k < 0.52 ? 1 : 2;
+        vec2 R = layer == 0 ? vec2(0.4, 0.66) : layer == 1 ? vec2(0.58, 0.94) : vec2(0.84, 1.7);
         float r = mix(R.x, R.y, hash(0.17)), a = 6.2831853 * hash(0.53), rho = 0.003 * pow(120.0, hash(0.77));
         vec3 p = ax * r + (e1 * cos(a) + e2 * sin(a)) * rho;
         gl_Position = viewProj * vec4(p, 1.0);
         float w = max(gl_Position.w, 1e-4), q = 0.12 / w, s = 2.747 * rho / w;
         gl_PointSize = size * clamp(0.04 / w, 1.0, 3.0);
         vec3 c = layer == 0 ? 0.75 * mix(vec3(1.0, 0.26, 0.2), vec3(1.0, 0.55, 0.35), hash(4.4))
-          : layer == 1 ? mix(vec3(1.0), vec3(hash(1.1), hash(2.2), hash(3.3)), 0.4)
-          : mix(vec3(0.2, 1.0, 0.35), vec3(0.55, 1.0, 0.5), hash(5.5));
+          : layer == 1 ? 0.9 * mix(vec3(1.0), vec3(hash(1.1), hash(2.2), hash(3.3)), 0.35)
+          : 1.6 * mix(vec3(0.15, 1.0, 0.3), vec3(0.5, 1.0, 0.45), hash(5.5));
         // (a few brighter ones among them, as stars come: the cube of a hash, 0.3–2.3×)
         float m = 0.08 + 4.0 * pow(hash(6.6), 6.0);
         vCol = c * veilA * VEIL_GAIN * m * min(6.0, 1.0 + q * q) * smoothstep(0.07, 0.3, s) * min(1.0, 2.0 * s * s) * step(0.011, w);
