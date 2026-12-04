@@ -58,7 +58,7 @@ export default {
     // (shown from the first frame: a fade-in cue before the first word, at 0.0, landed at 0 and left one frame of the chart)
     { at: "Color is just", explorer: { tz: 1, dur: 2.5 } },
     // ── wider: infrared to ultraviolet; the Amazon red low on the left, the Sahara's dust blue over the Atlantic ──
-    { at: "We increase the rainbow", explorer: { ...WIDE, dur: TUNE } },
+    { at: "We are stretching the rainbow", explorer: { ...WIDE, dur: TUNE } },
     { at: "clouds of dust", offset: -0.3, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
     { at: "the Amazon rainforest", offset: -0.6, explorer: marksOff },
     { at: "the Amazon rainforest", offset: 0, explorer: marks("amazon") },
@@ -68,17 +68,17 @@ export default {
     // gamma rays there"): cosmic rays hitting the top of the air; from orbit the brightest thing in the gamma-ray sky
     { at: "If our eyes were", explorer: { gammaE: 1, dur: TUNE } },
     { at: "If our eyes were", explorer: marksOff },
-    { at: "you could see an", explorer: marks("aurora") },
+    { at: "we could see an", explorer: marks("aurora") },
     { at: "the rest of the universe", explorer: { ezoom: 2.5, dur: 5 } },   // (wide enough that 3C 273 and 4C +21.35 clear the dial: at 1.6 they sat under it, unlabelled)
     { at: "the rest of the universe", offset: 0.2, explorer: marksOff },
     { at: "In red we see", explorer: marks("velax1", "vela") },
-    { at: "In green it's", explorer: marksOff },
+    { at: "In green that's", explorer: marksOff },
     { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
-    { at: "And now if you tune", explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
-    { at: "And now if you tune", explorer: marksOff },
+    { at: "What if you tuned", explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
+    { at: "What if you tuned", explorer: marksOff },
     { at: "dry land", explorer: marks("land") },
-    { at: "the sea works", explorer: marksOff },   // (take four names no water vapour: its mark left out)
+    { at: "the green you're seeing", explorer: marksOff },   // (take five: the sea first, then dry land, white; the land's mark stays through its line)
     // (no second tuning: the afterglow is already in the picture, green; the camera pulls back to show the sky)
     { at: "the green you're seeing", explorer: { ezoom: 1.6, dur: 4 } },
     // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
