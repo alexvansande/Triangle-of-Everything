@@ -28,7 +28,12 @@ Updated 2026-12-03 afternoon.
   0.8 s, out through the shell in about 2.5 s), the explorer from the first frame (one frame of the chart showed). The
   author likes the video and may re-record the voice. Draft 6 sent 2026-12-03 21:22: the dial moves as one through a
   tuning (curves and window straight across in wavelength, pulling back only mid-jump), each curve as wide as its own
-  side's bands (the blue no longer reaches the infrared), only "Sahara dust" named. **Waiting on the author:** a look at draft 6, a possible re-record, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
+  side's bands (the blue no longer reaches the infrared), only "Sahara dust" named. Draft 7 sent 2026-12-03 22:05: the dial full height (panel too), wider
+  around its curves, one fixed window for the opening; each colour can be a whole region (the wide view: ultraviolet
+  blue, visible green, all the infrared red); one long-wave view (radio red, the afterglow green at 100–143 GHz, dust
+  blue): the microwave retune dropped, so the take's "Now in red … the sky glows a faint red" and the log scale's "the red
+  is the afterglow" now need "green" (re-record); a flash across the galaxy's disc hides the switch to the log scale.
+  **Waiting on the author:** a look at draft 7, a possible re-record, then an upload date (next free Tuesday 2027-01-12). **Not built:** Earth's gamma-ray glow (asked).
 
 ## Waiting on the author
 
