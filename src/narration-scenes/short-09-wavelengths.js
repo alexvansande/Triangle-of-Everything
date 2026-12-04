@@ -38,9 +38,6 @@ const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
 const LOG_UNIT = Math.log10(3000 / 9.4607e12);
-// the unit at the switch: Earth smaller in it, so the camera that shows Earth as big starts inside the nearby stars and
-// flies out through them as the unit glides to LOG_UNIT
-const NEAR_UNIT = Math.log10(4500 / 9.4607e12);
 
 export default {
   title: "Wavelengths",
@@ -63,6 +60,9 @@ export default {
     { at: "the dust coming", offset: 0, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
     // ── higher: X-rays and gamma rays; Earth dark but for the aurora ──
     { at: "If we turn our eyes", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: TUNE } },
+    // the air glows in gamma rays, brightest at the edge (the author, 2026-12-04: "maybe we should make Earth glow in
+    // gamma rays there"): cosmic rays hitting the top of the air; from orbit the brightest thing in the gamma-ray sky
+    { at: "If we turn our eyes", explorer: { gammaE: 1, dur: TUNE } },
     { at: "If we turn our eyes", explorer: marksOff },
     { at: "Only this one ring", explorer: marks("aurora") },
     { at: "But the sky lights up", explorer: { ezoom: 1.6, dur: 5 } },
@@ -71,7 +71,7 @@ export default {
     { at: "In green", explorer: marksOff },
     { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
-    { at: "If we now tune down", explorer: { ...LOW, ezoom: 1.2, aurora: 0, dur: TUNE } },
+    { at: "If we now tune down", explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
     { at: "If we now tune down", explorer: marksOff },
     { at: "dry land", explorer: marks("land") },
     { at: "What glows over it", offset: -0.5, explorer: marksOff },
@@ -84,25 +84,29 @@ export default {
     { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
-    // The flight out through the stars (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
+    // The flight out through the layers (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
     // stars, they are passing through the camera, and it creates this motion blur effect … as if you are going at light
-    // speed … and during that moment … we fade the background from one to the other, because we are sort of covering
-    // it"; the flash "too bright"). The Cloud starts with the camera among the nearby stars (NEAR_UNIT), laid over the sky
-    // we leave; the unit glides out to LOG_UNIT as the camera pulls back, the stars streak past (shutter: the camera's
-    // last 1/20 s), and the sky fades underneath while they cover it.
-    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: NEAR_UNIT, cloudA: 0, dot: 2.5, near: 0.12, dur: 0.05 } },
-    { at: "So let's place them", explorer: { view: "cloud", under: true, xdelay: 1, xfade: 1.6, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, ease: "out", dur: 11 } },
-    { at: "So let's place them", explorer: { cloudA: 1, dur: 0.6 } },
-    { at: "So let's place them", explorer: { unit: LOG_UNIT, dur: 3 } },
-    { at: "So let's place them", explorer: { shutter: 0.05, dur: 0.4 } },
-    // (the near stars back to their size before the afterglow's shell, about 2.3 s in: its evenly spread points, met
-    // close up and enlarged, made a moiré; the streaks on through the shell, the dots shrinking as we come out)
-    { at: "So let's place them", offset: 1, explorer: { near: 0, dur: 0.8 } },
-    { at: "So let's place them", offset: 1, explorer: { dot: 1, dur: 2.6 } },
-    { at: "So let's place them", offset: 2.8, explorer: { shutter: 0, dur: 0.8 } },
-    // out past the afterglow's shell (about 2.5 s in): tilt to the view the author likes, the rings in, the turn faster
+    // speed"; then, on draft 8: "the camera is passing through the nearby stars. It's passing through the galaxy disk.
+    // It's passing through the cosmic microwave background … I want to see all those layers … pass through us"). The
+    // camera starts inside the Cloud (log scale from 3,000 km: Earth as big as in the sky view, the nearest light at
+    // radius 0.52, the camera at 0.44) and pulls back steadily through the dust and the stars (0.52–0.6), the galaxy's
+    // disc (0.6–0.71) and the afterglow's shell (1), each crossing a second or so, the points brighter and streaking
+    // (shutter) as they pass the camera (nearB), the whole Cloud brighter while we're inside it (boost: spread over the
+    // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
+    // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
+    // while the first layer covers it.
+    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 2.2, dur: 0.05 } },
+    { at: "So let's place them", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
+    { at: "So let's place them", explorer: { cloudA: 1, dur: 0.8 } },
+    { at: "So let's place them", explorer: { shutter: 0.25, dur: 0.6 } },
+    { at: "So let's place them", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
+    { at: "So let's place them", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
+    { at: "So let's place them", offset: 3.6, explorer: { boost: 1, nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
+    { at: "So let's place them", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 7 } },
+    { at: "So let's place them", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
+    // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
-    { at: "So let's place them", offset: 3, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
+    { at: "So let's place them", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
     // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
     // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
     { at: "So let's place them", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },

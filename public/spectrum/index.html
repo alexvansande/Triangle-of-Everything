@@ -624,6 +624,8 @@
       uniform mat4 viewProj;
       uniform float gain, gam, size, spinA;
       uniform float nearK;    // a video's near stars drawn larger as they pass the camera (0: off)
+      uniform float nearB;    // … and brighter, as a star is when you fly past it (0: off)
+      uniform float shellJ;   // a video's shells thickened (share of the radius), so a shell met close up has no lattice
       uniform int rmode;      // 0 custom broken axis, 1 log from a unit, 2 linear
       uniform float pCmb;     // share of points that carry the CMB alone
       uniform float lu, lz;   // log10 ly of the log unit; log10 ly at radius 1 (linear)
@@ -647,11 +649,12 @@
         if (rmode == 0) r = L <= LGAL ? 0.8 * clamp((L - LMIN) / (LGAL - LMIN), 0.0, 1.0) : 0.8 + 0.2 * clamp((L - LGAL) / (LMAX - LGAL), 0.0, 1.0);
         else if (rmode == 1) { r = (L - lu) / (LMAX - lu); vis = step(0.0, r); r = max(r, 0.0); } // nearer than 1 unit: hidden
         else { r = pow(10.0, L - lz); vis = 1.0 - smoothstep(2.0, 3.0, r); } // fade out before passing the camera
-        r *= 1.0 + 0.01 * (hash(i + 0.13) - 0.5);
+        r *= 1.0 + (0.01 + shellJ) * (hash(i + 0.13) - 0.5);
         float cs = cos(spinA), sn = sin(spinA);
         gl_Position = viewProj * vec4(r * vec3(cs * d.x + sn * d.z, d.y, -sn * d.x + cs * d.z), 1.0);
         gl_PointSize = kept > 1e-4 && vis > 0.0 ? size * (nearK > 0.0 ? clamp(nearK / max(gl_Position.w, 1e-4), 1.0, 8.0) : 1.0) : 0.0;
         vCol = vis * pow(clamp(col * gain, 0.0, 1.0), vec3(gam));
+        if (nearB > 0.0) { float q = nearB / max(gl_Position.w, 1e-4); vCol *= min(16.0, 1.0 + q * q); }
       }`, `#version 300 es
       precision highp float;
       in vec3 vCol; out vec4 o;
@@ -699,6 +702,8 @@
       uniform float rE, spinA, gmst, elod;
       uniform float use[${OBJ_MAX}];  // 0 leaves a band out (night lights: the globe is all day)
       uniform float aurora;           // a video's auroral X-ray ovals (0–1, off by default; see setVideo)
+      uniform float gammaE;           // a video's gamma-ray glow of the air (0–1, off by default)
+      uniform vec3 gammaC;            // … in the colour the selector gives gamma rays
       // Earth's own X-rays: bremsstrahlung from auroral electrons ~100 km up (imaged by PIXIE on
       // Polar), two ovals near 70° magnetic latitude, round the geomagnetic poles (80.7°N, 72.7°W).
       // A model, not data: no global X-ray map of Earth exists
@@ -714,6 +719,16 @@
           g += exp(-pow((ml - c) / w, 2.0)) * (0.65 + 0.35 * sin(mlon * 3.0 + 0.4));
         }
         return g;
+      }
+      // Earth's gamma rays: cosmic rays hitting the top of the air make showers whose gamma rays leave it (the Earth's
+      // "albedo" gamma rays, seen by Fermi as the brightest thing in its sky, brightest at the limb, where the glowing
+      // layer is seen edge-on). Fewer cosmic rays get through near the magnetic equator (the field turns them away), so
+      // it glows more towards the poles. A model, not data
+      float gammaGlow(float lon, float lat) {
+        const vec3 MN = vec3(0.04837, -0.15510, 0.98671);
+        vec3 e = vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
+        float ml = abs(dot(e, MN));
+        return 0.55 + 0.45 * ml * ml;
       }
       void main() {
         vec3 ro, rd = ray(ro);
@@ -732,6 +747,7 @@
         for (int k = 0; k < ${OBJ_MAX}; k++) shade[k] = use[k];
         o = vec4(mixBands(vals, shade), 4.0); // > 1 marks it for the tone map (clamps to 1 on screen)
         // (a thin glowing layer: seen edge-on at the limb, the light adds up along a longer path)
+        if (gammaE > 0.0) o.rgb = min(o.rgb + gammaE * gammaC * gammaGlow(lon, lat) * (0.4 + min(2.0, 0.14 / max(0.03, -dot(rd, n)))), vec3(1.0));
         if (aurora > 0.0) o.rgb = min(o.rgb + aurora * auroraGlow(lon, lat) * min(3.0, 0.5 / max(0.08, -dot(rd, n))) * vec3(0.95, 0.85, 1.0), vec3(1.0));
         vec4 cp = viewProj * vec4(pw, 1.0);
         gl_FragDepth = 0.5 + 0.5 * cp.z / cp.w;
@@ -1132,6 +1148,7 @@
     }
     let vcam = null;   // a video's one camera for Inside and the Cloud (setVideo, below)
     let guideA = 1;    // a video's fade of the rings, discs and their names (0–1), to let the dots show
+    let gammaEA = 0, gammaCol = [0.2, 0.85, 1];   // a video's gamma-ray glow of Earth's air (0–1) and its colour
     let auroraA = 0;   // a video's auroral X-ray ovals on Earth (0–1; the globe's auroraGlow)
     let ringsLabelled = false;   // a video's rings: "labelled": only the rings and discs it names
     let ringsLy = false;         // a video's rings: "ly": every light-distance ring named, and the places as dotted rings
@@ -1152,7 +1169,7 @@
     //   share as bright, so a star near the camera leaves a streak; under: the view being left drawn underneath, the
     //   Cloud laid over it at cloudA
     //   near: stars nearer the camera than this (in the Cloud's radius) drawn larger, up to 8×
-    let videoTrail = null, cloudA = 1, videoNear = 0;
+    let videoTrail = null, cloudA = 1, videoNear = 0, videoNearB = 0, videoShellJ = 0, videoBoost = 1;
     const LBL = VIDEO ? 15 / 10.5 : 1;   // label widths scale with the video's bigger names
     function drawRings(VP, w, h, centre) {
       ringLabels.hidden = ringText.hidden = !ringsOn.checked;
@@ -1343,6 +1360,8 @@
         gl.uniform1f(E("elod"), Math.max(0, Math.log2(2048 / Math.max(1, 3 * px))));
         gl.uniform1fv(E("use"), Float32Array.from({ length: OBJ_MAX }, (_, k) => (ob.meta.bands[k] && ob.meta.bands[k].id !== "lights" ? 1 : 0)));
         gl.uniform1f(E("aurora"), auroraA);
+        gl.uniform1f(E("gammaE"), gammaEA);
+        gl.uniform3fv(E("gammaC"), gammaCol);
       } else {
         gl.uniform3fv(E("camR"), CAM.r); gl.uniform3fv(E("camU"), CAM.u); gl.uniform3fv(E("camF"), CAM.f);
         gl.uniform1f(E("rS"), rO);
@@ -1540,9 +1559,11 @@
         // the same points crowd a small view, so each is dimmer there (down to
         // 0.35×), keeping the shells dotted instead of summing to solid white
         const small = Math.max(0.35, Math.min(1, Math.sqrt(w * h) / (700 * dpr)));
-        gl.uniform1f(U("dotGain"), small / (DOT * DOT));
+        gl.uniform1f(U("dotGain"), videoBoost * small / (DOT * DOT));
         gl.uniform1f(U("spinA"), spinA);
         gl.uniform1f(U("nearK"), videoNear);
+        gl.uniform1f(U("nearB"), videoNearB);
+        gl.uniform1f(U("shellJ"), videoShellJ);
         gl.uniform1i(U("rmode"), rmode);
         // background points in proportion to the selector's weight on bands
         // with a background (at most half, so the foreground keeps enough points)
@@ -1570,11 +1591,11 @@
         additive();
         // a video's trail: the points drawn from the cameras between a moment ago and now, each as a share
         const tr = videoTrail && vcam ? videoTrail : null;
-        const n = !tr ? 1 : Math.max(1, Math.min(64, Math.ceil(Math.abs(Math.log(vcam.ezoom / tr.ezoom)) * 300 + Math.abs(+unit.value - tr.unit) * 300)));
+        const n = !tr ? 1 : Math.max(1, Math.min(64, Math.ceil(Math.abs(Math.log(vcam.ezoom / tr.ezoom)) * 1500 + Math.abs(+unit.value - tr.unit) * 300)));
         if (n === 1) gl.drawArrays(gl.POINTS, 0, CLOUD_N);
         else {
           const keepV = view, keepU = +unit.value, keepZ = vcam.ezoom;
-          gl.uniform1f(U("dotGain"), small / (DOT * DOT) / n);
+          gl.uniform1f(U("dotGain"), videoBoost * small / (DOT * DOT) / n);
           for (let i = 0; i < n; i++) {
             const f = i / (n - 1);
             vcam.ezoom = Math.exp(Math.log(tr.ezoom) + (Math.log(keepZ) - Math.log(tr.ezoom)) * f);
@@ -1684,6 +1705,7 @@
     //   labels: { name: "shown as" } only these ring and marker labels, renamed (null: all);
     //   "edge": a ring at the observable universe's edge; "Earth": a ring on Earth's surface
     //   aurora (0–1): Earth's auroral X-ray ovals, a model (the globe's auroraGlow)
+    //   gammaE (0–1): Earth's air glowing in gamma rays, brightest at the limb, a model (the globe's gammaGlow)
     //   guides (0–1): the rings, discs and their names faded, so the dots show through
     //   names (0–1): the names alone faded (once set, in place of guides) · dot: the dots' size (×), as bright each
     const camFor = (m) => m === 3
@@ -1714,6 +1736,9 @@
       videoTrail = st.trail ?? null;
       if (st.cloudA != null) cloudA = Math.max(0, Math.min(1, st.cloudA));
       if (st.near != null) videoNear = Math.max(0, st.near);
+      if (st.nearB != null) videoNearB = Math.max(0, st.nearB);
+      if (st.shellJ != null) videoShellJ = Math.max(0, st.shellJ);
+      if (st.boost != null) videoBoost = Math.max(0, st.boost);
       if (st.spinA != null) spinA = st.spinA;
       if (st.gmst != null) GMST = st.gmst;
       if (st.exposure != null) { if (st.exposure > +exposure.max) exposure.max = st.exposure; exposure.value = st.exposure; }   // (past the slider: a video's flash into the log scale)
@@ -1724,6 +1749,7 @@
       if (st.rings != null) { ringsOn.checked = !!st.rings; ringsLabelled = st.rings === "labelled"; ringsLy = st.rings === "ly"; }
       if (st.lyNames != null) lyNamesA = Math.max(0, Math.min(1, st.lyNames));
       if (st.aurora != null) auroraA = Math.max(0, Math.min(1, st.aurora));
+      if (st.gammaE != null) gammaEA = Math.max(0, Math.min(1, st.gammaE));
       if (st.marks !== undefined) marksOn = st.marks || [];
       if (st.marksA != null) marksA = Math.max(0, Math.min(1, st.marksA));
       if (st.c != null || st.s != null) { c = st.c ?? c; s = st.s ?? s; clamp(); layoutSelector(); }
