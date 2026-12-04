@@ -21,7 +21,7 @@ EDL = [
  ("rec87","wide", 100.52, 113.86, {}),   # Now in deep blue, you can actually see the clouds of dust coming from the Sahara, giving out nutrients to the Amazon rainforest, which in here shines bright and red, because plants reflect infrared a lot more than they reflect green light.
  ("rec87","high", 117.92, 124.24, {}),   # And if our eyes were tuned to a much higher frequency, like X-rays and gamma rays, we wouldn't see anything on the ground,
  ("rec87","high", 144.08, 150.08, {"gap": 0.3, "cut": [(147.78, 149.24)]}),   # because our atmosphere, luckily for us, protects us from that harmful radiation. ("those, from" cut)
- ("rec87","high", 151.50, 159.62, {"cut": [(152.66, 157.44)]}),   # But out in space, Earth would shine in gamma rays, and we could see (the first "earth would shine in gamma rays" cut)
+ ("rec87","high", 151.50, 159.62, {"e": 159.78, "cut": [(152.66, 157.44)]}),   # But out in space, Earth would shine in gamma rays, and we could see (ends before its "an": the next clip has one; the first "earth would shine in gamma rays" cut)
  ("rec87","high", 163.10, 164.42, {"gap": 0.15}),   # an X-ray glow on the top. ("that's an northern light" out: the label says it)
  ("rec87","high", 167.90, 186.32, {}),   # The rest of the universe lights up. In red, we see the X-rays of gas falling on dead stars and black holes, millions of degrees hot. In green, that's our galaxy, where cosmic rays smash into gas. And the blue dots are black holes in galaxies far, far away.
  ("rec87","low", 197.02, 203.12, {"cut": [(197.62, 199.72)]}),   # What if you tuned our eyes down past the infrared, down to radio and microwave? ("tuned down and what if you" cut)
