@@ -95,10 +95,17 @@ export default {
     // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
     // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
     // while the first layer covers it.
-    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, veil: 1, dur: 0.05 } },
-    { at: "So let's zoom out", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
+    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, veil: 0, dur: 0.05 } },
+    // (1.25 s: a cue with no offset starts a quarter second before its words, and the next glide, at offset 1, a second
+    // after them; at 1 s the camera stood still in between, and the dots it was passing hung there as round blobs)
+    { at: "So let's zoom out", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1.25 } },
     { at: "So let's zoom out", explorer: { cloudA: 1, dur: 0.8 } },
-    { at: "So let's zoom out", explorer: { shutter: 0.25, dur: 0.6 } },
+    // the Cloud's own streaks short (0.1 s; they were 0.25): the render's motion blur draws the rest (the author: "you
+    // don't actually need to make the streaks … when we record it with motion blur, then we'll see those streaks"), and
+    // with the veil's many dots a quarter second smeared them into a haze
+    { at: "So let's zoom out", explorer: { shutter: 0.1, dur: 0.6 } },
+    // the veil in as the camera picks up speed: while it's still slow its dots would sit there as blobs
+    { at: "So let's zoom out", explorer: { veil: 1, dur: 0.9 } },
     { at: "So let's zoom out", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
     { at: "So let's zoom out", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
     { at: "So let's zoom out", offset: 3.6, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
