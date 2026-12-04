@@ -24,10 +24,9 @@ const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k 
 // about 5.75–5.95 for the X-ray and gamma-ray sky (52–68 s: Vela, 3C 273 and 4C +21.35 in frame)
 const SPIN = 0.0145;   // rad/s
 const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 4.98, gmst: 0.035, ezoom: 0.75 };
-// the dial zooms out while the tuning jumps, and back in on the new slices (the author: "we will be zooming into it")
-const dialOut = { tz: 0.15, marksA: 0, dur: 1.2 }, dialIn = { tz: 1, dur: 1.8 };
 // each new tuning glides slowly through the bands between, so the picture is seen changing (the author, 2026-12-03:
-// "when you change the tune of your eyes, make it slower … now it's almost instantaneous"; was 1.2 s)
+// "when you change the tune of your eyes, make it slower … now it's almost instantaneous"; was 1.2 s); the dial
+// follows it in one move, pulling back only as far as the jump needs (src/narration.js, drawTuner)
 const TUNE = 5;
 const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
@@ -52,11 +51,10 @@ export default {
     { at: "Imagine we could extend", explorer: { ...WIDE, dur: TUNE } },
     { at: "the Amazon glowing", offset: -0.3, explorer: marks("amazon") },
     { at: "the dust coming", offset: -0.6, explorer: marksOff },
-    { at: "the dust coming", offset: 0, explorer: marks("dust", "sahara") },
+    { at: "the dust coming", offset: 0, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
     // ── higher: X-rays and gamma rays; Earth dark but for the aurora ──
     { at: "If we turn our eyes", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: TUNE } },
-    { at: "If we turn our eyes", explorer: dialOut },
-    { at: "If we turn our eyes", offset: TUNE - 1.6, explorer: dialIn },
+    { at: "If we turn our eyes", explorer: marksOff },
     { at: "Only this one ring", explorer: marks("aurora") },
     { at: "But the sky lights up", explorer: { ezoom: 1.6, dur: 5 } },
     { at: "But the sky lights up", offset: 0.2, explorer: marksOff },
@@ -65,14 +63,12 @@ export default {
     { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
     { at: "If we now tune down", explorer: { ...RADIO, ezoom: 1.2, aurora: 0, dur: TUNE - 0.5 } },
-    { at: "If we now tune down", explorer: dialOut },
-    { at: "If we now tune down", offset: TUNE - 2, explorer: dialIn },
+    { at: "If we now tune down", explorer: marksOff },
     { at: "dry land", explorer: marks("land") },
     { at: "What glows over it", offset: -0.5, explorer: marksOff },
     { at: "What glows over it", offset: 0, explorer: marks("vapour") },
     { at: "Now in red", explorer: { ...MICRO, dur: TUNE - 1 } },
-    { at: "Now in red", explorer: dialOut },
-    { at: "Now in red", offset: TUNE - 2.6, explorer: dialIn },
+    { at: "Now in red", explorer: marksOff },
     // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
     // out runs along the disc (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
     { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
@@ -98,10 +94,8 @@ export default {
     { at: "So let's place them", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
     { at: "So let's place them", offset: 7.5, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 64 } },
     { at: "In the light we can see", explorer: { ...WIDE, dur: TUNE - 1 } },
-    { at: "In the light we can see", explorer: dialOut },
-    { at: "In the light we can see", offset: TUNE - 2.6, explorer: dialIn },
+    { at: "In the light we can see", explorer: marksOff },
     { at: "And high up", explorer: { ...HIGH, dur: TUNE - 1 } },
-    { at: "And high up", explorer: dialOut },
-    { at: "And high up", offset: TUNE - 2.6, explorer: dialIn },
+    { at: "And high up", explorer: marksOff },
   ],
 };

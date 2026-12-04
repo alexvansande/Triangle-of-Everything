@@ -3666,12 +3666,31 @@ export async function startNarration(app) {
     // what it's tuned to as `tz` goes 0 → 1, and more ticks and numbers the closer it gets
     const SH = layer.clientHeight, x0 = 8, w = 140, yt = SH * 0.04, yb = SH * 0.96;
     const c = st.c, sp = st.s ?? 1, tz = Math.max(0, Math.min(1, st.tz ?? 0));
-    const sig = Math.max(0.35, 0.45 * sp);   // the explorer's channel width, in bands
     const fullT = lamAt(28.6), fullB = lamAt(-0.6);
-    // centred on the middle slice, wide enough for all three curves
-    const Lmid = tunerLam(c), half = Math.max(0.4, Lmid - tunerLam(c + sp + 2.4 * sig), tunerLam(c - sp - 2.4 * sig) - Lmid);
-    const zT = Lmid - half, zB = Lmid + half;
-    const Ltop = fullT + (zT - fullT) * tz, Lbot = fullB + (zB - fullB) * tz;
+    // a tuning: each channel's wavelength and width, and the zoomed-in window (centred on the middle slice, wide
+    // enough for all three curves); up and down are the curve's widths towards shorter and longer waves (log10 cm),
+    // apart: the bands aren't evenly spaced (the ultraviolet slot's neighbours are visible light and X-rays), and one
+    // width for both sides stretched the blue curve into the infrared (the author, 2026-12-03)
+    const tuning = (cc, ss) => {
+      const g = Math.max(0.35, 0.45 * ss), Lm = tunerLam(cc);
+      return { Lm, half: Math.max(0.4, Lm - tunerLam(cc + ss + 2.4 * g), tunerLam(cc - ss - 2.4 * g) - Lm),
+        ch: CHANNELS.map(([, k]) => { const pc = cc + k * ss, L = tunerLam(pc); return { L, up: L - tunerLam(pc + g), dn: tunerLam(pc - g) - L }; }) };
+    };
+    // While the tuning glides, the dial moves as one (the author, 2026-12-03: "it doesn't change all at once … it feels
+    // like a snake wiggling"): every curve and the window go straight from where they were to where they're going, in
+    // wavelength, on the glide's own clock, and the dial pulls back only as far as the jump needs, in the middle.
+    // (Stepping through the bands, each curve sped up and slowed down with the bands' spacing.)
+    let T = tuning(c, sp), bump = 0;
+    const cs = (specSegs.c || []).filter(g => g.t0 <= t).pop();
+    if (cs && t < cs.t0 + cs.dur) {
+      const ss = (specSegs.s || []).find(g => g.t0 === cs.t0);
+      const p = (SPEC_EASE[cs.ease] || d3.easeCubicInOut)(clamp01((t - cs.t0) / cs.dur));
+      const A = tuning(cs.from, ss ? ss.from : sp), B = tuning(cs.to, ss ? ss.to : sp), mix = (a, b) => a + (b - a) * p;
+      T = { Lm: mix(A.Lm, B.Lm), half: mix(A.half, B.half), ch: A.ch.map((q, i) => ({ L: mix(q.L, B.ch[i].L), up: mix(q.up, B.ch[i].up), dn: mix(q.dn, B.ch[i].dn) })) };
+      bump = Math.sin(Math.PI * p) * Math.min(1, Math.abs(B.Lm - A.Lm) / 2.5);
+    }
+    const zT = T.Lm - T.half, zB = T.Lm + T.half, tzE = tz * (1 - bump);
+    const Ltop = fullT + (zT - fullT) * tzE, Lbot = fullB + (zB - fullB) * tzE;
     const Y = (L) => yt + (L - Ltop) / (Lbot - Ltop) * (yb - yt), inside = (y) => y >= yt - 1 && y <= yb + 1;
     // the band names in a column on the left, the scale beside them (the author, 2026-12-03: "put the categories …
     // to the left of the tuner"); the panel black at 50 % on the left fading to nothing on the right
@@ -3697,7 +3716,7 @@ export async function startNarration(app) {
       if ((major && ppd > 26) || (!major && ppd > 220)) clip.append("text").attr("x", xs + 8).attr("y", y + 3.5).attr("class", "narr-tuner-num").text(tunerFmt(Lt));
     }
     // the bands, named in the left column
-    const Lc = tunerLam(c);
+    const Lc = T.ch[1].L;
     for (const [name, lo, hi] of TUNER_BANDS) {
       const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
       if (y1 - y0 < 4) continue;
@@ -3711,11 +3730,11 @@ export async function startNarration(app) {
     // at its peak, in the ticks' size (the author: "make it inside and the size and style of the internal ticks").
     // (The bands aren't evenly spaced in wavelength, so a bell in band steps came out lopsided on the dial.)
     const labs = [];
-    for (const [col, k] of CHANNELS) {
-      const pc = c + k * sp, pts = [], yc = Y(tunerLam(pc));
-      const sy = Math.max(6, Math.abs(Y(tunerLam(pc + sig)) - Y(tunerLam(pc - sig))) / 2);
+    CHANNELS.forEach(([col], j) => {
+      const q = T.ch[j], pts = [], yc = Y(q.L);
+      const sU = Math.max(6, q.up * ppd), sD = Math.max(6, q.dn * ppd);
       for (let i = -40; i <= 40; i++) {
-        const y = yc + (i / 40) * 3.2 * sy;
+        const sy = i < 0 ? sU : sD, y = yc + (i / 40) * 3.2 * sy;
         if (y < yt || y > yb) continue;
         pts.push([xs + 2 + 58 * Math.exp(-((y - yc) ** 2) / (2 * sy * sy)), y]);
       }
@@ -3723,13 +3742,12 @@ export async function startNarration(app) {
         const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
         clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve");
       }
-      const y = Y(tunerLam(pc));
-      if (tz > 0.5 && inside(y)) labs.push({ col, y, text: tunerFmt(tunerLam(pc)) });
-    }
+      if (tzE > 0.5 && inside(yc)) labs.push({ col, y: yc, text: tunerFmt(q.L) });
+    });
     labs.sort((p, q) => p.y - q.y);
     for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 12);
     for (const l of labs) gSpec.append("text").attr("x", xs + 64).attr("y", l.y + 3.5).attr("class", "narr-tuner-chan").attr("fill", l.col)
-      .attr("opacity", Math.min(1, (tz - 0.5) * 4)).text(l.text);
+      .attr("opacity", Math.min(1, (tzE - 0.5) * 4)).text(l.text);
   }
   function drawSpectrum(t) {
     if (!specFrame) return;
