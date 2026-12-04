@@ -12,8 +12,10 @@ PAUSES = {"word": 0.4, ",": 0.4, ".": 0.45}
 GAPS = {"same": 0.35, "beat": 0.4}
 ROOM = True
 EDL = [
- ("rec87","open", 11.90, 23.46, {"cut": [(18.30, 21.46)]}),   # Famous biologist Richard Dawkins once quipped that it's possible that bats hear in colour, or that maybe dogs might smell in colour. ("or that maybe dogs might," restart cut)
- ("rec87","open", 50.54, 53.20, {"s": 50.50}),   # Colour is just a label our brain puts in things.
+ # (the Dawkins opening at 11.9, left out: the author, 2026-12-04, preferred the try without him: "Color is just a label
+ # that our brain puts on things: maybe bats hear in color, maybe dogs smell in color")
+ ("rec87","open", 50.54, 53.20, {"s": 50.56}),   # Colour is just a label our brain puts in things.
+ ("rec87","open", 54.74, 59.96, {}),     # It's possible that bats hear in colour, or that dogs smell in colour.
  ("rec87","wide", 61.88, 64.38, {}),     # So what would happen if we could extend our vision?
  ("rec87","wide", 66.78, 73.54, {}),     # We are stretching the rainbow so that blue now goes all the way to ultraviolet and red all the way down to infrared.
  ("rec87","wide", 100.52, 113.86, {}),   # Now in deep blue, you can actually see the clouds of dust coming from the Sahara, giving out nutrients to the Amazon rainforest, which in here shines bright and red, because plants reflect infrared a lot more than they reflect green light.

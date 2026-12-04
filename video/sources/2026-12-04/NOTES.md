@@ -67,12 +67,12 @@ dry land almost white, "an X-ray glow on the top", "the cosmic microwave backgro
 Milky Way's edge (the author, mid-take: "it's not the dotted line … there's a brighter disk on the edge"). rec86 is
 left for "Tiling a sphere take 3" (recorded at 16:00). Word times: `rec87.words.json` (Whisper medium.en, then
 `narration-verbatim.py --write`).
-Cut: `video/short-09-wavelengths/edl.py`, 23 clips, **2:54** of voice (2:57 with the credits), `enhance.py --plain`,
+Cut: `video/short-09-wavelengths/edl.py`, 23 clips, **2:50** of voice (2:53 with the credits), `enhance.py --plain`,
 pauses 0.4–0.45 s, joins 0.35 / 0.4 s. The CTC check found a "where cos…" and a "but we do know" hidden in two pauses; both cut.
 
 ### Takes chosen (take seconds)
-Opening 11.9 (the "or that maybe dogs might," restart cut) + 50.5 ("…color is just a label our brain puts in
-things"; the repeated "It's possible that bats hear in color" at 54.7 left out); wider 61.9, 66.8, 100.5 (the "deep
+Opening 50.5 + 54.7 ("Color is just a label our brain puts in things. It's possible that bats hear in colour, or that
+dogs smell in colour": the author preferred it to the Dawkins opening at 11.9, 2026-12-04); wider 61.9, 66.8, 100.5 (the "deep
 blue" try); higher 117.9, 144.1 (the clean "because our atmosphere…", "those, from" cut), 151.5 + 157.5, 163.1 ("an X-ray
 glow on the top"), 167.9; lower 197.0, 234.2, 254.3 + 269.3, 274.0 + 282.0; zoom 288.1; log 296.0, 308.0, 312.2, 365.9;
 visible 381.8 + 390.3, 397.9; high 403.2 + 423.2; ending 436.0 + 445.7.
@@ -93,7 +93,7 @@ visible 381.8 + 390.3, 397.9; high 403.2 + 423.2; ending 436.0 + 445.7.
 - **Wrong:** none in the cut. Left out: "the sea here is blue, but only because it reflects the infrared / reflects
   heat" (214–232: the sea gives off heat, it doesn't reflect it; the last try, "because it's warm", is the one used).
 - **Imprecise (kept):**
-  - Dawkins and the dogs: the bats are his; the dogs read as his too (as in take four);
+  - (the Dawkins opening is out of the cut, so his source no longer matters here);
   - "colour is just a label our brain puts on things": simplified, and fine;
   - "Dry land … is almost white, shining every wavelength": white here means bright in all three bands shown (1.4 GHz
     radio, 89 GHz microwave, far-infrared heat), not every wavelength;
