@@ -660,6 +660,49 @@
       in vec3 vCol; out vec4 o;
       uniform float dotGain; // bigger dots, dimmer each: the same light per area
       void main() { float a = smoothstep(0.5, 0.15, length(gl_PointCoord - 0.5)); vec3 c = vCol * a * 0.14 * dotGain; o = vec4(c, max(c.r, max(c.g, c.b))); }`) : null;
+    // A video's veil: dots that aren't data, laid along the camera's way out of the Cloud so that something crosses the
+    // camera as it flies through each layer (streaks under the render's motion blur) and covers the cross-fade from the
+    // view before (the author, 2026-12-04: "a fake cloud of pixel noise crossing the camera … first a 3d cloud of red
+    // dots for the nearby stars, then of all colors and mostly white for the galactic disks then clouds of green for
+    // the microwave … then they'll fade very slowly away"). Three layers along the camera's axis `ax` (radius in Cloud
+    // units), spread `rho` across it; brighter and bigger as they pass close to the camera.
+    const VEIL_N = 60000;
+    const veil = hasDepth ? link(`#version 300 es
+      precision highp float;
+      uniform mat4 viewProj;
+      uniform vec3 ax, e1, e2;
+      uniform float veilA, size;
+      out vec3 vCol;
+      float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+      void main() {
+        float i = float(gl_VertexID), k = hash(i + 0.31);
+        int layer = k < 0.4 ? 0 : k < 0.75 ? 1 : 2;
+        vec2 R = layer == 0 ? vec2(0.45, 0.62) : layer == 1 ? vec2(0.6, 0.86) : vec2(0.9, 1.15);
+        float r = mix(R.x, R.y, hash(i + 0.17)), a = 6.2831853 * hash(i + 0.53), rho = 0.2 * sqrt(mix(0.05, 1.0, hash(i + 0.77)));   // (none on the axis itself: they'd heap up on Earth)
+        vec3 p = ax * r + (e1 * cos(a) + e2 * sin(a)) * rho;
+        gl_Position = viewProj * vec4(p, 1.0);
+        float w = max(gl_Position.w, 1e-4), q = 0.2 / w;
+        gl_PointSize = size * clamp(0.05 / w, 1.0, 8.0);
+        vec3 c = layer == 0 ? vec3(1.0, 0.3, 0.22)
+          : layer == 1 ? mix(vec3(1.0), vec3(hash(i + 1.1), hash(i + 2.2), hash(i + 3.3)), 0.4)
+          : vec3(0.25, 1.0, 0.4);
+        vCol = c * veilA * 0.5 * min(16.0, 1.0 + q * q);
+      }`, `#version 300 es
+      precision highp float;
+      in vec3 vCol; out vec4 o;
+      uniform float dotGain;
+      void main() { float a = smoothstep(0.5, 0.15, length(gl_PointCoord - 0.5)); vec3 c = vCol * a * 0.14 * dotGain; o = vec4(c, max(c.r, max(c.g, c.b))); }`) : null;
+    let videoVeil = 0;
+    function drawVeil(VP, gainK, size) {
+      if (!veil || videoVeil <= 0.001) return;
+      gl.useProgram(veil);
+      const V = (n) => gl.getUniformLocation(veil, n);
+      gl.uniformMatrix4fv(V("viewProj"), false, VP);
+      gl.uniform3fv(V("ax"), CAM.f.map((x) => -x)); gl.uniform3fv(V("e1"), CAM.r); gl.uniform3fv(V("e2"), CAM.u);
+      gl.uniform1f(V("veilA"), videoVeil); gl.uniform1f(V("size"), size); gl.uniform1f(V("dotGain"), gainK);
+      gl.drawArrays(gl.POINTS, 0, VEIL_N);
+      gl.useProgram(cloud);
+    }
     // Earth and Sun at the centre of the Cloud's log scale, seen through the
     // same RGB selector as the sky: each of their bands sits on the sky's
     // spectrum bar at its own wavelength (interpolated in log wavelength between
@@ -1592,7 +1635,8 @@
         // a video's trail: the points drawn from the cameras between a moment ago and now, each as a share
         const tr = videoTrail && vcam ? videoTrail : null;
         const n = !tr ? 1 : Math.max(1, Math.min(64, Math.ceil(Math.abs(Math.log(vcam.ezoom / tr.ezoom)) * 1500 + Math.abs(+unit.value - tr.unit) * 300)));
-        if (n === 1) gl.drawArrays(gl.POINTS, 0, CLOUD_N);
+        const vSize = DOT * Math.min(6 * dpr, Math.max(1.5, 2.2 * dpr * Math.sqrt(view.zoom)));
+        if (n === 1) { gl.drawArrays(gl.POINTS, 0, CLOUD_N); drawVeil(VP, small / (DOT * DOT), vSize); }
         else {
           const keepV = view, keepU = +unit.value, keepZ = vcam.ezoom;
           gl.uniform1f(U("dotGain"), videoBoost * small / (DOT * DOT) / n);
@@ -1602,8 +1646,10 @@
             unit.value = tr.unit + (keepU - tr.unit) * f;
             view = camFor(3);
             gl.uniform1f(U("lu"), +unit.value);
-            gl.uniformMatrix4fv(U("viewProj"), false, cloudViewProj(w, h));
+            const VPi = cloudViewProj(w, h);
+            gl.uniformMatrix4fv(U("viewProj"), false, VPi);
             gl.drawArrays(gl.POINTS, 0, CLOUD_N);
+            drawVeil(VPi, small / (DOT * DOT) / n, vSize);
           }
           vcam.ezoom = keepZ; unit.value = keepU; view = keepV;
           cloudViewProj(w, h);   // (CAM back to now, for the rings)
@@ -1739,6 +1785,7 @@
       if (st.nearB != null) videoNearB = Math.max(0, st.nearB);
       if (st.shellJ != null) videoShellJ = Math.max(0, st.shellJ);
       if (st.boost != null) videoBoost = Math.max(0, st.boost);
+      if (st.veil != null) videoVeil = Math.max(0, st.veil);
       if (st.spinA != null) spinA = st.spinA;
       if (st.gmst != null) GMST = st.gmst;
       if (st.exposure != null) { if (st.exposure > +exposure.max) exposure.max = st.exposure; exposure.value = st.exposure; }   // (past the slider: a video's flash into the log scale)

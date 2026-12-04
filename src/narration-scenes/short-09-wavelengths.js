@@ -93,7 +93,7 @@ export default {
     // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
     // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
     // while the first layer covers it.
-    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, dur: 0.05 } },
+    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, veil: 1, dur: 0.05 } },
     { at: "So let's zoom out", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
     { at: "So let's zoom out", explorer: { cloudA: 1, dur: 0.8 } },
     { at: "So let's zoom out", explorer: { shutter: 0.25, dur: 0.6 } },
@@ -106,6 +106,9 @@ export default {
     { at: "So let's zoom out", offset: 5.2, explorer: { boost: 1, dur: 2.5 } },
     { at: "So let's zoom out", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 5.5 } },
     { at: "So let's zoom out", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
+    // the veil (the explorer's fake dots along the way out: red for the near stars, white for the disc, green for the
+    // afterglow; the author, 2026-12-04) fading very slowly once the camera is through
+    { at: "So let's zoom out", offset: 3.8, explorer: { veil: 0, ease: "out", dur: 6 } },
     // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
     { at: "So let's zoom out", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
