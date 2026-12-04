@@ -1271,9 +1271,10 @@
             for (let i = 0; i < mw.edge.length; i += 3) { const sp = project(mw.edge.slice(i, i + 3)); if (sp) pts.push(sp); }
             if (pts.length > 2) {
               back.push(`<path class="named" d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}Z" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
-              // its name centred over its top-most point, outside the disc
-              const top = pts.reduce((a, q) => (q[1] < a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
-              const lx = Math.max(VIDEO ? 160 : 4, Math.min(W_ - 4 - wd, top[0] - wd / 2)), ly = top[1] - 7;
+              // its name centred under its bottom-most point, outside the disc, clear of the light-year names that sit
+              // up and to the right (the author, 2026-12-04: "under the circle so as not to crowd with the ly labels")
+              const bot = pts.reduce((a, q) => (q[1] > a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
+              const lx = Math.max(VIDEO ? 160 : 4, Math.min(W_ - 4 - wd, bot[0] - wd / 2)), ly = bot[1] + 15;
               if (free(lx, ly, wd)) { taken.push({ x: lx, y: ly, wd }); front.push(`<text class="ref" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${name}</text>`); }
               continue;
             }
