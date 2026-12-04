@@ -28,8 +28,8 @@ const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k 
 // around so everything is moving … it helps see the 3D better"), timed so the orbit is 5.4 for the Amazon and the
 // Sahara (24–34 s: the Amazon low on the left, the dust over the Atlantic in the middle, the Sahara on the right) and
 // about 5.75–5.95 for the X-ray and gamma-ray sky (52–68 s: Vela, 3C 273 and 4C +21.35 in frame)
-const SPIN = 0.0145;   // rad/s
-const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 4.98, gmst: 0.035, ezoom: 0.75 };
+const SPIN = 0.0112;   // rad/s (take four: 0.0145 for take three; its lines came closer together)
+const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.064, gmst: 0.035, ezoom: 0.75 };
 // each new tuning glides slowly through the bands between, so the picture is seen changing (the author, 2026-12-03:
 // "when you change the tune of your eyes, make it slower … now it's almost instantaneous"; was 1.2 s); the dial
 // follows it in one move, pulling back only as far as the jump needs (src/narration.js, drawTuner)
@@ -52,36 +52,34 @@ export default {
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
     // (shown from the first frame: a fade-in cue before the first word, at 0.0, landed at 0 and left one frame of the chart)
-    { at: "Red, green", explorer: { tz: 1, dur: 2.5 } },
+    { at: "Color is just", explorer: { tz: 1, dur: 2.5 } },
     // ── wider: infrared to ultraviolet; the Amazon red low on the left, the Sahara's dust blue over the Atlantic ──
-    { at: "Imagine we could extend", explorer: { ...WIDE, dur: TUNE } },
-    { at: "the Amazon glowing", offset: -0.3, explorer: marks("amazon") },
-    { at: "the dust coming", offset: -0.6, explorer: marksOff },
-    { at: "the dust coming", offset: 0, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
+    { at: "We increase the rainbow", explorer: { ...WIDE, dur: TUNE } },
+    { at: "clouds of dust", offset: -0.3, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
+    { at: "the Amazon rainforest", offset: -0.6, explorer: marksOff },
+    { at: "the Amazon rainforest", offset: 0, explorer: marks("amazon") },
     // ── higher: X-rays and gamma rays; Earth dark but for the aurora ──
-    { at: "If we turn our eyes", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: TUNE } },
+    { at: "If our eyes were", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: TUNE } },
     // the air glows in gamma rays, brightest at the edge (the author, 2026-12-04: "maybe we should make Earth glow in
     // gamma rays there"): cosmic rays hitting the top of the air; from orbit the brightest thing in the gamma-ray sky
-    { at: "If we turn our eyes", explorer: { gammaE: 1, dur: TUNE } },
-    { at: "If we turn our eyes", explorer: marksOff },
-    { at: "Only this one ring", explorer: marks("aurora") },
-    { at: "But the sky lights up", explorer: { ezoom: 1.6, dur: 5 } },
-    { at: "But the sky lights up", offset: 0.2, explorer: marksOff },
-    { at: "In red, X", explorer: marks("velax1", "vela") },
-    { at: "In green", explorer: marksOff },
+    { at: "If our eyes were", explorer: { gammaE: 1, dur: TUNE } },
+    { at: "If our eyes were", explorer: marksOff },
+    { at: "you could see an", explorer: marks("aurora") },
+    { at: "the rest of the universe", explorer: { ezoom: 1.6, dur: 5 } },
+    { at: "the rest of the universe", offset: 0.2, explorer: marksOff },
+    { at: "In red we see", explorer: marks("velax1", "vela") },
+    { at: "In green it's", explorer: marksOff },
     { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
-    { at: "If we now tune down", explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
-    { at: "If we now tune down", explorer: marksOff },
+    { at: "And now if you tune", explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
+    { at: "And now if you tune", explorer: marksOff },
     { at: "dry land", explorer: marks("land") },
-    { at: "What glows over it", offset: -0.5, explorer: marksOff },
-    { at: "What glows over it", offset: 0, explorer: marks("vapour") },
+    { at: "the sea works", explorer: marksOff },   // (take four names no water vapour: its mark left out)
     // (no second tuning: the afterglow is already in the picture, green; the camera pulls back to show the sky)
-    { at: "Now in red", explorer: marksOff },
-    { at: "Now in red", explorer: { ezoom: 1.6, dur: 4 } },
+    { at: "the green you're seeing", explorer: { ezoom: 1.6, dur: 4 } },
     // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
     // out runs along the disc (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
-    { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
+    { at: "the green you're seeing", explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
     // The flight out through the layers (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
@@ -95,29 +93,29 @@ export default {
     // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
     // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
     // while the first layer covers it.
-    { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, dur: 0.05 } },
-    { at: "So let's place them", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
-    { at: "So let's place them", explorer: { cloudA: 1, dur: 0.8 } },
-    { at: "So let's place them", explorer: { shutter: 0.25, dur: 0.6 } },
-    { at: "So let's place them", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
-    { at: "So let's place them", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
-    { at: "So let's place them", offset: 3.6, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
+    { at: "So let's zoom out", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.6, near: 0.08, nearB: 0.3, shellJ: 0.15, boost: 3.2, dur: 0.05 } },
+    { at: "So let's zoom out", explorer: { view: "cloud", under: true, xdelay: 0.4, xfade: 2.2, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 1.85, ease: "in", dur: 1 } },
+    { at: "So let's zoom out", explorer: { cloudA: 1, dur: 0.8 } },
+    { at: "So let's zoom out", explorer: { shutter: 0.25, dur: 0.6 } },
+    { at: "So let's zoom out", offset: 1, explorer: { ezoom: 2.7, ease: "linear", dur: 1.6 } },     // the dust, the stars, the disc
+    { at: "So let's zoom out", offset: 2.6, explorer: { ezoom: 4, ease: "linear", dur: 1.2 } },     // the afterglow's shell (3.5–3.7)
+    { at: "So let's zoom out", offset: 3.6, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 1.5 } },
     // the Cloud kept bright until the whole ball is in view (about 6 s in): just past the shell we see only its far side
     // and the almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9:
     // "it should be the opposite so we see the stuff pass by")
-    { at: "So let's place them", offset: 5.2, explorer: { boost: 1, dur: 2.5 } },
-    { at: "So let's place them", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 5.5 } },
-    { at: "So let's place them", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
+    { at: "So let's zoom out", offset: 5.2, explorer: { boost: 1, dur: 2.5 } },
+    { at: "So let's zoom out", offset: 3.8, explorer: { ezoom: 21, ease: "out", dur: 5.5 } },
+    { at: "So let's zoom out", offset: 4.2, explorer: { shutter: 0, dot: 1, dur: 1 } },
     // out past the afterglow's shell: tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
-    { at: "So let's place them", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
+    { at: "So let's zoom out", offset: 4, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
     // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
     // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
-    { at: "So let's place them", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
-    { at: "So let's place them", offset: 7.5, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 64 } },
-    { at: "In the light we can see", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
-    { at: "In the light we can see", explorer: marksOff },
-    { at: "And high up", explorer: { ...HIGH, dur: TUNE - 1 } },
-    { at: "And high up", explorer: marksOff },
+    { at: "So let's zoom out", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
+    { at: "So let's zoom out", offset: 7.5, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 64 } },
+    { at: "back to visible light", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
+    { at: "back to visible light", explorer: marksOff },
+    { at: "And higher up still", explorer: { ...HIGH, dur: TUNE - 1 } },
+    { at: "And higher up still", explorer: marksOff },
   ],
 };
