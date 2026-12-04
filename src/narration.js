@@ -3502,6 +3502,21 @@ export async function startNarration(app) {
   // several glides into one move without stopping at each
   const SPEC_EASE = { in: d3.easeQuadIn, out: d3.easeQuadOut, linear: d3.easeLinear };
   const specSegs = {}, specSwitch = {};
+  // Each channel's centre and half-width (pr, pg, pb, hr, hg, hb, in bands): a cue sets them directly, so one colour can
+  // take a whole region ("all of ultraviolet is blue, visible light is green and infrared is red": the author,
+  // 2026-12-03), or by c and s (the three side by side, s apart); they glide like any number and go to the explorer as
+  // its `chans`
+  const CH_F = ["pr", "pg", "pb", "hr", "hg", "hb"];
+  if (SPEC) {
+    let cc = SPEC.c ?? 22, ss = SPEC.s ?? 1;
+    const fill = (e) => {
+      if (e.c == null && e.s == null) return;
+      cc = e.c ?? cc; ss = e.s ?? ss;
+      if (e.pr == null) Object.assign(e, { pr: cc - ss, pg: cc, pb: cc + ss, hr: 0, hg: 0, hb: 0 });
+    };
+    fill(SPEC);
+    for (const c of [...SPEC_KEYS].sort((a, b) => a.time - b.time)) fill(c.explorer = { ...c.explorer });
+  }
   if (SPEC) {
     const init = { show: false, spin: 0, line: 1, ...SPEC };
     const at = (f, t) => {
@@ -3516,8 +3531,8 @@ export async function startNarration(app) {
       return v;
     };
     for (const c of SPEC_KEYS) for (const [f, to] of Object.entries(c.explorer)) {
-      if (f === "dur" || f === "fade" || f === "xfade" || f === "ease") continue;
-      if (SPEC_SWITCH.includes(f)) { (specSwitch[f] ||= []).push({ t: c.time, v: to, xfade: c.explorer.xfade }); continue; }
+      if (f === "dur" || f === "fade" || f === "xfade" || f === "xdelay" || f === "ease") continue;
+      if (SPEC_SWITCH.includes(f)) { (specSwitch[f] ||= []).push({ t: c.time, v: to, xfade: c.explorer.xfade, xdelay: c.explorer.xdelay ?? 0 }); continue; }
       const dur = f === "show" ? (c.explorer.fade ?? 1.2) : (c.explorer.dur ?? 2.5);
       const from = at(f, c.time) ?? (f === "zoom" ? 1 : 0);
       (specSegs[f] ||= []).push({ t0: c.time, dur, from: f === "show" ? +from : from, to: f === "show" ? +to : to, ease: c.explorer.ease });
@@ -3533,7 +3548,8 @@ export async function startNarration(app) {
       let prev = init.view ?? "inside";
       for (const k of specSwitch.view || []) {
         if (k.t > t) break;
-        if (k.xfade && t < k.t + k.xfade) { st.from = prev; st.fromA = 1 - smooth((t - k.t) / k.xfade); }
+        // (xdelay: the old view stays whole that long first)
+        if (k.xfade && t < k.t + k.xdelay + k.xfade) { st.from = prev; st.fromA = 1 - smooth((t - k.t - k.xdelay) / k.xfade); }
         prev = k.v;
       }
       for (const f of new Set([...Object.keys(init), ...Object.keys(specSegs)])) {
@@ -3546,6 +3562,7 @@ export async function startNarration(app) {
         if (init.ezoom != null) st.orbit = (st.orbit ?? 0) + a;
         else if ((st.view ?? "inside") === "cloud") st.spinA = (st.spinA ?? 0) + a; else st.gmst = (st.gmst ?? 0) + a;
       }
+      if (st.pr != null) st.chans = [[st.pr, st.hr], [st.pg, st.hg], [st.pb, st.hb]];
       return { show: smooth(at("show", t)), line: clamp01(at("line", t)), st };
     };
   }
@@ -3664,29 +3681,42 @@ export async function startNarration(app) {
     if (a <= 0 || !bandLam.length) return;
     // the whole height (the author, 2026-12-03: "make the radio dial occupy the whole vertical line"), zooming in on
     // what it's tuned to as `tz` goes 0 → 1, and more ticks and numbers the closer it gets
-    const SH = layer.clientHeight, x0 = 8, w = 140, yt = SH * 0.04, yb = SH * 0.96;
+    // (the dial and its panel the whole height: the author, 2026-12-03)
+    const SH = layer.clientHeight, x0 = 8, w = 140, yt = 12, yb = SH - 12;
     const c = st.c, sp = st.s ?? 1, tz = Math.max(0, Math.min(1, st.tz ?? 0));
     const fullT = lamAt(28.6), fullB = lamAt(-0.6);
     // a tuning: each channel's wavelength and width, and the zoomed-in window (centred on the middle slice, wide
     // enough for all three curves); up and down are the curve's widths towards shorter and longer waves (log10 cm),
     // apart: the bands aren't evenly spaced (the ultraviolet slot's neighbours are visible light and X-rays), and one
     // width for both sides stretched the blue curve into the infrared (the author, 2026-12-03)
-    const tuning = (cc, ss) => {
-      const g = Math.max(0.35, 0.45 * ss), Lm = tunerLam(cc);
-      return { Lm, half: Math.max(0.4, Lm - tunerLam(cc + ss + 2.4 * g), tunerLam(cc - ss - 2.4 * g) - Lm),
-        ch: CHANNELS.map(([, k]) => { const pc = cc + k * ss, L = tunerLam(pc); return { L, up: L - tunerLam(pc + g), dn: tunerLam(pc - g) - L }; }) };
+    // (each channel: L its middle, lo/hi the ends of its flat top, up/dn the tails' widths, all log10 cm; the window has
+    // room past the outer tails, so we see a little of what's around: the author, 2026-12-03, "don't zoom out as much
+    // so that we can see a bit further than just the blue and red bands cover"; `tspan`, at least this many decades
+    // each way)
+    const tuning = (q) => {
+      const g = Math.max(0.35, 0.45 * (q.s ?? 1));
+      const ch = [[q.pr, q.hr], [q.pg, q.hg], [q.pb, q.hb]].map(([p, h]) => {
+        const a = tunerLam(p + h), b = tunerLam(p - h);   // shorter, longer end
+        return { L: tunerLam(p), a, b, up: a - tunerLam(p + h + g), dn: tunerLam(p - h - g) - b };
+      });
+      const top = Math.min(...ch.map(x => x.a - 2.4 * x.up)), bot = Math.max(...ch.map(x => x.b + 2.4 * x.dn)), Lm = (top + bot) / 2;
+      // tfix (0–1): towards a set window instead, tmid ± tspan (the opening: wide enough that widening our eyes moves
+      // only the curves, not the ruler: the author, 2026-12-03)
+      const f = q.tfix ?? 0, half = Math.max(0.4, (bot - top) / 2 + 0.6);
+      return { Lm: Lm + ((q.tmid ?? Lm) - Lm) * f, half: half + ((q.tspan ?? half) - half) * f, ch };
     };
     // While the tuning glides, the dial moves as one (the author, 2026-12-03: "it doesn't change all at once … it feels
     // like a snake wiggling"): every curve and the window go straight from where they were to where they're going, in
     // wavelength, on the glide's own clock, and the dial pulls back only as far as the jump needs, in the middle.
     // (Stepping through the bands, each curve sped up and slowed down with the bands' spacing.)
-    let T = tuning(c, sp), bump = 0;
-    const cs = (specSegs.c || []).filter(g => g.t0 <= t).pop();
-    if (cs && t < cs.t0 + cs.dur) {
-      const ss = (specSegs.s || []).find(g => g.t0 === cs.t0);
+    let T = tuning(st), bump = 0;
+    const TF = [...CH_F, "s", "tfix", "tmid", "tspan"];
+    const cs = TF.flatMap(f => (specSegs[f] || []).filter(g => g.t0 <= t && t < g.t0 + g.dur)).sort((a, b) => b.t0 - a.t0)[0];
+    if (cs) {
       const p = (SPEC_EASE[cs.ease] || d3.easeCubicInOut)(clamp01((t - cs.t0) / cs.dur));
-      const A = tuning(cs.from, ss ? ss.from : sp), B = tuning(cs.to, ss ? ss.to : sp), mix = (a, b) => a + (b - a) * p;
-      T = { Lm: mix(A.Lm, B.Lm), half: mix(A.half, B.half), ch: A.ch.map((q, i) => ({ L: mix(q.L, B.ch[i].L), up: mix(q.up, B.ch[i].up), dn: mix(q.dn, B.ch[i].dn) })) };
+      const end = (k) => Object.fromEntries(TF.map(f => { const g = (specSegs[f] || []).find(x => x.t0 === cs.t0); return [f, g ? (k ? g.to : g.from) : st[f]]; }));
+      const A = tuning(end(0)), B = tuning(end(1)), mix = (a, b) => a + (b - a) * p;
+      T = { Lm: mix(A.Lm, B.Lm), half: mix(A.half, B.half), ch: A.ch.map((q, i) => Object.fromEntries(Object.keys(q).map(k => [k, mix(q[k], B.ch[i][k])]))) };
       bump = Math.sin(Math.PI * p) * Math.min(1, Math.abs(B.Lm - A.Lm) / 2.5);
     }
     const zT = T.Lm - T.half, zB = T.Lm + T.half, tzE = tz * (1 - bump);
@@ -3698,7 +3728,7 @@ export async function startNarration(app) {
     const grad = gSpec.append("linearGradient").attr("id", "narr-tuner-bg").attr("x1", 0).attr("x2", 1).attr("y1", 0).attr("y2", 0);
     grad.append("stop").attr("offset", 0).attr("stop-color", "#000").attr("stop-opacity", 0.5);
     grad.append("stop").attr("offset", 1).attr("stop-color", "#000").attr("stop-opacity", 0);
-    gSpec.append("rect").attr("x", x0 - 8).attr("y", yt - 10).attr("width", w + 8).attr("height", yb - yt + 20).attr("fill", "url(#narr-tuner-bg)");
+    gSpec.append("rect").attr("x", x0 - 8).attr("y", 0).attr("width", w + 8).attr("height", SH).attr("fill", "url(#narr-tuner-bg)");
     const clip = gSpec.append("g");
     clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", yt).attr("y2", yb).attr("class", "narr-tuner-scale");
     // the colours we see, on the scale
@@ -3731,18 +3761,20 @@ export async function startNarration(app) {
     // (The bands aren't evenly spaced in wavelength, so a bell in band steps came out lopsided on the dial.)
     const labs = [];
     CHANNELS.forEach(([col], j) => {
-      const q = T.ch[j], pts = [], yc = Y(q.L);
+      const q = T.ch[j], pts = [], yc = Y(q.L), ya = Y(q.a), yb2 = Y(q.b);
       const sU = Math.max(6, q.up * ppd), sD = Math.max(6, q.dn * ppd);
-      for (let i = -40; i <= 40; i++) {
-        const sy = i < 0 ? sU : sD, y = yc + (i / 40) * 3.2 * sy;
-        if (y < yt || y > yb) continue;
-        pts.push([xs + 2 + 58 * Math.exp(-((y - yc) ** 2) / (2 * sy * sy)), y]);
-      }
+      // a flat top across the channel's whole region (a lone band: a point), bell tails either side
+      const push = (y, x) => { if (y >= yt && y <= yb) pts.push([xs + 2 + 58 * x, y]); };
+      for (let i = -40; i <= 0; i++) { const y = ya + (i / 40) * 3.2 * sU; push(y, Math.exp(-((y - ya) ** 2) / (2 * sU * sU))); }
+      for (let i = 1; i < 20; i++) push(ya + (yb2 - ya) * i / 20, 1);
+      for (let i = 0; i <= 40; i++) { const y = yb2 + (i / 40) * 3.2 * sD; push(y, Math.exp(-((y - yb2) ** 2) / (2 * sD * sD))); }
       if (pts.length > 1) {
         const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
         clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve");
       }
-      if (tzE > 0.5 && inside(yc)) labs.push({ col, y: yc, text: tunerFmt(q.L) });
+      // what it's tuned to: one wavelength, or a region's ends
+      const text = yb2 - ya > 14 ? `${tunerFmt(q.a)}–${tunerFmt(q.b)}` : tunerFmt(q.L);
+      if (tzE > 0.5 && inside(yc)) labs.push({ col, y: yc, text });
     });
     labs.sort((p, q) => p.y - q.y);
     for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 12);

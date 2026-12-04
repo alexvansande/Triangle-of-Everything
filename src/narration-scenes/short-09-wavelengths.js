@@ -8,15 +8,20 @@
 // Field reference: docs/narration.md, "Scene fields" (the `explorer` cues: src/narration.js, "the spectrum explorer").
 
 // The RGB selector on the sky's bar (29 bands, 0 = 408 MHz … 28 = gamma 3–300 GeV): `c` is the green channel's band
-const VISIBLE = { c: 22, s: 1, gainG: 1 };
-// infrared as red, all we see as green, ultraviolet as blue; green toned down so the red forest and the blue dust read
-// (the author, 2026-12-03, in the take: "tone down the green … we are seeing a lot of yellow")
-const WIDE = { c: 22, s: 1.5, gainG: 0.6 };
+// (pr, pg, pb: each channel's band; hr, hg, hb: how many bands either side it takes in full)
+const VISIBLE = { pr: 21, pg: 22, pb: 23, hr: 0, hg: 0, hb: 0, s: 1, gainG: 1, gainB: 1 };
+// all of the infrared as red (2MASS 1.25 µm to Planck's 550 µm), all we see as green, the ultraviolet as blue (the
+// author, 2026-12-03: "all of ultraviolet is blue, visible light is green and infrared is red"); green toned down so the
+// red forest and the blue dust read (the author, 2026-12-03, in the take: "tone down the green … yellow")
+const WIDE = { pr: 14.5, hr: 5.5, pg: 22, hg: 1, pb: 24, hb: 0, s: 1, gainG: 0.6, gainB: 1 };
+// the opening's dial: one window from the ultraviolet to the far infrared, so widening our eyes moves only the curves
+const OPEN_DIAL = { tfix: 1, tmid: -3.5, tspan: 2.9 };
 // X-rays as red, gamma rays as green and blue (c 26.75 keeps Earth's ultraviolet out of the red)
-const HIGH = { c: 26.75, s: 1.25, gainG: 1 };
-const RADIO = { c: 1, s: 1, gainG: 1 };
-// the afterglow (1.4 mm) as red, cold dust (0.85, 0.55 mm) as green and blue: the picture the author chose
-const MICRO = { c: 8, s: 1, gainG: 1 };
+const HIGH = { c: 26.75, s: 1.25, gainG: 1, gainB: 1, tfix: 0 };
+// one view for the long waves (the author, 2026-12-03: "why do we need to go up from the low frequency radio to see the
+// microwave background? … can it be seen in green?"): radio (1.4 GHz) as red, where dry land glows; the afterglow
+// (100–143 GHz, where it outshines all else; Earth's 89 GHz) as green; cold dust (353–545 GHz) as blue, toned down
+const LOW = { pr: 1, hr: 0, pg: 5.5, hg: 0.5, pb: 8.5, hb: 0.5, s: 1, gainG: 1, gainB: 0.7, tfix: 0 };
 const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k * span, span, glide });
 // the camera goes slowly round a still Earth the whole video, the log scale too (the author, 2026-12-03: "slowly orbiting
 // around so everything is moving … it helps see the 3D better"), timed so the orbit is 5.4 for the Amazon and the
@@ -41,7 +46,7 @@ export default {
   backing: "Relaxing Piano Music",
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
   tuner: true,
-  explorer: { ...EARTH, ...VISIBLE, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: SPIN },
+  explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: SPIN },
 
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
@@ -62,13 +67,14 @@ export default {
     { at: "In green", explorer: marksOff },
     { at: "the blue dots", explorer: marks("c273", "c2135") },
     // ── lower: radio, then microwaves ──
-    { at: "If we now tune down", explorer: { ...RADIO, ezoom: 1.2, aurora: 0, dur: TUNE - 0.5 } },
+    { at: "If we now tune down", explorer: { ...LOW, ezoom: 1.2, aurora: 0, dur: TUNE } },
     { at: "If we now tune down", explorer: marksOff },
     { at: "dry land", explorer: marks("land") },
     { at: "What glows over it", offset: -0.5, explorer: marksOff },
     { at: "What glows over it", offset: 0, explorer: marks("vapour") },
-    { at: "Now in red", explorer: { ...MICRO, dur: TUNE - 1 } },
+    // (no second tuning: the afterglow is already in the picture, green; the camera pulls back to show the sky)
     { at: "Now in red", explorer: marksOff },
+    { at: "Now in red", explorer: { ezoom: 1.6, dur: 4 } },
     // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
     // out runs along the disc (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
     { at: "behind all the dust", explorer: { pitch: 0.01, dur: 7 } },
@@ -85,7 +91,13 @@ export default {
     { at: "So let's place them", offset: -0.8, explorer: { guides: 0, unit: LOG_UNIT, dot: 4, dur: 0.05 } },
     // (the author, 2026-12-03: "we see the background for a long time": the cross-fade 0.8 s, was 2.2, and the move quick at
     // first, out through the shell in about 2.5 s, was 5)
-    { at: "So let's place them", explorer: { view: "cloud", xfade: 0.8, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, dot: 1, ease: "out", dur: 11 } },
+    // The sky we leave stays until the galaxy's disc, blazing as we cross it, hides the switch (the author, 2026-12-03:
+    // "don't fade the background of the stars immediately … make the clouds and the galaxy edge very, very bright so
+    // that it obscures the camera, and only then fade out the stars"): exposure up to 3 as we move, the cross-fade
+    // under the glare, then back down as we come out of the afterglow's shell
+    { at: "So let's place them", explorer: { view: "cloud", xdelay: 1.1, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 21, dot: 1, ease: "out", dur: 11 } },
+    { at: "So let's place them", explorer: { exposure: 3, ease: "in", dur: 1.3 } },
+    { at: "So let's place them", offset: 1.8, explorer: { exposure: 0.9, ease: "out", dur: 2.2 } },
     // out past the afterglow's shell (about 2.5 s in): tilt to the view the author likes, the rings in, the turn faster
     // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
     { at: "So let's place them", offset: 3, explorer: { pitch: 0.4, guides: 1, dur: 4 } },
@@ -93,7 +105,7 @@ export default {
     // up to 0.08 rad/s over 4 s, then steady to the end, about two-thirds of a turn
     { at: "So let's place them", offset: 3.5, explorer: { spinA: 0.16, ease: "in", dur: 4 } },
     { at: "So let's place them", offset: 7.5, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 64 } },
-    { at: "In the light we can see", explorer: { ...WIDE, dur: TUNE - 1 } },
+    { at: "In the light we can see", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
     { at: "In the light we can see", explorer: marksOff },
     { at: "And high up", explorer: { ...HIGH, dur: TUNE - 1 } },
     { at: "And high up", explorer: marksOff },

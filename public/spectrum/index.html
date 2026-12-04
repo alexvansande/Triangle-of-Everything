@@ -302,8 +302,15 @@
     const START = meta.start ?? { c: B.findIndex((b) => b.id === "g"), s: 1 };
     let c = first && q.has("c") ? +q.get("c") : START.c, s = first && q.has("s") ? +q.get("s") : START.s;
     const sigma = () => Math.max(0.35, 0.45 * s);
+    // a video can set each channel on its own (chans: [[centre, half-width] × red, green, blue], in bands): a channel
+    // then takes every band within half-width of its centre in full and falls off past them, so one colour can be a
+    // whole region ("all of ultraviolet is blue, visible light is green and infrared is red": the author, 2026-12-03)
+    let chans = null;
+    const chanAt = (k) => (chans ? chans[k] : [[c - s, 0], [c, 0], [c + s, 0]][k]);
+    const off = (x, [p, h]) => Math.max(0, Math.abs(x - p) - h);
     function weights(p) {
-      const w = B.map((_, i) => Math.exp(-((i - p) ** 2) / (2 * sigma() ** 2)));
+      const cp = Array.isArray(p) ? p : [p, 0];
+      const w = B.map((_, i) => Math.exp(-(off(i, cp) ** 2) / (2 * sigma() ** 2)));
       const sum = w.reduce((a, b) => a + b, 0);
       return w.map((x, i) => (B[i].empty ? 0 : x / sum)); // empty bands keep their share and read black
     }
@@ -357,7 +364,8 @@
     // the same time (Earth's night lights and its daylight bands) don't share
     function objWeights(spans, p, groups = []) {
       const so = 0.45 * sigma();
-      const g = spans.map(([a, b]) => { const d = p < a ? a - p : p > b ? p - b : 0; return Math.exp(-(d * d) / (2 * so * so)); });
+      const [q, h] = Array.isArray(p) ? p : [p, 0];
+      const g = spans.map(([a, b]) => { const d = Math.max(0, q - h - b, a - (q + h)); return Math.exp(-(d * d) / (2 * so * so)); });
       const sum = {};
       g.forEach((x, i) => (sum[groups[i] ?? 0] = (sum[groups[i] ?? 0] ?? 0) + x));
       return g.map((x, i) => { const t = sum[groups[i] ?? 0]; return t > 1 ? x / t : x; });
@@ -1310,9 +1318,9 @@
       const pos = ob.spans ??= ob.meta.bands.map(barSpan);
       const groups = ob.meta.bands.map((b) => (b.id === "lights" ? 1 : 0)); // left out below; it mustn't take a share
       const pad = (x) => { const a = new Float32Array(OBJ_MAX); a.set(x); return a; };
-      gl.uniform1fv(E("oR"), pad(objWeights(pos, c - s, groups).map((x) => x * chanGain[0])));
-      gl.uniform1fv(E("oG"), pad(objWeights(pos, c, groups).map((x) => x * chanGain[1])));
-      gl.uniform1fv(E("oB"), pad(objWeights(pos, c + s, groups).map((x) => x * chanGain[2])));
+      gl.uniform1fv(E("oR"), pad(objWeights(pos, chanAt(0), groups).map((x) => x * chanGain[0])));
+      gl.uniform1fv(E("oG"), pad(objWeights(pos, chanAt(1), groups).map((x) => x * chanGain[1])));
+      gl.uniform1fv(E("oB"), pad(objWeights(pos, chanAt(2), groups).map((x) => x * chanGain[2])));
       gl.uniform1f(E("gain"), +exposure.value); gl.uniform1f(E("gam"), +contrast.value);
       return E;
     }
@@ -1457,9 +1465,9 @@
     function common(p) {
       const U = (n) => gl.getUniformLocation(p, n);
       const pad = (x) => { const a = new Float32Array(P * 3); a.set(x); return a; };
-      gl.uniform1fv(U("wR"), pad(weights(c - s).map((x) => x * chanGain[0])));
-      gl.uniform1fv(U("wG"), pad(weights(c).map((x) => x * chanGain[1])));
-      gl.uniform1fv(U("wB"), pad(weights(c + s).map((x) => x * chanGain[2])));
+      gl.uniform1fv(U("wR"), pad(weights(chanAt(0)).map((x) => x * chanGain[0])));
+      gl.uniform1fv(U("wG"), pad(weights(chanAt(1)).map((x) => x * chanGain[1])));
+      gl.uniform1fv(U("wB"), pad(weights(chanAt(2)).map((x) => x * chanGain[2])));
       gl.uniform1f(U("gain"), +exposure.value);
       gl.uniform1f(U("gam"), +contrast.value);
       gl.uniform1f(U("dLo"), dlo <= DMIN + 0.01 ? -99 : dlo);
@@ -1517,7 +1525,7 @@
         gl.uniform1i(U("rmode"), rmode);
         // background points in proportion to the selector's weight on bands
         // with a background (at most half, so the foreground keeps enough points)
-        const wsum = (k) => weights(c - s)[k] + weights(c)[k] + weights(c + s)[k];
+        const wsum = (k) => weights(chanAt(0))[k] + weights(chanAt(1))[k] + weights(chanAt(2))[k];
         let wc = 0, wall = 0;
         KINDS.forEach((kd, k) => { const x = wsum(k); wall += x; if (kd === 3 || kd === 4 || BG_LEVEL[k] > 0) wc += x; });
         gl.uniform1f(U("pCmb"), meta.cmb && wall > 0 ? 0.5 * wc / wall : 0);
@@ -1665,7 +1673,7 @@
       fade = fm != null && fm !== mode && st.fromA > 0 && vcam ? { mode: fm, view: camFor(fm), spinA, a: Math.min(1, st.fromA) } : null;
       if (st.spinA != null) spinA = st.spinA;
       if (st.gmst != null) GMST = st.gmst;
-      if (st.exposure != null) exposure.value = st.exposure;
+      if (st.exposure != null) { if (st.exposure > +exposure.max) exposure.max = st.exposure; exposure.value = st.exposure; }   // (past the slider: a video's flash into the log scale)
       for (const [i, k] of [[0, "gainR"], [1, "gainG"], [2, "gainB"]]) if (st[k] != null) chanGain[i] = st[k];
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
@@ -1676,12 +1684,13 @@
       if (st.marks !== undefined) marksOn = st.marks || [];
       if (st.marksA != null) marksA = Math.max(0, Math.min(1, st.marksA));
       if (st.c != null || st.s != null) { c = st.c ?? c; s = st.s ?? s; clamp(); layoutSelector(); }
+      if (st.chans !== undefined) chans = st.chans;
       showScale(); draw();
       return true;
     }
     // what each channel shows right now (for checking a video's words against its pictures):
     // the bands under red, green and blue, with their shares, for the sky and for Earth
-    const mix = () => [["red", c - s], ["green", c], ["blue", c + s]].map(([ch, p]) => {
+    const mix = () => [["red", chanAt(0)], ["green", chanAt(1)], ["blue", chanAt(2)]].map(([ch, p]) => {
       const sky = weights(p).map((x, i) => [B[i].name, +x.toFixed(2)]).filter(([, x]) => x > 0.05);
       const ob = OBJ[0], earth = !ob ? [] : objWeights(ob.spans ??= ob.meta.bands.map(barSpan), p, ob.meta.bands.map((b) => (b.id === "lights" ? 1 : 0)))
         .map((x, i) => [ob.meta.bands[i].name, +x.toFixed(2)]).filter(([n, x]) => x > 0.05 && !/Night/.test(n));
