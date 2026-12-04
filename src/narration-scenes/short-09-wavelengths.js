@@ -65,7 +65,7 @@ export default {
     { at: "If our eyes were", explorer: { gammaE: 1, dur: TUNE } },
     { at: "If our eyes were", explorer: marksOff },
     { at: "you could see an", explorer: marks("aurora") },
-    { at: "the rest of the universe", explorer: { ezoom: 1.6, dur: 5 } },
+    { at: "the rest of the universe", explorer: { ezoom: 2.5, dur: 5 } },   // (wide enough that 3C 273 and 4C +21.35 clear the dial: at 1.6 they sat under it, unlabelled)
     { at: "the rest of the universe", offset: 0.2, explorer: marksOff },
     { at: "In red we see", explorer: marks("velax1", "vela") },
     { at: "In green it's", explorer: marksOff },
