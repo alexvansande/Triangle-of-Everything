@@ -163,8 +163,8 @@ const scene = {
 // 1.6 m so Earth is a quarter of the gamma-ray ball (in the video, from 3,000 km, it's a few pixels and dark: its glow
 // is off by then), Earth's gamma-ray glow and aurora on, the green raised and the dots a little bigger so the blazars'
 // green shows in the outer shell, turned so Africa and Europe face us, the dial from gamma rays to visible light with
-// its names twice the size (tunerNames). Then, on the still: the continents at 50 % in white over Earth (from the same
+// its names twice the size (tunerNames), "visible light" and no "infrared" (tunerLabels). Then, on the still: the continents laid over Earth in overlay blending, white over the land (from the same
 // shot with every channel on the 1.4 GHz radio map, land bright: video/thumbnails/src/short-09-wavelengths-land.jpg,
 // short-09-wavelengths-continents.py) and the title (short-09-wavelengths-title.py, Barlow Condensed)
-scene.poster = { at: 166, set: { tunerNames: 2 }, cues: [...scene.cues, { t: 165.5, explorer: { unit: Math.log10(0.0016 / 9.4607e12), ezoom: 1.25, gainG: 2, dot: 1.35, gammaE: 1, aurora: 1, spinA: 12.6, tfix: 1, tmid: -9.85, tspan: 5.95, dur: 0.1 } }] };
+scene.poster = { at: 166, set: { tunerNames: 2, tunerLabels: { visible: "visible light", infrared: "" } }, cues: [...scene.cues, { t: 165.5, explorer: { unit: Math.log10(0.0016 / 9.4607e12), ezoom: 1.25, gainG: 2, dot: 1.35, gammaE: 1, aurora: 1, spinA: 12.6, tfix: 1, tmid: -9.85, tspan: 5.95, dur: 0.1 } }] };
 export default scene;

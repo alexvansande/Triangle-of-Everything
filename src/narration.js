@@ -3745,7 +3745,10 @@ export async function startNarration(app) {
     // 2026-12-05); a band too short for its name standing up gets it lying down beside the scale instead (visible light,
     // a quarter of a decade), and the tick numbers next to it make room
     const NK = SCENE.tunerNames ?? 1, NFS = 11 * NK;
-    const flat = NK > 1 ? TUNER_BANDS.map(([name, lo, hi]) => {
+    // scene `tunerLabels`: band names shown otherwise, "" for none (the thumbnail: "visible light", no "infrared" under
+    // it, which read "visible infrared": the author, 2026-12-05)
+    const BANDS = TUNER_BANDS.map(([name, lo, hi]) => [SCENE.tunerLabels?.[name] ?? name, lo, hi]);
+    const flat = NK > 1 ? BANDS.map(([name, lo, hi]) => {
       const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
       return y1 - y0 >= 4 && y1 - y0 <= 7.5 * NK * name.length ? { name, y: (y0 + y1) / 2 } : null;
     }).filter(Boolean) : [];
@@ -3760,11 +3763,12 @@ export async function startNarration(app) {
     }
     // the bands, named in the left column
     const Lc = T.ch[1].L;
-    for (const [name, lo, hi] of TUNER_BANDS) {
+    for (const [name, lo, hi] of BANDS) {
       const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
       if (y1 - y0 < 4) continue;
       const on = Lc >= lo && Lc < hi, xb = x0 + 14;
       clip.append("line").attr("x1", xb).attr("x2", xb).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
+      if (!name) continue;
       if (y1 - y0 > 7.5 * NK * name.length) clip.append("text").attr("transform", `translate(${xb - 4},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
         .attr("class", "narr-tuner-name" + (on ? " on" : "")).style("font-size", NK !== 1 ? `${NFS}px` : null).text(name);
       else if (NK > 1 && y1 - y0 >= 4) clip.append("text").attr("x", xs + 9).attr("y", (y0 + y1) / 2 + NFS * 0.35)
