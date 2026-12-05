@@ -40,7 +40,7 @@ export async function td1Stars(file) {
 }
 
 // 0…255 brightness on the W × H grid
-export function td1Grey(stars, W, H, { sigma = 1.7, floor = 0.2 } = {}) {
+export function td1Grey(stars, W, H, { sigma = 0.85, floor = 0.14 } = {}) {
   const lf = stars.map((s) => Math.log10(s.flux)).sort((a, b) => a - b);
   const lo = lf[Math.floor(0.01 * (lf.length - 1))], hi = lf[Math.floor(0.999 * (lf.length - 1))];
   const img = new Float32Array(W * H);

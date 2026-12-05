@@ -9,22 +9,32 @@
 
 // The RGB selector on the sky's bar (29 bands, 0 = 408 MHz … 28 = gamma 3–300 GeV): `c` is the green channel's band
 // (pr, pg, pb: each channel's band; hr, hg, hb: how many bands either side it takes in full)
-const VISIBLE = { pr: 21, pg: 22, pb: 23, hr: 0, hg: 0, hb: 0, s: 1, gainG: 1, gainB: 1 };
+const VISIBLE = { pr: 21, pg: 22, pb: 23, hr: 0, hg: 0, hb: 0, s: 1, gainR: 1, gainG: 1, gainB: 1 };
 // the near infrared (about 1 µm) as red, the light we see as green, the ultraviolet as blue, each a curve (the author,
 // 2026-12-04: all of the infrared made Earth red all over, and "when a band is so large that the curve is clipped …
 // it's just almost a plateau"; "the infrared moment needs to be just like the trees, the Amazon"); green toned down so
 // the red forest and the blue dust read (the author, 2026-12-03, in the take: "tone down the green … yellow")
-const WIDE = { pr: 20.5, hr: 0, pg: 22, hg: 0, pb: 23.5, hb: 0, s: 1, gainG: 0.6, gainB: 1 };
+const WIDE = { pr: 20.5, hr: 0, pg: 22, hg: 0, pb: 23.5, hb: 0, s: 1, gainR: 1, gainG: 0.6, gainB: 1 };
 // the opening's dial: one window from the ultraviolet to the near infrared, so widening our eyes moves only the curves
 const OPEN_DIAL = { tfix: 1, tmid: -4.6, tspan: 1.15 };
 // X-rays (both X-ray bands) as red, gamma rays 0.3–1 GeV as green, 3–300 GeV as blue, each a narrow curve (the author,
 // 2026-12-04: "why does the green reach all the way down?" With c 26.75, s 1.25 the green sat between the hard X-rays
 // and the gamma rays and took in both, its tail drawn down into the ultraviolet on the dial)
-const HIGH = { pr: 25.5, hr: 0, pg: 27, hg: 0, pb: 28, hb: 0, s: 0.78, gainG: 1, gainB: 1, tfix: 0 };
+// Since 2026-12-05 (the author, on the stills: "this is good"; "high is down to ultraviolet, low is up to infrared"):
+// the ultraviolet (TD-1's hot stars; Earth's OMI UV layer) as red, both X-ray bands as green, both gamma-ray bands as
+// blue; in the log part the red eight times brighter (HIGH_LOG: there each point averages a few of the map's pixels and
+// the stars, a pixel or two each, come out faint next to the whole galaxy's gamma rays). It was:
+// const HIGH = { pr: 25.5, hr: 0, pg: 27, hg: 0, pb: 28, hb: 0, s: 0.78, gainG: 1, gainB: 1, tfix: 0 };
+const HIGH = { pr: 24, hr: 0, pg: 25.5, hg: 0.5, pb: 27.5, hb: 0.5, s: 1, gainR: 1.5, gainG: 1, gainB: 1, objGain: 1, tfix: 0 };
+// (Earth's own red held at ×4, objGain: the author approved Earth at ×4, not at ×10, where it was a flat pink ball)
+const HIGH_LOG = { ...HIGH, gainR: 8, objGain: 0.5 };
 // one view for the long waves (the author, 2026-12-03: "why do we need to go up from the low frequency radio to see the
 // microwave background? … can it be seen in green?"): radio (1.4 GHz) as red, where dry land glows; the afterglow
 // (100–143 GHz, where it outshines all else; Earth's 89 GHz) as green; cold dust (353–545 GHz) as blue, toned down
-const LOW = { pr: 1, hr: 0, pg: 5.5, hg: 0.5, pb: 8.5, hb: 0.5, s: 1, gainG: 1, gainB: 0.7, tfix: 0 };
+// Since 2026-12-05 (the author): radio (408 MHz and 1.4 GHz) as red, all the microwaves (30–857 GHz) as green, the
+// infrared (160 µm to 1.25 µm) as blue. It was:
+// const LOW = { pr: 1, hr: 0, pg: 5.5, hg: 0.5, pb: 8.5, hb: 0.5, s: 1, gainG: 1, gainB: 0.7, tfix: 0 };
+const LOW = { pr: 0.5, hr: 0.5, pg: 6, hg: 4, pb: 15.5, hb: 4.5, s: 1, gainR: 1, gainG: 1, gainB: 1, tfix: 0 };
 const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k * span, span, glide });
 // the camera goes slowly round a still Earth the whole video, the log scale too (the author, 2026-12-03: "slowly orbiting
 // around so everything is moving … it helps see the 3D better"), timed so the orbit is 5.4 for the Amazon and the
@@ -175,7 +185,7 @@ const scene = {
     { at: "On this scale", explorer: { ezoom: 27 * K, dur: 25 } },
     { at: "back to visible light", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
     { at: "back to visible light", explorer: marksOff },
-    { at: "And higher up still", explorer: { ...HIGH, dur: TUNE - 1 } },
+    { at: "And higher up still", explorer: { ...HIGH_LOG, dur: TUNE - 1 } },
     { at: "And higher up still", explorer: { ezoom: 17 * K, dur: 26 } },
     // Earth seen in gamma rays as in the sky view: its air's glow and the auroras (the author, 2026-12-05)
     { at: "And higher up still", explorer: { gammaE: 1, aurora: 1, dur: TUNE - 1 } },

@@ -1244,6 +1244,9 @@
     // a video's channel gains, red, green, blue (the author, 2026-12-03, of the wide infrared-to-ultraviolet picture:
     // "we could tone down the green … we are seeing a lot of yellow")
     let chanGain = [1, 1, 1];
+    // … and Earth's (or the Sun's) share of them, so a channel raised for the Cloud's faint stars needn't wash Earth out
+    // (the Wavelengths log part, 2026-12-05: the ultraviolet ×8 for TD-1's stars, Earth's at ×4 as the author approved)
+    let objGain = 1;
     let lyNamesA = 1;            // and its names faded (0–1), all but LY_KEEP's; their rings to half, the rest to a tenth
     // kept once zoomed all the way out (the author, 2026-12-03: the Milky Way's dotted ring and the 1 ly, 1,000 ly,
     // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
@@ -1433,9 +1436,9 @@
       const pos = ob.spans ??= ob.meta.bands.map(barSpan);
       const groups = ob.meta.bands.map((b) => (b.id === "lights" ? 1 : 0)); // left out below; it mustn't take a share
       const pad = (x) => { const a = new Float32Array(OBJ_MAX); a.set(x); return a; };
-      gl.uniform1fv(E("oR"), pad(objWeights(pos, chanAt(0), groups).map((x) => x * chanGain[0])));
-      gl.uniform1fv(E("oG"), pad(objWeights(pos, chanAt(1), groups).map((x) => x * chanGain[1])));
-      gl.uniform1fv(E("oB"), pad(objWeights(pos, chanAt(2), groups).map((x) => x * chanGain[2])));
+      gl.uniform1fv(E("oR"), pad(objWeights(pos, chanAt(0), groups).map((x) => x * chanGain[0] * objGain)));
+      gl.uniform1fv(E("oG"), pad(objWeights(pos, chanAt(1), groups).map((x) => x * chanGain[1] * objGain)));
+      gl.uniform1fv(E("oB"), pad(objWeights(pos, chanAt(2), groups).map((x) => x * chanGain[2] * objGain)));
       gl.uniform1f(E("gain"), +exposure.value); gl.uniform1f(E("gam"), +contrast.value);
       return E;
     }
@@ -1848,6 +1851,7 @@
       if (st.gmst != null) GMST = st.gmst;
       if (st.exposure != null) { if (st.exposure > +exposure.max) exposure.max = st.exposure; exposure.value = st.exposure; }   // (past the slider: a video's flash into the log scale)
       for (const [i, k] of [[0, "gainR"], [1, "gainG"], [2, "gainB"]]) if (st[k] != null) chanGain[i] = st[k];
+      if (st.objGain != null) objGain = st.objGain;
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
       if (st.lift != null) lift.value = st.lift;
