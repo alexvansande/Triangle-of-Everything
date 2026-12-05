@@ -193,4 +193,3 @@
 # 2026-12-04, evening (the author): Wavelengths in full tonight: take five (rec87, "Color is just a label…" opening), the
 # 2-second flight out, each Cloud dot at one band's distance, the X-ray background as a volume, a slow zoom out on the
 # low frequencies and in on the high ones, the "stars" and "but we do know" joins fixed, the fast-turning close opening (draft 23)
-short-09-wavelengths
