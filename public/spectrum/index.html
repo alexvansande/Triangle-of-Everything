@@ -792,6 +792,7 @@
       uniform float aurora;           // a video's auroral X-ray ovals (0–1, off by default; see setVideo)
       uniform float gammaE;           // a video's gamma-ray glow of the air (0–1, off by default)
       uniform vec3 gammaC;            // … in the colour the selector gives gamma rays
+      uniform vec3 auroraC;           // the ovals in the colour the selector gives X-rays
       // Earth's own X-rays: bremsstrahlung from auroral electrons ~100 km up (imaged by PIXIE on
       // Polar), two ovals near 70° magnetic latitude, round the geomagnetic poles (80.7°N, 72.7°W).
       // A model, not data: no global X-ray map of Earth exists
@@ -836,7 +837,7 @@
         o = vec4(mixBands(vals, shade), 4.0); // > 1 marks it for the tone map (clamps to 1 on screen)
         // (a thin glowing layer: seen edge-on at the limb, the light adds up along a longer path)
         if (gammaE > 0.0) o.rgb = min(o.rgb + gammaE * gammaC * gammaGlow(lon, lat) * (0.4 + min(2.0, 0.14 / max(0.03, -dot(rd, n)))), vec3(1.0));
-        if (aurora > 0.0) o.rgb = min(o.rgb + aurora * auroraGlow(lon, lat) * min(3.0, 0.5 / max(0.08, -dot(rd, n))) * vec3(0.95, 0.85, 1.0), vec3(1.0));
+        if (aurora > 0.0) o.rgb = min(o.rgb + aurora * auroraGlow(lon, lat) * min(3.0, 0.5 / max(0.08, -dot(rd, n))) * auroraC, vec3(1.0));
         vec4 cp = viewProj * vec4(pw, 1.0);
         gl_FragDepth = 0.5 + 0.5 * cp.z / cp.w;
       }`) : null;
@@ -1236,7 +1237,7 @@
     }
     let vcam = null;   // a video's one camera for Inside and the Cloud (setVideo, below)
     let guideA = 1;    // a video's fade of the rings, discs and their names (0–1), to let the dots show
-    let gammaEA = 0, gammaCol = [0.2, 0.85, 1];   // a video's gamma-ray glow of Earth's air (0–1) and its colour
+    let gammaEA = 0;   // a video's gamma-ray glow of Earth's air (0–1), in the selector's colour for gamma rays
     let auroraA = 0;   // a video's auroral X-ray ovals on Earth (0–1; the globe's auroraGlow)
     let ringsLabelled = false;   // a video's rings: "labelled": only the rings and discs it names
     let ringsLy = false;         // a video's rings: "ly": every light-distance ring named, and the places as dotted rings
@@ -1450,7 +1451,17 @@
         gl.uniform1fv(E("use"), Float32Array.from({ length: OBJ_MAX }, (_, k) => (ob.meta.bands[k] && ob.meta.bands[k].id !== "lights" ? 1 : 0)));
         gl.uniform1f(E("aurora"), auroraA);
         gl.uniform1f(E("gammaE"), gammaEA);
-        gl.uniform3fv(E("gammaC"), gammaCol);
+        // the glow's and the ovals' colours from the selector, as the sky's own points get theirs: each channel takes
+        // what its curve gives the sky's gamma-ray bands (the air's glow, in both) or its X-ray bands (the ovals),
+        // scaled so a channel tuned right onto such a band gives it in full; no channel there, no glow (the author,
+        // 2026-12-05: "don't invent colors outside our spectrum transformation"; the glow was a fixed cyan, the ovals
+        // white)
+        const selCol = (re) => [0, 1, 2].map((j) => {
+          const w = weights(chanAt(j)), top = Math.max(...w) || 1;
+          return Math.min(1, B.reduce((a, b, i) => a + (re.test(b.id) ? w[i] : 0), 0) / top) * chanGain[j];
+        });
+        gl.uniform3fv(E("gammaC"), selCol(/^gamma/));
+        gl.uniform3fv(E("auroraC"), selCol(/^x/));
       } else {
         gl.uniform3fv(E("camR"), CAM.r); gl.uniform3fv(E("camU"), CAM.u); gl.uniform3fv(E("camF"), CAM.f);
         gl.uniform1f(E("rS"), rO);

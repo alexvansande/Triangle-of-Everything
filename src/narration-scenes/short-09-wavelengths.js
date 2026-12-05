@@ -62,6 +62,8 @@ const unitSteps = (at, offset, ez) => Array.from({ length: UNIT_N }, (_, i) => {
 function d3ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; }   // cubic in-out
 // when the flight out into the log scale starts, s after "So let's zoom out" (it ends 2.1 s later, with "distance")
 const F = 1.2;
+// the universe's turn as the log part opens (see the spinA cues)
+const TURN0 = 3.58;
 
 const scene = {
   title: "Wavelengths",
@@ -159,8 +161,13 @@ const scene = {
     { at: "So let's zoom out", offset: F + 1.1, explorer: { pitch: 0.4, guides: 1, dur: 1.6 } },
     // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
     // up to 0.08 rad/s over 2 s, then steady to the end, about two-thirds of a turn (ending where it did, at 7.5 + 64 s)
-    { at: "So let's zoom out", offset: F + 1, explorer: { spinA: 0.08, ease: "in", dur: 2 } },
-    { at: "So let's zoom out", offset: F + 3, explorer: { spinA: 0.16 + 0.08 * 64, ease: "linear", dur: 71.5 - (F + 3) } },
+    // the whole universe (and Earth with it) turned by TURN0 before it shows, so Earth's north faces us through the log
+    // part, the visible light's above all: its June maps have no light south of about 60°S, polar night, and from the old
+    // turn that black cap faced the camera (the author, 2026-12-05: "rotate whole universe so we see the northern
+    // hemisphere during the log vision")
+    { at: "So let's zoom out", offset: F - 0.8, explorer: { spinA: TURN0, dur: 0.05 } },
+    { at: "So let's zoom out", offset: F + 1, explorer: { spinA: TURN0 + 0.08, ease: "in", dur: 2 } },
+    { at: "So let's zoom out", offset: F + 3, explorer: { spinA: TURN0 + 0.16 + 0.08 * 64, ease: "linear", dur: 71.5 - (F + 3) } },
     // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
     // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
