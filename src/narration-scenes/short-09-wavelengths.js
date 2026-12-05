@@ -49,7 +49,7 @@ const LOG_UNIT = Math.log10(3000 / 9.4607e12);
 // when the flight out into the log scale starts, s after "So let's zoom out" (it ends 2.1 s later, with "distance")
 const F = 1.2;
 
-export default {
+const scene = {
   title: "Wavelengths",
   blurb: "Is the blue I see the blue you see? Earth and the sky with eyes tuned to infrared, X-rays and radio, and how far each kind of light has come.",
   start: lineView(-5, 15, false, 0.47),
@@ -158,3 +158,8 @@ export default {
     { at: "And higher up still", explorer: marksOff },
   ],
 };
+// the YouTube thumbnail (scripts/narration-poster.mjs; 2026-12-04, the video approved): the video's own frame at 24 s,
+// Earth with eyes stretched to infrared and ultraviolet (the forests red, the Sahara's dust blue), just before the
+// dust's mark comes in
+scene.poster = { at: 24, cues: scene.cues };
+export default scene;
