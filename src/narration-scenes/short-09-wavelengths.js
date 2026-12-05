@@ -31,7 +31,13 @@ const lineView = (r, span, glide = false, k = 0.36) => ({ r, m: -r - 37.454 - k 
 // Sahara (24–34 s: the Amazon low on the left, the dust over the Atlantic in the middle, the Sahara on the right) and
 // about 5.75–5.95 for the X-ray and gamma-ray sky (52–68 s: Vela, 3C 273 and 4C +21.35 in frame)
 const SPIN = 0.0112;   // rad/s (take four: 0.0145 for take three; its lines came closer together)
-const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.064, gmst: 0.035, ezoom: 0.75 };
+// the opening (the author, 2026-12-04: "start the earth much closer and zoom in and rotate fast, and then slow down and
+// when I start talking about extending the rainbow its already quite slow"): the camera starts close (ezoom OPEN_Z) and
+// going round fast (OPEN_SPIN rad/s), both easing out over OPEN_T s to the framing and turn above; the start orbit is
+// set back by the extra turn ((OPEN_SPIN - SPIN) * OPEN_T / 3, the quadratic ease-out's), so from "We are stretching
+// the rainbow" on the orbit is where it was
+const OPEN_SPIN = 0.5, OPEN_T = 12, OPEN_Z = 0.22;
+const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.064 - (OPEN_SPIN - SPIN) * OPEN_T / 3, gmst: 0.035, ezoom: OPEN_Z };
 // each new tuning glides slowly through the bands between, so the picture is seen changing (the author, 2026-12-03:
 // "when you change the tune of your eyes, make it slower … now it's almost instantaneous"; was 1.2 s); the dial
 // follows it in one move, pulling back only as far as the jump needs (src/narration.js, drawTuner)
@@ -51,12 +57,13 @@ export default {
   backing: "Relaxing Piano Music",
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
   tuner: true,
-  explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: SPIN },
+  explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: OPEN_SPIN },
 
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
     // (shown from the first frame: a fade-in cue before the first word, at 0.0, landed at 0 and left one frame of the chart)
     { at: "Color is just", explorer: { tz: 1, dur: 2.5 } },
+    { at: "Color is just", explorer: { spin: SPIN, ezoom: 0.75, ease: "out", dur: OPEN_T } },
     // ── wider: infrared to ultraviolet; the Amazon red low on the left, the Sahara's dust blue over the Atlantic ──
     { at: "We are stretching the rainbow", explorer: { ...WIDE, dur: TUNE } },
     { at: "clouds of dust", offset: -0.3, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
