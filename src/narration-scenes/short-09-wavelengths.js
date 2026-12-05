@@ -113,13 +113,15 @@ export default {
     // view stays, turning as before and backing off a hair. Everything keyed to the flight is on F.
     { at: "So let's zoom out", offset: F - 0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.3, near: 0.06, nearB: 0.2, shellJ: 0.15, boost: 3.2, veil: 0, dur: 0.05 } },
     { at: "So let's zoom out", offset: -0.25, explorer: { ezoom: 1.66, ease: "linear", dur: F + 0.25 } },
+    // The sky's photo stays whole until 1.45 s in (was 0.45: the author, 2026-12-04, "fade out the background sky 1
+    // second later"), then fades under the dots in 0.7 s (it was:)
     // The sky's photo stays whole until the dots are streaking all over it (0.45 s in), then fades under them in 0.7 s
     // and is gone as the camera crosses the green, before they thin out (the author, on the first blurred clip: "I can
     // still see the transition in the background … fade out the background when we have like lots of dots passing
     // over it and we slowly transition"). The Cloud's own points less enlarged than they were (dot 1.3, near 0.06,
     // nearB 0.2; once 1.6, 0.08, 0.3): their even lattice arriving over the photo was part of the change one could see,
     // and the veil carries the flight.
-    { at: "So let's zoom out", offset: F, explorer: { view: "cloud", under: true, xdelay: 0.45, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 6.2, ease: "in", dur: 1.1 } },
+    { at: "So let's zoom out", offset: F, explorer: { view: "cloud", under: true, xdelay: 1.45, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 6.2, ease: "in", dur: 1.1 } },
     { at: "So let's zoom out", offset: F + 1.1, explorer: { ezoom: 21, ease: "out", dur: 1 } },
     { at: "So let's zoom out", offset: F, explorer: { cloudA: 1, dur: 0.4 } },
     // the Cloud's own streaks short (0.05 s, a frame and a half; once 0.25): the render's motion blur draws the rest (the
