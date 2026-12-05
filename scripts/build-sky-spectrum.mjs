@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { sourceCatalogues, comovingLd } from "./sky/source-depth.mjs";
+import { td1Stars, td1Grey } from "./sky/td1-uv.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = join(ROOT, "scripts/sky/.cache/spectrum");
@@ -65,7 +66,7 @@ const BANDS = [
   { id: "rp", name: "Gaia RP (red)", wave: "640–1050 nm", what: "starlight", source: "Gaia DR3 flux map", base: `${A}/ancillary/GaiaDR3/Rp-flux-map`, stretch: "log" },
   { id: "g", name: "Gaia G (green)", wave: "330–1050 nm", what: "starlight", source: "Gaia DR3 flux map", base: `${A}/ancillary/GaiaDR3/G-flux-map`, stretch: "log" },
   { id: "bp", name: "Gaia BP (blue)", wave: "330–680 nm", what: "starlight", source: "Gaia DR3 flux map", base: `${A}/ancillary/GaiaDR3/Bp-flux-map`, stretch: "log" },
-  { id: "uv", name: "Ultraviolet", wave: "10–330 nm", what: "no all-sky map exists", source: "—", empty: true },
+  { id: "uv", name: "Ultraviolet", wave: "10–330 nm", what: "hot young stars (135–285 nm; no diffuse all-sky map exists)", source: "TD-1 (Thompson et al. 1978)", td1: true },
   { id: "xsoft", name: "X-ray 0.7–7 keV", wave: "0.2–2 nm", what: "hot gas, X-ray binaries", source: "MAXI SSC", base: "https://data.darts.isas.jaxa.jp/pub/HiPS/MAXI-SSC_Image", stretch: "lin", concurrency: 3 },
   { id: "xhard", name: "X-ray 2–20 keV", wave: "0.06–0.6 nm", what: "X-ray binaries, clusters", source: "MAXI GSC", base: "https://data.darts.isas.jaxa.jp/pub/HiPS/MAXI-GSC_Image", stretch: "lin", concurrency: 3 },
   { id: "gamma1", name: "Gamma 0.3–1 GeV", wave: "~1 fm", what: "cosmic rays hitting gas", source: "Fermi-LAT", base: `${IRAP}/Fermi_Band3`, stretch: "log" },
@@ -279,6 +280,11 @@ for (const band of BANDS) {
     grey.push(new Uint8Array(W * H));
     continue;
   }
+  if (band.td1) {
+    grey.push(td1Grey(await td1Stars(join(CACHE, "td1.tsv")), W, H));
+    console.log("  ✓ uv (TD-1 stars)");
+    continue;
+  }
   if (existsSync(file) && !REFRESH && !(ONLY && ONLY.includes(band.id))) {
     grey.push(new Uint8Array(readFileSync(file)));
     console.log(`  · ${band.id} (cached)`);
@@ -360,13 +366,13 @@ console.log("CXB levels:", JSON.stringify(background));
 // blends that per pixel from the 857 GHz (dust) and 408 MHz (synchrotron) maps.
 const DEPTH_KIND = { stars: 0, dust: 1, halo: 2, "cmb-dust": 3, "cmb-halo": 4, none: 5, xray: 6, "gamma-lo": 7, "gamma-hi": 8, radio: 9 };
 const depthOf = (id) =>
-  ["rp", "g", "bp", "j", "k", "w1", "w2"].includes(id) ? "stars"
+  ["uv", "rp", "g", "bp", "j", "k", "w1", "w2"].includes(id) ? "stars"
   : ["hi21", "p353", "p545", "p857", "a160", "a140", "a90", "a65", "w4", "w3"].includes(id) ? "dust"
   : ["p070", "p100", "p143", "p217"].includes(id) ? "cmb-dust"
   : ["p030", "p044"].includes(id) ? "cmb-halo"
   : ["xsoft", "xhard"].includes(id) ? "xray" : id === "radio408" ? "radio"
   : id === "gamma1" ? "gamma-lo" : id === "gamma2" ? "gamma-hi"
-  : id === "uv" ? "none" : "halo";
+  : "halo";
 
 const DW = 512, DH = 256;
 const GAIA = "https://gea.esac.esa.int/tap-server/tap/sync";

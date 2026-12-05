@@ -336,12 +336,12 @@
    "id": "uv",
    "name": "Ultraviolet",
    "wave": "10–330 nm",
-   "what": "no all-sky map exists",
-   "source": "—",
-   "empty": true,
+   "what": "hot young stars (135–285 nm; no diffuse all-sky map exists)",
+   "source": "TD-1 (Thompson et al. 1978)",
+   "empty": false,
    "pack": 8,
    "channel": 0,
-   "depth": 5
+   "depth": 0
   },
   {
    "id": "xsoft",
