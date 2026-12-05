@@ -3741,6 +3741,14 @@ export async function startNarration(app) {
       const y0 = Y(Math.log10(nm * 1e-7)), y1 = Y(Math.log10((nm + 5) * 1e-7));
       if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6);
     }
+    // the band names' size (scene `tunerNames`, default 1: a thumbnail's dial named in larger type, the author,
+    // 2026-12-05); a band too short for its name standing up gets it lying down beside the scale instead (visible light,
+    // a quarter of a decade), and the tick numbers next to it make room
+    const NK = SCENE.tunerNames ?? 1, NFS = 11 * NK;
+    const flat = NK > 1 ? TUNER_BANDS.map(([name, lo, hi]) => {
+      const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
+      return y1 - y0 >= 4 && y1 - y0 <= 7.5 * NK * name.length ? { name, y: (y0 + y1) / 2 } : null;
+    }).filter(Boolean) : [];
     // ticks: every power of ten, then 2 and 5 between, numbered where there is room
     const steps = ppd > 160 ? [1, 2, 5] : [1];
     for (let L = Math.floor(Ltop) - 1; L <= Math.ceil(Lbot) + 1; L++) for (const m of steps) {
@@ -3748,7 +3756,7 @@ export async function startNarration(app) {
       if (!inside(y)) continue;
       const major = m === 1;
       clip.append("line").attr("x1", xs - (major ? 5 : 3)).attr("x2", xs + (major ? 5 : 3)).attr("y1", y).attr("y2", y).attr("class", "narr-tuner-tick");
-      if ((major && ppd > 26) || (!major && ppd > 220)) clip.append("text").attr("x", xs + 8).attr("y", y + 3.5).attr("class", "narr-tuner-num").text(tunerFmt(Lt));
+      if (((major && ppd > 26) || (!major && ppd > 220)) && !flat.some(f => Math.abs(f.y - y) < 1.3 * NFS)) clip.append("text").attr("x", xs + 8).attr("y", y + 3.5).attr("class", "narr-tuner-num").text(tunerFmt(Lt));
     }
     // the bands, named in the left column
     const Lc = T.ch[1].L;
@@ -3757,8 +3765,10 @@ export async function startNarration(app) {
       if (y1 - y0 < 4) continue;
       const on = Lc >= lo && Lc < hi, xb = x0 + 14;
       clip.append("line").attr("x1", xb).attr("x2", xb).attr("y1", y0 + 2).attr("y2", y1 - 2).attr("class", "narr-tuner-band").attr("opacity", on ? 0.9 : 0.35);
-      if (y1 - y0 > 7.5 * name.length) clip.append("text").attr("transform", `translate(${xb - 4},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
-        .attr("class", "narr-tuner-name" + (on ? " on" : "")).text(name);
+      if (y1 - y0 > 7.5 * NK * name.length) clip.append("text").attr("transform", `translate(${xb - 4},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle")
+        .attr("class", "narr-tuner-name" + (on ? " on" : "")).style("font-size", NK !== 1 ? `${NFS}px` : null).text(name);
+      else if (NK > 1 && y1 - y0 >= 4) clip.append("text").attr("x", xs + 9).attr("y", (y0 + y1) / 2 + NFS * 0.35)
+        .attr("class", "narr-tuner-name" + (on ? " on" : "")).style("font-size", `${NFS}px`).text(name);
     }
     // each colour's slice as a bell curve off the scale (the author: "just colored curves to represent the ranges";
     // 2026-12-03: "just make it a normal curve"), as wide on screen as the channel's band span, and what it's tuned to

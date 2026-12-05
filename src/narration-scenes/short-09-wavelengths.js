@@ -158,8 +158,13 @@ const scene = {
     { at: "And higher up still", explorer: marksOff },
   ],
 };
-// the YouTube thumbnail (scripts/narration-poster.mjs; 2026-12-04, the video approved): the video's own frame at 24 s,
-// Earth with eyes stretched to infrared and ultraviolet (the forests red, the Sahara's dust blue), just before the
-// dust's mark comes in
-scene.poster = { at: 24, cues: scene.cues };
+// the YouTube thumbnail (scripts/narration-poster.mjs; the author, 2026-12-05: "what would real X-ray vision look like?",
+// the log universe with Earth in its ball and the dial at the side): the X-ray and gamma-ray Cloud, the log scale from
+// 1.6 m so Earth is a quarter of the gamma-ray ball (in the video, from 3,000 km, it's a few pixels and dark: its glow
+// is off by then), Earth's gamma-ray glow and aurora on, the green raised and the dots a little bigger so the blazars'
+// green shows in the outer shell, turned so Africa and Europe face us, the dial from gamma rays to visible light with
+// its names twice the size (tunerNames). Then, on the still: the continents at 50 % in white over Earth (from the same
+// shot with every channel on the 1.4 GHz radio map, land bright: video/thumbnails/src/short-09-wavelengths-land.jpg,
+// short-09-wavelengths-continents.py) and the title (short-09-wavelengths-title.py, Barlow Condensed)
+scene.poster = { at: 166, set: { tunerNames: 2 }, cues: [...scene.cues, { t: 165.5, explorer: { unit: Math.log10(0.0016 / 9.4607e12), ezoom: 1.25, gainG: 2, dot: 1.35, gammaE: 1, aurora: 1, spinA: 12.6, tfix: 1, tmid: -9.85, tspan: 5.95, dur: 0.1 } }] };
 export default scene;
