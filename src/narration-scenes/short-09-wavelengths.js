@@ -46,6 +46,20 @@ const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
 const LOG_UNIT = Math.log10(3000 / 9.4607e12);
+// after the flight out, the log scale from 1.6 m instead (the author, 2026-12-05, from the thumbnail: "I really like that
+// new log scale where we can see Earth better and we can see the almond bulge better … use that for the whole log
+// part"): Earth a quarter of the gamma-ray ball's radius (from 3,000 km it was 1.6 %, a few pixels). The flight keeps
+// 3,000 km (from 1.6 m the camera would start outside the ball, nothing to fly through); then, in UNIT_T s, the scale
+// changes while the ball stays the size it is on screen: ezoom is Earth's size (bigger is further), so the ball's is
+// ezoom × Earth's share of the radius, held constant in UNIT_N linear steps (one glide of each made the ball breathe)
+const LOG_UNIT2 = Math.log10(0.0016 / 9.4607e12), L_EARTH = Math.log10(6371 / 9.4607e12);
+const share = (u) => (L_EARTH - u) / (10.66 - u), K = share(LOG_UNIT) / share(LOG_UNIT2);   // K ≈ 0.065
+const UNIT_T = 1.1, UNIT_N = 14;
+const unitSteps = (at, offset, ez) => Array.from({ length: UNIT_N }, (_, i) => {
+  const p = d3ease((i + 1) / UNIT_N), u = LOG_UNIT + (LOG_UNIT2 - LOG_UNIT) * p;
+  return { at, offset: offset + i * UNIT_T / UNIT_N, explorer: { unit: u, ezoom: ez * share(LOG_UNIT) / share(u), ease: "linear", dur: UNIT_T / UNIT_N } };
+});
+function d3ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; }   // cubic in-out
 // when the flight out into the log scale starts, s after "So let's zoom out" (it ends 2.1 s later, with "distance")
 const F = 1.2;
 
@@ -150,11 +164,14 @@ const scene = {
     // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
     // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
-    { at: "On this scale", explorer: { ezoom: 27, dur: 25 } },
+    ...unitSteps("So let's zoom out", F + 2.12, 21),
+    { at: "On this scale", explorer: { ezoom: 27 * K, dur: 25 } },
     { at: "back to visible light", explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
     { at: "back to visible light", explorer: marksOff },
     { at: "And higher up still", explorer: { ...HIGH, dur: TUNE - 1 } },
-    { at: "And higher up still", explorer: { ezoom: 17, dur: 26 } },
+    { at: "And higher up still", explorer: { ezoom: 17 * K, dur: 26 } },
+    // Earth seen in gamma rays as in the sky view: its air's glow and the auroras (the author, 2026-12-05)
+    { at: "And higher up still", explorer: { gammaE: 1, aurora: 1, dur: TUNE - 1 } },
     { at: "And higher up still", explorer: marksOff },
   ],
 };
