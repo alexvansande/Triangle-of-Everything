@@ -6,7 +6,7 @@ f = TTFont("/Users/avsa/Dev/Triangle-shorts/public/fonts/barlow-condensed-700-la
 buf = io.BytesIO(); f.save(buf)
 def font(sz): buf.seek(0); return ImageFont.truetype(io.BytesIO(buf.getvalue()), sz)
 im = Image.open(src).convert("RGB"); W, H = im.size
-lines = [("WHAT WOULD REAL", 104, (255, 255, 255)), ("X-RAY VISION", 196, (255, 213, 79)), ("LOOK LIKE?", 104, (255, 255, 255))]
+lines = [("WHAT WOULD REAL", 92, (255, 255, 255)), ("X-RAY VISION", 176, (255, 213, 79)), ("LOOK LIKE?", 92, (255, 255, 255))]
 x0 = 210; y = int(sys.argv[3]) if len(sys.argv) > 3 else 70
 layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
 d, ds = ImageDraw.Draw(layer), ImageDraw.Draw(shadow)

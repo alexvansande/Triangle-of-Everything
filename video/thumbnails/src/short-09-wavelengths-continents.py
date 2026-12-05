@@ -1,7 +1,7 @@
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 base, land, out, op = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
-cx, cy, r = 540, 960, 121
+cx, cy, r = 540, 960, int(sys.argv[5]) if len(sys.argv) > 5 else 121
 L = np.asarray(Image.open(land).convert("L").filter(ImageFilter.GaussianBlur(1)), float)
 m = np.clip((L - 70) / 110, 0, 1)                       # land 1, sea 0
 disc = Image.new("L", (L.shape[1], L.shape[0]), 0); ImageDraw.Draw(disc).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
