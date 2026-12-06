@@ -605,7 +605,8 @@ const tally = (l) => l.reduce((m, s) => ((m[s.how || "no distance"] = (m[s.how |
 // (Remazeilles et al. removed every extragalactic source above 2 Jy) is the
 // radio galaxies' own light. Where that is at least RADIO_OWN of a pixel, the
 // pixel goes to the catalogued galaxy that dominates it; elsewhere the
-// synchrotron glow stays in the halo model.
+// synchrotron glow stays in the halo model: 0 here, and the page spreads it over
+// the halo's quantiles (depthq.png) like any diffuse light, never one distance.
 const RADIO_OWN = 1 / 3;
 const withSrc = await healpixMap(`${LAMBDA}/haslam408_ds_Remazeilles2014.fits`, "lambda/radio408.fits", SW, SH);
 const noSrc = await healpixMap(`${LAMBDA}/haslam408_dsds_Remazeilles2014.fits`, "lambda/radio408-dsds.fits", SW, SH);
@@ -616,7 +617,7 @@ for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
   const i = y * SW + x, frac = (withSrc[i] - noSrc[i]) / withSrc[i];
   const own = frac >= RADIO_OWN && Number.isFinite(radioBest.ld[i]);
   owned += own;
-  radioDepth[i] = enc(own ? radioBest.ld[i] : diffuseAt(gridL(x, SW), gridB(y, SH)).halo);
+  radioDepth[i] = own ? enc(radioBest.ld[i]) : 0;   // 0: the Galaxy's own glow, spread by the page over the halo model's quantiles
 }
 await sharp(radioDepth, { raw: { width: SW, height: SH, channels: 1 } }).png().toFile(join(OUT, "radio-sources.png"));
 const sourceNote = { xray: tally(xray), gamma: tally(gamma), radio: tally(radio) };

@@ -537,8 +537,12 @@
           vec3 sm = textureLod(sourceMap, uv, 0.0).rgb * 11.0;
           depth[0] = dm.r; depth[1] = dm.g; depth[2] = dm.b;
           depth[6] = sm.r; depth[7] = sm.g; depth[8] = sm.b;
-          depth[9] = textureLod(radioMap, uv, 0.0).r * 11.0;
           if (layer >= 0 && hasQ) { depth[0] = qDepth(0, uv, q); depth[1] = qDepth(1, uv, q); depth[2] = qDepth(2, uv, q); }
+          // 408 MHz: a radio galaxy's catalogue distance where it dominates the pixel; elsewhere (0 in the map) the
+          // Galaxy's synchrotron glow, spread along the line of sight like the halo model's, not at one distance (the
+          // author, 2026-12-06: dots with one distance estimate are spread over the model's range, never one average)
+          float rd = textureLod(radioMap, uv, 0.0).r;
+          depth[9] = rd > 0.5 / 255.0 ? rd * 11.0 : depth[2];
         }
         // how much of a microwave band is foreground (bright dust or synchrotron)
         float fg3 = smoothstep(0.35, 0.75, v[${I857}]), fg4 = smoothstep(0.3, 0.65, v[${I408}]);
