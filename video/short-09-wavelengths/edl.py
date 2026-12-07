@@ -1,40 +1,40 @@
-# short-09-wavelengths: the Wavelengths Short, all in the spectrum explorer, take five (script:
-# video/scripts/wavelengths-take5-2026-12-04.md, read loosely). Source: rec87, "Wavelengths friday dec 4th" (iCloud
-# recordings, 2026-12-04 16:40, 16-bit 48 kHz stereo used as mono; rec86 left for "Tiling a sphere take 3", recorded at
-# 16:00). New in this take: the sea blue because it's warm, glowing in the infrared; dry land almost white; "an X-ray glow
-# on the top"; "the cosmic microwave background"; the bright disc at the Milky Way's edge. The last clean try of each
-# line. Word times from the CTC pass (scripts/narration-verbatim.py --write). Take four's cut: edl-t4.py; take three's:
-# edl-t3.py; take one's: edl-t1.py.
+# short-09-wavelengths: the Wavelengths Short, take six (rec88, "wavelengthds take 5", iCloud recordings, 2026-12-07
+# 15:41, home), read from the author's doc rewrite of 2026-12-07 ("Wavelengths: what the video says"). A draft "as is"
+# (the author, 2026-12-07: "record a draft as is and I want to see what works and what I want to record again"): the
+# last clean try of each line, nothing left out for length (about 3:25, over a Short's 3:00), the wrong colours of the
+# higher part kept (see video/sources/2026-12-07/NOTES.md). Whisper word times (no CTC pass yet). Take five's cut:
+# edl-t5.py; four's: edl-t4.py; three's: edl-t3.py; one's: edl-t1.py.
 # (source, beat, first-word start, last-word start, {s, e, gap, cut}) in source seconds.
-SOURCES = {"rec87": "Wavelengths friday dec 4th.aifc"}
+SOURCES = {"rec88": "wavelengthds take 5.aifc"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.4, ".": 0.45}
 GAPS = {"same": 0.35, "beat": 0.4}
 ROOM = True
 EDL = [
- # (the Dawkins opening at 11.9, left out: the author, 2026-12-04, preferred the try without him: "Color is just a label
- # that our brain puts on things: maybe bats hear in color, maybe dogs smell in color")
- ("rec87","open", 50.54, 53.20, {"s": 50.56}),   # Colour is just a label our brain puts in things.
- ("rec87","open", 54.74, 59.96, {}),     # It's possible that bats hear in colour, or that dogs smell in colour.
- ("rec87","wide", 61.88, 64.38, {}),     # So what would happen if we could extend our vision?
- ("rec87","wide", 66.78, 73.54, {}),     # We are stretching the rainbow so that blue now goes all the way to ultraviolet and red all the way down to infrared.
- ("rec87","wide", 100.52, 113.86, {}),   # Now in deep blue, you can actually see the clouds of dust coming from the Sahara, giving out nutrients to the Amazon rainforest, which in here shines bright and red, because plants reflect infrared a lot more than they reflect green light.
- ("rec87","high", 117.92, 124.24, {}),   # And if our eyes were tuned to a much higher frequency, like X-rays and gamma rays, we wouldn't see anything on the ground,
- ("rec87","high", 144.08, 150.08, {"gap": 0.3, "cut": [(147.78, 149.24)]}),   # because our atmosphere, luckily for us, protects us from that harmful radiation. ("those, from" cut)
- ("rec87","high", 151.50, 159.62, {"e": 159.78, "cut": [(152.66, 157.44)]}),   # But out in space, Earth would shine in gamma rays, and we could see (ends before its "an": the next clip has one; the first "earth would shine in gamma rays" cut)
- ("rec87","high", 163.10, 164.42, {"gap": 0.15}),   # an X-ray glow on the top. ("that's an northern light" out: the label says it)
- ("rec87","high", 167.90, 186.32, {}),   # The rest of the universe lights up. In red, we see the X-rays of gas falling on dead stars and black holes, millions of degrees hot. In green, that's our galaxy, where cosmic rays smash into gas. And the blue dots are black holes in galaxies far, far away.
- ("rec87","low", 197.02, 203.12, {"cut": [(197.62, 199.72)]}),   # What if you tuned our eyes down past the infrared, down to radio and microwave? ("tuned down and what if you" cut)
- ("rec87","low", 234.18, 247.34, {"cut": [(237.70, 246.28)]}),   # The sea now is blue, but only because it's warm, as it glows in the infrared.
- ("rec87","low", 254.30, 271.84, {"cut": [(255.80, 269.22)]}),   # Dry land, on the other hand, is almost white, shining every wavelength. ("while dry land" cut)
- ("rec87","low", 274.04, 286.68, {"cut": [(275.70, 282.03)]}),   # The green you're seeing is the oldest light there is, the cosmic microwave background, which is also the furthest light. (the "background microwave radiation" try cut)
- ("rec87","low", 288.06, 291.74, {}),    # So let's zoom out and put everything in a log chart of distance.
- ("rec87","log", 295.98, 302.54, {}),    # On this scale, each circle is a thousand times further than the last: a light-year, a thousand, up to a billion light-years away.
- ("rec87","log", 308.04, 311.12, {}),    # In green, the afterglow of the Big Bang is at the very edge.
- ("rec87","log", 312.20, 317.10, {}),    # Inside it, in red, is our own galaxy, glowing in radio along its disc.
- ("rec87","log", 365.86, 371.94, {}),    # And this brighter disc around that edge is actually the Milky Way, which in a log scale puffs up like an almond.
- ("rec87","logv", 381.78, 395.06, {"cut": [(385.20, 390.06)]}),   # If we turn back to visible light, we just see a small ball: stars no more than a few thousand light-years away, because the dust hides all the rest.
- ("rec87","logv", 397.86, 401.92, {}),   # Only in the infrared, here in red, reaches further along the disc.
- ("rec87","logh", 403.18, 432.72, {"cut": [(409.98, 410.92), (412.70, 423.20)]}),   # And higher up still, we find yet another shape. Now gamma rays fill a cloud around the galaxy, where cosmic rays hit gas. And far out, many billions of light-years away, the X-rays make a shell. It's the glow of countless black holes in the galaxies all around us. (the "billions and billions" tries cut, and a "where cos…" the CTC heard in the pause before "where")
- ("rec87","end", 436.02, 446.98, {"cut": [(439.78, 441.40), (443.70, 445.72)]}),   # We might never know if the blue I see is the same that you see, but we do know that for every kind of eye, we see a completely different universe. (the first "we see a completely," cut, and whatever sat in the pause before "but": the CTC heard a "but we do know" there)
+ ("rec88","open", 17.66, 21.08, {}),     # Color isn't real. It's just a label our brain puts on a frequency.
+ ("rec88","open", 26.86, 38.04, {"s": 29.75, "cut": [(31.42, 34.45)]}),     # (the second try, its "a mantis shrimp can" cut for the third) Bees can see ultraviolet, a mantis shrimp has 12 kinds of colour receptors.
+ ("rec88","open", 40.46, 48.84, {"s": 42.95}),   # (from the second "It's possible that")     # It's possible that for a dolphin red is a type of sound, or that for a dog blue is a kind of smell.
+ ("rec88","wide", 50.58, 52.64, {}),     # So what would happen if we could extend our vision?
+ ("rec88","wide", 53.52, 59.94, {}),     # We are now stretching the rainbow so that blue now goes all the way to ultraviolet, and red all the way down to infrared.
+ ("rec88","wide", 61.10, 74.50, {}),     # Now in deep blue … the Amazon rainforest, which in here shines in bright red, because plants reflect infrared a lot more than they reflect green light.
+ ("rec88","high", 83.16, 99.50, {"cut": [(92.30, 98.02)]}),   # (the first "protects us …" and the second try's "with our atmosphere, luckily for us" cut)     # And if our eyes were tuned to a much higher frequency, like X-rays or gamma rays, we wouldn't see anything on the ground, because our atmosphere, luckily for us, protects us from that harmful radiation.
+ ("rec88","high", 101.00, 104.36, {"e": 104.52}),   # But out in space, Earth would shine in gamma rays, and we could see (the first try, cut before its "x-ray")
+ ("rec88","high", 123.72, 125.98, {"gap": 0.15}),   # an X-ray aurora glowing on the top. (the last try's end)
+ ("rec88","high", 126.30, 142.04, {}),   # The rest of the universe lights up. In red we see the X-rays … In green that's our galaxy … the blue dots are black holes in galaxies far, far away.
+ ("rec88","low", 158.52, 167.64, {}),    # And if now we turn our eyes to the infrared and radio waves, the sea becomes blue, but only because it's warm, glowing in the infrared.
+ ("rec88","low", 168.90, 172.28, {}),    # Dry land, on the other hand, is almost white, shiny on every wavelength.
+ ("rec88","low", 173.88, 183.14, {}),    # Something interesting however is happening with the green and red … So let's change the view so that you can see every wavelength separated by a log of distance.
+ ("rec88","log", 185.96, 197.44, {}),    # In red we are seeing the longest radio waves … while the ocean mirrors a cold sky and stays dark.
+ ("rec88","log", 206.68, 208.54, {}),    # Orange is the microwave background radiation, (the fifth try)
+ ("rec88","log", 211.34, 212.46, {"gap": 0.3}),   # the oldest light you can see,
+ ("rec88","log", 213.36, 215.30, {"gap": 0.3}),   # emitted as soon as light could travel freely (its "in the world" left)
+ ("rec88","log", 220.36, 221.94, {"gap": 0.1}),   # in the universe, is all around us. (the next try's end)
+ ("rec88","log", 222.68, 223.66, {}),    # It's the outer shell.
+ ("rec88","log", 225.70, 231.62, {}),    # In infrared, here in yellow, it's warm dust and cool stars reaching from much further along the disc of our galaxy.
+ ("rec88","log", 232.66, 241.42, {}),    # Green is our visible light, and we can only see a small bubble of a few thousand light-years around us, due to the dust in yellow.
+ ("rec88","log", 242.72, 246.48, {}),    # Blue is the ultraviolet coming from hot young stars all close by,
+ ("rec88","log", 251.56, 254.84, {"gap": 0.3}),   # because dust blocks ultraviolet even more than visible light. (the third try)
+ ("rec88","log", 267.52, 275.28, {}),    # X-ray are coming from the black hole falling gas over the universe, and on Earth we can still see the auroras. (the last try; garbled in all of them)
+ ("rec88","log", 276.52, 287.76, {}),    # Gamma rays, finally in violet, fill a cloud around our galaxy, where cosmic rays hit gas, with black holes in distant galaxies as dots far out. (the 4:36 try: the 4:51 one slurs "cosmic rays hit")
+ ("rec88","end", 318.52, 325.68, {}),    # We might never know if the blue I see is the same that you see, but we do know that for every kind of eye, we see a completely different universe.
 ]
