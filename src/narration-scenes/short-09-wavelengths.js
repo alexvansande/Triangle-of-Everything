@@ -6,8 +6,8 @@
 // Take one's scene (band by band) is in git history.
 // Take six (rec88, 2026-12-07, from the author's doc rewrite; a draft "as is"): new opening (bees, mantis shrimp,
 // dolphin, dog), a bridge into the log part ("Something interesting…"), and the log part told band by band. The cues
-// take rec88's words first and take five's as the fallback; the pictures are take five's (the log part's LOW, WIDE at
-// "Green is our visible", HIGH_LOG at the X-rays), so the colours the words name there don't all match yet.
+// take rec88's words first and take five's as the fallback; the log part is in the seven colours the words name, all
+// together first, then each band on its line (the author, 2026-12-07).
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields" (the `explorer` cues: src/narration.js, "the spectrum explorer").
 
@@ -56,6 +56,11 @@ const EARTH = { view: "inside", yaw: -2.5666, pitch: 0.835, orbit: 5.064 - (OPEN
 // "when you change the tune of your eyes, make it slower … now it's almost instantaneous"; was 1.2 s); the dial
 // follows it in one move, pulling back only as far as the jump needs (src/narration.js, drawTuner)
 const TUNE = 5;
+// the log part's seven colours (the explorer's `seven`): all together (every group in full, a little brighter), or one
+// in focus, its neighbours one group either side faded in (leak 1.0), the rest dark, three times as bright (the author's
+// settings, 2026-12-07)
+const ALL7 = { rest7: 1, leak7: 1, bright7: 1.3 };
+const ONE7 = (g) => ({ tune7: g, rest7: 0, leak7: 1, bright7: 3, dur: 2.5 });
 const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
@@ -189,14 +194,26 @@ const scene = {
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
     // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
     ...unitSteps(ZOOM, F + 2.12, 21),
+    // the seven colours, all together, as the flight comes out past the shell (the sky's photo gone by then), the dial
+    // showing the whole spectrum
+    { at: ZOOM, offset: F + 1.1, explorer: { ...ALL7, seven: 1, tz: 0, dur: 1.2 } },
     { at: ["In red we are", "On this scale"], explorer: { ezoom: 27 * K, dur: 25 } },
-    { at: ["Green is our visible", "back to visible light"], explorer: { ...WIDE, dur: TUNE - 1 } },   // (the dial zooms to fit: tfix 0 since HIGH)
-    { at: ["Green is our visible", "back to visible light"], explorer: marksOff },
-    { at: ["coming from the black", "And higher up still"], explorer: { ...HIGH_LOG, dur: TUNE - 1 } },
+    // ── the log part in seven colours (the author, 2026-12-07: "During the log, first show all frequencies together …
+    // then go back to each one individually"; "keep leakage at 1.0 bands"): radio red, microwaves orange, infrared
+    // yellow, visible light green, ultraviolet blue, X-rays indigo, gamma rays violet (the explorer's `seven`) ──
+    { at: ["In red we are"], explorer: ONE7(0) },
+    { at: ["Orange is"], explorer: ONE7(1) },
+    { at: ["In infrared"], explorer: ONE7(2) },
+    { at: ["Green is our visible"], explorer: ONE7(3) },
+    { at: ["Blue is the"], explorer: ONE7(4) },
+    { at: ["coming from the black", "And higher up still"], explorer: ONE7(5) },
     { at: ["coming from the black", "And higher up still"], explorer: { ezoom: 17 * K, dur: 26 } },
     // Earth seen in gamma rays as in the sky view: its air's glow and the auroras (the author, 2026-12-05)
     { at: ["coming from the black", "And higher up still"], explorer: { gammaE: 1, aurora: 1, dur: TUNE - 1 } },
     { at: ["coming from the black", "And higher up still"], explorer: marksOff },
+    { at: ["Gamma rays finally"], explorer: ONE7(6) },
+    // and all seven together again for the ending
+    { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
   ],
 };
 // the YouTube thumbnail (scripts/narration-poster.mjs; the author, 2026-12-05: "what would real X-ray vision look like?",

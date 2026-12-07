@@ -3779,7 +3779,23 @@ export async function startNarration(app) {
     // at its peak, in the ticks' size (the author: "make it inside and the size and style of the internal ticks").
     // (The bands aren't evenly spaced in wavelength, so a bell in band steps came out lopsided on the dial.)
     const labs = [];
+    // the seven colours (st.seven, 0–1; the spectrum explorer's tune7, leak7, rest7, bright7): each band its colour,
+    // filled as far as it's in focus, the three curves fading out under them
+    const S7 = Math.max(0, Math.min(1, st.seven ?? 0));
+    if (S7 > 0) {
+      const COL7 = ["#ff3a2a", "#ff8a00", "#ffe100", "#22d63a", "#2a78ff", "#6438ff", "#c846ff"];
+      const G7 = { radio: 0, microwaves: 1, infrared: 2, visible: 3, ultraviolet: 4, "X-rays": 5, "gamma rays": 6 };
+      const r7 = st.rest7 ?? 1, l7 = st.leak7 ?? 1, t7 = st.tune7 ?? 0;
+      for (const [name, lo, hi] of TUNER_BANDS) {
+        const g = G7[name], f = r7 + (1 - r7) * (l7 > 0.01 ? Math.exp(-((g - t7) ** 2) / (2 * l7 * l7)) : +(Math.abs(g - t7) < 0.5));
+        const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
+        if (y1 - y0 < 1) continue;
+        clip.append("rect").attr("x", xs + 2).attr("y", y0).attr("width", 58 * (0.25 + 0.75 * f)).attr("height", y1 - y0)
+          .attr("fill", COL7[g]).attr("opacity", S7 * (0.2 + 0.65 * f));
+      }
+    }
     CHANNELS.forEach(([col], j) => {
+      if (S7 >= 1) return;
       const q = T.ch[j], pts = [], yc = Y(q.L), ya = Y(q.a), yb2 = Y(q.b);
       const sU = Math.max(6, q.up * ppd), sD = Math.max(6, q.dn * ppd);
       // a flat top across the channel's whole region (a lone band: a point), bell tails either side
@@ -3789,11 +3805,11 @@ export async function startNarration(app) {
       for (let i = 0; i <= 40; i++) { const y = yb2 + (i / 40) * 3.2 * sD; push(y, Math.exp(-((y - yb2) ** 2) / (2 * sD * sD))); }
       if (pts.length > 1) {
         const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
-        clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve");
+        clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve").attr("opacity", 1 - S7);
       }
       // what it's tuned to: one wavelength, or a region's ends
       const text = yb2 - ya > 14 ? `${tunerFmt(q.a)}–${tunerFmt(q.b)}` : tunerFmt(q.L);
-      if (tzE > 0.5 && inside(yc)) labs.push({ col, y: yc, text });
+      if (tzE > 0.5 && inside(yc) && S7 < 0.5) labs.push({ col, y: yc, text });
     });
     labs.sort((p, q) => p.y - q.y);
     for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 12);

@@ -1251,6 +1251,37 @@
     // … and Earth's (or the Sun's) share of them, so a channel raised for the Cloud's faint stars needn't wash Earth out
     // (the Wavelengths log part, 2026-12-05: the ultraviolet ×8 for TD-1's stars, Earth's at ×4 as the author approved)
     let objGain = 1;
+    // The seven colours (the author, 2026-12-07, from the page "The universe in seven colours": "During the log, first
+    // show all frequencies together … then go back to each one individually"): radio red, microwaves orange, infrared
+    // yellow, visible light green, ultraviolet blue, X-rays indigo, gamma rays violet, each band group in its colour.
+    // `seven` (0–1) blends from the three channels to it; `tune7` (0–6, the group in focus), `leak7` (how far the
+    // focus spreads to the neighbouring groups, in groups; the author: "keep leakage at 1.0 bands"), `rest7` (0–1, the
+    // others' share: 1 is all seven together) and `bright7` (their brightness)
+    const COL7 = [[1, 0.13, 0.08], [1, 0.5, 0], [1, 0.88, 0], [0.12, 0.85, 0.22], [0.12, 0.45, 1], [0.38, 0.22, 1], [0.78, 0.25, 1]];
+    const group7 = (b) => /^radio|^hi21/.test(b.id) ? 0 : /^p\d/.test(b.id) ? 1 : /^(a\d|w\d|k|j)$/.test(b.id) ? 2
+      : /^(rp|g|bp)$/.test(b.id) ? 3 : b.id === "uv" ? 4 : /^x/.test(b.id) ? 5 : /^gamma/.test(b.id) ? 6 : -1;
+    let seven = 0, tune7 = 0, leak7 = 1, rest7 = 1, bright7 = 1;
+    const sel7 = (g) => g < 0 ? 0 : rest7 + (1 - rest7) * (leak7 > 0.01 ? Math.exp(-((g - tune7) ** 2) / (2 * leak7 * leak7)) : +(Math.abs(g - tune7) < 0.5));
+    // the sky's band weights for channel j: the three channels' (with their gains), blended into the seven colours'
+    // (each group shares its colour among its bands, as a channel spread over a region does)
+    function skyW(j) {
+      const w3 = weights(chanAt(j)).map((x) => x * chanGain[j]);
+      if (seven <= 0) return w3;
+      const gs = B.map(group7), n = [0, 0, 0, 0, 0, 0, 0];
+      gs.forEach((g, i) => { if (g >= 0 && !B[i].empty) n[g]++; });
+      return w3.map((x, i) => { const g = gs[i], y = g < 0 || B[i].empty ? 0 : sel7(g) * COL7[g][j] * bright7 / n[g]; return x + (y - x) * seven; });
+    }
+    // Earth's (or the Sun's) bands the same way: each takes the group of the sky band its span sits on
+    function objW(spans, j, groups) {
+      const w3 = objWeights(spans, chanAt(j), groups).map((x) => x * chanGain[j] * objGain);
+      if (seven <= 0) return w3;
+      const gs = spans.map(([a, b]) => group7(B[Math.max(0, Math.min(B.length - 1, Math.round((a + b) / 2)))])), n = {};
+      gs.forEach((g, i) => { const k = `${g}/${groups[i] ?? 0}`; n[k] = (n[k] ?? 0) + 1; });
+      // (the groups crowding under one channel share it, as objWeights' bands do: summed, all seven clipped Earth to a
+      // flat yellow)
+      const share = Math.max(1, COL7.reduce((a, c, g) => a + sel7(g) * c[j], 0));
+      return w3.map((x, i) => { const g = gs[i], y = g < 0 ? 0 : sel7(g) * COL7[g][j] * bright7 * objGain / n[`${g}/${groups[i] ?? 0}`] / share; return x + (y - x) * seven; });
+    }
     let lyNamesA = 1;            // and its names faded (0–1), all but LY_KEEP's; their rings to half, the rest to a tenth
     // kept once zoomed all the way out (the author, 2026-12-03: the Milky Way's dotted ring and the 1 ly, 1,000 ly,
     // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
@@ -1440,9 +1471,9 @@
       const pos = ob.spans ??= ob.meta.bands.map(barSpan);
       const groups = ob.meta.bands.map((b) => (b.id === "lights" ? 1 : 0)); // left out below; it mustn't take a share
       const pad = (x) => { const a = new Float32Array(OBJ_MAX); a.set(x); return a; };
-      gl.uniform1fv(E("oR"), pad(objWeights(pos, chanAt(0), groups).map((x) => x * chanGain[0] * objGain)));
-      gl.uniform1fv(E("oG"), pad(objWeights(pos, chanAt(1), groups).map((x) => x * chanGain[1] * objGain)));
-      gl.uniform1fv(E("oB"), pad(objWeights(pos, chanAt(2), groups).map((x) => x * chanGain[2] * objGain)));
+      gl.uniform1fv(E("oR"), pad(objW(pos, 0, groups)));
+      gl.uniform1fv(E("oG"), pad(objW(pos, 1, groups)));
+      gl.uniform1fv(E("oB"), pad(objW(pos, 2, groups)));
       gl.uniform1f(E("gain"), +exposure.value); gl.uniform1f(E("gam"), +contrast.value);
       return E;
     }
@@ -1467,8 +1498,10 @@
           const w = weights(chanAt(j)), top = Math.max(...w) || 1;
           return Math.min(1, B.reduce((a, b, i) => a + (re.test(b.id) ? w[i] : 0), 0) / top) * chanGain[j];
         });
-        gl.uniform3fv(E("gammaC"), selCol(/^gamma/));
-        gl.uniform3fv(E("auroraC"), selCol(/^x/));
+        // (in the seven colours: the group's own colour, as far as it's in focus)
+        const sev = (re, g) => selCol(re).map((x, j) => x + (Math.min(1, sel7(g) * bright7) * COL7[g][j] - x) * seven);
+        gl.uniform3fv(E("gammaC"), sev(/^gamma/, 6));
+        gl.uniform3fv(E("auroraC"), sev(/^x/, 5));
       } else {
         gl.uniform3fv(E("camR"), CAM.r); gl.uniform3fv(E("camU"), CAM.u); gl.uniform3fv(E("camF"), CAM.f);
         gl.uniform1f(E("rS"), rO);
@@ -1599,9 +1632,9 @@
     function common(p) {
       const U = (n) => gl.getUniformLocation(p, n);
       const pad = (x) => { const a = new Float32Array(P * 3); a.set(x); return a; };
-      gl.uniform1fv(U("wR"), pad(weights(chanAt(0)).map((x) => x * chanGain[0])));
-      gl.uniform1fv(U("wG"), pad(weights(chanAt(1)).map((x) => x * chanGain[1])));
-      gl.uniform1fv(U("wB"), pad(weights(chanAt(2)).map((x) => x * chanGain[2])));
+      gl.uniform1fv(U("wR"), pad(skyW(0)));
+      gl.uniform1fv(U("wG"), pad(skyW(1)));
+      gl.uniform1fv(U("wB"), pad(skyW(2)));
       gl.uniform1f(U("gain"), +exposure.value);
       gl.uniform1f(U("gam"), +contrast.value);
       gl.uniform1f(U("dLo"), dlo <= DMIN + 0.01 ? -99 : dlo);
@@ -1675,7 +1708,7 @@
         gl.uniform1i(U("rmode"), rmode);
         // background points in proportion to the selector's weight on bands
         // with a background (at most half, so the foreground keeps enough points)
-        const wsum = (k) => weights(chanAt(0))[k] + weights(chanAt(1))[k] + weights(chanAt(2))[k];
+        const W3 = [skyW(0), skyW(1), skyW(2)], wsum = (k) => W3[0][k] + W3[1][k] + W3[2][k];
         let wc = 0, wall = 0;
         KINDS.forEach((kd, k) => { const x = wsum(k); wall += x; if (kd === 3 || kd === 4 || BG_LEVEL[k] > 0) wc += x; });
         gl.uniform1f(U("pCmb"), meta.cmb && wall > 0 ? 0.5 * wc / wall : 0);
@@ -1856,6 +1889,11 @@
       if (st.exposure != null) { if (st.exposure > +exposure.max) exposure.max = st.exposure; exposure.value = st.exposure; }   // (past the slider: a video's flash into the log scale)
       for (const [i, k] of [[0, "gainR"], [1, "gainG"], [2, "gainB"]]) if (st[k] != null) chanGain[i] = st[k];
       if (st.objGain != null) objGain = st.objGain;
+      if (st.seven != null) seven = Math.max(0, Math.min(1, st.seven));
+      if (st.tune7 != null) tune7 = st.tune7;
+      if (st.leak7 != null) leak7 = Math.max(0, st.leak7);
+      if (st.rest7 != null) rest7 = Math.max(0, Math.min(1, st.rest7));
+      if (st.bright7 != null) bright7 = Math.max(0, st.bright7);
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
       if (st.lift != null) lift.value = st.lift;
