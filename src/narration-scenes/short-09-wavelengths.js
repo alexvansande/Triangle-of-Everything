@@ -73,7 +73,9 @@ const LOG_UNIT = Math.log10(3000 / 9.4607e12);
 // ezoom × Earth's share of the radius, held constant in UNIT_N linear steps (one glide of each made the ball breathe)
 const LOG_UNIT2 = Math.log10(0.0016 / 9.4607e12), L_EARTH = Math.log10(6371 / 9.4607e12);
 const share = (u) => (L_EARTH - u) / (10.66 - u), K = share(LOG_UNIT) / share(LOG_UNIT2);   // K ≈ 0.065
-const UNIT_T = 1.1, UNIT_N = 14;
+// (2.4 s in 40 steps since 2026-12-07: in 1.1 s and 14 steps Earth grew in visible jumps, the author: "points in which
+// earth's position suddenly change")
+const UNIT_T = 2.4, UNIT_N = 40;
 const unitSteps = (at, offset, ez) => Array.from({ length: UNIT_N }, (_, i) => {
   const p = d3ease((i + 1) / UNIT_N), u = LOG_UNIT + (LOG_UNIT2 - LOG_UNIT) * p;
   return { at, offset: offset + i * UNIT_T / UNIT_N, explorer: { unit: u, ezoom: ez * share(LOG_UNIT) / share(u), ease: "linear", dur: UNIT_T / UNIT_N } };
@@ -203,7 +205,7 @@ const scene = {
     // the seven colours, all together, as the flight comes out past the shell (the sky's photo gone by then), the dial
     // showing the whole spectrum
     { at: ZOOM, offset: F + 1.1, explorer: { ...ALL7, seven: 1, tz: 0, dur: 1.2 } },
-    { at: ["In red we are", "On this scale"], explorer: { ezoom: 27 * K, dur: 25 } },
+    { at: ["In red we are", "On this scale"], offset: 0.9, explorer: { ezoom: 27 * K, dur: 25 } },   // (after the unit steps end)
     // ── the log part in seven colours (the author, 2026-12-07: "During the log, first show all frequencies together …
     // then go back to each one individually"; "keep leakage at 1.0 bands"): radio red, microwaves orange, infrared
     // yellow, visible light green, ultraviolet blue, X-rays indigo, gamma rays violet (the explorer's `seven`) ──
