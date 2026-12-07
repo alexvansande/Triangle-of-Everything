@@ -2143,3 +2143,54 @@ But it only lasts while there's fuel to burn. When it runs out, the core of a ma
 To escape a neutron star, you'd need to go faster than a hundred thousand kilometers per second. But our universe has a speed limit: the speed of light. Squeeze enough mass into a small enough space that its escape velocity is higher than that, and nothing, not even light, gets out. That's a black hole: gravity winning over everything.
 
 We know dying stars make black holes. But the Big Bang might have made many more, enough to be the dark matter that outweighs everything we can see. If so, then in the first moments of the universe gravity won most of the matter, and the galaxies, the stars and us are just the lucky few survivors.
+
+## 9 · Wavelengths in seven colours (`short-09-wavelengths`)
+
+### As cut now
+(rec88, "wavelengthds take 5", 2026-12-07; draft 4. Whisper's words.)
+
+> Color isn't real, it's just a labor our brain puts in a frequency. Bees can see ultraviolet. A mantis shrimp has 12 kinds of color receptors. It's possible that for a dolphin, red is a type of sound, or that for a dog, blue is a kind of smell. So what would happen if we could extend our vision? We are now stretching the rainbow so that blue now goes all the way to ultraviolet and red all the way down to infrared. Now in deep blue you can actually see the clouds of dust coming from the Sahara giving out nutrients to the Amazon rain forest which in here shines in bright and red because plants reflect infrared a lot more than they reflect green light. And if our eyes were tuned to a much higher frequency like x -rays or gamma rays we wouldn't see anything on the ground because our atmosphere luckily for us protect us from that harmful radiation. But out in space Earth would shine in gamma rays and we could see an x -ray aurora glowing on the top. The rest of the universe lights up. In red we see the x -rays of gas falling on dead stars and black holes millions of degrees hot. In green that's our galaxy where cosmic rays smash into gas. And the blue dots are black holes in galaxies far far away. And if now we turn our eyes to the infrared and radio waves the sea becomes blue, but only because it's warm, glowing in the infrared. Dry land on the other hand is almost white, shiny on every wavelength. Something interesting however is happening with the green and red because they come from different places. So let's change the view so that we can see every wavelength, separated by a log of distance. In red we are seeing the longest radio waves, coming mostly from inside our own galaxy. On Earth, the continents glow with their own warmth while the ocean mirrors the cold sky and stay dark. Orange is the microwave background radiation, the oldest light you can see, emitted as soon as light could travel freely in the universe and is all around us. It's the outer shell. In infrared, here in yellow, it's warm dust and cool stars reaching from much further along the disk of our galaxy. Green is our visible light and we can only see a small bubble of a few thousand light years around us due to the dust in yellow. Blue is the ultraviolet coming from hot young stars all close by because dust blocks ultraviolet even more than visible light. X -ray are coming from the black holes falling gas all over the universe and on Earth we can still see the auroras. Gamma rays finally in violet through a cloud around our galaxy where cosmic rays hit gas with black holes in distant galaxies as dots far out. We might never know if the blue I see is the same that you see but we do know that for every kind of eye we see a completely different universe.
+
+### New script (the author, 2026-12-07: "I like the final part so much that I think the first part feels redundant now")
+Opens on the dolphins, stretches to infrared and ultraviolet, then every frequency at once on Earth; too
+confusing from there, so step out to the log chart and go through the bands from the highest to the lowest.
+The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") is gone. About 2:40 (460 words at take 5's pace).
+
+**1 · Colour isn't real** (Earth in visible light)
+> It's possible that for a dolphin, red is a kind of sound. Or that for a dog, blue is a kind of smell. Colour isn't real: it's just a label our brain puts on a frequency. Bees can see ultraviolet. A mantis shrimp has twelve kinds of colour receptors.
+
+**2 · Stretching the rainbow** (blue slides into the ultraviolet, red into the infrared)
+> So what would happen if we could stretch our vision? Blue now goes all the way into the ultraviolet, and red all the way down into the infrared. In deep blue you can see dust from the Sahara blowing across the ocean, bringing nutrients to the Amazon. And the Amazon shines bright red, because plants reflect a lot more infrared than green light.
+
+**3 · Every frequency at once** (seven colours on Earth and the sky around it)
+> And what if we stretched it even further, from the longest radio waves to the highest gamma rays, each one in its own colour? Earth glows, the northern lights shine in X-rays, and the whole sky lights up. But it's hard to make sense of from here, because all this light comes from very different distances. Some of it is a few light years away, some is from the other side of the universe. So let's step out and look at it from the outside.
+
+**4 · The log chart** (the flight out; all seven colours on the log ball)
+> This is a log chart of distance. Each circle is a thousand times farther than the one before: one light year, a thousand, a million, a billion. And every frequency is here, each in its own colour.
+
+**5 · From the highest to the lowest** (one band at a time)
+> Gamma rays, in violet, the highest frequency. They come from a haze around our galaxy, where cosmic rays smash into gas, and from black holes in distant galaxies, the dots far out. Even our air glows faintly where cosmic rays hit it.
+>
+> X-rays, in indigo, come from gas falling into black holes all over the universe, heated to millions of degrees. And on Earth we can still see the northern lights.
+>
+> Ultraviolet, in blue, comes from hot young stars, all close by, because dust blocks ultraviolet even more than visible light.
+>
+> Green is our visible light. Along our galaxy we can only see a bubble of a few thousand light years, because of the dust.
+>
+> Infrared, in yellow, is that warm dust and cool stars, reaching much further along the disk of our galaxy.
+>
+> Microwaves, in orange, are the cosmic background: the oldest light you can see, released as soon as light could travel freely, and it's all around us. It's the outer shell.
+>
+> And radio, in red, the longest waves, comes mostly from inside our own galaxy. On Earth, the continents glow with their own warmth, while the oceans mirror the cold sky and stay dark.
+
+**6 · Ending**
+> We might never know if the blue I see is the same blue you see. But we do know that every kind of eye sees a completely different universe.
+
+### What changed from take 5 (rec88)
+- Opens on the dolphin and the dog; "Colour isn't real" comes after them; bees and the mantis shrimp stay as one short aside (drop them if it runs long).
+- "luckily for us protect us from that harmful radiation" and the whole three-colour sky part (0:44–1:43) are gone; part 3 replaces them.
+- New: part 3's "hard to make sense of from here… let's step out" and part 4's "each circle is a thousand times farther" (the chart's rings are 1 ly, 1,000 ly, 1 million ly, 1 billion ly).
+- The bands run gamma → radio (was red → violet), and each opens with its name and colour.
+- X-rays: "X-ray are coming from the black holes falling gas" → "come from gas falling into black holes… heated to millions of degrees".
+- Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
+- Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
