@@ -58,3 +58,14 @@ The clean tries add up to about 3:20 of voice before the pauses are tightened. A
 - the higher part's "the rest of the universe" passage (16 s), which the log part tells again band by band;
 - the bridge line ("Something interesting…", 10 s);
 - the dolphin and dog line (8 s).
+
+### Cut (draft "as is", 2026-12-07)
+
+`video/short-09-wavelengths/edl.py` (take five's cut kept as `edl-t5.py`): the last clean try of every line, nothing
+dropped for length; 2:59 of voice, 3:02 with the credits. Hidden restarts Whisper had smoothed, cut by ear from the
+level: the bees ("bees can see in ultraviolet, a mantis…", then "a mantis shrimp can…"), the dolphin ("It's possible
+that dolphins…") and "protects us" (said twice, the second time after "with our atmosphere, luckily for us"). The orange
+line is pieced from three tries; the X-ray line is the last (still garbled); the gamma line is the 4:36 try (Whisper
+heard the 4:51 one as "cosmic gray rate this gas"). Draft 2026-12-07 16:20 (drafts folder), sent in the chat. The cues
+take rec88's words; the log part's pictures are still take five's: LOW (radio red, microwaves green, infrared blue)
+through the radio, orange and yellow lines, WIDE from "Green is our visible", HIGH_LOG from the X-rays.
