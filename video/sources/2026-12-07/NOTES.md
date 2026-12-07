@@ -74,3 +74,11 @@ Draft 2 (16:43): the log part in seven colours (the author: "It's not my narrati
 "keep leakage at 1.0 bands"): all seven together as the flight comes out (rest 100 %, brightness 1.3×), then each band
 on its line (rest 0 %, leak 1.0 band, brightness 3×), all seven again at "We might never know". The explorer's `seven`
 mode; the dial shows the seven colours. Earth shares its channels among the groups so all seven don't clip it yellow.
+
+Draft 4 (17:54; draft 3 at 17:46 had the first three fixes), after the author's "milky way is a bit jumpy and there are
+at least 3 points (one in the zoom out) in which earth's position suddenly change": found by frame differences.
+(1) 0:44, "And if our eyes were tuned": Earth black for a moment (objGain glided from no start value, 0 → 1); the
+scene now starts it at 1. (2) 1:39.9, the zoom out: the Cloud drew Earth turned by the universe's TURN0 over the sky
+view's Earth; the turn now starts at 0 and reaches TURN0 during the streaks. (3) 1:42, Earth grew in visible steps as the
+log scale changed (14 in 1.1 s); now 40 in 2.4 s, the slow pull back after it. (4) The Milky Way's dots jumped at every
+band change: the share of points on the background layer followed the weights; held at all seven's.
