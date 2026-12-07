@@ -193,3 +193,10 @@
 # 2026-12-04, evening (the author): Wavelengths in full tonight: take five (rec87, "Color is just a label…" opening), the
 # 2-second flight out, each Cloud dot at one band's distance, the X-ray background as a volume, a slow zoom out on the
 # low frequencies and in on the high ones, the "stars" and "but we do know" joins fixed, the fast-turning close opening (draft 23)
+# 2026-12-07 (the author): the zoom (From the Oldest Light to the Planck Scale, uploaded for Dec 15) again, whole, tonight:
+# "The powers of 10 video does not have the embedded captions. We will have to re-render it": now rendered through the
+# narration page (src/narration-scenes/short-00-powers-of-ten.js, video/zoom-takes.json) so the captions are on it, and
+# retimed in the zoom's checkout ("by the time I say 'smaller bubble inside is the cosmic event horizon' … we have already
+# passed through the CMB and we are seeing the Deep Field galaxies orbiting around"). Goes up over the scheduled upload
+# once the author approves the draft.
+short-00-powers-of-ten

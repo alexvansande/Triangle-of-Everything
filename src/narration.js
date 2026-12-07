@@ -3845,7 +3845,7 @@ export async function startNarration(app) {
     zoomEl = document.createElement("iframe");
     zoomEl.id = "narr-zoom";
     zoomEl.title = "Powers of ten";
-    zoomEl.src = `${ZOOM_ORIGIN}/tools/powers-of-ten.html?canopytest=1&renderZoom=1&ui=0&roll=0&crossings=0&grid=1&labels=1&stage=${stage === "landscape" ? "16x9" : "9x16"}&timeline=${SCENE.zoom.timeline}&at=${marks}`;
+    zoomEl.src = `${ZOOM_ORIGIN}/tools/powers-of-ten.html?canopytest=1&renderZoom=1&ui=0&roll=0&crossings=0&grid=1&labels=1&stage=${stage === "landscape" ? "16x9" : "9x16"}&timeline=${SCENE.zoom.timeline}&at=${marks}${SCENE.zoom.params || ""}`;
     layer.insertBefore(zoomEl, layer.firstChild);   // under the drawings and captions
   }
   function drawZoom(t) {
