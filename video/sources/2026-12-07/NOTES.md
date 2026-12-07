@@ -69,3 +69,8 @@ line is pieced from three tries; the X-ray line is the last (still garbled); the
 heard the 4:51 one as "cosmic gray rate this gas"). Draft 2026-12-07 16:20 (drafts folder), sent in the chat. The cues
 take rec88's words; the log part's pictures are still take five's: LOW (radio red, microwaves green, infrared blue)
 through the radio, orange and yellow lines, WIDE from "Green is our visible", HIGH_LOG from the X-rays.
+
+Draft 2 (16:43): the log part in seven colours (the author: "It's not my narration but your animation that's incorrect";
+"keep leakage at 1.0 bands"): all seven together as the flight comes out (rest 100 %, brightness 1.3×), then each band
+on its line (rest 0 %, leak 1.0 band, brightness 3×), all seven again at "We might never know". The explorer's `seven`
+mode; the dial shows the seven colours. Earth shares its channels among the groups so all seven don't clip it yellow.
