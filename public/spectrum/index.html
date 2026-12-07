@@ -1708,10 +1708,17 @@
         gl.uniform1i(U("rmode"), rmode);
         // background points in proportion to the selector's weight on bands
         // with a background (at most half, so the foreground keeps enough points)
-        const W3 = [skyW(0), skyW(1), skyW(2)], wsum = (k) => W3[0][k] + W3[1][k] + W3[2][k];
-        let wc = 0, wall = 0;
-        KINDS.forEach((kd, k) => { const x = wsum(k); wall += x; if (kd === 3 || kd === 4 || BG_LEVEL[k] > 0) wc += x; });
-        gl.uniform1f(U("pCmb"), meta.cmb && wall > 0 ? 0.5 * wc / wall : 0);
+        // (the share moves points between the two layers as it changes, so the seven colours hold it at all seven's:
+        // tuned band by band, the Milky Way's dots jumped at every change, the author, 2026-12-07: "milky way is a bit
+        // jumpy")
+        const share = (W3) => {
+          let wc = 0, wall = 0;
+          KINDS.forEach((kd, k) => { const x = W3[0][k] + W3[1][k] + W3[2][k]; wall += x; if (kd === 3 || kd === 4 || BG_LEVEL[k] > 0) wc += x; });
+          return wall > 0 ? 0.5 * wc / wall : 0;
+        };
+        let pc = share([0, 1, 2].map((j) => weights(chanAt(j)).map((x) => x * chanGain[j])));
+        if (seven > 0) { const r = rest7; rest7 = 1; const pc7 = share([skyW(0), skyW(1), skyW(2)]); rest7 = r; pc += (pc7 - pc) * seven; }
+        gl.uniform1f(U("pCmb"), meta.cmb ? pc : 0);
         gl.uniform1f(U("lu"), +unit.value);
         gl.uniform1f(U("lz"), lz);
         gl.uniformMatrix4fv(U("viewProj"), false, VP);

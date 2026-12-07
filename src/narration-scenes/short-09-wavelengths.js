@@ -95,7 +95,10 @@ const scene = {
   backing: "Relaxing Piano Music",
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
   tuner: true,
-  explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: OPEN_SPIN },
+  // (objGain and the seven colours' fields start where they rest: a glide from a field with no start value began at 0,
+  // and Earth went black for a moment as the eyes tuned higher, objGain 0 → 1)
+  explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: OPEN_SPIN,
+    objGain: 1, seven: 0, tune7: 0, leak7: 1, rest7: 1, bright7: 1.3 },
 
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
@@ -187,8 +190,11 @@ const scene = {
     // part, the visible light's above all: its June maps have no light south of about 60°S, polar night, and from the old
     // turn that black cap faced the camera (the author, 2026-12-05: "rotate whole universe so we see the northern
     // hemisphere during the log vision")
-    { at: ZOOM, offset: F - 0.8, explorer: { spinA: TURN0, dur: 0.05 } },
-    { at: ZOOM, offset: F + 1, explorer: { spinA: TURN0 + 0.08, ease: "in", dur: 2 } },
+    // (the universe's turn starts at 0, as Earth is in the sky view, so the globe doesn't snap round as the Cloud comes in
+    // over the sky (the author, 2026-12-07: "at least 3 points (one in the zoom out) in which earth's position suddenly
+    // change"); it turns to TURN0 while the streaks cross, hidden in the flight)
+    { at: ZOOM, offset: F - 0.8, explorer: { spinA: 0, dur: 0.05 } },
+    { at: ZOOM, offset: F, explorer: { spinA: TURN0 + 0.08, dur: 3 } },
     { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + 0.16 + 0.08 * 76, ease: "linear", dur: 83.5 - (F + 3) } },
     // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
