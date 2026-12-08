@@ -148,3 +148,10 @@ visible light" (it is), "radio in red is the longest waves".
 - "I liked the glow": the explorer has a `glow` (0–1): the chart copied small into a canvas that CSS blurs (36 px) and
   screen-blends over it at 55 %; the labels stay sharp. On from "radio in red" to the end.
 - Grey half: no gradient; a white line pulled in from the right edge to the exact middle (2.2 s), greyscale behind it.
+
+### Draft 5 → 6 (the author, 2026-12-08)
+- The curtain opens in colour, then the picture behind it turns grey over 3.5 s (explorer `grey`).
+- Arrows: "warm dust, cool stars" at the yellow tip of the almond (4.3 = 20,000 ly) as "reaching much further" is said;
+  "the cosmic background" on the outer shell from "the cosmic background" to "radio"; "the radio bubble" (4.6) from
+  "coming mostly from".
+- Radio: the orange let go over 5 s (leak7 0.55 → 0.22), only red left.

@@ -241,21 +241,32 @@ const scene = {
     // we can clearly see how it's just visible light in grayscale")
     { at: ["And green", "see in green"], explorer: ONE7(3, 2) },
     { at: ["And green", "see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
-    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, ease: "inOut", dur: 2.2 } },
+    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, grey: 0, ease: "inOut", dur: 2.2 } },
+    // behind the line in colour first, then slowly grey (the author, 2026-12-08)
+    { at: ["And green", "see in green"], offset: 3, explorer: { grey: 1, dur: 3.5 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], offset: -0.4, explorer: { split: 0, dur: 1 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
     // Earth dimmer in the low bands, so its continents show (the line: "we can clearly see the division of the continents
     // and the oceans"): at full gain its infrared and microwaves clipped to a flat yellow disc
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: { objGain: 0.3, dur: 2.5 } },
+    { at: "reaching much further", explorer: marks("irdisk") },
+    { at: "Infrared is also heat", offset: -0.3, explorer: marksOff },
     // (the shell came out yellow, the author, 2026-12-08: "why is the outer shell yellow and not orange?" and "still
     // yellow": its dots clipped channel by channel; the explorer now keeps their hue in the seven colours)
     { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1, 2.4) },
+    { at: "the cosmic background", explorer: marks("cmb") },
+    { at: ["radio in red", "radio, in red"], offset: -0.3, explorer: marksOff },
     { at: ["radio in red", "radio, in red"], explorer: ONE7(0) },
+    // the orange let go slowly, until only the red is left (the author, 2026-12-08: "when we reach radio, slowly fade
+    // out orange so we only see red now")
+    { at: ["radio in red", "radio, in red"], offset: 1.5, explorer: { leak7: 0.22, dur: 5 } },
     // and the picture turns, slowly, until Earth's north is up (the author, 2026-12-08: "start rotating the view so north
     // is moving towards up slowly")
     { at: ["radio in red", "radio, in red"], explorer: { northUp: 1, ease: "linear", dur: 22 } },
     // a soft glow over the last part (the author, 2026-12-08: "I liked the glow")
     { at: ["radio in red", "radio, in red"], explorer: { glow: 1, dur: 3 } },
+    { at: "coming mostly from", explorer: marks("radio") },
+    { at: "On Earth, the continents", offset: -0.3, explorer: marksOff },
     // and all seven together again for the ending
     { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
     { at: ["We might never know"], explorer: { objGain: 1, dur: 3 } },
