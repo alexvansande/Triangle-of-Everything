@@ -199,3 +199,8 @@
 # retimed in the zoom's checkout ("by the time I say 'smaller bubble inside is the cosmic event horizon' … we have already
 # passed through the CMB and we are seeing the Deep Field galaxies orbiting around"). Goes up over the scheduled upload
 # once the author approves the draft.
+# 2026-12-08, evening (the author, after draft 11: "Ok … Schedule a full render for tonight"): Wavelengths, take seven
+# (rec89), whole: no flight out (the far light pulled in round Earth, the veil streaming past), the gamma-ray edge and
+# thickness arrows, the true-colour curtain, the dial's rainbow stretching to the log scale, piano notes on the rings,
+# three pauses shorter. Then uploaded over FSoNtlTr4vw (private, Jan 12 06:00) by output/videos/upload-watch-09.sh
+short-09-wavelengths
