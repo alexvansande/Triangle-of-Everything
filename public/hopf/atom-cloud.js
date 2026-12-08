@@ -386,20 +386,33 @@ export function drawAtomNucleus(ctx, cloud, cx, cy, size, { yaw = 0.6, pitch = 0
  *   eye, right, up, fwd: the camera (fwd points from the eye into the scene); f: focal length in px
  *   cx, cy: the picture's centre on the canvas; nucleus: draw it (false where the scene has its own)
  * A dot or fibre nearer than `near` (scene units) is left out; a dot grown past maxDot px thins out.
+ * lines: the fibres' strength (0 none); lineShare: the share of the fibres drawn (the rest come in one by one);
+ * dotSize: the dots' size, 1 as modelled; bloom: how many maxDots wide a dot passing the lens may grow; spin: an angle (rad) that carries the dots and fibres round the nucleus,
+ * a third of them about each of three axes, each at its own rate (right for an s cloud, which is the same all round).
  */
-export function drawAtomCloudAt(ctx, cloud, { centre = [0, 0, 0], scale = 1, rot = null, eye, right, up, fwd, f, cx, cy, alpha = 1, nucleus = true, near = 0, maxDot = 9, color = cloud.rgb, dots = 1 }) {
+export function drawAtomCloudAt(ctx, cloud, { centre = [0, 0, 0], scale = 1, rot = null, eye, right, up, fwd, f, cx, cy, alpha = 1, nucleus = true, near = 0, maxDot = 9, color = cloud.rgb, dots = 1, lines = 1, lineShare = 1, dotSize = 1, bloom = 6, spin = null }) {
   const R = cloud.half / 2.15 * scale, ex = centre[0] - eye[0], ey = centre[1] - eye[1], ez = centre[2] - eye[2];
   const zc0 = ex * fwd[0] + ey * fwd[1] + ez * fwd[2], dist = Math.hypot(ex, ey, ez);
   if (zc0 < -1.3 * R) return;   // wholly behind the camera
   // how big it is on screen: as drawAtomCloud's box, were it drawn flat at this distance
   const size = 2 * f * cloud.half * scale / Math.max(dist, 0.35 * R);
-  const share = Math.max(0.06, Math.min(1, Math.pow(size / 330, 1.5))) * dots, dotW = 0.0143 * R;
-  const m = rot || [1, 0, 0, 0, 1, 0, 0, 0, 1], minZ = Math.max(near, 1e-6);
+  const share = Math.max(0.06, Math.min(1, Math.pow(size / 330, 1.5))) * dots, dotW = 0.0143 * R * dotSize;
+  const m0 = rot || [1, 0, 0, 0, 1, 0, 0, 0, 1], minZ = Math.max(near, 1e-6);
+  // the three turns of `spin` (about z, x and y), each times the atom's own turn
+  const mul = (a, b) => [0, 1, 2].flatMap(r => [0, 1, 2].map(c => a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]));
+  const turns = spin == null ? null : [[2, 1], [0, -0.8], [1, 1.3]].map(([ax, rate]) => {
+    const c = Math.cos(spin * rate), s = Math.sin(spin * rate);
+    return mul(m0, ax === 2 ? [c, -s, 0, s, c, 0, 0, 0, 1] : ax === 0 ? [1, 0, 0, 0, c, -s, 0, s, c] : [c, 0, s, 0, 1, 0, -s, 0, c]);
+  });
+  let m = m0;
   const [cr, cg, cb] = String(color).split(",").map(Number), hot = [cr, cg, cb].map(v => Math.round(v + (255 - v) * 0.45)).join(",");
   ctx.save();
   ctx.globalCompositeOperation = "lighter"; ctx.lineJoin = ctx.lineCap = "round";
   const fibres = [];
-  for (const g of cloud.groups) for (const p of g.loops || []) {
+  let li = 0; const nLoops = cloud.groups.reduce((n, g) => n + (g.loops || []).length, 0) * lineShare;
+  if (lines > 0.003) for (const g of cloud.groups) for (const p of g.loops || []) {
+    const part = Math.min(1, nLoops - li); if (part <= 0) break;
+    if (turns) m = turns[li % 3]; li++;
     const path = new Path2D(); let depth = 0, n = 0, pen = false;
     for (let i = 0; i < p.length; i += 3) {
       const x = (m[0] * p[i] + m[1] * p[i + 1] + m[2] * p[i + 2]) * scale + ex, y = (m[3] * p[i] + m[4] * p[i + 1] + m[5] * p[i + 2]) * scale + ey, z = (m[6] * p[i] + m[7] * p[i + 1] + m[8] * p[i + 2]) * scale + ez;
@@ -409,7 +422,7 @@ export function drawAtomCloudAt(ctx, cloud, { centre = [0, 0, 0], scale = 1, rot
       if (pen) path.lineTo(X, Y); else path.moveTo(X, Y);
       pen = true; depth += zc; n++;
     }
-    if (n > 1) fibres.push({ path, far: depth / n > zc0, a: g.alpha * alpha * (depth / n > zc0 ? 0.55 : 1) * (g.fibre ?? 1) });
+    if (n > 1) fibres.push({ path, far: depth / n > zc0, a: g.alpha * alpha * (depth / n > zc0 ? 0.55 : 1) * (g.fibre ?? 1) * lines * part });
   }
   const w1 = Math.min(7, Math.max(2, size / 55)), w2 = Math.min(3.2, Math.max(1.2, size / 130)), w3 = Math.min(1.6, Math.max(0.6, size / 420));
   for (const far of [true, false]) {
@@ -417,13 +430,14 @@ export function drawAtomCloudAt(ctx, cloud, { centre = [0, 0, 0], scale = 1, rot
       const p = g.pts, n = Math.floor(p.length / 3 * Math.min(1, share)) * 3, a0 = g.alpha * alpha * (far ? 0.4 : 1);
       ctx.fillStyle = `rgba(${color},${a0})`;
       for (let i = 0; i < n; i += 3) {
+        if (turns) m = turns[i / 3 % 3];
         const x = (m[0] * p[i] + m[1] * p[i + 1] + m[2] * p[i + 2]) * scale + ex, y = (m[3] * p[i] + m[4] * p[i + 1] + m[5] * p[i + 2]) * scale + ey, z = (m[6] * p[i] + m[7] * p[i + 1] + m[8] * p[i + 2]) * scale + ez;
         const zc = x * fwd[0] + y * fwd[1] + z * fwd[2];
         if (zc <= minZ || (zc > zc0) !== far) continue;
         let s = Math.max(0.7, f * dotW / zc);
         const X = cx + f * (x * right[0] + y * right[1] + z * right[2]) / zc, Y = cy - f * (x * up[0] + y * up[1] + z * up[2]) / zc;
         if (s > maxDot) {   // a dot passing the lens: a soft disc, thinner the bigger it gets
-          ctx.globalAlpha = Math.min(1, maxDot / s) ** 1.5; s = Math.min(s, maxDot * 6);
+          ctx.globalAlpha = Math.min(1, maxDot / s) ** 1.5; s = Math.min(s, maxDot * bloom);
           ctx.beginPath(); ctx.arc(X, Y, s / 2, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
         } else if (s > 2.5) { ctx.beginPath(); ctx.arc(X, Y, s / 2, 0, 6.2832); ctx.fill(); }   // (round once it's big enough to show its corners)
         else ctx.fillRect(X - s / 2, Y - s / 2, s, s);
