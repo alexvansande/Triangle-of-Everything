@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Post a video (or a link) on the author's X account.
+
+The author, 2026-12-08: Shorts go up as videos on X, long videos as links to YouTube, and the post's
+text is decided each time a video is scheduled. So this script posts only what it is handed, and only
+with --yes; without it, it prints what it would do.
+
+  x-publish.py login                      sign in once (opens a link; needs a browser on this Mac)
+  x-publish.py whoami                     which account the stored sign-in is (posts nothing)
+  x-publish.py post --text "..." [--video file.mp4] [--reply "..."] [--yes]
+
+Setup (once): the app's OAuth 2.0 Client ID and Client Secret in ~/.config/x-publish/keys.json
+("client_id", "client_secret"); in the app's user authentication settings, read and write, a
+confidential client (web app / bot), callback http://127.0.0.1:8721/callback. Sign-in tokens are kept
+in ~/.config/x-publish/token.json (X_CONFIG_DIR moves both). Apps made after 2026-12-01 have no
+OAuth 1.0a, so there is no access token and secret to paste: it is this sign-in or nothing.
+
+API as documented at docs.x.com on 2026-12-08: /2/oauth2/token, /2/media/upload/{initialize,
+<id>/append,<id>/finalize}, /2/tweets. media_category tweet_video (amplify_video is for ads); how
+long a video may be follows the account (Premium), not the API plan.
+"""
+import argparse, base64, hashlib, http.server, json, os, secrets, sys, time, urllib.error, urllib.parse, urllib.request, uuid
+
+CONF = os.path.expanduser(os.environ.get("X_CONFIG_DIR", "~/.config/x-publish"))
+KEYS, TOKEN = os.path.join(CONF, "keys.json"), os.path.join(CONF, "token.json")
+REDIRECT = os.environ.get("X_REDIRECT", "http://127.0.0.1:8721/callback")
+SCOPES = "tweet.read tweet.write users.read media.write offline.access"
+API = "https://api.x.com"
+CHUNK = 4 * 1024 * 1024
+
+
+def keys():
+    k = json.load(open(KEYS))
+    if not k.get("client_id"):
+        sys.exit(f'No "client_id" in {KEYS}: add the app\'s OAuth 2.0 Client ID and Client Secret.')
+    return k
+
+
+def call(method, url, headers=None, data=None, ok=(200, 201, 202, 204)):
+    req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "x-publish", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            body = r.read()
+            return json.loads(body) if body.strip() else {}
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{method} {url.split('?')[0]} -> {e.code}: {e.read().decode(errors='replace')[:600]}")
+
+
+def token_request(fields):
+    k = keys()
+    head = {"Content-Type": "application/x-www-form-urlencoded"}
+    if k.get("client_secret"):   # (a confidential client signs with Basic; a public one sends its id)
+        head["Authorization"] = "Basic " + base64.b64encode(f'{k["client_id"]}:{k["client_secret"]}'.encode()).decode()
+    else:
+        fields = {**fields, "client_id": k["client_id"]}
+    t = call("POST", API + "/2/oauth2/token", head, urllib.parse.urlencode(fields).encode())
+    t["at"] = time.time()
+    fd = os.open(TOKEN, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(t, f)
+    return t
+
+
+def access():
+    if not os.path.exists(TOKEN):
+        sys.exit("Not signed in: run  x-publish.py login")
+    t = json.load(open(TOKEN))
+    if time.time() > t["at"] + t.get("expires_in", 7200) - 120:   # (two hours; the refresh token renews it)
+        if not t.get("refresh_token"):
+            sys.exit("The sign-in has expired and has no refresh token: run  x-publish.py login")
+        t = token_request({"grant_type": "refresh_token", "refresh_token": t["refresh_token"]})
+    return {"Authorization": "Bearer " + t["access_token"]}
+
+
+def login(a):
+    k, state, verifier = keys(), secrets.token_urlsafe(16), secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    url = "https://x.com/i/oauth2/authorize?" + urllib.parse.urlencode({
+        "response_type": "code", "client_id": k["client_id"], "redirect_uri": REDIRECT, "scope": SCOPES,
+        "state": state, "code_challenge": challenge, "code_challenge_method": "S256"}, quote_via=urllib.parse.quote)
+    got = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            got.update({n: v[0] for n, v in q.items()})
+            self.send_response(200); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.end_headers()
+            self.wfile.write("Signed in. You can close this tab.".encode())
+        def log_message(self, *_): pass
+
+    u = urllib.parse.urlparse(REDIRECT)
+    srv = http.server.HTTPServer((u.hostname, u.port), H)
+    srv.timeout = a.wait
+    print("Open this on this Mac, signed in to the X account to post from, and approve:\n\n" + url + "\n", flush=True)
+    if a.open:
+        os.system("open " + "'" + url + "'")
+    end = time.time() + a.wait
+    while "code" not in got and "error" not in got and time.time() < end:
+        srv.handle_request()   # (the code lives 30 s: it is exchanged the moment the browser comes back)
+    if got.get("state") != state or "code" not in got:
+        sys.exit("No sign-in: " + (got.get("error_description") or got.get("error") or "timed out or the state did not match"))
+    token_request({"grant_type": "authorization_code", "code": got["code"], "redirect_uri": REDIRECT, "code_verifier": verifier})
+    whoami(a)
+
+
+def whoami(_):
+    d = call("GET", API + "/2/users/me", access())["data"]
+    print(f'Signed in as @{d["username"]} ({d["name"]}, id {d["id"]})')
+    return d
+
+
+def upload(path, head):
+    size = os.path.getsize(path)
+    mid = call("POST", API + "/2/media/upload/initialize", {**head, "Content-Type": "application/json"},
+               json.dumps({"media_type": "video/mp4", "total_bytes": size, "media_category": "tweet_video"}).encode())["data"]["id"]
+    with open(path, "rb") as f:
+        i = 0
+        while chunk := f.read(CHUNK):
+            b = uuid.uuid4().hex
+            body = (f'--{b}\r\nContent-Disposition: form-data; name="segment_index"\r\n\r\n{i}\r\n'
+                    f'--{b}\r\nContent-Disposition: form-data; name="media"; filename="chunk"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + chunk + f"\r\n--{b}--\r\n".encode()
+            call("POST", f"{API}/2/media/upload/{mid}/append", {**head, "Content-Type": f"multipart/form-data; boundary={b}"}, body)
+            i += 1
+            print(f"  uploaded {min(size, i * CHUNK) / 1e6:.0f} of {size / 1e6:.0f} MB", flush=True)
+    info = call("POST", f"{API}/2/media/upload/{mid}/finalize", head)["data"].get("processing_info")
+    while info and info.get("state") in ("pending", "in_progress"):
+        time.sleep(info.get("check_after_secs", 5))
+        info = call("GET", f"{API}/2/media/upload?command=STATUS&media_id={mid}", head)["data"].get("processing_info")
+    if info and info.get("state") != "succeeded":
+        sys.exit(f"X could not process the video: {json.dumps(info)[:400]}")
+    return mid
+
+
+def post(a):
+    if a.video and not os.path.isfile(a.video):
+        sys.exit(f"No such file: {a.video}")
+    print("Post:   " + a.text.replace("\n", "\n        "))
+    if a.video: print(f"Video:  {a.video} ({os.path.getsize(a.video) / 1e6:.0f} MB)")
+    if a.reply: print("Reply:  " + a.reply.replace("\n", "\n        "))
+    if not a.yes:
+        print("\nNothing posted (dry run). Add --yes to post it.")
+        return
+    head = access()
+    body = {"text": a.text}
+    if a.video:
+        body["media"] = {"media_ids": [upload(a.video, head)]}
+    js = {**access(), "Content-Type": "application/json"}   # (a long upload may outlast the token)
+    pid = call("POST", API + "/2/tweets", js, json.dumps(body).encode())["data"]["id"]
+    print(f"Posted: https://x.com/i/status/{pid}")
+    if a.reply:
+        rid = call("POST", API + "/2/tweets", js, json.dumps({"text": a.reply, "reply": {"in_reply_to_tweet_id": pid}}).encode())["data"]["id"]
+        print(f"Reply:  https://x.com/i/status/{rid}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    s = p.add_subparsers(dest="cmd", required=True)
+    l = s.add_parser("login"); l.add_argument("--wait", type=int, default=300); l.add_argument("--open", action="store_true"); l.set_defaults(f=login)
+    s.add_parser("whoami").set_defaults(f=whoami)
+    q = s.add_parser("post"); q.add_argument("--text", required=True); q.add_argument("--video"); q.add_argument("--reply"); q.add_argument("--yes", action="store_true"); q.set_defaults(f=post)
+    a = p.parse_args(); a.f(a)
+
+
+if __name__ == "__main__":
+    main()
