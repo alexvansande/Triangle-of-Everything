@@ -143,3 +143,8 @@ visible light" (it is), "radio in red is the longest waves".
   direction; their true one fell behind the dial).
 - The CMB shell was still yellow: its bright dots clipped channel by channel (red stopped at 1, green caught up). The
   explorer now keeps each dot's hue in the seven colours; microwaves back up to bright 2.4.
+
+### Draft 4 → 5 (the author, 2026-12-08)
+- "I liked the glow": the explorer has a `glow` (0–1): the chart copied small into a canvas that CSS blurs (36 px) and
+  screen-blends over it at 55 %; the labels stay sharp. On from "radio in red" to the end.
+- Grey half: no gradient; a white line pulled in from the right edge to the exact middle (2.2 s), greyscale behind it.

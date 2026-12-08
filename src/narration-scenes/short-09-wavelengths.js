@@ -241,7 +241,7 @@ const scene = {
     // we can clearly see how it's just visible light in grayscale")
     { at: ["And green", "see in green"], explorer: ONE7(3, 2) },
     { at: ["And green", "see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
-    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, dur: 1.2 } },
+    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, ease: "inOut", dur: 2.2 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], offset: -0.4, explorer: { split: 0, dur: 1 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
     // Earth dimmer in the low bands, so its continents show (the line: "we can clearly see the division of the continents
@@ -254,6 +254,8 @@ const scene = {
     // and the picture turns, slowly, until Earth's north is up (the author, 2026-12-08: "start rotating the view so north
     // is moving towards up slowly")
     { at: ["radio in red", "radio, in red"], explorer: { northUp: 1, ease: "linear", dur: 22 } },
+    // a soft glow over the last part (the author, 2026-12-08: "I liked the glow")
+    { at: ["radio in red", "radio, in red"], explorer: { glow: 1, dur: 3 } },
     // and all seven together again for the ending
     { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
     { at: ["We might never know"], explorer: { objGain: 1, dur: 3 } },
