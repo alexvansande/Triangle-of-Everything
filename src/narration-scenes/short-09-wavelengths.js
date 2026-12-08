@@ -155,15 +155,15 @@ const scene = {
     // the history.)
     { at: ZOOM, offset: F - 0.8, explorer: { guides: 0, unit: LOG_UNIT2, cloudA: 0, dot: 1, stretch: 20, boost: 4, veil: 0, near: 0, nearB: 0, shellJ: 0, dur: 0.05 } },
     { at: ZOOM, offset: -0.25, explorer: { ezoom: 1.66, ease: "linear", dur: F + 0.25 } },
-    { at: ZOOM, offset: F, explorer: { view: "cloud", under: true, xdelay: 1.3, xfade: 1.4, radius: "log", bright: "lin", rings: "ly", lyNames: 0 } },
+    { at: ZOOM, offset: F, explorer: { view: "cloud", under: true, xdelay: 0.6, xfade: 2.1, radius: "log", bright: "lin", rings: "ly", lyNames: 0 } },
     { at: ZOOM, offset: F, explorer: { cloudA: 1, dur: 0.6 } },
     { at: ZOOM, offset: F + 0.6, explorer: { stretch: 1, ease: "inOut", dur: 3.4 } },
     { at: ZOOM, offset: F + 2.2, explorer: { boost: 1, dur: 1.8 } },
     // the veil (fake dots: red for the near stars, white for the disc, green for the afterglow, on the camera's line of
     // sight) stretched with the layers, so they stream in past the camera ahead of each layer, then fade as the ball
     // settles (the author, 2026-12-08: "it's missing the noise layer of stuff passing through the camera")
-    { at: ZOOM, offset: F + 0.4, explorer: { veil: 3, dur: 0.4 } },
-    { at: ZOOM, offset: F + 3, explorer: { veil: 0, ease: "out", dur: 1.2 } },
+    { at: ZOOM, offset: F + 0.4, explorer: { veil: 9, dot: 1.6, dur: 0.4 } },   // (×3 and bigger dots: the author, 2026-12-08, "the dust layer passing through the camera needs to be stronger")
+    { at: ZOOM, offset: F + 3, explorer: { veil: 0, dot: 1, ease: "out", dur: 1.2 } },
     // the tilt to the view the author likes, and the rings in as the layers settle, a good half second before "On this
     // scale, each circle" (the author: "increase the rotation speed of the whole ball on the log scale, it's almost
     // imperceptible")
