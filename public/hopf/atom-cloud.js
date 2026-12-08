@@ -425,7 +425,8 @@ export function drawAtomCloudAt(ctx, cloud, { centre = [0, 0, 0], scale = 1, rot
         if (s > maxDot) {   // a dot passing the lens: a soft disc, thinner the bigger it gets
           ctx.globalAlpha = Math.min(1, maxDot / s) ** 1.5; s = Math.min(s, maxDot * 6);
           ctx.beginPath(); ctx.arc(X, Y, s / 2, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-        } else ctx.fillRect(X - s / 2, Y - s / 2, s, s);
+        } else if (s > 2.5) { ctx.beginPath(); ctx.arc(X, Y, s / 2, 0, 6.2832); ctx.fill(); }   // (round once it's big enough to show its corners)
+        else ctx.fillRect(X - s / 2, Y - s / 2, s, s);
       }
     }
     for (const q of fibres) if (q.far === far) {
