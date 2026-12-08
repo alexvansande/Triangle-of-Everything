@@ -3499,7 +3499,7 @@ export async function startNarration(app) {
   const SPEC = SCENE.explorer || SPEC_KEYS.length ? { ...(SCENE.explorer || {}) } : null;
   let specFrame = null, specLastT = NaN;
   const SPEC_SWITCH = ["view", "radius", "bright", "rings", "labels", "marks", "marks2"];   // marks: a video's labelled arrows (the explorer's MARKS)
-  const SPEC_LOG = new Set(["zoom", "ezoom"]);   // glides evenly in powers of ten
+  const SPEC_LOG = new Set(["zoom", "ezoom", "stretch"]);   // glides evenly in powers of ten
   // a cue's `ease` for its glides (default cubic in-out): "in", "out" or "linear", to chain
   // several glides into one move without stopping at each
   const SPEC_EASE = { in: d3.easeQuadIn, out: d3.easeQuadOut, linear: d3.easeLinear };

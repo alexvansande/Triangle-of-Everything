@@ -671,6 +671,7 @@
       uniform float hueGam;   // the gamma on each dot's brightest channel, its hue kept (1), or on each channel (0)
       uniform float nearK;    // a video's near stars drawn larger as they pass the camera (0: off)
       uniform float nearB;    // … and brighter, as a star is when you fly past it (0: off)
+      uniform float stretch;  // a video's log scale stretched out from Earth's surface (1: as it is): the far light starts far
       uniform float shellJ;   // a video's shells thickened (share of the radius), so a shell met close up has no lattice
       uniform int rmode;      // 0 custom broken axis, 1 log from a unit, 2 linear
       uniform float pCmb;     // share of points that carry the CMB alone
@@ -693,7 +694,11 @@
         col *= layer == 1 ? 1.0 / pCmb : 1.0 / (1.0 - pCmb);
         float r, vis = 1.0;
         if (rmode == 0) r = L <= LGAL ? 0.8 * clamp((L - LMIN) / (LGAL - LMIN), 0.0, 1.0) : 0.8 + 0.2 * clamp((L - LGAL) / (LMAX - LGAL), 0.0, 1.0);
-        else if (rmode == 1) { r = (L - lu) / (LMAX - lu); vis = step(0.0, r); r = max(r, 0.0); } // nearer than 1 unit: hidden
+        else if (rmode == 1) {
+          r = (L - lu) / (LMAX - lu); vis = step(0.0, r); r = max(r, 0.0); // nearer than 1 unit: hidden
+          float rE = (-9.17172 - lu) / (LMAX - lu);
+          if (r > rE) r = rE + (r - rE) * stretch;
+        }
         else { r = pow(10.0, L - lz); vis = 1.0 - smoothstep(2.0, 3.0, r); } // fade out before passing the camera
         r *= 1.0 + (0.01 + shellJ) * (hash(i + 0.13) - 0.5);
         float cs = cos(spinA), sn = sin(spinA);
@@ -1210,7 +1215,11 @@
     // radius of a log distance in the current scale, or null when off the chart
     function radiusOf(L) {
       if (rmode === 0) return L < 2 ? null : L <= 4.8 ? 0.8 * (L - 2) / 2.8 : 0.8 + 0.2 * Math.min(1, (L - 4.8) / (10.66 - 4.8));
-      if (rmode === 1) { const lu = +unit.value; return L < lu ? null : (L - lu) / (10.66 - lu); }
+      if (rmode === 1) {
+        const lu = +unit.value; if (L < lu) return null;
+        const r = (L - lu) / (10.66 - lu), rE = (L_EARTH - lu) / (10.66 - lu);
+        return r > rE ? rE + (r - rE) * videoStretch : r;
+      }
       const r = 10 ** (L - lz);
       return r > 2.6 || r < 0.004 ? null : r;
     }
@@ -1319,7 +1328,7 @@
     //   share as bright, so a star near the camera leaves a streak; under: the view being left drawn underneath, the
     //   Cloud laid over it at cloudA
     //   near: stars nearer the camera than this (in the Cloud's radius) drawn larger, up to 8×
-    let videoTrail = null, cloudA = 1, videoNear = 0, videoNearB = 0, videoShellJ = 0, videoBoost = 1;
+    let videoTrail = null, cloudA = 1, videoNear = 0, videoNearB = 0, videoShellJ = 0, videoBoost = 1, videoStretch = 1;
     const LBL = VIDEO ? 15 / 10.5 : 1;   // label widths scale with the video's bigger names
     function drawRings(VP, w, h, centre) {
       ringLabels.hidden = ringText.hidden = !ringsOn.checked;
@@ -1841,6 +1850,7 @@
         gl.uniform1f(U("nearK"), videoNear);
         gl.uniform1f(U("nearB"), videoNearB);
         gl.uniform1f(U("shellJ"), videoShellJ);
+        gl.uniform1f(U("stretch"), videoStretch);
         gl.uniform1i(U("rmode"), rmode);
         // background points in proportion to the selector's weight on bands
         // with a background (at most half, so the foreground keeps enough points)
@@ -2026,6 +2036,7 @@
       if (st.near != null) videoNear = Math.max(0, st.near);
       if (st.nearB != null) videoNearB = Math.max(0, st.nearB);
       if (st.shellJ != null) videoShellJ = Math.max(0, st.shellJ);
+      if (st.stretch != null) videoStretch = Math.max(1, st.stretch);
       if (st.boost != null) videoBoost = Math.max(0, st.boost);
       if (st.veil != null) videoVeil = Math.max(0, st.veil);
       if (st.spinA != null) spinA = st.spinA;

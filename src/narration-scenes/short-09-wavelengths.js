@@ -96,6 +96,10 @@ const TURN0 = 3.58;
 // north celestial pole 27° above it, 4° apart) and sweeps LOG_DA through the log part, never back within a radian of
 // TURN0 (the south pole never faces us: it's at least 50° off)
 const LOG_A = 1.2, LOG_DA = 3.9;
+// the old sweep's angle t s after the zoom line (from TURN0 + LOG_A at F + 3 to + LOG_DA at 113 s), and how long the
+// turn from the sky view's 0 takes to join it
+const sweepA = (t) => TURN0 + LOG_A + Math.sign(LOG_A) * LOG_DA * Math.max(0, t - (F + 3)) / (113 - (F + 3));
+const SPIN_T = 8;
 
 const scene = {
   title: "Wavelengths",
@@ -107,10 +111,12 @@ const scene = {
   tuner: true,
   // the eyes' tuning as a rainbow down the dial, as the seven colours are later (the author, 2026-12-08)
   tunerLegend: "rainbow",
+  // ("the dots far out" came out of Whisper as "the dots fall out")
+  captionFixes: { fall: "far" },
   // (objGain and the seven colours' fields start where they rest: a glide from a field with no start value began at 0,
   // and Earth went black for a moment as the eyes tuned higher, objGain 0 → 1)
   explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: OPEN_SPIN,
-    objGain: 1, seven: 0, tune7: 0, leak7: 1, rest7: 1, bright7: 1.3 },
+    objGain: 1, seven: 0, tune7: 0, leak7: 1, rest7: 1, bright7: 1.3, stretch: 1 },
 
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
@@ -140,75 +146,37 @@ const scene = {
     { at: ["hard to make sense", "Something interesting"], explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
-    // The flight out through the layers (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
-    // stars, they are passing through the camera, and it creates this motion blur effect … as if you are going at light
-    // speed"; then, on draft 8: "the camera is passing through the nearby stars. It's passing through the galaxy disk.
-    // It's passing through the cosmic microwave background … I want to see all those layers … pass through us"). The
-    // camera starts inside the Cloud (log scale from 3,000 km: Earth as big as in the sky view, the nearest light at
-    // radius 0.52, the camera at 0.44) and pulls back steadily through the dust and the stars (0.52–0.6), the galaxy's
-    // disc (0.6–0.71) and the afterglow's shell (1), each crossing a third of a second or so, the points brighter and streaking
-    // (shutter) as they pass the camera (nearB), the whole Cloud brighter while we're inside it (boost: spread over the
-    // whole sky it was dim, then bright again as a small ball: "they get darker … then brighter again"), the shell
-    // thickened while we cross it (shellJ: met close up, its even points made a lattice). The sky fades underneath
-    // while the first layer covers it.
-    // The whole flight in about two seconds (the author, 2026-12-04, on the third blurred clip: "the zoom still last
-    // almost 8 seconds, I think we can drop the whole transition to maybe 2 seconds"), over "…a log chart of distance":
-    // from F s after "So let's zoom out" the camera speeds up from rest through the veil's red, white and green (to its
-    // end, 1.7, ezoom 6.2, in 1.1 s) and from there slows straight into the whole ball in one more second, the two
-    // glides meeting at the same speed (2.5 powers of e a second), so there's no step and no lull after the streaks
-    // ("no long after the streak zoom ends we are already decelerating at the furthest zoom out"). Until then the sky
-    // view stays, turning as before and backing off a hair. Everything keyed to the flight is on F.
-    { at: ZOOM, offset: F - 0.8, explorer: { guides: 0, unit: LOG_UNIT, cloudA: 0, dot: 1.3, near: 0.06, nearB: 0.2, shellJ: 0.15, boost: 3.2, veil: 0, dur: 0.05 } },
+    // Into the log chart with Earth kept as it is: no flight out (the author, 2026-12-08: "keep earth as is and just bring
+    // the far light to near us instead of zooming out"). The camera holds Earth at its size in the sky view (ezoom 1.66)
+    // and the chart opens on the final scale (from 1.6 m, LOG_UNIT2), but stretched out from Earth's surface 20 times
+    // (`stretch`): every layer then lies far beyond the camera, a sky all round us, laid over the sky's photo, which fades as they come in (boost: spread round us they're faint);
+    // the stretch then eases to 1 in powers of ten, so the near stars, the galaxy's disc and the afterglow come in one
+    // after the other and settle round Earth as the ball. (The flight out through the layers, 2026-12-04 to 12-08, is in
+    // the history.)
+    { at: ZOOM, offset: F - 0.8, explorer: { guides: 0, unit: LOG_UNIT2, cloudA: 0, dot: 1, stretch: 20, boost: 4, veil: 0, near: 0, nearB: 0, shellJ: 0, dur: 0.05 } },
     { at: ZOOM, offset: -0.25, explorer: { ezoom: 1.66, ease: "linear", dur: F + 0.25 } },
-    // The sky's photo stays whole until 1.45 s in (was 0.45: the author, 2026-12-04, "fade out the background sky 1
-    // second later"), then fades under the dots in 0.7 s (it was:)
-    // The sky's photo stays whole until the dots are streaking all over it (0.45 s in), then fades under them in 0.7 s
-    // and is gone as the camera crosses the green, before they thin out (the author, on the first blurred clip: "I can
-    // still see the transition in the background … fade out the background when we have like lots of dots passing
-    // over it and we slowly transition"). The Cloud's own points less enlarged than they were (dot 1.3, near 0.06,
-    // nearB 0.2; once 1.6, 0.08, 0.3): their even lattice arriving over the photo was part of the change one could see,
-    // and the veil carries the flight.
-    { at: ZOOM, offset: F, explorer: { view: "cloud", under: true, xdelay: 1.45, xfade: 0.7, radius: "log", bright: "lin", rings: "ly", lyNames: 0, ezoom: 6.2, ease: "in", dur: 1.1 } },
-    { at: ZOOM, offset: F + 1.1, explorer: { ezoom: 21, ease: "out", dur: 1 } },
-    { at: ZOOM, offset: F, explorer: { cloudA: 1, dur: 0.4 } },
-    // the Cloud's own streaks short (0.05 s, a frame and a half; once 0.25): the render's motion blur draws the rest (the
-    // author: "you don't actually need to make the streaks … when we record it with motion blur, then we'll see those
-    // streaks"), and at this speed anything longer smears the veil's dots into a haze
-    { at: ZOOM, offset: F, explorer: { shutter: 0.05, dur: 0.2 } },
-    // the veil in as the camera picks up speed: while it's still slow its dots would sit there as blobs
-    { at: ZOOM, offset: F, explorer: { veil: 1, dur: 0.3 } },
-    { at: ZOOM, offset: F + 0.9, explorer: { nearB: 0, near: 0, shellJ: 0, dur: 0.5 } },
-    // the Cloud kept bright until the whole ball is in view: just past the shell we see only its far side and the
-    // almond, spread over the screen, and it read as "darker and empty" (the author, 2026-12-04, on draft 9: "it should
-    // be the opposite so we see the stuff pass by")
-    { at: ZOOM, offset: F + 1.2, explorer: { boost: 1, dur: 0.7 } },
-    { at: ZOOM, offset: F + 1.3, explorer: { shutter: 0, dot: 1, dur: 0.5 } },
-    // the veil (the explorer's fake dots along the way out: red for the near stars, white for the disc, green for the
-    // afterglow; the author, 2026-12-04) fading once the camera is through
-    { at: ZOOM, offset: F + 1.1, explorer: { veil: 0, ease: "out", dur: 1.5 } },
-    // out past the afterglow's shell: tilt to the view the author likes, the rings in (settled a good half second
-    // before "On this scale, each circle"), the turn faster
-    // (the author: "increase the rotation speed of the whole ball on the log scale, it's almost imperceptible")
-    { at: ZOOM, offset: F + 1.1, explorer: { pitch: 0.4, guides: 1, dur: 1.6 } },
-    // (the ball turns about the galaxy's own axis, `spinA`, so the tilt stays; a faster camera orbit tumbled it edge-on):
-    // up to 0.08 rad/s over 2 s, then steady to the end, about two-thirds of a turn (ending where it did, at 7.5 + 64 s)
-    // the whole universe (and Earth with it) turned by TURN0 before it shows, so Earth's north faces us through the log
-    // part, the visible light's above all: its June maps have no light south of about 60°S, polar night, and from the old
-    // turn that black cap faced the camera (the author, 2026-12-05: "rotate whole universe so we see the northern
-    // hemisphere during the log vision")
-    // (the universe's turn starts at 0, as Earth is in the sky view, so the globe doesn't snap round as the Cloud comes in
-    // over the sky (the author, 2026-12-07: "at least 3 points (one in the zoom out) in which earth's position suddenly
-    // change"); it turns to TURN0 while the streaks cross, hidden in the flight)
+    { at: ZOOM, offset: F, explorer: { view: "cloud", under: true, xdelay: 1.3, xfade: 1.4, radius: "log", bright: "lin", rings: "ly", lyNames: 0 } },
+    { at: ZOOM, offset: F, explorer: { cloudA: 1, dur: 0.6 } },
+    { at: ZOOM, offset: F + 0.6, explorer: { stretch: 1, ease: "inOut", dur: 3.4 } },
+    { at: ZOOM, offset: F + 2.2, explorer: { boost: 1, dur: 1.8 } },
+    // the tilt to the view the author likes, and the rings in as the layers settle, a good half second before "On this
+    // scale, each circle" (the author: "increase the rotation speed of the whole ball on the log scale, it's almost
+    // imperceptible")
+    { at: ZOOM, offset: F + 0.6, explorer: { pitch: 0.4, dur: 3.4 } },
+    { at: ZOOM, offset: F + 3.2, explorer: { guides: 1, dur: 1.2 } },
+    // The ball turns about the galaxy's own axis (`spinA`, so the tilt stays). The universe's turn starts at 0, as Earth
+    // is in the sky view, so the globe doesn't snap (the author, 2026-12-07: "points in which earth's position suddenly
+    // change"). Through the log part Earth's north faces us (TURN0, the author, 2026-12-05: "rotate whole universe so we
+    // see the northern hemisphere"), LOG_A on from it and sweeping LOG_DA to the end. With the flight the turn to TURN0 +
+    // LOG_A (4.8 rad) was hidden in the streaks; now Earth stays in view, so it goes the short way round (−1.5 rad, the
+    // same place less a whole turn), over SPIN_T s, and joins the old sweep less a turn: the pictures from then on (and
+    // the arrows placed on them) are as before.
     { at: ZOOM, offset: F - 0.8, explorer: { spinA: 0, dur: 0.05 } },
-    { at: ZOOM, offset: F, explorer: { spinA: TURN0 + LOG_A, dur: 3 } },
-    { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + LOG_A + Math.sign(LOG_A) * LOG_DA, ease: "linear", dur: 113 - (F + 3) } },   // (take seven: the log part runs 113 s, from 60 s to the end)
-    // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
-    // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
-    // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
-    ...unitSteps(ZOOM, F + 2.12, 21),
+    { at: ZOOM, offset: F, explorer: { spinA: sweepA(F + SPIN_T) - 2 * Math.PI, ease: "inOut", dur: SPIN_T } },
+    { at: ZOOM, offset: F + SPIN_T, explorer: { spinA: sweepA(113) - 2 * Math.PI, ease: "linear", dur: 113 - (F + SPIN_T) } },   // (take seven: the log part runs 113 s, from 60 s to the end)
     // the seven colours, all together, as the flight comes out past the shell (the sky's photo gone by then), the dial
     // showing the whole spectrum
-    { at: ZOOM, offset: F + 1.1, explorer: { ...ALL7, seven: 1, tz: 0, dur: 1.2 } },
+    { at: ZOOM, offset: F, explorer: { ...ALL7, seven: 1, tz: 0, dur: 3 } },
     // ── the log part in seven colours, from the highest frequency to the lowest (the author, 2026-12-07: "I just go
     // through all the things from the highest to the lowest"): gamma rays violet, X-rays indigo, ultraviolet blue,
     // visible light green, infrared yellow, microwaves orange, radio red (the explorer's `seven`, leak 1.0). A slow push
