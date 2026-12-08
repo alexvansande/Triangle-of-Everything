@@ -135,3 +135,11 @@ visible light" (it is), "radio in red is the longest waves".
 - 2:25 microwaves: the shell read yellow; bright down to 1.6 so it reads orange.
 - 2:30 radio: the camera rolls so Earth's north turns slowly up (`northUp`).
 - 2:45: a glow-haze still made by hand (blurred screen blend, 55 %), for the author to judge.
+
+### Draft 3 → 4 (the author, 2026-12-08: audio approved, no notes)
+- Arrows on the log chart now land on their own distance ring, in the direction the thing lies from the middle ("always
+  point using the circles to measure where you're pointing to"): an arrow at a point inside the ball read as pointing at
+  Earth or the near stars. The far black holes sit on the 1 billion ly ring, on the frame's right (they're in every
+  direction; their true one fell behind the dial).
+- The CMB shell was still yellow: its bright dots clipped channel by channel (red stopped at 1, green caught up). The
+  explorer now keeps each dot's hue in the seven colours; microwaves back up to bright 2.4.

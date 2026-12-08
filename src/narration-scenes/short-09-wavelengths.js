@@ -247,9 +247,9 @@ const scene = {
     // Earth dimmer in the low bands, so its continents show (the line: "we can clearly see the division of the continents
     // and the oceans"): at full gain its infrared and microwaves clipped to a flat yellow disc
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: { objGain: 0.3, dur: 2.5 } },
-    // (microwaves at 1.6, not 3: three times the orange clipped its red, and the shell came out yellow, the author,
-    // 2026-12-08: "why is the outer shell yellow and not orange?")
-    { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1, 1.6) },
+    // (the shell came out yellow, the author, 2026-12-08: "why is the outer shell yellow and not orange?" and "still
+    // yellow": its dots clipped channel by channel; the explorer now keeps their hue in the seven colours)
+    { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1, 2.4) },
     { at: ["radio in red", "radio, in red"], explorer: ONE7(0) },
     // and the picture turns, slowly, until Earth's north is up (the author, 2026-12-08: "start rotating the view so north
     // is moving towards up slowly")

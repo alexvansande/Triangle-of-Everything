@@ -661,6 +661,7 @@
       ${shared}
       uniform mat4 viewProj;
       uniform float gain, gam, size, spinA;
+      uniform float hueGam;   // the gamma on each dot's brightest channel, its hue kept (1), or on each channel (0)
       uniform float nearK;    // a video's near stars drawn larger as they pass the camera (0: off)
       uniform float nearB;    // … and brighter, as a star is when you fly past it (0: off)
       uniform float shellJ;   // a video's shells thickened (share of the radius), so a shell met close up has no lattice
@@ -691,7 +692,13 @@
         float cs = cos(spinA), sn = sin(spinA);
         gl_Position = viewProj * vec4(r * vec3(cs * d.x + sn * d.z, d.y, -sn * d.x + cs * d.z), 1.0);
         gl_PointSize = kept > 1e-4 && vis > 0.0 ? size * (nearK > 0.0 ? clamp(nearK / max(gl_Position.w, 1e-4), 1.0, 8.0) : 1.0) : 0.0;
-        vCol = vis * pow(clamp(col * gain, 0.0, 1.0), vec3(gam));
+        // (in the seven colours the hue is kept: clipped channel by channel, a bright orange dot's red stopped at 1 while
+        // its green caught up, and the CMB's shell came out yellow, the author, 2026-12-08: "the microwave background
+        // radiation is still yellow")
+        vec3 c0 = max(col * gain, 0.0);
+        float cm = max(c0.r, max(c0.g, c0.b));
+        vec3 hk = cm > 1e-6 ? c0 / cm * pow(min(cm, 1.0), gam) : vec3(0.0);
+        vCol = vis * mix(pow(min(c0, 1.0), vec3(gam)), hk, hueGam);
         if (nearB > 0.0) { float q = nearB / max(gl_Position.w, 1e-4); vCol *= min(16.0, 1.0 + q * q); }
       }`, `#version 300 es
       precision highp float;
@@ -1562,7 +1569,7 @@
       // area", his joke)
       haze: { cloud: [330, 35, 4.45], text: "the gamma-ray haze", sub: "cosmic rays hitting gas", dir: [-0.15, -1] },
       far3c: { cloud: [289.95, 64.36, 9.38], text: "a black hole's jet", sub: "3C 273, 2.4 billion ly", dir: [1, 0.6] },
-      farbh: { cloud: [140, -40, 9.6], text: "black holes", sub: "in galaxies far, far away", dir: [-0.3, 1] },
+      farbh: { cloud: [140, -40, 9.0], screen: [0.85, 0.55], text: "black holes", sub: "in galaxies far, far away" },
       hotyoung: { cloud: [209, -19, 3.1], text: "hot young stars", sub: "in your area", dir: [1, 0.7] },
     };
     let marksOn = [], marksA = 0;
@@ -1580,13 +1587,27 @@
       for (const id of marksOn) {
         const m = typeof id === "string" ? MARKS[id] : id;
         if (!m) continue;
-        let p = null;
+        let p = null, o3 = null;
         if (mode === 3) {
           if (!m.cloud) continue;
           const r = radiusOf(m.cloud[2]);
           if (r === null) continue;
           const d = toCloud(m.cloud[0], m.cloud[1]).map((x) => x * r), cs = Math.cos(spinA), sn = Math.sin(spinA);
-          p = proj(cs * d[0] + sn * d[2], d[1], -sn * d[0] + cs * d[2], 1);
+          const q = proj(cs * d[0] + sn * d[2], d[1], -sn * d[0] + cs * d[2], 1);
+          // on its own distance ring, in the direction it lies from the middle: a point inside the ball reads as on
+          // whatever is in front of it (the author, 2026-12-08: "you're pointing to something in front of Earth, but it
+          // feels like you're pointing to Earth ... always point using the circles to measure where you're pointing to")
+          const D = 3.2 / view.zoom, T = Math.tan(20 * Math.PI / 180);
+          if (r >= 0.98 * D) continue;
+          const R = (H_ / 2) * Math.tan(Math.asin(r / D)) / T, cx = W_ / 2, cy = H_ / 2;
+          let ux = q ? q[0] - cx : 0, uy = q ? q[1] - cy : 0, ul = Math.hypot(ux, uy);
+          // (`screen`: a direction on the frame, for things found all over the sky, like far galaxies' black holes,
+          // whose true direction can fall behind the dial)
+          if (m.screen) { ux = m.screen[0]; uy = m.screen[1]; ul = Math.hypot(ux, uy); }
+          else if (ul < 0.05 * R) { ux = m.dir ? -m.dir[0] : 1; uy = m.dir ? -m.dir[1] : -1; ul = Math.hypot(ux, uy); }
+          ux /= ul; uy /= ul;
+          p = [cx + ux * R, cy + uy * R];
+          o3 = [ux, uy];
         } else if (m.cloud) continue;
         else if (m.earth) {
           const lon = m.earth[0] * r + GMST, lat = m.earth[1] * r;
@@ -1602,7 +1623,7 @@
         }
         if (!p || p[0] < 156 || p[0] > W_ - 8 || p[1] < 60 || p[1] > H_ * 0.8) continue;
         // the label away from the middle of the frame, an arrow back to the spot
-        const dx = m.dir ? m.dir[0] : p[0] - W_ * 0.58, dy = m.dir ? m.dir[1] : p[1] - H_ * 0.45, dl = Math.hypot(dx, dy) || 1;
+        const dx = o3 ? o3[0] : m.dir ? m.dir[0] : p[0] - W_ * 0.58, dy = o3 ? o3[1] : m.dir ? m.dir[1] : p[1] - H_ * 0.45, dl = Math.hypot(dx, dy) || 1;
         // (clear of the video's dial and its numbers, the left 160 px)
         const wd = Math.max(9 * m.text.length, 7.4 * (m.sub || "").length);
         let right = dx >= 0, lx = p[0] + (dx / dl) * 85, ly = p[1] + (dy / dl) * 85;
@@ -1677,6 +1698,7 @@
       gl.uniform1fv(U("wB"), pad(skyW(2)));
       gl.uniform1f(U("gain"), +exposure.value);
       gl.uniform1f(U("gam"), +contrast.value);
+      gl.uniform1f(U("hueGam"), seven);
       gl.uniform1f(U("dLo"), dlo <= DMIN + 0.01 ? -99 : dlo);
       gl.uniform1f(U("dHi"), dhi >= DMAX - 0.01 ? 99 : dhi);
       gl.uniform1i(U("useDepth"), hasDepth ? 1 : 0);
