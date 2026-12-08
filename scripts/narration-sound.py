@@ -279,6 +279,15 @@ def shape(out, L, stop):
     g *= np.clip((L - k) / 0.03, 0, 1) if stop == "cut" else np.clip(1 - (k - L) / 2.0, 0, 1)
     return out * g
 
+def piano_tone(midi, sec):
+    """A soft piano-ish tone that rings on: harmonics dying away faster the higher they are (as note() below)."""
+    n = I(sec); k = np.arange(n) / SR; f = 440 * 2 ** ((midi - 69) / 12); x = np.zeros(n)
+    for h in range(1, 9):
+        if f * h > 9000: break
+        x += (0.6 ** (h - 1)) * np.sin(2 * np.pi * f * h * k * (1 + 0.0004 * h * h)) * np.exp(-k * h ** 1.02 / (sec * 0.35))
+    x *= np.minimum(1, k / 0.004) * np.minimum(1, (sec - k) / 0.05)
+    return x / (np.abs(x).max() + 1e-9)
+
 MUSIC = {"pulse": music_pulse, "heartbeat": music_heartbeat}
 VOICE = {"echo": v_echo, "hall": v_hall, "radio": v_radio, "wide": v_wide, "liquid": v_liquid, "deep": v_deep}
 
@@ -292,6 +301,13 @@ for c in cues:
         fn, wet = FX[c["fx"]]
         at = (c["e"] if c.get("atEnd") else c["s"]) + c.get("offset", 0)
         add(fn() * db(c.get("gain", 0)), at, pan=c.get("pan", 0), wet=wet); done.append(f"fx {c['fx']}")
+    elif "piano" in c:
+        # a long soft piano note (MIDI number `piano`, `sec` long, 5 s by default) in the hall, to mark a beat under the
+        # voice (the Wavelengths log rings, the author, 2026-12-08: "add some long piano notes when you talk about the
+        # log circles"); pick notes in the backing's key
+        sec = c.get("sec", 5.0)
+        add(piano_tone(int(c["piano"]), sec) * db(-20 + c.get("gain", 0)), c["s"] + c.get("offset", 0), pan=c.get("pan", 0), wet=0.35)
+        done.append(f"piano {c['piano']}")
     elif "music" in c:
         L = min(c["e"], T) - c["s"]
         if c.get("stop") != "cut" and c["s"] + L > T - 2.2: L = T - 2.2 - c["s"]   # fade out inside the take

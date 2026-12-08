@@ -107,6 +107,14 @@ const scene = {
   start: lineView(-5, 15, false, 0.47),
   credits: 3,
   backing: "Relaxing Piano Music",
+  // a long piano note as each light-distance ring is named, rising through G major (the backing is in G there): G, B,
+  // D, high G (the author, 2026-12-08: "add some long piano notes when you talk about the log circles")
+  sound: [
+    { at: "One light year", piano: 67, pan: -0.2 },
+    { at: "a thousand", piano: 71, pan: -0.07 },
+    { at: "a million", piano: 74, pan: 0.07 },
+    { at: "a billion", piano: 79, pan: 0.2, sec: 6 },
+  ],
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
   tuner: true,
   // the eyes' tuning as a rainbow down the dial, as the seven colours are later (the author, 2026-12-08)

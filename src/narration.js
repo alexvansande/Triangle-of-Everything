@@ -3801,26 +3801,40 @@ export async function startNarration(app) {
         if (y1 - y0 < 1) continue;
         const wd = 7 + 5 * f;
         clip.append("rect").attr("x", xs - wd / 2).attr("y", y0).attr("width", wd).attr("height", y1 - y0)
-          .attr("fill", "url(#narr-tuner-rainbow)").attr("opacity", S7 * (0.3 + 0.7 * f));
+          .attr("fill", "url(#narr-tuner-rainbow)").attr("opacity", (SCENE.tunerLegend === "rainbow" ? Math.max(0, Math.min(1, (S7 - 0.85) / 0.15)) : S7) * (0.3 + 0.7 * f));
       }
     }
     // scene `tunerLegend: "rainbow"`: the eyes' range as one rainbow down the scale instead of the three bell curves
     // (the author, 2026-12-08: "In the beginning replace the bell curves with the rainbow legend we use in the rest of
     // the map"): violet at the blue channel's short end, blue, green and red at the three channels' middles, yellow
     // between green and red, deep red at the red channel's long end, fading out past the ends
+    // (since 2026-12-08 in the seven colours themselves, the author: "make sure the rainbow in the axis in beginning is
+    // the same as in the rest of the video and make it stretch to the log scale too": the same seven hues, squeezed
+    // into the eyes' range (violet and indigo past the blue channel, blue, green and red at the channels' middles,
+    // yellow and orange between green and red), and as the seven colours come in (st.seven) each hue glides from there
+    // to its band's middle on the whole scale, the rainbow stretching out to the full spectrum; the seven colours'
+    // own blocks take over only at the end)
     const LEG = SCENE.tunerLegend === "rainbow" && S7 < 1;
     if (LEG) {
       const [qR, qG, qB] = T.ch, yA = Y(qB.a - qB.up), yZ = Y(qR.b + qR.dn);
-      if (yZ - yA > 2) {
-        const at = (L) => Math.max(0, Math.min(1, (Y(L) - yA) / (yZ - yA)));
+      const C7 = ["#ff3a2a", "#ff8a00", "#ffe100", "#22d63a", "#2a78ff", "#6438ff", "#c846ff"];
+      const G7 = { radio: 0, microwaves: 1, infrared: 2, visible: 3, ultraviolet: 4, "X-rays": 5, "gamma rays": 6 };
+      const eyeL = [qR.L, (qG.L + 3 * qR.L) / 4, (qG.L + qR.L) / 2, qG.L, qB.L, qB.a - 0.35 * qB.up, qB.a - 0.8 * qB.up];
+      const mid = {};
+      for (const [name, lo, hi] of TUNER_BANDS) mid[G7[name]] = Y((Math.max(lo, fullT) + Math.min(hi, fullB)) / 2);
+      const k = S7 * S7 * (3 - 2 * S7), lerp = (p, q) => p + (q - p) * k;
+      const top = lerp(yA, yt), bot = lerp(yZ, yb);
+      if (bot - top > 2) {
+        const at = (y) => Math.max(0, Math.min(1, (y - top) / (bot - top)));
         const lg = gSpec.append("linearGradient").attr("id", "narr-tuner-eyes").attr("gradientUnits", "userSpaceOnUse")
-          .attr("x1", 0).attr("x2", 0).attr("y1", yA).attr("y2", yZ);
-        for (const [o, c, a] of [[0, "#7a2cff", 0], [at(qB.a), "#7a2cff", 1], [at(qB.L), "#2a78ff", 1], [(at(qB.L) + at(qG.L)) / 2, "#18c8d8", 1],
-          [at(qG.L), "#22d63a", 1], [(at(qG.L) + at(qR.L)) / 2, "#ffe100", 1], [(at(qG.L) + 3 * at(qR.L)) / 4, "#ff8a00", 1],
-          [at(qR.L), "#ff3a2a", 1], [at(qR.b), "#c01818", 1], [1, "#c01818", 0]])
-          lg.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", a);
-        clip.append("rect").attr("x", xs - 5).attr("y", Math.max(yt, yA)).attr("width", 10).attr("height", Math.max(0, Math.min(yb, yZ) - Math.max(yt, yA)))
-          .attr("fill", "url(#narr-tuner-eyes)").attr("opacity", 1 - S7);
+          .attr("x1", 0).attr("x2", 0).attr("y1", top).attr("y2", bot);
+        const stops = C7.map((c, g) => [at(lerp(Y(eyeL[g]), mid[g] ?? Y(eyeL[g]))), c]).sort((p, q) => p[0] - q[0]);
+        // (faded past the ends while it's the eyes' range, solid to the ends of the scale once stretched)
+        lg.append("stop").attr("offset", 0).attr("stop-color", stops[0][1]).attr("stop-opacity", k);
+        for (const [o, c] of stops) lg.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", 1);
+        lg.append("stop").attr("offset", 1).attr("stop-color", stops[stops.length - 1][1]).attr("stop-opacity", k);
+        clip.append("rect").attr("x", xs - 5).attr("y", Math.max(yt, top)).attr("width", 10).attr("height", Math.max(0, Math.min(yb, bot) - Math.max(yt, top)))
+          .attr("fill", "url(#narr-tuner-eyes)").attr("opacity", 1 - Math.max(0, Math.min(1, (S7 - 0.85) / 0.15)));
       }
     }
     CHANNELS.forEach(([col], j) => {
