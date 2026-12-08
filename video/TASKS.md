@@ -67,4 +67,12 @@ Updated 2026-12-08.
   (Dec 15), The Periodic Table (Dec 29), The Smallest Anything Can Be (Jan 5). **Then:** a look at each render, and the
   three uploads replaced (dno0OV3thpA / F19Tu9LWj-w / AThvq9voosc) once the author approves. Not redone: the
   chromatin pictures further out in the zoom (generated plates), the molecules on the chart (water, glucose, DNA).
+  **After the drafts (the author, 2026-12-08):** the Periodic Table's elements are dots again unless an atom is over
+  about 64 px on screen ("every atom looks like a ball … too crowded … use dots here"; the chart's own named atoms
+  are still clouds, to ask); the zoom's hydrogen shows through the atoms in front and grows into view, its lines fade
+  and its dots shrink and go round the proton on the way in (to ask: enough dots once inside?).
+- **Publishing on X** (the author, 2026-12-08, has Premium): Shorts as videos on X, long ones as links to YouTube,
+  the post's text decided at each scheduling. An app (WanderingAbout) exists; **waiting on the author** to set it to
+  read and write, make an Access Token and Secret, and fill `~/.config/x-publish/keys.json`; then write
+  `scripts/x-publish.py` and test with a read-only call. Until then: by hand, a proposed post brought with each release.
 - **Two iCloud files (0.85 GB)** for the author to remove by hand.
