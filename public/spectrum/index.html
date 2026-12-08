@@ -1576,11 +1576,14 @@
       // area", his joke)
       haze: { cloud: [330, 35, 4.45], text: "the gamma-ray haze", sub: "cosmic rays hitting gas", dir: [-0.15, -1] },
       far3c: { cloud: [289.95, 64.36, 9.38], text: "a black hole's jet", sub: "3C 273, 2.4 billion ly", dir: [1, 0.6] },
-      farbh: { cloud: [140, -40, 9.0], screen: [0.85, 0.55], text: "black holes", sub: "in galaxies far, far away" },
+      // (two lines name them: gamma rays "from black holes from distant galaxies", X-rays "from gas falling into black
+      // holes in galaxies far far away"; one label for both read as a repeat, the author, 2026-12-08)
+      farbh: { cloud: [140, -40, 9.0], screen: [0.85, 0.55], text: "black holes", sub: "in distant galaxies" },
+      farbhx: { cloud: [140, -40, 9.0], screen: [0.85, 0.55], text: "gas falling into black holes", sub: "in galaxies far, far away" },
       // the galaxy's two sizes in gamma rays, where its gas glows as a thin sheet all the way out (the author, 2026-12-08:
       // "we have 2 dimensions. Now we have the edge and the thickness"): the almond's tip, and the gas layer's half
       // thickness (about 500 ly) straight up out of the plane, toward the galactic north pole
-      mwedge: { mwTip: true, text: "the galaxy's edge", sub: "" },
+      mwedge: { mwTip: true, text: "the galaxy's edge", sub: "", dir: [0, 1], len: 150 },   // (its label well below: beside, it ran into the galaxy's name)
       mwthick: { cloud: [0, 90, 2.7], text: "the galaxy's thickness", sub: "about 1,000 light-years" },
       hotyoung: { cloud: [209, -19, 3.1], text: "hot young stars", sub: "in your area", dir: [1, 0.7] },
       // (the author, 2026-12-08: "the infrared reaches much further on the disk of the galaxy, point to the more yellow
@@ -1590,10 +1593,15 @@
       cmb: { cloud: [0, 0, 10.66], screen: [0.72, 0.7], text: "the cosmic background", sub: "microwaves: our outer shell" },
       radio: { cloud: [0, 0, 4.6], screen: [0.75, 0.66], text: "the radio bubble", sub: "our own galaxy" },
     };
-    let marksOn = [], marksA = 0;
+    // (marks2, marks2A: a second set fading in over the first, so two arrows can come one after the other)
+    // (the visible bands, red, green and blue, for the true-colour half; Earth's gain there)
+    let splitF = 0, splitTrue = 0, trueObj = 1;
+    const TRUE_CHANS = [[21, 0], [22, 0], [23, 0]];
+    let marksOn = [], marksA = 0, marks2On = [], marks2A = 0, mwTipK = 155;
     const marksEl = document.getElementById("marks");
     function drawMarks(VP, w, h) {
-      if (!VIDEO || marksA <= 0.01 || !marksOn.length || (mode !== 1 && mode !== 3)) { marksEl.innerHTML = ""; return; }
+      const sets = [[marksOn, marksA], [marks2On, marks2A]].filter(([l, a]) => a > 0.01 && l.length);
+      if (!VIDEO || !sets.length || (mode !== 1 && mode !== 3)) { marksEl.innerHTML = ""; return; }
       const dpr = w / canvas.getBoundingClientRect().width, W_ = w / dpr, H_ = h / dpr;
       const proj = (x, y, z, ww) => {
         const px = VP[0] * x + VP[4] * y + VP[8] * z + VP[12] * ww, py = VP[1] * x + VP[5] * y + VP[9] * z + VP[13] * ww;
@@ -1601,8 +1609,10 @@
         return pw <= 1e-6 ? null : [(px / pw * 0.5 + 0.5) * W_, (0.5 - py / pw * 0.5) * H_];
       };
       const e = insideEye, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], G = GAL_TO_EQ, r = Math.PI / 180;
+      const groups = [];
+      for (const [list, alpha] of sets) {
       const out = [];
-      for (const id of marksOn) {
+      for (const id of list) {
         let m = typeof id === "string" ? MARKS[id] : id;
         if (!m) continue;
         let p = null, o3 = null;
@@ -1611,13 +1621,15 @@
           // the frame, and that point's own distance (the author, 2026-12-08: "an arrow ... saying edge, this many light
           // years")
           const cs = Math.cos(spinA), sn = Math.sin(spinA);
+          // (one point, mwTipK of the 240, the tip as the arrow comes in, then followed as the cloud turns: picked
+          // afresh each frame its distance crept from 35,000 to 40,000 ly, the author, 2026-12-08; null picks per frame)
           let best = null;
-          for (let k = 0; k < 240; k++) {
+          for (const k of mwTipK == null ? [...Array(240).keys()] : [mwTipK]) {
             const a = (2 * Math.PI * k) / 240, gx = MW.gc + MW.edge * Math.cos(a), gy = MW.edge * Math.sin(a), dd = Math.hypot(gx, gy);
             const rr = radiusOf(Math.log10(dd));
             if (rr === null) continue;
             const v = [gx / dd * rr, 0, -gy / dd * rr], q = proj(cs * v[0] + sn * v[2], v[1], -sn * v[0] + cs * v[2], 1);
-            if (q && (!best || q[0] > best.q[0])) best = { q, dd };
+            if (q && (!best || q[0] > best.q[0])) best = { q, dd, k };
           }
           if (!best) continue;
           p = best.q;
@@ -1661,12 +1673,13 @@
         const dx = o3 ? o3[0] : m.dir ? m.dir[0] : p[0] - W_ * 0.58, dy = o3 ? o3[1] : m.dir ? m.dir[1] : p[1] - H_ * 0.45, dl = Math.hypot(dx, dy) || 1;
         // (clear of the video's dial and its numbers, the left 160 px)
         const wd = Math.max(9 * m.text.length, 7.4 * (m.sub || "").length);
-        let right = dx >= 0, lx = p[0] + (dx / dl) * 85, ly = p[1] + (dy / dl) * 85;
+        const AL = m.len ?? 85;   // (the arrow's length)
+        let right = dx >= 0, lx = p[0] + (dx / dl) * AL, ly = p[1] + (dy / dl) * AL;
         // a side the label doesn't fit on: the other side, or centred above or below the spot
-        if (right && lx + wd > W_ - 8 && p[0] - 85 - wd >= 160) { right = false; lx = p[0] - 85; }
-        else if (!right && lx - wd < 160 && p[0] + 85 + wd <= W_ - 8) { right = true; lx = p[0] + 85; }
+        if (right && lx + wd > W_ - 8 && p[0] - AL - wd >= 160) { right = false; lx = p[0] - AL; }
+        else if (!right && lx - wd < 160 && p[0] + AL + wd <= W_ - 8) { right = true; lx = p[0] + AL; }
         const mid = right ? lx + wd > W_ - 8 : lx - wd < 160;
-        if (mid) { lx = Math.max(160 + wd / 2, Math.min(W_ - 8 - wd / 2, p[0])); ly = p[1] + (dy >= 0 ? 85 : -85); }
+        if (mid) { lx = Math.max(160 + wd / 2, Math.min(W_ - 8 - wd / 2, p[0])); ly = p[1] + (dy >= 0 ? AL : -AL); }
         ly = Math.max(40, Math.min(H_ * 0.78, ly));
         const ux = p[0] - lx, uy = p[1] - (ly - 5), ul = Math.hypot(ux, uy) || 1, tip = [p[0] - (ux / ul) * 8, p[1] - (uy / ul) * 8];
         const ax = tip[0] - (ux / ul) * 9, ay = tip[1] - (uy / ul) * 9, nx = -uy / ul * 4.5, ny = ux / ul * 4.5;
@@ -1677,7 +1690,9 @@
         out.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${m.text}</text>`);
         if (m.sub) out.push(`<text x="${tx.toFixed(1)}" y="${(ty + 18).toFixed(1)}" text-anchor="${anchor}" style="font-size:12px;font-weight:600">${m.sub}</text>`);
       }
-      marksEl.innerHTML = `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}" style="opacity:${marksA.toFixed(3)}">${out.join("")}</svg>`;
+      groups.push(`<g opacity="${alpha.toFixed(3)}">${out.join("")}</g>`);
+      }
+      marksEl.innerHTML = `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}">${groups.join("")}</svg>`;
     }
     function insideViewProj(w, h) {
       const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch), cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
@@ -1787,6 +1802,18 @@
         return;
       }
       renderMode(mode, w, h, dpr);
+      // (videos: behind the line pulled in from the right, visible light in its true colours, which then turns grey: the
+      // author, 2026-12-08, "the curtain on visible light first reveals a true color image which then fades to
+      // grayscale"; it showed the same green, so the pull revealed nothing)
+      if (mode === 3 && splitF > 0.001 && splitTrue > 0) {
+        const x0 = Math.round(w * (1 - 0.5 * splitF));
+        const keep = [seven, chans, chanGain, objGain];
+        seven = 0; chans = TRUE_CHANS; chanGain = [1, 1, 1]; objGain = trueObj;
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w - x0, h);
+        renderMode(mode, w, h, dpr);
+        gl.disable(gl.SCISSOR_TEST);
+        [seven, chans, chanGain, objGain] = keep;
+      }
       if (!fade) return;
       const t = fade.a != null ? 1 - fade.a : (performance.now() - fade.t0) / FADE_MS;   // (a video sets the alpha itself)
       if (t >= 1) { fade = null; return; }
@@ -2020,10 +2047,15 @@
       if (st.gammaE != null) gammaEA = Math.max(0, Math.min(1, st.gammaE));
       if (st.marks !== undefined) marksOn = st.marks || [];
       if (st.marksA != null) marksA = Math.max(0, Math.min(1, st.marksA));
+      if (st.splitTrue != null) splitTrue = st.splitTrue;
+      if (st.trueObj != null) trueObj = st.trueObj;
+      if (st.marks2 !== undefined) marks2On = st.marks2 || [];
+      if (st.marks2A != null) marks2A = Math.max(0, Math.min(1, st.marks2A));
       for (let i = 0; i < 4; i++) if (st["lyHi" + i] != null) lyHi[i] = Math.max(0, Math.min(1, st["lyHi" + i]));
       if (st.northUp != null) northUp = Math.max(0, Math.min(1, st.northUp));
       if (st.split != null) {
         const f = Math.max(0, Math.min(1, st.split)), g = document.getElementById("greyHalf");
+        splitF = f;
         g.style.display = f > 0.001 ? "block" : "none"; g.style.left = (100 - 50 * f).toFixed(3) + "%";
       }
       // (videos: grey, 0–1: how grey the picture behind the line is; it opens in colour and turns grey, the author,

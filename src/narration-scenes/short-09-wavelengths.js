@@ -224,14 +224,15 @@ const scene = {
     { at: ["Gamma rays are in"], explorer: { ezoom: 17 * K, dur: 30 } },
     // arrows on the log chart (the author, 2026-12-08: "we need more arrows pointing to the haze or the black holes far out")
     // the galaxy's edge and thickness while gamma rays are named (the author, 2026-12-08)
-    { at: "the highest frequency", offset: -0.4, explorer: marks("mwedge", "mwthick") },
-    { at: "from a haze", offset: -0.6, explorer: marksOff },
-    { at: "from a haze", offset: -0.3, explorer: marks("haze") },
-    { at: "from black holes", offset: -0.3, explorer: marksOff },
+    // one after the other, the haze's own label gone to make room (the author, 2026-12-08: "the arrows to the edge of the
+    // galaxy are too fast. Remove the gamma ray haze label so we can show the two arrows one after the other")
+    { at: ["Gamma rays are in"], offset: 0.6, explorer: marks("mwedge") },
+    { at: "from a haze", offset: -0.4, explorer: { marks2: ["mwthick"], marks2A: 1, dur: 0.6 } },
+    { at: "from black holes", offset: -0.3, explorer: { ...marksOff, marks2A: 0 } },
     { at: "from black holes", offset: 0.2, explorer: marks("farbh") },
     { at: ["in indigo"], explorer: marksOff },
     { at: ["in indigo"], explorer: ONE7(5) },
-    { at: "into black holes", offset: -0.2, explorer: marks("farbh") },
+    { at: "into black holes", offset: -0.2, explorer: marks("farbhx") },
     { at: "the northern lights", offset: 0.3, explorer: marksOff },
     { at: ["Ultraviolet in blue", "Ultraviolet, in blue"], explorer: ONE7(4) },
     // (Earth's gamma-ray glow and the aurora off below the X-rays)
@@ -244,8 +245,8 @@ const scene = {
     // we can clearly see how it's just visible light in grayscale")
     { at: ["And green", "see in green"], explorer: ONE7(3, 2) },
     { at: ["And green", "see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
-    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, grey: 0, ease: "inOut", dur: 2.2 } },
-    // behind the line in colour first, then slowly grey (the author, 2026-12-08)
+    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, splitTrue: 1, grey: 0, ease: "inOut", dur: 2.2 } },
+    // behind the line in true colour first, then slowly grey (the author, 2026-12-08)
     { at: ["And green", "see in green"], offset: 3, explorer: { grey: 1, dur: 3.5 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], offset: -0.4, explorer: { split: 0, dur: 1 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
