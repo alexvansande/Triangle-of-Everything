@@ -741,7 +741,7 @@
       precision highp float;
       uniform mat4 viewProj;
       uniform vec3 ax, e1, e2;
-      uniform float veilA, size;
+      uniform float veilA, size, stretch, rE;
       out vec3 vCol;
       // (an integer hash: the Cloud's sin hash has some 250 steps left at a million, which would line the dots up in spokes and sheets)
       float hash(float n) { uint x = uint(gl_VertexID) * 747796405u + uint(n * 1000.0) * 2891336453u; x = ((x >> ((x >> 28u) + 4u)) ^ x) * 277803737u; x = (x >> 22u) ^ x; return float(x >> 8u) / 16777216.0; }
@@ -750,6 +750,10 @@
         int layer = k < 0.17 ? 0 : k < 0.52 ? 1 : 2;
         vec2 R = layer == 0 ? vec2(0.4, 0.66) : layer == 1 ? vec2(0.58, 0.94) : vec2(0.84, 1.7);
         float r = mix(R.x, R.y, hash(0.17)), a = 6.2831853 * hash(0.53), rho = 0.003 * pow(120.0, hash(0.77));
+        // (stretched out from Earth's surface with the Cloud, so with the camera held still the dots come in past it as
+        // the layers do: the author, 2026-12-08, of the chart opening with no flight: "it's missing the noise layer of
+        // stuff passing through the camera")
+        r = rE + (r - rE) * stretch;
         vec3 p = ax * r + (e1 * cos(a) + e2 * sin(a)) * rho;
         gl_Position = viewProj * vec4(p, 1.0);
         float w = max(gl_Position.w, 1e-4), q = 0.12 / w, s = 2.747 * rho / w;
@@ -773,6 +777,7 @@
       gl.uniformMatrix4fv(V("viewProj"), false, VP);
       gl.uniform3fv(V("ax"), CAM.f.map((x) => -x)); gl.uniform3fv(V("e1"), CAM.r); gl.uniform3fv(V("e2"), CAM.u);
       gl.uniform1f(V("veilA"), videoVeil); gl.uniform1f(V("size"), size); gl.uniform1f(V("dotGain"), gainK);
+      gl.uniform1f(V("stretch"), videoStretch); gl.uniform1f(V("rE"), rmode === 1 ? earthR() : 0);
       gl.drawArrays(gl.POINTS, 0, VEIL_N);
       gl.useProgram(cloud);
     }

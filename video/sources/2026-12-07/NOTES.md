@@ -161,3 +161,11 @@ visible light" (it is), "radio in red is the longest waves".
   500 ly ring toward the galactic north pole (where the round gamma ball ends: the gas sheet's half thickness), and "the
   edge: N ly" at the almond's right tip, N its edge point's own distance from us (MW: 50,000 ly radius round a centre
   26,700 ly away), to the nearest 5,000 (35,000 in the draft).
+
+### Draft 9 → 10 (2026-12-08)
+- Into the log chart with no flight out (draft 9): Earth held at its sky-view size, the chart's layers stretched out from
+  Earth's surface ×20 and eased in (`stretch`). Draft 10 adds the veil back, stretched the same way, so its red, white and
+  green dots stream in past the camera ahead of each layer ("it's missing the noise layer of stuff passing through the camera").
+- Pauses inside phrases checked (silences under −40 dB, ≥ 0.3 s, not after a full stop): the three over 0.4 s cut down
+  as POST_CUTS on the edit (0.79 s out, 173.8 s): "from here, … because", "also heat, … and because", "land and water …
+  give off heat". words.json shifted by the cuts (no new transcription), mix re-run.

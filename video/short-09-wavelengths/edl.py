@@ -49,3 +49,7 @@ EDL = [
  ("rec89","radio", 495.12, 501.76, {}),  # On Earth, the continents themselves glow in radio, while the oceans stay cold and dark.
  ("rec89","end", 616.64, 624.70, {}),    # We might never know if the blue I see is the same blue you see, but we do know that for every kind of eye, we see a completely different universe.
 ]
+# Mid-phrase pauses shortened in the finished edit (edit.m4a seconds; the author, 2026-12-08: "check for long pauses
+# between words of the same phrase"): "from here, … because" (0.48 s → 0.24), "also heat, … and because" (0.46 → 0.22),
+# "land and water … give off heat" (0.40 → 0.14).
+POST_CUTS = [(54.04, 54.28), (129.24, 129.48), (131.03, 131.29)]

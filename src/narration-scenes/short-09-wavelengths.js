@@ -159,6 +159,11 @@ const scene = {
     { at: ZOOM, offset: F, explorer: { cloudA: 1, dur: 0.6 } },
     { at: ZOOM, offset: F + 0.6, explorer: { stretch: 1, ease: "inOut", dur: 3.4 } },
     { at: ZOOM, offset: F + 2.2, explorer: { boost: 1, dur: 1.8 } },
+    // the veil (fake dots: red for the near stars, white for the disc, green for the afterglow, on the camera's line of
+    // sight) stretched with the layers, so they stream in past the camera ahead of each layer, then fade as the ball
+    // settles (the author, 2026-12-08: "it's missing the noise layer of stuff passing through the camera")
+    { at: ZOOM, offset: F + 0.4, explorer: { veil: 3, dur: 0.4 } },
+    { at: ZOOM, offset: F + 3, explorer: { veil: 0, ease: "out", dur: 1.2 } },
     // the tilt to the view the author likes, and the rings in as the layers settle, a good half second before "On this
     // scale, each circle" (the author: "increase the rotation speed of the whole ball on the log scale, it's almost
     // imperceptible")
