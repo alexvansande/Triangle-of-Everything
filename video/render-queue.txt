@@ -199,4 +199,3 @@
 # retimed in the zoom's checkout ("by the time I say 'smaller bubble inside is the cosmic event horizon' … we have already
 # passed through the CMB and we are seeing the Deep Field galaxies orbiting around"). Goes up over the scheduled upload
 # once the author approves the draft.
-short-00-powers-of-ten
