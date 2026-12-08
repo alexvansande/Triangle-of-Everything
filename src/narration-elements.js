@@ -129,10 +129,13 @@ export function makeElements({ cues, d3, sx, sy, size, root, defs, layer }) {
     if (!steps.length || !on(t)) return;
     const G = geo(), L = layout(t, G);
     last = L;
-    // clouds on the chart, circles on a table (L.back: how far onto a table we are)
-    const cloudy = CLOUDS && ctx ? 1 - L.back : 0, flat = 1 - cloudy;
+    // clouds on the chart only where an atom is big enough on screen to show its orbitals; dots otherwise, and circles
+    // on a table (L.back: how far onto a table we are). The author, 2026-12-08: "Small as they are every atom looks like
+    // a ball we don't see the orbitals … too crowded so we should switch atoms off anyway and use dots here"
+    const icon = CLOUDS && ctx ? iconSize(G) : 0, big = Math.max(0, Math.min(1, (icon - 64) / 26));
+    const cloudy = (1 - L.back) * big, flat = 1 - cloudy;
     if (cloudy > 0.001) {
-      const dpr = canvas.width / Math.max(1, canvas.clientWidth), box = iconSize(G) * 2.1;   // (the cloud fills about half its box)
+      const dpr = canvas.width / Math.max(1, canvas.clientWidth), box = icon * 2.1;   // (the cloud fills about half its box)
       for (const e of [...ELS].reverse()) {
         const q = L.pos.get(e.sym), a = q.a * cloudy * (dimmed.has(e.sym) ? 0.22 : 1);
         if (a <= 0.004 || q.x < -box || q.y < -box || q.x > G.W + box || q.y > G.H + box) continue;
