@@ -203,7 +203,6 @@
 # (rec89), whole: no flight out (the far light pulled in round Earth, the veil streaming past), the gamma-ray edge and
 # thickness arrows, the true-colour curtain, the dial's rainbow stretching to the log scale, piano notes on the rings,
 # three pauses shorter. Then uploaded over FSoNtlTr4vw (private, Jan 12 06:00) by output/videos/upload-watch-09.sh
-short-09-wavelengths
 # 2026-12-08 (the author): the atoms in the new style (orbital clouds with fibres, the nucleus inside: public/hopf/atom-cloud.js)
 # in every unpublished video with atoms, whole, tonight, "the ones near the publication date first": the zoom (Dec 15; its
 # DNA strand and hydrogen redrawn in the zoom's checkout, /Users/avsa/Dev/Triangle as it is), The Periodic Table (Dec 29;
@@ -212,6 +211,8 @@ short-09-wavelengths
 # next: short-00-powers-of-ten
 # next: short-06b-atoms
 # next: short-06c-compton
+# next: short-09-wavelengths
 short-00-powers-of-ten
 short-06b-atoms
 short-06c-compton
+short-09-wavelengths
