@@ -62,7 +62,7 @@ const TUNE = 5;
 const ALL7 = { rest7: 1, leak7: 1, bright7: 1.3 };
 // (leak 0.55 since 2026-12-08, the neighbours at a fifth: at 1.0 they were at 60 %, and the brighter one read as the
 // colour being named, the author: "when we talk about green, you see a lot of yellow")
-const ONE7 = (g) => ({ tune7: g, rest7: 0, leak7: 0.55, bright7: 3, dur: 2.5 });
+const ONE7 = (g, bright7 = 3) => ({ tune7: g, rest7: 0, leak7: 0.55, bright7, dur: 2.5 });
 const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
@@ -105,6 +105,8 @@ const scene = {
   backing: "Relaxing Piano Music",
   // the spectrum as a radio dial up the left edge, each colour's slice named beside it (the author, 2026-12-02, 12-03)
   tuner: true,
+  // the eyes' tuning as a rainbow down the dial, as the seven colours are later (the author, 2026-12-08)
+  tunerLegend: "rainbow",
   // (objGain and the seven colours' fields start where they rest: a glide from a field with no start value began at 0,
   // and Earth went black for a moment as the eyes tuned higher, objGain 0 → 1)
   explorer: { ...EARTH, ...VISIBLE, ...OPEN_DIAL, show: 1, tz: 0, exposure: 0.9, rings: false, labels: {}, spin: OPEN_SPIN,
@@ -212,20 +214,46 @@ const scene = {
     // visible light green, infrared yellow, microwaves orange, radio red (the explorer's `seven`, leak 1.0). A slow push
     // in through the high ones, then a slow pull back through the low ones (the author, 2026-12-04: "a slow zoom out on
     // the log scale as we see the low frequencies then a slow zoom in in the high frequencies") ──
+    // the rings lit as they're named (the author, 2026-12-08: "highlight the labels and the circles as I say them")
+    { at: "One light year", explorer: { lyHi0: 1, dur: 0.3 } },
+    { at: "a thousand", explorer: { lyHi0: 0, lyHi1: 1, dur: 0.3 } },
+    { at: "a million", explorer: { lyHi1: 0, lyHi2: 1, dur: 0.3 } },
+    { at: "a billion", explorer: { lyHi2: 0, lyHi3: 1, dur: 0.3 } },
+    { at: "a billion", offset: 1.6, explorer: { lyHi3: 0, dur: 1 } },
     { at: ["Gamma rays are in"], explorer: ONE7(6) },
     { at: ["Gamma rays are in"], explorer: { ezoom: 17 * K, dur: 30 } },
+    // arrows on the log chart (the author, 2026-12-08: "we need more arrows pointing to the haze or the black holes far out")
+    { at: "from a haze", offset: -0.3, explorer: marks("haze") },
+    { at: "from black holes", offset: -0.3, explorer: marksOff },
+    { at: "from black holes", offset: 0.2, explorer: marks("farbh") },
+    { at: ["in indigo"], explorer: marksOff },
     { at: ["in indigo"], explorer: ONE7(5) },
+    { at: "into black holes", offset: -0.2, explorer: marks("farbh") },
+    { at: "the northern lights", offset: 0.3, explorer: marksOff },
     { at: ["Ultraviolet in blue", "Ultraviolet, in blue"], explorer: ONE7(4) },
     // (Earth's gamma-ray glow and the aurora off below the X-rays)
     { at: ["Ultraviolet in blue", "Ultraviolet, in blue"], explorer: { gammaE: 0, aurora: 0, dur: TUNE - 1 } },
-    { at: ["see in green"], explorer: ONE7(3) },
-    { at: ["see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
+    // the author's joke, 2026-12-08: "an arrow to the stars and saying like, hot young stars in your area"
+    { at: "hot young stars", explorer: marks("hotyoung") },
+    { at: "we can see that dust", offset: -0.4, explorer: marksOff },
+    // visible light dimmer, so Earth shows (bright7 2), and the right half of the picture in greyscale: green is only
+    // the visible light's brightness (the author, 2026-12-08: "cut the right half of the video and make it grayscale so
+    // we can clearly see how it's just visible light in grayscale")
+    { at: ["And green", "see in green"], explorer: ONE7(3, 2) },
+    { at: ["And green", "see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
+    { at: ["And green", "see in green"], offset: 0.6, explorer: { split: 1, dur: 1.2 } },
+    { at: ["Infrared in yellow", "Infrared, in yellow"], offset: -0.4, explorer: { split: 0, dur: 1 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
     // Earth dimmer in the low bands, so its continents show (the line: "we can clearly see the division of the continents
     // and the oceans"): at full gain its infrared and microwaves clipped to a flat yellow disc
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: { objGain: 0.3, dur: 2.5 } },
-    { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1) },
+    // (microwaves at 1.6, not 3: three times the orange clipped its red, and the shell came out yellow, the author,
+    // 2026-12-08: "why is the outer shell yellow and not orange?")
+    { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1, 1.6) },
     { at: ["radio in red", "radio, in red"], explorer: ONE7(0) },
+    // and the picture turns, slowly, until Earth's north is up (the author, 2026-12-08: "start rotating the view so north
+    // is moving towards up slowly")
+    { at: ["radio in red", "radio, in red"], explorer: { northUp: 1, ease: "linear", dur: 22 } },
     // and all seven together again for the ending
     { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
     { at: ["We might never know"], explorer: { objGain: 1, dur: 3 } },

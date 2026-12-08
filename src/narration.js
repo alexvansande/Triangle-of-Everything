@@ -3739,7 +3739,7 @@ export async function startNarration(app) {
     // the colours we see, on the scale
     for (let nm = 380; nm < 750; nm += 5) {
       const y0 = Y(Math.log10(nm * 1e-7)), y1 = Y(Math.log10((nm + 5) * 1e-7));
-      if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6).attr("opacity", 1 - Math.max(0, Math.min(1, st.seven ?? 0)));   // (under the seven colours' rainbow, gone)
+      if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6).attr("opacity", SCENE.tunerLegend === "rainbow" ? 0 : 1 - Math.max(0, Math.min(1, st.seven ?? 0)));   // (under the seven colours' rainbow, gone)
     }
     // the band names' size (scene `tunerNames`, default 1: a thumbnail's dial named in larger type, the author,
     // 2026-12-05); a band too short for its name standing up gets it lying down beside the scale instead (visible light,
@@ -3804,6 +3804,25 @@ export async function startNarration(app) {
           .attr("fill", "url(#narr-tuner-rainbow)").attr("opacity", S7 * (0.3 + 0.7 * f));
       }
     }
+    // scene `tunerLegend: "rainbow"`: the eyes' range as one rainbow down the scale instead of the three bell curves
+    // (the author, 2026-12-08: "In the beginning replace the bell curves with the rainbow legend we use in the rest of
+    // the map"): violet at the blue channel's short end, blue, green and red at the three channels' middles, yellow
+    // between green and red, deep red at the red channel's long end, fading out past the ends
+    const LEG = SCENE.tunerLegend === "rainbow" && S7 < 1;
+    if (LEG) {
+      const [qR, qG, qB] = T.ch, yA = Y(qB.a - qB.up), yZ = Y(qR.b + qR.dn);
+      if (yZ - yA > 2) {
+        const at = (L) => Math.max(0, Math.min(1, (Y(L) - yA) / (yZ - yA)));
+        const lg = gSpec.append("linearGradient").attr("id", "narr-tuner-eyes").attr("gradientUnits", "userSpaceOnUse")
+          .attr("x1", 0).attr("x2", 0).attr("y1", yA).attr("y2", yZ);
+        for (const [o, c, a] of [[0, "#7a2cff", 0], [at(qB.a), "#7a2cff", 1], [at(qB.L), "#2a78ff", 1], [(at(qB.L) + at(qG.L)) / 2, "#18c8d8", 1],
+          [at(qG.L), "#22d63a", 1], [(at(qG.L) + at(qR.L)) / 2, "#ffe100", 1], [(at(qG.L) + 3 * at(qR.L)) / 4, "#ff8a00", 1],
+          [at(qR.L), "#ff3a2a", 1], [at(qR.b), "#c01818", 1], [1, "#c01818", 0]])
+          lg.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", a);
+        clip.append("rect").attr("x", xs - 5).attr("y", Math.max(yt, yA)).attr("width", 10).attr("height", Math.max(0, Math.min(yb, yZ) - Math.max(yt, yA)))
+          .attr("fill", "url(#narr-tuner-eyes)").attr("opacity", 1 - S7);
+      }
+    }
     CHANNELS.forEach(([col], j) => {
       if (S7 >= 1) return;
       const q = T.ch[j], pts = [], yc = Y(q.L), ya = Y(q.a), yb2 = Y(q.b);
@@ -3813,7 +3832,7 @@ export async function startNarration(app) {
       for (let i = -40; i <= 0; i++) { const y = ya + (i / 40) * 3.2 * sU; push(y, Math.exp(-((y - ya) ** 2) / (2 * sU * sU))); }
       for (let i = 1; i < 20; i++) push(ya + (yb2 - ya) * i / 20, 1);
       for (let i = 0; i <= 40; i++) { const y = yb2 + (i / 40) * 3.2 * sD; push(y, Math.exp(-((y - yb2) ** 2) / (2 * sD * sD))); }
-      if (pts.length > 1) {
+      if (pts.length > 1 && !LEG) {
         const d = `M${xs + 2},${pts[0][1]}` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join("") + `L${xs + 2},${pts[pts.length - 1][1]}Z`;
         clip.append("path").attr("d", d).attr("fill", col).attr("fill-opacity", 0.16).attr("stroke", col).attr("stroke-width", 1.6).attr("class", "narr-tuner-curve").attr("opacity", 1 - S7);
       }

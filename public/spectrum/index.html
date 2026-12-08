@@ -125,6 +125,10 @@
   #rings { z-index: 0; } #ringText { z-index: 2; }
   /* a video's labels and arrows on Earth and the sky (Inside) */
   #marks { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  /* a video's grey half (videos: split, 0–1): the right half of the picture in greyscale, a soft edge between */
+  #greyHalf { position: absolute; top: 0; bottom: 0; left: 50%; right: 0; pointer-events: none; z-index: 2; opacity: 0;
+    backdrop-filter: grayscale(1); -webkit-backdrop-filter: grayscale(1);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px); mask-image: linear-gradient(90deg, transparent 0, #000 36px); }
   #marks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #marks text { font: 700 15px var(--mono); fill: #ffe6a8; paint-order: stroke; stroke: #000; stroke-width: 4px; }
   #marks line, #marks path { stroke: #ffe6a8; stroke-width: 1.6; fill: none; }
@@ -206,6 +210,7 @@
   <div id="rings"></div>
   <div id="ringText"></div>
   <div id="marks"></div>
+  <div id="greyHalf"></div>
   <div id="views" class="seg" role="group" aria-label="View"></div>
 </div>
 <div id="options" class="pad">
@@ -1287,7 +1292,11 @@
     // 1 million ly and 1 billion ly rings at half their opacity, every other ring at 10%, only those five names)
     const LY_KEEP = new Set(["the Milky Way", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"]);
     // (2026-12-03, later: "we don't need all the other labels and circles": the rest fade out altogether)
-    const lyRingA = (name) => 1 - (LY_KEEP.has(name) ? 0.5 : 1) * (1 - lyNamesA);
+    const lyRingA = (name) => Math.max(1 - (LY_KEEP.has(name) ? 0.5 : 1) * (1 - lyNamesA), lyHiOf(name));
+    // a video's rings lit as they're named (lyHi0–3, 0–1: 1 ly, 1,000 ly, 1 million ly, 1 billion ly; the author,
+    // 2026-12-08: "highlight the labels and the circles as I say them"): the ring full and thicker, its name bold
+    const LY_HI = ["1 ly", "1,000 ly", "1 million ly", "1 billion ly"], lyHi = [0, 0, 0, 0];
+    const lyHiOf = (name) => { const i = LY_HI.indexOf(name); return i < 0 ? 0 : lyHi[i]; };
     let namesA = null; // a video's fade of the names alone (0–1), in place of guideA once set
     let videoDot = 1;  // a video's dot size (×), each dot as bright as before: stronger dots
     // a video's flight out through the stars (the author, 2026-12-04, from the zoom videos: the near stars streak past
@@ -1341,7 +1350,13 @@
               back.push(`<path class="named" d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}Z" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
               // its name centred under its bottom-most point, outside the disc, clear of the light-year names that sit
               // up and to the right (the author, 2026-12-04: "under the circle so as not to crowd with the ly labels")
-              const bot = pts.reduce((a, q) => (q[1] > a[1] ? q : a)), wd = 6.4 * LBL * name.length + 8;
+              // (the lowest point found between the outline's points, a parabola through the lowest and its two
+              // neighbours: snapped to the points themselves, the name moved in steps as the ball turned, the author,
+              // 2026-12-08: "the Milky Way label seems to move in steps")
+              const k = pts.reduce((a, q, i) => (q[1] > pts[a][1] ? i : a), 0), n = pts.length;
+              const P0 = pts[(k - 1 + n) % n], P1 = pts[k], P2 = pts[(k + 1) % n], den = P0[1] - 2 * P1[1] + P2[1];
+              const dd = Math.abs(den) > 1e-6 ? Math.max(-0.5, Math.min(0.5, (P0[1] - P2[1]) / (2 * den))) : 0;
+              const bot = [P1[0] + dd * (P2[0] - P0[0]) / 2, P1[1] - (P0[1] - P2[1]) * dd / 4], wd = 6.4 * LBL * name.length + 8;
               const lx = Math.max(VIDEO ? 160 : 4, Math.min(W_ - 4 - wd, bot[0] - wd / 2)), ly = bot[1] + 15;
               if (free(lx, ly, wd)) { taken.push({ x: lx, y: ly, wd }); front.push(`<text class="ref" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${name}</text>`); }
               continue;
@@ -1356,13 +1371,14 @@
           if (!/light|ly/.test(name)) continue;
           const r = radiusOf(L), R = r === null ? null : circleR(r);
           if (R === null || R < 6) continue;
-          if (lyRingA(name) > 0.01) back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"/>`);
+          const hi = lyHiOf(name);
+          if (lyRingA(name) > 0.01) back.push(`<circle class="major" cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" stroke-opacity="${lyRingA(name).toFixed(2)}"${hi > 0.01 ? ` style="stroke:rgba(255,214,140,${(0.3 + 0.7 * hi).toFixed(2)});stroke-width:${(1 + 2 * hi).toFixed(2)}"` : ""}/>`);
           // names about every 1,000× (the author, 2026-12-02: "too many labels"), clear of the middle
           if (!["1 light-second", "1 light-hour", "1 ly", "1,000 ly", "1 million ly", "1 billion ly"].includes(name) || R < 30) continue;
           const op = LY_KEEP.has(name) ? 1 : lyNamesA;
           if (op < 0.01) continue;
           const wd = 6.4 * LBL * name.length + 8, sp = spotFor(R, wd);
-          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${op.toFixed(2)}">${name}</text>`); }
+          if (sp) { taken.push({ x: sp[0], y: sp[1], wd }); front.push(`<text x="${sp[0].toFixed(1)}" y="${sp[1].toFixed(1)}" opacity="${op.toFixed(2)}"${hi > 0.01 ? ` style="fill:rgba(255,${(236 - 22 * hi).toFixed(0)},${(245 - 105 * hi).toFixed(0)},${(0.7 + 0.3 * hi).toFixed(2)});font-weight:${hi > 0.5 ? 700 : 400}"` : ""}>${name}</text>`); }
         }
         const svg = (body) => `<svg viewBox="0 0 ${W_.toFixed(0)} ${H_.toFixed(0)}">${body}</svg>`;
         ringLabels.innerHTML = svg(back.join(""));
@@ -1541,11 +1557,18 @@
       c273: { sky: [289.95, 64.36], text: "3C 273", sub: "a black hole's jet", dir: [1, -0.3] },
       c2135: { sky: [255.07, 81.66], text: "4C +21.35", sub: "a black hole's jet", dir: [1, -0.6] },
       gc: { sky: [0, 0], text: "the centre of our galaxy" },
+      // on the log chart (cloud: galactic l, b in degrees and log10 of the distance in light years; the author,
+      // 2026-12-08: "we need more arrows pointing to the haze or the black holes far out"; "hot young stars in your
+      // area", his joke)
+      haze: { cloud: [330, 35, 4.45], text: "the gamma-ray haze", sub: "cosmic rays hitting gas", dir: [-0.15, -1] },
+      far3c: { cloud: [289.95, 64.36, 9.38], text: "a black hole's jet", sub: "3C 273, 2.4 billion ly", dir: [1, 0.6] },
+      farbh: { cloud: [140, -40, 9.6], text: "black holes", sub: "in galaxies far, far away", dir: [-0.3, 1] },
+      hotyoung: { cloud: [209, -19, 3.1], text: "hot young stars", sub: "in your area", dir: [1, 0.7] },
     };
     let marksOn = [], marksA = 0;
     const marksEl = document.getElementById("marks");
     function drawMarks(VP, w, h) {
-      if (!VIDEO || marksA <= 0.01 || !marksOn.length || mode !== 1) { marksEl.innerHTML = ""; return; }
+      if (!VIDEO || marksA <= 0.01 || !marksOn.length || (mode !== 1 && mode !== 3)) { marksEl.innerHTML = ""; return; }
       const dpr = w / canvas.getBoundingClientRect().width, W_ = w / dpr, H_ = h / dpr;
       const proj = (x, y, z, ww) => {
         const px = VP[0] * x + VP[4] * y + VP[8] * z + VP[12] * ww, py = VP[1] * x + VP[5] * y + VP[9] * z + VP[13] * ww;
@@ -1558,7 +1581,14 @@
         const m = typeof id === "string" ? MARKS[id] : id;
         if (!m) continue;
         let p = null;
-        if (m.earth) {
+        if (mode === 3) {
+          if (!m.cloud) continue;
+          const r = radiusOf(m.cloud[2]);
+          if (r === null) continue;
+          const d = toCloud(m.cloud[0], m.cloud[1]).map((x) => x * r), cs = Math.cos(spinA), sn = Math.sin(spinA);
+          p = proj(cs * d[0] + sn * d[2], d[1], -sn * d[0] + cs * d[2], 1);
+        } else if (m.cloud) continue;
+        else if (m.earth) {
           const lon = m.earth[0] * r + GMST, lat = m.earth[1] * r;
           const v = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
           const g = [0, 1, 2].map((i) => G[3 * i] * v[0] + G[3 * i + 1] * v[1] + G[3 * i + 2] * v[2]);   // equatorial → galactic
@@ -1616,7 +1646,17 @@
       const sx0 = [-f0[2], 0, f0[0]]; // forward × up (0, 1, 0)
       const sl = Math.hypot(...sx0); sx0.forEach((_, i) => (sx0[i] /= sl));
       const u0 = [sx0[1] * f0[2] - sx0[2] * f0[1], sx0[2] * f0[0] - sx0[0] * f0[2], sx0[0] * f0[1] - sx0[1] * f0[0]];
-      const eye = orb(eye0), f = orb(f0), sx = orb(sx0), u = orb(u0);
+      const eye = orb(eye0), f = orb(f0);
+      let sx = orb(sx0), u = orb(u0);
+      // a video's turn of the picture so Earth's north comes up (northUp, 0–1; the author, 2026-12-08: "start rotating
+      // the view so north is moving towards up slowly"): the camera rolls about its axis by that share of the angle
+      // between screen-up and the north celestial pole (as the universe is turned, spinA) as seen
+      if (northUp > 0) {
+        const cs = Math.cos(spinA), sn = Math.sin(spinA), N = [cs * NCP[0] + sn * NCP[2], NCP[1], -sn * NCP[0] + cs * NCP[2]];
+        const d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], ang = Math.atan2(d3(N, sx), d3(N, u)) * northUp;
+        const c = Math.cos(ang), s_ = Math.sin(ang);
+        [sx, u] = [sx.map((x, i) => c * x - s_ * u[i]), u.map((x, i) => s_ * sx[i] + c * x)];
+      }
       CAM.r = sx; CAM.u = u; CAM.f = f;
       const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const V = [sx[0], u[0], -f[0], 0, sx[1], u[1], -f[1], 0, sx[2], u[2], -f[2], 0, -dot(sx, eye), -dot(u, eye), dot(f, eye), 1];
@@ -1628,7 +1668,7 @@
     }
     const exposure = document.getElementById("exposure"), contrast = document.getElementById("contrast");
     on(exposure, "input", () => draw()); on(contrast, "input", () => draw());
-    let spinA = 0;
+    let spinA = 0, northUp = 0;
     function common(p) {
       const U = (n) => gl.getUniformLocation(p, n);
       const pad = (x) => { const a = new Float32Array(P * 3); a.set(x); return a; };
@@ -1776,6 +1816,7 @@
         }
         // circles and discs are guides, not light: drawn after the tone map
         if (shownA >= 1) drawRings(VP, w, h, centre);
+        if (!ontop) drawMarks(VP, w, h);   // (a video's arrows on the log chart: MARKS with `cloud`)
         return;
       }
       if (fadeA >= 1) ringLabels.hidden = ringText.hidden = true;
@@ -1910,6 +1951,9 @@
       if (st.gammaE != null) gammaEA = Math.max(0, Math.min(1, st.gammaE));
       if (st.marks !== undefined) marksOn = st.marks || [];
       if (st.marksA != null) marksA = Math.max(0, Math.min(1, st.marksA));
+      for (let i = 0; i < 4; i++) if (st["lyHi" + i] != null) lyHi[i] = Math.max(0, Math.min(1, st["lyHi" + i]));
+      if (st.northUp != null) northUp = Math.max(0, Math.min(1, st.northUp));
+      if (st.split != null) document.getElementById("greyHalf").style.opacity = Math.max(0, Math.min(1, st.split));
       if (st.c != null || st.s != null) { c = st.c ?? c; s = st.s ?? s; clamp(); layoutSelector(); }
       if (st.chans !== undefined) chans = st.chans;
       showScale(); draw();

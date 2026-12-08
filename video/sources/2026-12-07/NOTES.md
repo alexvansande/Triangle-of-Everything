@@ -122,3 +122,16 @@ Wrong (not in the cut):
 - "heated to a millionth of degrees" (the first X-ray try) should be "millions of degrees"; the cut uses the second try.
 Slips kept: "make sense on from here" (captions say "of"), "this other side" (captions "the other side"), "was our
 visible light" (it is), "radio in red is the longest waves".
+
+### Draft 2 → 3 (the author's notes, 2026-12-08)
+- Opening: the bell curves gave way to the rainbow legend (`tunerLegend: "rainbow"`).
+- "So let's see what happens when we expand our vision" is back in.
+- 1:16 "Gamma rays": the "G" was clipped; the clip now starts at 244.50.
+- "A thousand, a million, a billion": each ring and its label turn gold as it is named.
+- From 1:24: arrows to the gamma-ray haze, a quasar jet / black holes far away, and hot young stars.
+- 1:50: the "uh… ooo" removed from the green line.
+- 1:55: the Milky Way label now follows a smooth (parabolic) fit of the outline's lowest point.
+- 1:59 green: dimmer (bright 2), the right half in greyscale with a soft edge.
+- 2:25 microwaves: the shell read yellow; bright down to 1.6 so it reads orange.
+- 2:30 radio: the camera rolls so Earth's north turns slowly up (`northUp`).
+- 2:45: a glow-haze still made by hand (blurred screen blend, 55 %), for the author to judge.

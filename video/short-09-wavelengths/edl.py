@@ -18,7 +18,7 @@ EDL = [
  ("rec89","open", 75.96, 79.34, {"s": 76.35}),   # (the second "Colour isn't real"; from 76.35: at 75.90 the first try's "real" ended in a "huh" at 0:09, the author) Colour isn't real, it's just a label our brain puts on a frequency.
  #("rec89","open", 81.38, 83.34, {}),   (out for length: the author named it the first to cut)     # The mantis shrimp has 12 kinds of colour receptors.
  ("rec89","open", 97.74, 100.56, {}),    # Bees can see the ultraviolet, so why can't we?
- #("rec89","wide", 108.92, 111.12, {}),   (out for length, to bring it under 3:00 with the credits)   # So let's see what happens if we stretch our vision.
+ ("rec89","wide", 108.92, 111.12, {}),   # So let's see what happens if we stretch our vision. (back in: the author, 2026-12-08, "add back the 'let's expand our vision' phrase")   # So let's see what happens if we stretch our vision.
  ("rec89","wide", 112.30, 117.06, {}),   # Blue now goes all the way to the ultraviolet, and red all the way down to infrared.
  ("rec89","wide", 126.68, 138.16, {"s": 125.35}),   # (the second try) And in deep blue, you can see the dust from the Sahara … than they ever reflected green light.
  ("rec89","all", 163.96, 164.30, {"s": 162.10}),    # (the last try) And what if you could see all frequencies of light?
@@ -29,15 +29,16 @@ EDL = [
  ("rec89","all", 211.54, 213.56, {"s": 211.35}),    # So let's step out and look at it from the outside.
  ("rec89","log", 215.04, 224.52, {}),    # This is now a log chart of distance. Each circle is a thousand times farther … a billion light years.
  #("rec89","log", 231.08, 233.46, {}),   (out for length: the author named it the first to cut)    # And every frequency is a band of a different colour.
- ("rec89","gamma", 249.84, 250.90, {"s": 248.85}),  # (the last try; from the silence before it: at 249.05 the "g" was clipped, the author: "a bit of a cut before gamma") Gamma rays are in violet, the highest frequency.
+ ("rec89","gamma", 244.48, 245.20, {"s": 244.50, "e": 246.36}),  # Gamma rays are in violet, (the first try: the last one's "Ga" was cut at 248.85, the author: "is the g in gamma ray being cut?")
+ ("rec89","gamma", 250.54, 250.90, {"s": 250.48, "gap": 0.2}),     # the highest frequency. (the last try's)
  ("rec89","gamma", 252.06, 261.84, {"s": 253.55}),   # (the second "They come from": the first and its "they come" out, the author: "remove the repeated they come") a haze around our galaxy … the dots, far out.
  #("rec89","gamma", 271.98, 273.04, {"s": 269.60}),   (out for length, to bring it under 3:00 with the credits)  # (the last try) Even our own air glows faintly where the cosmic rays hit it.
  ("rec89","xray", 283.16, 290.90, {}),   # And in indigo now we see the X-rays from gas falling into black holes in galaxies far, far away.
  ("rec89","xray", 297.18, 299.02, {}),   # And on Earth, we can now see the northern lights.
  ("rec89","uv", 574.28, 581.74, {}),     # (the later try) Ultraviolet, in blue, comes from hot young stars, all close by, because dust blocks ultraviolet even more than visible light.
  ("rec89","uv", 587.90, 588.12, {"s": 586.45}),     # (the last try) And on Earth, we can see that dust.
- ("rec89","green", 318.02, 319.08, {"e": 319.55}),  # And what we see in green was
- ("rec89","green", 321.42, 322.36, {"s": 321.25, "gap": 0.1}),   # our visible light. (the try between cut)
+ ("rec89","green", 314.00, 314.00, {"s": 313.80}),   # And green, (the first try's start: "what we see in green was … uh … our" had a stumble, the author: "1:50 what we can see in green is uh.. ooo..")
+ ("rec89","green", 321.42, 322.36, {"s": 321.55, "gap": 0.25}),   # our visible light. (from its "our", after the "ooo")
  ("rec89","green", 324.94, 329.60, {}),  # Along our galaxy, we can only see a little bubble of a few thousand light years because of the dust.
  ("rec89","ir", 512.48, 517.54, {}),     # Infrared, in yellow, is that warm dust and cool stars, reaching much further along the disk of our galaxy.
  ("rec89","ir", 553.70, 555.08, {}),     # Infrared is also heat,
