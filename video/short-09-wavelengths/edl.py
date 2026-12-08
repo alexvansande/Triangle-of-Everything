@@ -15,7 +15,7 @@ ROOM = True
 EDL = [
  ("rec89","open", 63.82, 67.76, {}),     # Have you ever thought that maybe for a dolphin they can hear the colour red?
  ("rec89","open", 69.56, 71.86, {}),     # For a dog, maybe blue is a kind of smell?
- ("rec89","open", 75.96, 79.34, {"s": 75.90}),   # (the second "Colour isn't real") Colour isn't real, it's just a label our brain puts on a frequency.
+ ("rec89","open", 75.96, 79.34, {"s": 76.35}),   # (the second "Colour isn't real"; from 76.35: at 75.90 the first try's "real" ended in a "huh" at 0:09, the author) Colour isn't real, it's just a label our brain puts on a frequency.
  #("rec89","open", 81.38, 83.34, {}),   (out for length: the author named it the first to cut)     # The mantis shrimp has 12 kinds of colour receptors.
  ("rec89","open", 97.74, 100.56, {}),    # Bees can see the ultraviolet, so why can't we?
  #("rec89","wide", 108.92, 111.12, {}),   (out for length, to bring it under 3:00 with the credits)   # So let's see what happens if we stretch our vision.
@@ -29,8 +29,8 @@ EDL = [
  ("rec89","all", 211.54, 213.56, {"s": 211.35}),    # So let's step out and look at it from the outside.
  ("rec89","log", 215.04, 224.52, {}),    # This is now a log chart of distance. Each circle is a thousand times farther … a billion light years.
  #("rec89","log", 231.08, 233.46, {}),   (out for length: the author named it the first to cut)    # And every frequency is a band of a different colour.
- ("rec89","gamma", 249.84, 250.90, {"s": 249.05}),  # (the last try) Gamma rays are in violet, the highest frequency.
- ("rec89","gamma", 252.06, 261.84, {"cut": [(252.44, 253.55)]}),   # They come from (its first "from" cut) a haze around our galaxy … the dots, far out.
+ ("rec89","gamma", 249.84, 250.90, {"s": 248.85}),  # (the last try; from the silence before it: at 249.05 the "g" was clipped, the author: "a bit of a cut before gamma") Gamma rays are in violet, the highest frequency.
+ ("rec89","gamma", 252.06, 261.84, {"s": 253.55}),   # (the second "They come from": the first and its "they come" out, the author: "remove the repeated they come") a haze around our galaxy … the dots, far out.
  #("rec89","gamma", 271.98, 273.04, {"s": 269.60}),   (out for length, to bring it under 3:00 with the credits)  # (the last try) Even our own air glows faintly where the cosmic rays hit it.
  ("rec89","xray", 283.16, 290.90, {}),   # And in indigo now we see the X-rays from gas falling into black holes in galaxies far, far away.
  ("rec89","xray", 297.18, 299.02, {}),   # And on Earth, we can now see the northern lights.
