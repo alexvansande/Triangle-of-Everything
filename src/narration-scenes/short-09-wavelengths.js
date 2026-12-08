@@ -85,7 +85,7 @@ function d3ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 const F = 1.75;   // (take five, "So let's zoom out and put everything in a log chart of distance": 1.2)
 // the line the flight hangs on (take six, rec88: "So let's change the view so that we can see every wavelength,
 // separated by a log of distance"; take five: "So let's zoom out …")
-const ZOOM = ["So let's change the view", "So let's zoom out"];
+const ZOOM = ["So let's step out", "So let's change the view", "So let's zoom out"];
 // the universe's turn as the log part opens (see the spinA cues)
 const TURN0 = 3.58;
 
@@ -104,36 +104,30 @@ const scene = {
 
   cues: [
     // ── what our eyes are tuned to: the dial shows the whole spectrum, then zooms in on what we see ──
-    // (shown from the first frame: a fade-in cue before the first word, at 0.0, landed at 0 and left one frame of the chart)
-    { at: ["Color isn't real", "Color is just"], explorer: { tz: 1, dur: 2.5 } },
-    { at: ["Color isn't real", "Color is just"], explorer: { spin: SPIN, ezoom: 0.75, ease: "out", dur: OPEN_T } },
+    // (take seven, rec89, opens on the dolphin; the dial and the turn start on "Colour isn't real", as before)
+    // (the opening spin settles from the first word, as when "Colour isn't real" opened the take: from its line, 9 s
+    // in, the faster opening turn had carried the Amazon round to the far side by the time it's named)
+    { at: ["Have you ever thought", "Colour isn't real", "Color isn't real", "Color is just"], explorer: { spin: SPIN, ezoom: 0.75, ease: "out", dur: OPEN_T } },
+    { at: ["Colour isn't real", "Color isn't real", "Color is just"], explorer: { tz: 1, dur: 2.5 } },
     // ── wider: infrared to ultraviolet; the Amazon red low on the left, the Sahara's dust blue over the Atlantic ──
-    { at: "stretching the rainbow", explorer: { ...WIDE, dur: TUNE } },
-    { at: "clouds of dust", offset: -0.3, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
+    { at: ["Blue now goes", "stretching the rainbow so"], explorer: { ...WIDE, dur: TUNE } },
+    { at: ["the dust from the Sahara", "clouds of dust"], offset: -0.3, explorer: marks("dust") },   // only the dust named (the author, 2026-12-03)
     { at: "the Amazon", offset: -0.6, explorer: marksOff },
     { at: "the Amazon", offset: 0, explorer: marks("amazon") },
-    // ── higher: X-rays and gamma rays; Earth dark but for the aurora ──
-    { at: "our eyes were", explorer: { ...HIGH, ezoom: 1.1, aurora: 1, dur: TUNE } },
-    // the air glows in gamma rays, brightest at the edge (the author, 2026-12-04: "maybe we should make Earth glow in
-    // gamma rays there"): cosmic rays hitting the top of the air; from orbit the brightest thing in the gamma-ray sky
-    { at: "our eyes were", explorer: { gammaE: 1, dur: TUNE } },
-    { at: "our eyes were", explorer: marksOff },
-    { at: "could see an", explorer: marks("aurora") },
-    { at: "the rest of the universe", explorer: { ezoom: 2.5, dur: 5 } },   // (wide enough that 3C 273 and 4C +21.35 clear the dial: at 1.6 they sat under it, unlabelled)
-    { at: "the rest of the universe", offset: 0.2, explorer: marksOff },
-    { at: "In red we see", explorer: marks("velax1", "vela") },
-    { at: "In green that's", explorer: marksOff },
-    { at: "the blue dots", explorer: marks("c273", "c2135") },
-    // ── lower: radio, then microwaves ──
-    { at: ["now we turn our eyes", "What if you tuned"], explorer: { ...LOW, ezoom: 1.2, aurora: 0, gammaE: 0, dur: TUNE } },
-    { at: ["now we turn our eyes", "What if you tuned"], explorer: marksOff },
-    { at: "dry land", explorer: marks("land") },
-    { at: ["Something interesting", "the green you're seeing"], explorer: marksOff },   // (take five: the sea first, then dry land, white; the land's mark stays through its line)
-    // (no second tuning: the afterglow is already in the picture, green; the camera pulls back to show the sky)
-    { at: ["Something interesting", "the green you're seeing"], explorer: { ezoom: 1.6, dur: 4 } },
-    // into the galaxy's plane (pitch 0.01: the camera's direction in the disc, solved for the orbit at 1:40), so the flight
-    // out runs along the disc (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
-    { at: ["Something interesting", "the green you're seeing"], explorer: { pitch: 0.01, dur: 7 } },
+    // ── every frequency at once, around Earth (the author, 2026-12-07: "and then we keep showing the Earth, but then
+    // with all frequencies visible"): the seven colours as on the log chart, dimmer here (bright7 0.45: at the log
+    // chart's 1.3 the near sky washed out white), the dial out to the whole spectrum, Earth's gamma-ray glow and the
+    // northern lights on ──
+    { at: "what if you could see all", offset: 1, explorer: marksOff },
+    { at: "stretching the rainbow from", explorer: { ...ALL7, bright7: 0.45, seven: 1, tz: 0, ezoom: 1.1, dur: TUNE } },
+    { at: "stretching the rainbow from", explorer: { gammaE: 1, aurora: 1, dur: TUNE } },
+    { at: "the northern lights", explorer: marks("aurora") },
+    { at: "whole sky lights up", explorer: { ezoom: 2.5, dur: 5 } },
+    { at: "whole sky lights up", offset: 0.8, explorer: marksOff },
+    // into the galaxy's plane (pitch 0.01: the camera's direction in the disc), so the flight out runs along the disc
+    // (the author, 2026-12-03: "align the galactic disk so it passes through the camera")
+    { at: ["hard to make sense", "Something interesting"], explorer: { ezoom: 1.6, dur: 4 } },
+    { at: ["hard to make sense", "Something interesting"], explorer: { pitch: 0.01, dur: 7 } },
     // ── the log scale, tilted (the author: "the tilted version, not the edge on, the face on"); only the Milky Way's disc
     // and the 1 ly, 1,000 ly, 1 million ly, 1 billion ly rings (the author, 2026-12-03) ──
     // The flight out through the layers (the author, 2026-12-04, from the zoom videos: "as it's passing through the local
@@ -197,7 +191,7 @@ const scene = {
     // change"); it turns to TURN0 while the streaks cross, hidden in the flight)
     { at: ZOOM, offset: F - 0.8, explorer: { spinA: 0, dur: 0.05 } },
     { at: ZOOM, offset: F, explorer: { spinA: TURN0 + 0.08, dur: 3 } },
-    { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + 0.16 + 0.08 * 76, ease: "linear", dur: 83.5 - (F + 3) } },
+    { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + 0.16 + 0.08 * (113 - (F + 3)), ease: "linear", dur: 113 - (F + 3) } },   // (take seven: the log part runs 113 s, from 60 s to the end)
     // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
     // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
@@ -205,21 +199,22 @@ const scene = {
     // the seven colours, all together, as the flight comes out past the shell (the sky's photo gone by then), the dial
     // showing the whole spectrum
     { at: ZOOM, offset: F + 1.1, explorer: { ...ALL7, seven: 1, tz: 0, dur: 1.2 } },
-    { at: ["In red we are", "On this scale"], offset: 0.9, explorer: { ezoom: 27 * K, dur: 25 } },   // (after the unit steps end)
-    // ── the log part in seven colours (the author, 2026-12-07: "During the log, first show all frequencies together …
-    // then go back to each one individually"; "keep leakage at 1.0 bands"): radio red, microwaves orange, infrared
-    // yellow, visible light green, ultraviolet blue, X-rays indigo, gamma rays violet (the explorer's `seven`) ──
-    { at: ["In red we are"], explorer: ONE7(0) },
-    { at: ["Orange is"], explorer: ONE7(1) },
-    { at: ["In infrared"], explorer: ONE7(2) },
-    { at: ["Green is our visible"], explorer: ONE7(3) },
-    { at: ["Blue is the"], explorer: ONE7(4) },
-    { at: ["coming from the black", "And higher up still"], explorer: ONE7(5) },
-    { at: ["coming from the black", "And higher up still"], explorer: { ezoom: 17 * K, dur: 26 } },
-    // Earth seen in gamma rays as in the sky view: its air's glow and the auroras (the author, 2026-12-05)
-    { at: ["coming from the black", "And higher up still"], explorer: { gammaE: 1, aurora: 1, dur: TUNE - 1 } },
-    { at: ["coming from the black", "And higher up still"], explorer: marksOff },
-    { at: ["Gamma rays finally"], explorer: ONE7(6) },
+    // ── the log part in seven colours, from the highest frequency to the lowest (the author, 2026-12-07: "I just go
+    // through all the things from the highest to the lowest"): gamma rays violet, X-rays indigo, ultraviolet blue,
+    // visible light green, infrared yellow, microwaves orange, radio red (the explorer's `seven`, leak 1.0). A slow push
+    // in through the high ones, then a slow pull back through the low ones (the author, 2026-12-04: "a slow zoom out on
+    // the log scale as we see the low frequencies then a slow zoom in in the high frequencies") ──
+    { at: ["Gamma rays are in"], explorer: ONE7(6) },
+    { at: ["Gamma rays are in"], explorer: { ezoom: 17 * K, dur: 30 } },
+    { at: ["in indigo"], explorer: ONE7(5) },
+    { at: ["Ultraviolet in blue", "Ultraviolet, in blue"], explorer: ONE7(4) },
+    // (Earth's gamma-ray glow and the aurora off below the X-rays)
+    { at: ["Ultraviolet in blue", "Ultraviolet, in blue"], explorer: { gammaE: 0, aurora: 0, dur: TUNE - 1 } },
+    { at: ["see in green"], explorer: ONE7(3) },
+    { at: ["see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
+    { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
+    { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1) },
+    { at: ["radio in red", "radio, in red"], explorer: ONE7(0) },
     // and all seven together again for the ending
     { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
   ],

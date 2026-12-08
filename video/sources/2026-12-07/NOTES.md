@@ -82,3 +82,43 @@ scene now starts it at 1. (2) 1:39.9, the zoom out: the Cloud drew Earth turned 
 view's Earth; the turn now starts at 0 and reaches TURN0 during the streaks. (3) 1:42, Earth grew in visible steps as the
 log scale changed (14 in 1.1 s); now 40 in 2.4 s, the slow pull back after it. (4) The Milky Way's dots jumped at every
 band change: the share of points on the background layer followed the weights; held at all seven's.
+
+## rec89: "Wavelength take 7" (Wavelengths, take seven; uploaded in the chat 2026-12-08, home)
+The new script (recording-scripts.md section 9): dolphins first, infrared and ultraviolet, every frequency at once,
+out to the log chart, gamma down to radio. 10.5 min raw; cut to 172.8 s (2:56 with the credits), edl.py (take six's
+cut: edl-t6.py). Restarts found with narration-verbatim.py (CTC) and levels: "In deep blue you can…" (twice), "and what
+if…" (three times), "we are now stretching the rainbow…" (five tries), "gamma rays are…" (three), "they come from…
+from a haze", "even our own air…" (a stumble, then the clean try), "was… our visible light", "and because land and…"
+(twice), "and on Earth we can see that…" (three), "and radio in leg…".
+
+Notes the author gave while recording (not done in draft 1):
+- Visible light: "we show it in green, and then we cut the line in half: on one side … green, on the other …
+  grayscale", maybe a thin band of colour between with a gradient, Earth zoomed in closer ("We should experiment both").
+- Ultraviolet: an arrow to the hot young stars labelled "hot young stars in your area" (a joke). The explorer's labels
+  only draw in the sky view, so this needs labels on the log chart first.
+
+Out for length (the Short with credits must stay under 3:00; it was 3:10 with everything): the mantis shrimp and "And
+every frequency is a band of a different colour" (the two the author named as first to cut), "So let's see what
+happens if we stretch our vision" (after "so why can't we?"), and "Even our own air glows faintly where the cosmic rays
+hit it".
+
+### Fact check
+Right:
+- Twelve kinds of colour receptors in the mantis shrimp (12–16 photoreceptor types, 12 for colour) (cut for length).
+- Plants reflect much more near-infrared than green; Saharan dust crosses the Atlantic and feeds the Amazon.
+- The northern lights shine in X-rays (bremsstrahlung from the electrons, seen by Polar's PIXIE); Earth glows in gamma
+  rays where cosmic rays hit the air (Fermi's brightest source).
+- Each ring 1,000 times farther: the chart's rings are 1 ly, 1,000 ly, 1 million ly, 1 billion ly.
+- Gamma rays from the galaxy's diffuse glow (cosmic rays on gas) and blazars; X-rays from gas falling into black holes;
+  ultraviolet from hot young stars, nearby only because dust absorbs it; the visible horizon along the disc a few
+  thousand light years; infrared through the dust; the microwave background released once light could travel freely;
+  low-frequency radio mostly from our own galaxy.
+- Land and sea "give off heat at different speeds": imprecise but fair: they heat and cool at different rates (water's
+  heat capacity), so in thermal infrared their temperatures differ. A better line: "land and water warm up and cool
+  down at different speeds".
+- Radio/microwaves: land is bright and the sea dark because water's emissivity is low (about half) and it reflects the
+  cold sky: "the oceans stay cold and dark" is right as seen.
+Wrong (not in the cut):
+- "heated to a millionth of degrees" (the first X-ray try) should be "millions of degrees"; the cut uses the second try.
+Slips kept: "make sense on from here" (captions say "of"), "this other side" (captions "the other side"), "was our
+visible light" (it is), "radio in red is the longest waves".
