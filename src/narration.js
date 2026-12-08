@@ -3739,7 +3739,7 @@ export async function startNarration(app) {
     // the colours we see, on the scale
     for (let nm = 380; nm < 750; nm += 5) {
       const y0 = Y(Math.log10(nm * 1e-7)), y1 = Y(Math.log10((nm + 5) * 1e-7));
-      if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6);
+      if (inside(y0) || inside(y1)) clip.append("line").attr("x1", xs).attr("x2", xs).attr("y1", Math.max(yt, Math.min(yb, y0))).attr("y2", Math.max(yt, Math.min(yb, y1))).attr("stroke", seen(nm + 2.5)).attr("stroke-width", 6).attr("opacity", 1 - Math.max(0, Math.min(1, st.seven ?? 0)));   // (under the seven colours' rainbow, gone)
     }
     // the band names' size (scene `tunerNames`, default 1: a thumbnail's dial named in larger type, the author,
     // 2026-12-05); a band too short for its name standing up gets it lying down beside the scale instead (visible light,
@@ -3786,12 +3786,22 @@ export async function startNarration(app) {
       const COL7 = ["#ff3a2a", "#ff8a00", "#ffe100", "#22d63a", "#2a78ff", "#6438ff", "#c846ff"];
       const G7 = { radio: 0, microwaves: 1, infrared: 2, visible: 3, ultraviolet: 4, "X-rays": 5, "gamma rays": 6 };
       const r7 = st.rest7 ?? 1, l7 = st.leak7 ?? 1, t7 = st.tune7 ?? 0;
+      // as one rainbow down the scale, the legend, like the visible light's colours on it before (the author, 2026-12-08:
+      // "instead of the 2 columns … just start using the rainbow as we were using before … use the rainbow as a
+      // legend"; it was a block of colour beside the scale per band, as wide as the band was in focus): each colour at
+      // its band's middle, blending into the next; the band in focus full and a little wider, the rest dimmed
+      const mids = TUNER_BANDS.map(([name, lo, hi]) => [G7[name], Y((Math.max(lo, fullT) + Math.min(hi, fullB)) / 2)]);
+      const rg = gSpec.append("linearGradient").attr("id", "narr-tuner-rainbow").attr("gradientUnits", "userSpaceOnUse")
+        .attr("x1", 0).attr("x2", 0).attr("y1", yt).attr("y2", yb);
+      for (const [g, y] of [...mids].sort((p, q) => p[1] - q[1]))
+        rg.append("stop").attr("offset", Math.max(0, Math.min(1, (y - yt) / (yb - yt)))).attr("stop-color", COL7[g]);
       for (const [name, lo, hi] of TUNER_BANDS) {
         const g = G7[name], f = r7 + (1 - r7) * (l7 > 0.01 ? Math.exp(-((g - t7) ** 2) / (2 * l7 * l7)) : +(Math.abs(g - t7) < 0.5));
         const y0 = Math.max(yt, Y(Math.max(lo, Ltop))), y1 = Math.min(yb, Y(Math.min(hi, Lbot)));
         if (y1 - y0 < 1) continue;
-        clip.append("rect").attr("x", xs + 2).attr("y", y0).attr("width", 58 * (0.25 + 0.75 * f)).attr("height", y1 - y0)
-          .attr("fill", COL7[g]).attr("opacity", S7 * (0.2 + 0.65 * f));
+        const wd = 7 + 5 * f;
+        clip.append("rect").attr("x", xs - wd / 2).attr("y", y0).attr("width", wd).attr("height", y1 - y0)
+          .attr("fill", "url(#narr-tuner-rainbow)").attr("opacity", S7 * (0.3 + 0.7 * f));
       }
     }
     CHANNELS.forEach(([col], j) => {

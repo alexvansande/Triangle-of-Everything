@@ -60,7 +60,9 @@ const TUNE = 5;
 // in focus, its neighbours one group either side faded in (leak 1.0), the rest dark, three times as bright (the author's
 // settings, 2026-12-07)
 const ALL7 = { rest7: 1, leak7: 1, bright7: 1.3 };
-const ONE7 = (g) => ({ tune7: g, rest7: 0, leak7: 1, bright7: 3, dur: 2.5 });
+// (leak 0.55 since 2026-12-08, the neighbours at a fifth: at 1.0 they were at 60 %, and the brighter one read as the
+// colour being named, the author: "when we talk about green, you see a lot of yellow")
+const ONE7 = (g) => ({ tune7: g, rest7: 0, leak7: 0.55, bright7: 3, dur: 2.5 });
 const marks = (...m) => ({ marks: m, marksA: 1, dur: 0.6 }), marksOff = { marksA: 0, dur: 0.5 };
 // the Cloud's log radius from 3,000 km (was 1,000): Earth smaller on the scale, so the camera can start inside the Milky
 // Way's disc (radius 0.57–0.71) and fly out through it
@@ -88,6 +90,12 @@ const F = 1.75;   // (take five, "So let's zoom out and put everything in a log 
 const ZOOM = ["So let's step out", "So let's change the view", "So let's zoom out"];
 // the universe's turn as the log part opens (see the spinA cues)
 const TURN0 = 3.58;
+// out of the flight, Earth not pole-on (the author, 2026-12-08: "we are not looking at the poles directly, because the
+// poles are like the ugliest bit of Earth … an angle in which you can see … the Milky Way … not head on"): the turn
+// about the galaxy's axis starts LOG_A from TURN0 (Earth's north facing us, the camera 23° above the disc and the
+// north celestial pole 27° above it, 4° apart) and sweeps LOG_DA through the log part, never back within a radian of
+// TURN0 (the south pole never faces us: it's at least 50° off)
+const LOG_A = 1.2, LOG_DA = 3.9;
 
 const scene = {
   title: "Wavelengths",
@@ -115,11 +123,11 @@ const scene = {
     { at: "the Amazon", offset: -0.6, explorer: marksOff },
     { at: "the Amazon", offset: 0, explorer: marks("amazon") },
     // ── every frequency at once, around Earth (the author, 2026-12-07: "and then we keep showing the Earth, but then
-    // with all frequencies visible"): the seven colours as on the log chart, dimmer here (bright7 0.45: at the log
-    // chart's 1.3 the near sky washed out white), the dial out to the whole spectrum, Earth's gamma-ray glow and the
+    // with all frequencies visible"): the seven colours as on the log chart, dimmer here (bright7 0.7, was 0.45: the
+    // author, 2026-12-08, "increase the brightness a little bit"; at the log chart's 1.3 the near sky washed out white), the dial out to the whole spectrum, Earth's gamma-ray glow and the
     // northern lights on ──
     { at: "what if you could see all", offset: 1, explorer: marksOff },
-    { at: "stretching the rainbow from", explorer: { ...ALL7, bright7: 0.45, seven: 1, tz: 0, ezoom: 1.1, dur: TUNE } },
+    { at: "stretching the rainbow from", explorer: { ...ALL7, bright7: 0.7, seven: 1, tz: 0, ezoom: 1.1, dur: TUNE } },
     { at: "stretching the rainbow from", explorer: { gammaE: 1, aurora: 1, dur: TUNE } },
     { at: "the northern lights", explorer: marks("aurora") },
     { at: "whole sky lights up", explorer: { ezoom: 2.5, dur: 5 } },
@@ -190,8 +198,8 @@ const scene = {
     // over the sky (the author, 2026-12-07: "at least 3 points (one in the zoom out) in which earth's position suddenly
     // change"); it turns to TURN0 while the streaks cross, hidden in the flight)
     { at: ZOOM, offset: F - 0.8, explorer: { spinA: 0, dur: 0.05 } },
-    { at: ZOOM, offset: F, explorer: { spinA: TURN0 + 0.08, dur: 3 } },
-    { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + 0.16 + 0.08 * (113 - (F + 3)), ease: "linear", dur: 113 - (F + 3) } },   // (take seven: the log part runs 113 s, from 60 s to the end)
+    { at: ZOOM, offset: F, explorer: { spinA: TURN0 + LOG_A, dur: 3 } },
+    { at: ZOOM, offset: F + 3, explorer: { spinA: TURN0 + LOG_A + Math.sign(LOG_A) * LOG_DA, ease: "linear", dur: 113 - (F + 3) } },   // (take seven: the log part runs 113 s, from 60 s to the end)
     // a slow pull back while the low frequencies show (radio and microwaves: the galaxy, the afterglow at the edge), then
     // a slow push in on the high ones (the gamma-ray cloud, the X-ray volume) to the end (the author, 2026-12-04: "a slow
     // zoom out on the log scale as we see the low frequencies then a slow zoom in in the high frequencies")
@@ -213,10 +221,14 @@ const scene = {
     { at: ["see in green"], explorer: ONE7(3) },
     { at: ["see in green"], explorer: { ezoom: 27 * K, dur: 45 } },
     { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: ONE7(2) },
+    // Earth dimmer in the low bands, so its continents show (the line: "we can clearly see the division of the continents
+    // and the oceans"): at full gain its infrared and microwaves clipped to a flat yellow disc
+    { at: ["Infrared in yellow", "Infrared, in yellow"], explorer: { objGain: 0.3, dur: 2.5 } },
     { at: ["microwaves in orange", "microwaves, in orange"], explorer: ONE7(1) },
     { at: ["radio in red", "radio, in red"], explorer: ONE7(0) },
     // and all seven together again for the ending
     { at: ["We might never know"], explorer: { ...ALL7, dur: 3 } },
+    { at: ["We might never know"], explorer: { objGain: 1, dur: 3 } },
   ],
 };
 // the YouTube thumbnail (scripts/narration-poster.mjs; the author, 2026-12-05: "what would real X-ray vision look like?",
