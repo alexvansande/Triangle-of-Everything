@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Atom cloud capture</title>
+<style>
+  html, body { margin: 0; background: #06061a; color: #e9e9fb; font: 500 15px Inter, system-ui, sans-serif; }
+  #grid { display: grid; grid-template-columns: repeat(4, 180px); gap: 0; width: 720px; }
+  figure { margin: 0; position: relative; width: 180px; height: 200px; }
+  figcaption { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; color: #a3a8d6; }
+  canvas { display: block; }
+</style></head><body>
+<div id="grid"></div>
+<script type="module">
+// The atom clouds side by side, turning: the sandbox for public/hopf/atom-cloud.js. scripts/atom-cloud-icons.mjs
+// opens this page for the site's stills (window.still) and its sample clip (window.frame).
+// (fetched and imported from a blob: Vite won't import a file in public/ from a page's source)
+const { atomCloud, drawAtomCloud, ATOM_SLUGS, ELEMENTS } = await fetch("/hopf/atom-cloud.js").then(r => r.text()).then(t => import(/* @vite-ignore */ URL.createObjectURL(new Blob([t], { type: "text/javascript" }))));
+const q = new URLSearchParams(location.search), show = q.get("show") || "atom", look = q.get("look") || "shell", fibres = +(q.get("fibres") ?? 18);
+const slugs = Object.keys(ATOM_SLUGS).filter(s => s !== "deuterium"), dpr = 2;
+const seedOf = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
+const cells = slugs.map(slug => {
+  const f = document.createElement("figure"), c = document.createElement("canvas"), cap = document.createElement("figcaption");
+  c.width = c.height = 180 * dpr; c.style.width = c.style.height = "180px";
+  const cloud = atomCloud(ATOM_SLUGS[slug], { show, look, fibres });
+  cap.textContent = cloud.name + " · " + cloud.main.key;
+  f.append(c, cap); document.getElementById("grid").append(f);
+  return { slug, cloud, ctx: c.getContext("2d") };
+});
+// one frame at time t (seconds), as hopf-icons.js turns the chart's pictures
+window.frame = (t) => { for (const { slug, cloud, ctx } of cells) { ctx.clearRect(0, 0, 360, 360); drawAtomCloud(ctx, cloud, 0, 0, 360, 360, { yaw: seedOf(slug) * 6.2832 + 0.35 * t }); } };
+// a still: transparent PNG of one atom, px across
+window.still = (slug, px, opts = {}) => {
+  const c = document.createElement("canvas"); c.width = c.height = px;
+  drawAtomCloud(c.getContext("2d"), atomCloud(ATOM_SLUGS[slug], { show, look, fibres, points: 30000, ...opts }), 0, 0, px, px, { yaw: 0.6, pitch: 0.32 });
+  return c.toDataURL("image/png");
+};
+window.slugs = slugs;
+if (!q.has("still")) { const t0 = performance.now(); const loop = (now) => { window.frame((now - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+else window.frame(0);
+window.ready = true;
+</script></body></html>

@@ -686,7 +686,7 @@
     ]
   },
   "carbon": {
-    "fingerprint": "879404699214b86f61604b6b386be2a4c5c2591595836dde1e987e51689ecd67",
+    "fingerprint": "5dfdda6c300ceabdd64da0d9bae10666215f5a8fc464820f18ac471aa47a5c74",
     "baseWidth": 512,
     "source": "content/icons/carbon.webp",
     "reason": "no larger source",
@@ -1394,7 +1394,7 @@
     ]
   },
   "gold": {
-    "fingerprint": "3fbab1ce197b2555ee36f18ee3ef70d9b69529b4a88daae2f6926c66cb6d59ca",
+    "fingerprint": "66eac34d3d69015e579855a5d029b1abc760604d6b1962248eed0ce7959eb340",
     "baseWidth": 512,
     "source": "content/icons/gold.webp",
     "reason": "no larger source",
@@ -1592,7 +1592,7 @@
     ]
   },
   "helium": {
-    "fingerprint": "b95b9d0e367fe49a5ef4d444aad66540fb31d479e5b1e1765b59344c6d1667bc",
+    "fingerprint": "4a35e0a84a70dc37534ed2ff151c625a4af813677e6384d07b3b27f8b3eebb93",
     "baseWidth": 512,
     "source": "content/icons/helium.webp",
     "reason": "no larger source",
@@ -1790,7 +1790,7 @@
     ]
   },
   "hydrogen": {
-    "fingerprint": "3d5b6e96d3be416f78e44e31df20a1400a02dbff9604f6294139065de5b23b2a",
+    "fingerprint": "e05ad2743432248c99e18c3f6a71b3e912fee534723f2d9734115b267567e048",
     "baseWidth": 512,
     "source": "content/icons/hydrogen.webp",
     "reason": "no larger source",
@@ -1891,7 +1891,7 @@
     ]
   },
   "iron": {
-    "fingerprint": "194035b0f1c295bd5aaa5e50cf23523492e52f2bf7e7f7b58a92345a1b9720ee",
+    "fingerprint": "bea0cbcc53d28641e89cdcfb01a4b9b50f9aa9113acd631922a4ef0a54bf1023",
     "baseWidth": 512,
     "source": "content/icons/iron.webp",
     "reason": "no larger source",
@@ -2813,7 +2813,7 @@
     ]
   },
   "oxygen": {
-    "fingerprint": "cd8aa10c17457435e2679bcfd168a5a6423b4dc0f4deea4359951ecc67f818a3",
+    "fingerprint": "52a6dc6b697a66b078ccca1a8899d43ab2403309625f79d6cbd938dcceec45d5",
     "baseWidth": 512,
     "source": "content/icons/oxygen.webp",
     "reason": "no larger source",
@@ -3820,7 +3820,7 @@
     ]
   },
   "uranium": {
-    "fingerprint": "21c986c307f51767e7abbd6ca104e2e326b295f707406e738538fe9309fd9796",
+    "fingerprint": "a9b00267f0ad4fe063da3566ff2bbbc37738557b827ea8a5731e80b82c1844ca",
     "baseWidth": 512,
     "source": "content/icons/uranium.webp",
     "reason": "no larger source",
@@ -5898,7 +5898,7 @@
     ]
   },
   "oganesson": {
-    "fingerprint": "603acabdec72be3f3094ca9b6ad96239c82bf5aa8afeeb84e075745171bc01ae",
+    "fingerprint": "ae510f481ec0c05345b235b970598ca52993e06551b8a44cbe402d92712a1c1c",
     "baseWidth": 512,
     "source": "content/icons/oganesson.webp",
     "reason": "no larger source",

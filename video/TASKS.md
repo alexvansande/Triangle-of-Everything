@@ -4,7 +4,7 @@ Kept by the Triangle video session (the author, 2026-12-02: "keep a document wit
 projects"). One entry per project: where it stands, the next step, and who it waits on. Items waiting on the author
 get asked about; items that don't need the author just get done.
 
-Updated 2026-12-03 afternoon.
+Updated 2026-12-08.
 
 ## In progress
 
@@ -50,6 +50,21 @@ Updated 2026-12-03 afternoon.
 
 ## Later
 
-- **"Going up the thermometer"** video: an idea from the fire script; teleportation and entanglement could open it
-  (memory: teleportation placement).
+- **"Up the thermometer"** (the forces merging): outlined 2026-12-07 in `video/plans/up-the-thermometer.md` (the
+  author's plan: from the water window up to the apex, things coming apart and the forces merging; then the Big Bang
+  as a cooldown; then Planck units). Not recorded, nothing built. Editable script draft:
+  https://claude.ai/artifact/6atjbCcyBXGGUvvPDjbVkA. **Waiting on the author:** the outline's open
+  questions (the opening, Short or longer, the heat-capacity line) and whether to fix the chart's LHC temperature
+  arrow (1.5 × 10¹⁷ K is a collision energy; the hottest matter made is about 5 × 10¹² K).
+- **Atoms as orbital clouds** (the author, 2026-12-08: "we're going to have to re render everything that uses
+  atoms now"; then "let's switch it … schedule the full render for tonight"). The model: `public/hopf/atom-cloud.js`
+  (dots and fibres on the orbitals' shapes, a nucleus of three-colour protons and grey neutrons inside), on by default
+  (`?atomclouds=0` the old atoms): the chart's atoms (`src/hopf-icons.js`), the Periodic Table's 118 elements
+  (`src/narration-elements.js`: clouds on the chart at the icons' size, the plain coloured circles on the tables, where
+  the talk is about the colours), the site's eight stills (`scripts/atom-cloud-icons.mjs --apply`, on `video` only), and
+  the zoom's DNA strand and hydrogen (`tools/powers-of-ten/guanine-approach.js` in the zoom's checkout, uncommitted
+  there like the rest of the zoom; `?atomstyle=0` the fuzzy balls). **Tonight's full render, in release order:** the zoom
+  (Dec 15), The Periodic Table (Dec 29), The Smallest Anything Can Be (Jan 5). **Then:** a look at each render, and the
+  three uploads replaced (dno0OV3thpA / F19Tu9LWj-w / AThvq9voosc) once the author approves. Not redone: the
+  chromatin pictures further out in the zoom (generated plates), the molecules on the chart (water, glucose, DNA).
 - **Two iCloud files (0.85 GB)** for the author to remove by hand.

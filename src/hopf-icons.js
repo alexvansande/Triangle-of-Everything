@@ -40,6 +40,20 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
     return;
   }
   const { PARTICLES, HopfView, CHART_ICONS } = core;
+  // The atoms as orbital clouds with their nucleus inside (public/hopf/atom-cloud.js) in place of the Hopf
+  // pictures (the author, 2026-12-08: "let's switch it"). ?atomclouds=0 for the old ones.
+  let clouds = null;
+  if (new URLSearchParams(location.search).get("atomclouds") !== "0") {
+    try { clouds = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}hopf/atom-cloud.js`); }
+    catch (err) { console.warn("Atom clouds unavailable, keeping the Hopf atoms:", err.message); }
+  }
+  const cloudOf = new Map();
+  const cloudFor = slug => {
+    const z = clouds?.ATOM_SLUGS[slug];
+    if (!z) return null;
+    if (!cloudOf.has(slug)) cloudOf.set(slug, clouds.atomCloud(z, { show: "atom" }));
+    return cloudOf.get(slug);
+  };
   const style = document.createElement("style");
   style.textContent = `image.${HIDDEN} { visibility: hidden; }`;
   document.head.append(style);
@@ -121,6 +135,14 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
     ctx.rect((plot.left - box.left) * dpr, (plot.top - box.top) * dpr, plot.width * dpr, plot.height * dpr);
     ctx.clip();
     for (const { slug, r, alpha, spin, rot } of shown) {
+      const cloud = cloudFor(slug);
+      if (cloud) {   // dots on the 2D overlay: no Hopf render; the same turn and parallax
+        const nx = (r.left + r.width / 2 - box.left) / box.width - 0.5, ny = (r.top + r.height / 2 - box.top) / box.height - 0.5;
+        ctx.globalAlpha = 1;
+        clouds.drawAtomCloud(ctx, cloud, (r.left - box.left) * dpr, (r.top - box.top) * dpr, r.width * dpr, r.height * dpr,
+          { yaw: seedOf(slug) * Math.PI * 2 + (spin ?? 0.12) * t + TURN_X * nx, pitch: 0.32 + TURN_Y * ny, alpha });
+        continue;
+      }
       const view = viewFor(slug);
       if (view.particle.resolution !== undefined) view.res = resolutionAt(r.width);
       // a slow turn of its own, plus the parallax: where it sits across the frame

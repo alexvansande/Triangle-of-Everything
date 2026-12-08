@@ -2,7 +2,10 @@
 // The element circles (video 6, Tiny Worlds part 2; the author, 2026-11-30): every element drawn as one
 // circle in its energy colour (src/narration-elements.json, from video/plans/binding-energy/elements-json.mjs:
 // blue and green fuse, grey iron, browns and dark reds split, the radioactive ones glowing red to magenta),
-// so the atoms don't read as the chart's moving dots. A cue's `elements` sets where they are:
+// so the atoms don't read as the chart's moving dots. On the chart ("chart", "rows") each is its atom, the orbital
+// cloud of public/hopf/atom-cloud.js at the size of the chart's pictures; on a table, where the talk is about the
+// colours, the clouds fade into the plain coloured circles (the author, 2026-12-08: "when we start talking about
+// the color of the circles, we fade them and just show the dots to simplify it"). A cue's `elements` sets where they are:
 //   "chart"  on the chart at their own size and mass, following the camera
 //   "rows"   the same, with each period's sawtooth line drawn through them
 //   "long"   the 32-column long table (lanthanides and actinides inline), upside down: hydrogen at the
@@ -23,12 +26,38 @@ const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const cl = (t) => Math.max(0, Math.min(1, t));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function makeElements({ cues, d3, sx, sy, size, root, defs }) {
+// the atom clouds: loaded once, a small cloud per element built when first drawn
+let CLOUDS = null, cloudsAsked = false;
+const cloudOf = new Map();
+const cloudsOff = () => new URLSearchParams(location.search).get("atomclouds") === "0";
+function loadClouds() {
+  if (cloudsAsked) return;
+  cloudsAsked = true;
+  if (cloudsOff()) return;
+  import(/* @vite-ignore */ `${import.meta.env.BASE_URL}hopf/atom-cloud.js`).then(m => { CLOUDS = m; }, err => { cloudsAsked = "failed"; console.warn("Atom clouds unavailable, keeping the circles:", err.message); });
+}
+/** Still to load before a render may capture frames. */
+export const elementCloudsPending = () => (cloudsAsked === true && !CLOUDS && !cloudsOff() ? 1 : 0);
+
+export function makeElements({ cues, d3, sx, sy, size, root, defs, layer }) {
   const steps = cues.filter(c => c.elements !== undefined).map(c => {
     const s = c.elements === false ? "off" : c.elements;
     return { t: c.time + (c.elementsDelay || 0), s, dur: c.elementsDur ?? DUR[s] };
   });
   const objNames = ELS.filter(e => e.obj).map(e => e.name);
+  let canvas = null;
+  if (steps.length && layer) {
+    loadClouds();
+    canvas = document.createElement("canvas");
+    canvas.className = "narr-el-clouds";
+    canvas.style.cssText = "position:absolute; inset:0; width:100%; height:100%; pointer-events:none;";
+    layer.insertBefore(canvas, layer.querySelector("#narr-svg"));
+  }
+  // the chart's pictures' size on screen, so an atom is as big as its neighbours' icons
+  const iconSize = (G) => {
+    const ws = [...document.querySelectorAll("#chart image.obj-icon")].map(i => i.getBoundingClientRect().width).filter(w => w > 4).sort((a, b) => a - b);
+    return ws.length ? ws[ws.length >> 1] : G.RC * 2.6;
+  };
   if (steps.length) {
     const g = defs.append("radialGradient").attr("id", "narr-el-glow");
     [[0, "#e8ff7a", 1], [45, "#c8ff4a", 0.7], [100, "#c8ff4a", 0]].forEach(([o, c, a]) =>
@@ -94,9 +123,25 @@ export function makeElements({ cues, d3, sx, sy, size, root, defs }) {
   function draw(t) {
     root.selectAll("*").remove();
     last = null;
+    const ctx = canvas?.getContext("2d");
+    if (ctx) { const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } else ctx.clearRect(0, 0, w, h); }
     if (!steps.length || !on(t)) return;
     const G = geo(), L = layout(t, G);
     last = L;
+    // clouds on the chart, circles on a table (L.back: how far onto a table we are)
+    const cloudy = CLOUDS && ctx ? 1 - L.back : 0, flat = 1 - cloudy;
+    if (cloudy > 0.001) {
+      const dpr = canvas.width / Math.max(1, canvas.clientWidth), box = iconSize(G) * 2.1;   // (the cloud fills about half its box)
+      for (const e of [...ELS].reverse()) {
+        const q = L.pos.get(e.sym), a = q.a * cloudy * (dimmed.has(e.sym) ? 0.22 : 1);
+        if (a <= 0.004 || q.x < -box || q.y < -box || q.x > G.W + box || q.y > G.H + box) continue;
+        let c = cloudOf.get(e.z);
+        if (!c) cloudOf.set(e.z, c = CLOUDS.atomCloud(e.z, { points: 3600, fibres: 7 }));
+        // each turned its own way, slowly (the same in every render worker)
+        CLOUDS.drawAtomCloud(ctx, c, (q.x - box / 2) * dpr, (q.y - box / 2) * dpr, box * dpr, box * dpr, { yaw: e.z * 2.399 + 0.12 * t, pitch: 0.32 + 0.25 * Math.sin(e.z * 1.7), alpha: a, back: 0.8 });
+      }
+    }
     if (L.back > 0.001) root.append("rect").attr("width", G.W).attr("height", G.H).attr("fill", "#06061a").attr("opacity", 0.86 * L.back);
     if (L.lines > 0.001) for (let p = 1; p <= 7; p++) {
       const row = ELS.filter(e => e.period === p).sort((a, b) => a.lcol - b.lcol);
@@ -108,7 +153,8 @@ export function makeElements({ cues, d3, sx, sy, size, root, defs }) {
     for (const e of [...ELS].reverse()) {
       const q = L.pos.get(e.sym);
       if (q.a <= 0.001 || q.x < -40 || q.y < -40 || q.x > G.W + 40 || q.y > G.H + 40) continue;
-      const g = root.append("g").attr("opacity", q.a * (dimmed.has(e.sym) ? 0.22 : 1));
+      if (flat <= 0.001) continue;
+      const g = root.append("g").attr("opacity", q.a * flat * (dimmed.has(e.sym) ? 0.22 : 1));
       if (e.glow > 0) g.append("circle").attr("cx", q.x).attr("cy", q.y).attr("r", q.r * (1.15 + 1.1 * e.glow))
         .attr("fill", "url(#narr-el-glow)").attr("opacity", e.glow);
       g.append("circle").attr("cx", q.x).attr("cy", q.y).attr("r", q.r).attr("fill", e.c)

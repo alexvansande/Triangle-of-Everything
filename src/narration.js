@@ -34,7 +34,7 @@ import {
   RADIUS_UNITS, MASS_UNITS, REFERENCE_LINES, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
 import { supText } from "./sup-text.js";
-import { makeElements } from "./narration-elements.js";
+import { makeElements, elementCloudsPending } from "./narration-elements.js";
 import { narrClassic, classicFrameClient, classicAxisNumbers, classicRect, classicScreen, classicFullView, classicWiden, classicTextScale, classicTextQuads } from "./classic.js";
 // Scene scripts, one per file in ./narration-scenes/ (lazy chunks)
 const SCENES = import.meta.glob("./narration-scenes/*.js");
@@ -731,7 +731,7 @@ export async function startNarration(app) {
   const gSketch = nsvg.append("g").attr("class", "narr-sketch");   // line drawings over a dived picture: stay up while the chart dims
   const gPop = nsvg.append("g").attr("class", "narr-pop");         // a swap cue's pop (drawPops)
   // the element circles (cue `elements`: src/narration-elements.js), under the highlights
-  const elements = makeElements({ cues, d3, sx: (r) => sx(r), sy: (m) => sy(m), size: () => ({ w: layer.clientWidth, h: layer.clientHeight }),
+  const elements = makeElements({ cues, d3, sx: (r) => sx(r), sy: (m) => sy(m), size: () => ({ w: layer.clientWidth, h: layer.clientHeight }), layer,
     root: nsvg.insert("g", ".narr-hl").attr("class", "narr-els"), defs: nsvg.append("defs") });
   const capEl = document.getElementById("narr-caption");
 
@@ -3993,7 +3993,7 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
-    pending: () => (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
+    pending: () => elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("video"), ...layer.querySelectorAll("#narr-clips video")].filter(v => v.seeking || v.readyState < 2).length +
