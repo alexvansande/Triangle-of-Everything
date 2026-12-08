@@ -155,3 +155,9 @@ visible light" (it is), "radio in red is the longest waves".
   "the cosmic background" on the outer shell from "the cosmic background" to "radio"; "the radio bubble" (4.6) from
   "coming mostly from".
 - Radio: the orange let go over 5 s (leak7 0.55 → 0.22), only red left.
+
+### Draft 6 → 7 (the author, 2026-12-08: "the edge and the thickness")
+- In gamma rays (from "the highest frequency" to "a haze"): "the galaxy's thickness / about 1,000 light-years" on the
+  500 ly ring toward the galactic north pole (where the round gamma ball ends: the gas sheet's half thickness), and "the
+  edge: N ly" at the almond's right tip, N its edge point's own distance from us (MW: 50,000 ly radius round a centre
+  26,700 ly away), to the nearest 5,000 (35,000 in the draft).

@@ -1577,6 +1577,11 @@
       haze: { cloud: [330, 35, 4.45], text: "the gamma-ray haze", sub: "cosmic rays hitting gas", dir: [-0.15, -1] },
       far3c: { cloud: [289.95, 64.36, 9.38], text: "a black hole's jet", sub: "3C 273, 2.4 billion ly", dir: [1, 0.6] },
       farbh: { cloud: [140, -40, 9.0], screen: [0.85, 0.55], text: "black holes", sub: "in galaxies far, far away" },
+      // the galaxy's two sizes in gamma rays, where its gas glows as a thin sheet all the way out (the author, 2026-12-08:
+      // "we have 2 dimensions. Now we have the edge and the thickness"): the almond's tip, and the gas layer's half
+      // thickness (about 500 ly) straight up out of the plane, toward the galactic north pole
+      mwedge: { mwTip: true, text: "the galaxy's edge", sub: "" },
+      mwthick: { cloud: [0, 90, 2.7], text: "the galaxy's thickness", sub: "about 1,000 light-years" },
       hotyoung: { cloud: [209, -19, 3.1], text: "hot young stars", sub: "in your area", dir: [1, 0.7] },
       // (the author, 2026-12-08: "the infrared reaches much further on the disk of the galaxy, point to the more yellow
       // bits of the almond", "the background radiation, to the outer shell", "the radio bubble"; these three are all
@@ -1598,10 +1603,27 @@
       const e = insideEye, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], G = GAL_TO_EQ, r = Math.PI / 180;
       const out = [];
       for (const id of marksOn) {
-        const m = typeof id === "string" ? MARKS[id] : id;
+        let m = typeof id === "string" ? MARKS[id] : id;
         if (!m) continue;
         let p = null, o3 = null;
-        if (mode === 3) {
+        if (mode === 3 && m.mwTip) {
+          // the tip of the galaxy's almond on the right: the point of its edge (MW, as discs() draws it) furthest right on
+          // the frame, and that point's own distance (the author, 2026-12-08: "an arrow ... saying edge, this many light
+          // years")
+          const cs = Math.cos(spinA), sn = Math.sin(spinA);
+          let best = null;
+          for (let k = 0; k < 240; k++) {
+            const a = (2 * Math.PI * k) / 240, gx = MW.gc + MW.edge * Math.cos(a), gy = MW.edge * Math.sin(a), dd = Math.hypot(gx, gy);
+            const rr = radiusOf(Math.log10(dd));
+            if (rr === null) continue;
+            const v = [gx / dd * rr, 0, -gy / dd * rr], q = proj(cs * v[0] + sn * v[2], v[1], -sn * v[0] + cs * v[2], 1);
+            if (q && (!best || q[0] > best.q[0])) best = { q, dd };
+          }
+          if (!best) continue;
+          p = best.q;
+          o3 = m.dir || [1, 0.3];   // its label to the right, between the light-year names above and the galaxy's name below
+          m = { ...m, text: `the edge: ${Math.round(best.dd / 5000) * 5},000 ly`, sub: "" };   // (one line: a second ran into the galaxy's name)
+        } else if (mode === 3) {
           if (!m.cloud) continue;
           const r = radiusOf(m.cloud[2]);
           if (r === null) continue;

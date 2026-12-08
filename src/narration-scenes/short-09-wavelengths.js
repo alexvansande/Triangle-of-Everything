@@ -223,6 +223,9 @@ const scene = {
     { at: ["Gamma rays are in"], explorer: ONE7(6) },
     { at: ["Gamma rays are in"], explorer: { ezoom: 17 * K, dur: 30 } },
     // arrows on the log chart (the author, 2026-12-08: "we need more arrows pointing to the haze or the black holes far out")
+    // the galaxy's edge and thickness while gamma rays are named (the author, 2026-12-08)
+    { at: "the highest frequency", offset: -0.4, explorer: marks("mwedge", "mwthick") },
+    { at: "from a haze", offset: -0.6, explorer: marksOff },
     { at: "from a haze", offset: -0.3, explorer: marks("haze") },
     { at: "from black holes", offset: -0.3, explorer: marksOff },
     { at: "from black holes", offset: 0.2, explorer: marks("farbh") },
