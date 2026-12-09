@@ -44,7 +44,8 @@ export default {
   // (and wider again, 90 to 1,200 K, so two kelvin decades, 100 K and 1,000 K, frame the water window: the author,
   // 2026-12-09, after seeing that a log of kelvins barely bends between 0 and 100 °C)
   start: TAT(263, 1.68, 0.195, { glide: false }),
-  bare: true,
+  // the little balls: a box of water at the mid-frame temperature, simulated (src/narr-balls.js), its photons the wave
+  bare: { balls: true, wave: false },
   credits: 3,
   chartTemps: false,
   turn: { deg: 45, scale: TURN_SCALE, ceiling: "the black hole line", window: [273.15, 373.15] },

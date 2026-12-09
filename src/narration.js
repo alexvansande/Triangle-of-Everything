@@ -25,6 +25,7 @@ import { blackHoleFilter } from "./black-hole-palette.js";
 import * as d3 from "d3";
 import { iconUrls } from "./assets.js";
 import { drawFire } from "./narr-fire.js";
+import { createBalls } from "./narr-balls.js";
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
 import { drawCatalogue, cataloguePending } from "./narr-catalogue.js";
 import { drawP10, p10Pending, drawStar as drawNeutronStar } from "./narr-p10.js";
@@ -3267,6 +3268,7 @@ export async function startNarration(app) {
   }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
   const sxFlat = sx, syFlat = sy;
+  let balls = null;
   function drawEnergy(t) {
     // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
     // turned: the thermometer reads straight up the screen
@@ -3358,6 +3360,15 @@ export async function startNarration(app) {
       g.append("path").attr("d", d).attr("fill", "none").attr("stroke", band[3]).attr("stroke-width", 2).attr("opacity", 0.8);
       g.append("text").attr("x", (xL + xRb - 54 * AXIS_TEXT) / 2).attr("y", yW + aW + 18 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").style("fill", band[3])
         .text(`${fmtLen(lam, 2)} · ${band[0]}`); }
+    // the little balls (narr-balls.js): a box of water at the temperature read at mid-frame, under that reading; its
+    // photons are the wave (the author, 2026-12-09: "those little waves are those little particles we call the photons")
+    if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), lam = 0.2898 / kC, ll = Math.log10(lam), band = WBANDS.find(q => ll <= q[1] && ll > q[2]) || WBANDS[6];
+      const box = { x0: xL + 16, x1: xRb - 64 * AXIS_TEXT, y0: yM + 30 * AXIS_TEXT, y1: SH * 0.775 };
+      g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f");
+      g.append("line").attr("x1", xL + 9).attr("x2", box.x1).attr("y1", yM).attr("y2", yM).attr("stroke", "#ffd54f").attr("stroke-width", 1).attr("stroke-dasharray", "2 4").attr("opacity", 0.6);
+      g.append("text").attr("x", (box.x0 + box.x1) / 2).attr("y", yM + 19 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").style("fill", band[3]).text(`glows at ${fmtLen(lam, 2)} · ${band[0]}`);
+      (balls ||= createBalls()).draw(g.append("g"), t, kC, box, { lamPx: Math.max(3, Math.min(26, 26 * (kC / 300) ** -0.045)), col: band[3] });
+      yW = (box.y0 + box.y1) / 2 - 15 * AXIS_TEXT; aW = (box.y1 - box.y0) / 2 + 15 * AXIS_TEXT - 16; }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;

@@ -141,3 +141,42 @@ thousandth of a proton"; "we have reached this energy in single collisions".
   reduced Compton wavelength × 137) and its nucleus about 1,836 times heavier. Check which wavelength the chart uses for
   the electron before a number is recorded.
 - Particle lines: "made of" and "turns into" are two different things; every "turns into" goes through the weak force.
+
+## The author's spoken plan for video 1, "little balls" (2026-12-09, afternoon): fact check
+
+The plan: the thermometer upright, a box of little balls simulated (ice block, water, steam, then what they come apart
+into), photons as little waves leaving them, water as the running metaphor for force carriers, a turn of the chart at
+the electron (mass one way, size the other), ending near the Higgs. Built as `bare: { balls: true }` (src/narr-balls.js).
+
+Right: 0 to 100 °C is where water is liquid at our pressure; waves, buoyancy, currents need the liquid; everything at
+these temperatures glows in infrared (about 10 µm); hotter means more energy per photon and a shorter wave; things glow
+visibly from about 500 to 700 °C; quarks join into protons and neutrons at about 2 trillion K (coming down).
+
+Wrong (with the fix):
+- "Below it, it melts": freezes. A slip.
+- "at a million degrees … free atoms releasing ultraviolet": loose atoms are at about 6,000 K and glow in visible light;
+  ultraviolet is the 10,000 to 100,000 K range; at a million degrees it is plasma glowing in X-rays.
+- "at billions of degrees the atoms lose their nuclei … a sea of protons … ultraviolet": atoms lose their *electrons*,
+  from 10,000 K (all of oxygen's by a few million). At billions of degrees it is the nuclei that break, into protons
+  and neutrons, and the glow is gamma rays.
+- "a million degrees, only found in the core of the Sun, photons stop existing": the Sun's core is 15 million K and
+  nothing happens to light there. Light makes electrons at about 6 billion K (a giant star's last seconds). Photons do
+  not stop existing: pairs appear and annihilate back into light, both are there. Say "light starts turning into
+  matter, and matter back into light".
+- "that force is just gone" (bonds at 10,000 °C): electromagnetism is still there, the shaking is just stronger than
+  the bond. Suggested: "the bond is still pulling, it just loses".
+- "why are the quarks at 26 million?": the chart has the up quark at 26 *billion* K, the temperature its small mass
+  amounts to (2.2 MeV). But quarks do not come out there: they are locked inside protons until 2 trillion K, which is
+  the strong force's own energy, not the quark's mass. The story worth telling: the three quarks are 1% of a proton's
+  mass, the other 99% is the energy of the gluons holding them.
+
+Imprecise:
+- "the faster the wave": light always goes at the same speed; the wave gets shorter and beats faster (higher frequency).
+- "fire is a solid that becomes gas and emits light during the transformation": the light is from the heat (glowing
+  soot and hot gas), not from the change of state.
+- "a boat will not work on a gas": buoyancy does work in a gas (balloons); what needs the liquid is a surface, so waves
+  and boats.
+- "this is the point in which wavelength, mass and energy diverge": they do not diverge, this is where energy first
+  *becomes* mass. Above 6 billion K the heat is worth more than an electron's mass, so electrons can be made.
+- water and bosons: the photon is to the electromagnetic field what a wave is to water (the water is the field, not
+  the carrier). "A wave carries a push across the sea; a photon carries a push across the field."

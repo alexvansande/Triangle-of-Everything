@@ -111,3 +111,9 @@ Updated 2026-12-08.
   moved to Dec 29; swap in the new render). The published masters of the early Shorts are not on disk (only 720p
   previews, Super-Jupiter's an older 1:43 cut): each needs its file from YouTube or a re-render before posting.
 - **Two iCloud files (0.85 GB)** for the author to remove by hand.
+- **Draft 4** (2026-12-09, 8284b9c2): every decade of kelvins in blue, 0/100/1,000/10,000 °F in orange, the opening 90 to 1,200 K.
+- **Draft 5, the little balls** (2026-12-09): the author's spoken plan for video 1: a simulated box of water under the mid-frame
+  reading (src/narr-balls.js, `bare: { balls: true }`): ice block, puddle, steam, atoms, plasma, nucleons, quarks, photons as wave
+  packets, pairs past 3 billion K. Fact check of the plan in video/sources/2026-12-09/NOTES.md. Waiting on the author: the look of
+  the balls, the script in the doc (draft 5), then the new recording. Not built yet: the chart's turn at the electron (mass one way,
+  size the other), the water-wave picture for force carriers.
