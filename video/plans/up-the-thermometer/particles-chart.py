@@ -44,14 +44,20 @@ for side,colx in ((-1,cx-rail-475),(1,cx+rail+640)):
     for (ym,ax,col,text),ly in zip(rows,yy):
         o.append(f'<path d="M{ax},{ym} L{ax+side*14},{ly} L{colx-side*10},{ly}" fill="none" stroke="{col}" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.8"/><circle cx="{ax}" cy="{ym}" r="5" fill="{col}"/>')
         o.append(f'<text x="{colx}" y="{ly+8}" text-anchor="{"end" if side<0 else "start"}" fill="{col}" font-size="24" font-weight="700" paint-order="stroke" stroke="#141230" stroke-width="7">{text}</text>')
+TYPE={"lepton":("#6fb6ff","leptons: electron, muon, tau, neutrino"),"quark":("#ff9f5a","quarks"),"baryon":("#a5e05a","baryons: three quarks"),
+      "meson":("#ff6b6b","mesons: a quark and an antiquark"),"gauge":("#ffffff","bosons that carry a force: photon, gluon, W, Z"),"higgs":("#c9c9d6","the Higgs boson")}
+KIND={"neutrino":"lepton","electron":"lepton","muon":"lepton","tau":"lepton","up quark":"quark","down quark":"quark","top quark":"quark",
+      "proton":"baryon","neutron":"baryon","pion":"meson","photon":"gauge","gluon":"gauge","W":"gauge","Z":"gauge","Higgs":"higgs"}
 for i,(n,sub,T,Lm) in enumerate(N):
-    yy=y(i+1); w=max(120,len(n)*14+44)
-    o.append(f'<rect x="{cx-w/2}" y="{yy-22}" width="{w}" height="44" rx="22" fill="#10142c" stroke="#fff" stroke-width="2.5"/><text x="{cx}" y="{yy+8}" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">{n}</text>')
+    yy=y(i+1); w=max(120,len(n)*14+44); kc=TYPE[KIND[n]][0]
+    o.append(f'<rect x="{cx-w/2}" y="{yy-22}" width="{w}" height="44" rx="22" fill="{kc}" stroke="#10142c" stroke-width="3"/><text x="{cx}" y="{yy+8}" text-anchor="middle" fill="#10142c" font-size="24" font-weight="800">{n}</text>')
     if T:
         o.append(f'<text x="{cx-10}" y="{yy+46}" text-anchor="end" fill="#ffd54f" font-size="16" font-weight="700">{T}</text><text x="{cx+10}" y="{yy+46}" text-anchor="start" fill="#9fd8ff" font-size="16" font-weight="700">{Lm}</text>')
     else: o.append(f'<text x="{cx}" y="{yy+46}" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="16" font-weight="600" paint-order="stroke" stroke="#0d1026" stroke-width="5">{sub}</text>')
+for k,(c,t) in enumerate(TYPE.values()): o.append(f'<rect x="70" y="{388+k*38}" width="50" height="26" rx="13" fill="{c}"/><text x="132" y="{408+k*38}" fill="{c}" font-size="20" font-weight="700">{t}</text>')
+o.append('<text x="70" y="160" fill="rgba(255,255,255,0.7)" font-size="17" font-weight="700" letter-spacing="2">THE ARCS</text><text x="70" y="366" fill="rgba(255,255,255,0.7)" font-size="17" font-weight="700" letter-spacing="2">THE PARTICLES</text>')
 lg=[(GOLD,"made from light, or back into light"),(TEAL,"made of (the strong force holds it)"),(PINK,"turns into (the weak force)"),(VIO,"the Higgs falling apart")]
 for k,(c,t) in enumerate(lg): o.append(f'<line x1="70" x2="120" y1="{190+k*34}" y2="{190+k*34}" stroke="{c}" stroke-width="5"/><text x="132" y="{197+k*34}" fill="{c}" font-size="20" font-weight="700">{t}</text>')
 o.append(f'<text x="{cx}" y="{H-58}" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="19">Each particle sits at its own temperature: where the heat is enough to make it out of light. Wavelength: the peak of the glow there.</text>')
 o.append(f'<text x="{cx}" y="{H-30}" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="19">In order of mass, spacing not to scale. Left arcs go up, right arcs go down. Left out: the strange, charm and bottom quarks, and the antiparticles.</text>')
-o.append('</svg>'); open("web.svg","w").write("\n".join(o))
+o.append('</svg>'); open("particles.svg","w").write("\n".join(o))
