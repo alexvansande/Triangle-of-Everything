@@ -2199,3 +2199,39 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - X-rays: "X-ray are coming from the black holes falling gas" → "come from gas falling into black holes… heated to millions of degrees".
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
+
+## Up the thermometer, video 1 (short-10-thermometer), as cut 2026-12-09 from "From 0 to higgs"
+
+This is ice. Its molecule shakes, but each one stays in its place. If you warm it to zero degrees Celsius, it melts. From zero to a
+hundred degrees is this small window where water is liquid. Some things only exist in this window: waves, currents. A boat only makes
+sense here. So does most of the life as you know it. Freeze or boil the water and all of that stops existing.
+
+The waves of the sea are not the only waves here. Everything at this temperature, the water, the boat, the fish, you, makes little
+waves of another kind: light in the infrared. Each of these little waves is a particle that we call the photon. A wave carries a boat
+across the sea, a photon carries information across space. It's a wave on the electromagnetic field. The hotter a thing is, the more
+energy each photon has, and the shorter the wave.
+
+Past a hundred degrees, water boils, but the photons, they keep coming even stronger. That's the heat you feel from a kettle. Keep
+going and things start to glow. The wave is now short enough for your eyes to see. That's why fire shines.
+
+At about 6,000 degrees the shaking is stronger than the bonds between the atoms. Materials are all kept by the electromagnetic bonds
+keeping them together. But beyond this temperature there are no materials anymore, the whole periodic table is just a gas of loose
+atoms. And at 10,000 degrees not even that: atoms start losing their electrons. This is plasma, what stars are made of, and it glows
+in ultraviolet. The core of the Sun reaches a few million degrees, and it glows in X-rays.
+
+Get to a billion degrees and we are now in gamma rays. If two photons collide carrying that energy, they will make an electron and
+its anti-electron. Light becomes matter. And when those two meet again, matter becomes light.
+
+Up to this point, size, energy, mass, it was all the same thing, because a photon carries no mass, but an electron does carry mass.
+In reality what we are doing is climbing a diagonal of a chart of mass and size. Here we have mass, here we have size. Everything on
+this line weighs an electron's weight, everything on this one is as small as its wave. All the matter we know lives in this space
+between.
+
+The same heat will break nuclei into protons and neutrons. At two trillion degrees protons and neutrons melt into quarks and gluons.
+A gluon is to the strong force what the photon is to electromagnetism: the wave that carries it. Three quarks make a proton, but the
+three of them are one percent of its weight. The rest is the energy of the gluons holding them together. Most of your weight is not
+things, it's the energy that holds things. So where does the small mass of a quark come from? Or of an electron? For that, we have
+to climb much higher, to a field called the Higgs.
+
+To re-record if you want them right (see NOTES.md, 2026-12-09): "A wave carries a push across the sea; a photon carries a push across
+space." · "Get to a few billion degrees" · "as small as its wave".

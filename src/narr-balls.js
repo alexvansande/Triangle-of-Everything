@@ -44,7 +44,7 @@ export function createBalls() {
       if (k > 373.15) { p.x = 0.6 + rnd() * (Lx - 1.2); p.y = 0.6 + rnd() * (Ly - 1.2); }
       const th = rnd() * 6.283, v = Math.sqrt(2 * phase(k).T); p.vx = v * Math.cos(th); p.vy = v * Math.sin(th);
       S.P.push(p); }
-    transform(k, true);
+    for (let i = 0; i < 6; i++) transform(k, true);   // every rung of the ladder down to this temperature
     const warm = k > 373.15 ? 2 : 30;
     for (let i = 0, n = Math.round(warm / DT); i < n; i++) step1(k);
   }
@@ -134,14 +134,8 @@ export function createBalls() {
     g.append("path").attr("d", `M${box.x0},${box.y0}V${box.y1 - 6}a6,6 0 0,0 6,6H${box.x1 - 6}a6,6 0 0,0 6,-6V${box.y0}`).attr("fill", "none").attr("stroke", "#cfd8ff").attr("stroke-width", 1.2).attr("opacity", 0.45);
     for (const key of ["cloudO", "cloudH", "molH", "molO", "nucO", "n", "p", "u", "d", "e", "e+"]) if (paths[key]) g.append("path").attr("d", paths[key]).attr("fill", STYLE[key][0]).attr("opacity", STYLE[key][1]);
     for (const f of S.flashes) { const a = (S.clock - f.at) / 1.2; g.append("circle").attr("cx", X(f.x)).attr("cy", Y(f.y)).attr("r", R * (0.3 + 1.6 * a)).attr("fill", "none").attr("stroke", f.col).attr("stroke-width", 1.5).attr("opacity", 0.9 * (1 - a)); }
-    // photons: short wave packets
-    const lam = glow.lamPx, amp = Math.min(lam * 0.32, 4.5), len = lam * 3.2;
-    for (const f of S.ph) { if (f.age > f.life) continue; const fade = Math.min(1, f.age / 0.25) * Math.min(1, (f.life - f.age) / (f.in ? 0.6 : 5)), hx = X(f.x), hy = Y(f.y), dx = f.dx, dy = -f.dy;
-      if (fade <= 0.02 || hx < box.x0 - 40 || hx > box.x1 + 40 || hy < box.y0 - 70 || hy > box.y1 + 20) continue;
-      const back = Math.min(len, f.age * 5.5 * u); let d = "";
-      for (let s = 0; s <= back; s += Math.max(0.8, lam / 10)) { const env = Math.sin(Math.PI * s / len), o = amp * env * Math.sin(2 * Math.PI * s / lam);
-        d += `${d ? "L" : "M"}${f1(hx - dx * s - dy * o)},${f1(hy - dy * s + dx * o)}`; }
-      if (d) g.append("path").attr("d", d).attr("fill", "none").attr("stroke", glow.col).attr("stroke-width", 1.7).attr("stroke-linecap", "round").attr("opacity", 0.9 * fade); }
+    // (the photons are simulated, for the pairs, but not drawn: the author, 2026-12-09, "I don't like the little waves
+    // wiggling out"; the glow is the steady wave above the box)
     return S.P.reduce((c, p) => (c[p.kind] = (c[p.kind] || 0) + 1, c), {});
   }
   return { draw };

@@ -117,3 +117,7 @@ Updated 2026-12-08.
   packets, pairs past 3 billion K. Fact check of the plan in video/sources/2026-12-09/NOTES.md. Waiting on the author: the look of
   the balls, the script in the doc (draft 5), then the new recording. Not built yet: the chart's turn at the electron (mass one way,
   size the other), the water-wave picture for force carriers.
+- **Draft 6, the new recording** (2026-12-09 14:35, rec92 "From 0 to higgs", iCloud): video 1 recut from it, 3:14, 38 clips
+  (edl.py; the first take's cut kept as edl-first-take.py for video 2). No wave packets ("I don't like the little waves wiggling
+  out"). Fact check in NOTES.md. To do, the author's ask: reuse the Dance of the Forces animations in the box, with the temperature
+  and wavelength scales. Also open: the chart's turn at "climbing a diagonal of a chart of mass and size"; 14 s over a Short.

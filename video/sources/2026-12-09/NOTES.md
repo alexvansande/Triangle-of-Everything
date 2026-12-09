@@ -180,3 +180,39 @@ Imprecise:
   *becomes* mass. Above 6 billion K the heat is worth more than an electron's mass, so electrons can be made.
 - water and bosons: the photon is to the electromagnetic field what a wave is to water (the water is the field, not
   the carrier). "A wave carries a push across the sea; a photon carries a push across the field."
+
+## rec92, "From 0 to higgs.aifc" (iCloud, 2026-12-09 14:35): the little-balls script, video 1
+
+7:44 raw, the author reading draft 5 of the script doc with restarts. Cut: video/short-10-thermometer/edl.py, 38 clips,
+3:14 (over a Short's 3:00). The first take's cut is edl-first-take.py (its later beats are for video 2).
+
+### Fact check
+
+Wrong, left out of the cut:
+- "that's the maximum energy light can reach" (gamma rays): they have no top. Light of any energy exists; from here it
+  also makes matter.
+- "Get to a billion degrees and light ceases existing": light does not stop existing, pairs and light are both there.
+- "gluons have mass, I don't think": right to doubt, gluons have no mass (like photons). An aside, not in the cut.
+
+Imprecise, kept:
+- "A wave carries a boat across the sea, a photon carries information across space": a wave does not carry the boat
+  along, it lifts it and passes on; what a wave carries is a push (energy). Suggested: "A wave carries a push across the
+  sea; a photon carries a push across space."
+- "Get to a billion degrees … if two photons collide carrying that energy": pairs start to show past a billion, the
+  electron's own temperature is 6 billion. The thermometer's mark says 6 billion.
+- "The core of the Sun reaches a few million degrees": 15 million.
+- "Up to this point size, energy, mass, it was all the same thing, because a photon carries no mass": the sense is
+  right (one number was enough for light), the "because" is loose.
+- "everything on this one is as small as its weight" (Whisper's hearing; the script had "its wave"): to listen for.
+- Grammar the cut keeps: "its molecule shakes", "and the shaking stronger", "a gluon is to the strong force what the
+  photon is to electromagnetic", "where does the small mass of a quark comes from".
+
+Right: the water window; everything glows in infrared here; a photon is a wave on the electromagnetic field (the
+author asked "are they part of the electromagnetic spectrum?": the spectrum is the list of all their wavelengths, the
+field is what waves); hotter, shorter wave; loose atoms at about 6,000 degrees; plasma from 10,000, glowing in
+ultraviolet; X-rays at millions; two photons make an electron and its antiparticle, and back; nuclei break; protons
+and neutrons melt at 2 trillion; three quarks are about 1% of a proton's weight, the rest is the gluons' energy.
+
+The author, same hour: "I think we can reuse a lot of the animations in Dance of the Forces, but with a temperature and
+wavelength scale … I don't like the little waves wiggling out on the animation": the wave packets are gone (the steady
+wave over the box stays); the Dance of the Forces animations are the next step for the box.
