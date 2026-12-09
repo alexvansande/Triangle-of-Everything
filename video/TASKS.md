@@ -72,7 +72,8 @@ Updated 2026-12-08.
   are still clouds, to ask); the zoom's hydrogen shows through the atoms in front and grows into view, its lines fade
   and its dots shrink and go round the proton on the way in (to ask: enough dots once inside?).
 - **Publishing on X** (the author, 2026-12-08, has Premium): Shorts as videos on X, long ones as links to YouTube,
-  the post's text decided at each scheduling. An app (WanderingAbout) exists; **waiting on the author** to set it to
-  read and write, make an Access Token and Secret, and fill `~/.config/x-publish/keys.json`; then write
-  `scripts/x-publish.py` and test with a read-only call. Until then: by hand, a proposed post brought with each release.
+  the post's text decided at each scheduling. `scripts/x-publish.py` (OAuth 2.0, keys and token in
+  `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
+  `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
+  **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
 - **Two iCloud files (0.85 GB)** for the author to remove by hand.
