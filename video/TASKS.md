@@ -68,6 +68,15 @@ Updated 2026-12-08.
     (already recorded, about 2:50), video 2 starts again at the electron and climbs to the Planck temperature (a first
     script to record is in the doc). **Waiting on the author**: is the split right; °C up to 10,000 then kelvins, or °C
     all the way. Not built yet: the chart coming back for video 2 (electron point, the two lines, particle lines).
+  - **Draft 3 (2026-12-09, sent in chat), commit 986bf7b6**: the author on draft 2: "this is not a log scale" (0 to
+    100 °C alone reads as an even scale: the opening now shows about −70 to 330 °C so the steps close up), "the axis
+    should be on the point between dark and lighter background" (done, the chart's own edge sits under the axis), and
+    "lots of long silences between and inside phrases, add to the pipeline to remove them" (`video/tools/build.py`
+    has a last `SILENCE` pass now, on by default: 4:37 became 4:03). The author will record again anyway.
+    Two images made for the author in `video/plans/up-the-thermometer/`: `ladder.png` (states of matter melting and
+    freezing up the axis) and `particles.png` (how particles turn into each other, arcs up on the left and down on
+    the right; drawn by `particles-chart.py`). **Waiting on the author**: the two-video split, °C or kelvins, and
+    whether the particle chart is what they meant.
 - **"Up the thermometer"** (the forces merging): outlined 2026-12-07 in `video/plans/up-the-thermometer.md` (the
   author's plan: from the water window up to the apex, things coming apart and the forces merging; then the Big Bang
   as a cooldown; then Planck units). Not recorded, nothing built. **Draft 2 (2026-12-09)** is the author's spoken draft made into one script, in the doc, with its fact check; about 780 words (six minutes), length open. Editable script draft:
