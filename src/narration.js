@@ -3328,13 +3328,18 @@ export async function startNarration(app) {
         const named = tk.txt != null && !placed.some(q => Math.abs(q - tk.y) < 15 * AXIS_TEXT);
         if (!named && drawn.some(q => Math.abs(q - tk.y) < 5)) continue;
         drawn.push(tk.y); if (named) placed.push(tk.y);
-        if (grid) g.insert("line", ":first-child").attr("x1", xL).attr("x2", xRb).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-bgrid").attr("opacity", named ? [0.2, 0.13, 0.09][tk.p] : 0.05);
+        if (grid) g.insert("line", ":first-child").attr("x1", xL).attr("x2", xRb).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-bgrid").attr("opacity", named ? tk.g ?? [0.2, 0.13, 0.09][tk.p] : 0.05);
         g.append("line").attr("x1", x + side * (named ? 6 : 3)).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick").attr("opacity", named ? 1 : 0.55);
-        if (named) g.append("text").attr("x", x + side * 9).attr("y", tk.y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", tk.p ? "narr-unit narr-unit-minor" : "narr-unit").text(tk.txt);
+        if (named) g.append("text").attr("x", x + side * 9).attr("y", tk.y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", tk.p > 0 ? "narr-unit narr-unit-minor" : "narr-unit").style("fill", tk.col ?? null).style("font-weight", tk.col && tk.p < 0 ? 700 : null).text(tk.txt);
       } };
     if (BARE) { const out = [], kLo = 10 ** (mLo + K_PER_G), kHi = 10 ** (mHi + K_PER_G), p125 = (q) => q === 1 || q === 10 ? 0 : q === 2 || q === 5 ? 1 : 2;
       const add = (k, txt, p) => { if (k > 0 && k >= kLo && k <= kHi) out.push({ y: sy(Math.log10(k) - K_PER_G), txt, p }); };
-      for (let c = -100; c <= 100; c += 10) add(c + 273.15, `${c < 0 ? "−" + -c : c} °C`, c === 0 || c === 100 ? 0 : c === 20 || c === 50 ? 1 : 2);
+      // every decade of kelvins among the °C, in blue, placed first (the author, 2026-12-09: "a label for 1 K, 10 K,
+      // 100 K, 1000 K etc and I might just say when C = K"), and a few °F as a curiosity ("where it falls on 0, 100,
+      // 1000 and 10000"), in orange, after the round °C
+      for (let n = -3; n <= 4; n++) { const y = sy(n - K_PER_G); if (10 ** n >= kLo && 10 ** n <= kHi) out.push({ y, txt: fmtK(n), p: -1, col: "#8fdcff", g: 0.34 }); }
+      for (const f of [0, 100, 1000, 10000]) { const k = (f - 32) / 1.8 + 273.15; if (k >= kLo && k <= kHi) out.push({ y: sy(Math.log10(k) - K_PER_G), txt: `${f.toLocaleString("en-US")} °F`, p: 0.5, col: "#ffb38a", g: 0.1 }); }
+      for (let c = -270; c <= 100; c += 10) add(c + 273.15, `${c < 0 ? "−" + -c : c} °C`, c === 0 || c === 100 ? 0 : c === 20 || c === 50 ? 1 : 2);
       for (let c = 110; c < 1000; c += 10) if (c % 100) add(c + 273.15, c % 50 ? null : `${c} °C`, 2);   // (only the fifties named)
       for (let n = 2; n <= 3; n++) for (let q = 2; q <= 10; q++) add(q * 10 ** n + 273.15, `${(q * 10 ** n).toLocaleString("en-US")} °C`, p125(q));
       for (let n = 4; n <= 32; n++) for (let q = n === 4 ? 2 : 1; q <= 9; q++) add(q * 10 ** n, q === 1 ? fmtK(n) : n < 6 ? `${(q * 10 ** n).toLocaleString("en-US")} K`

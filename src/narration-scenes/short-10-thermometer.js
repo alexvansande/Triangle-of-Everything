@@ -41,7 +41,9 @@ export default {
   blurb: "From the window where water is liquid up to the hottest anything can be: what comes apart, what the glow turns into, and where the forces merge.",
   // (opens on a little more than 0 to 100 °C: over the window alone a log scale reads as an even one, 273 to 373 K is
   // a seventh of a decade; from −70 to 330 °C the 10 °C steps visibly close up. The author: "this is not a log scale")
-  start: TAT(346, 0.48, 0.195, { glide: false }),
+  // (and wider again, 90 to 1,200 K, so two kelvin decades, 100 K and 1,000 K, frame the water window: the author,
+  // 2026-12-09, after seeing that a log of kelvins barely bends between 0 and 100 °C)
+  start: TAT(263, 1.68, 0.195, { glide: false }),
   bare: true,
   credits: 3,
   chartTemps: false,
@@ -52,14 +54,14 @@ export default {
   backing: "Soaring",
   cues: [
     // ── The water window: from the whole turned triangle down to a thin slice of its upright edge ──
-    { at: "In this small window", offset: -60, cam: TAT(352, 0.52, 0.195, { glide: false }), dur: 30, ease: "gentle", energyAxis: true, tempAxis: true, energyFade: 0 },
+    { at: "In this small window", offset: -60, cam: TAT(290, 1.5, 0.195, { glide: false }), dur: 30, ease: "gentle", energyAxis: true, tempAxis: true, energyFade: 0 },
     { at: "water can be liquid", tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
     { at: "Some things only exist here", tempMarks: [BOIL, { ...FREEZE, label: "waves · currents" }] },
     { at: "most of the life", tempMarks: [BOIL, { ...FREEZE, label: "and most of life" }] },
     { at: "emits light", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "you: glowing in infrared")] },
     // ── Boiling, glowing ──
-    { at: "Turn up the heat", cam: TAT(470, 0.7), tempMarks: [{ ...BOIL, label: "water boils" }, FREEZE] },
-    { at: "Keep going", cam: TAT(900, 1.0), tempMarks: [M(973, "700 °C", "things start to glow")] },
+    { at: "Turn up the heat", cam: TAT(480, 1.2), tempMarks: [{ ...BOIL, label: "water boils" }, FREEZE] },
+    { at: "Keep going", cam: TAT(900, 1.1), tempMarks: [M(973, "700 °C", "things start to glow")] },
     { at: "fire shines", cam: TAT(1500, 1.2), tempMarks: [M(1273, "1,000 °C", "fire")] },
     // ── Everything a gas ──
     { at: "we are past the boiling point", offset: -2.2, cam: TAT(5000, 1.6), tempMarks: [M(6273, "6,000 °C", "everything has boiled")] },
