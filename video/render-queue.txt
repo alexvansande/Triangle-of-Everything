@@ -181,7 +181,7 @@
 # with the hexagon trip videos". Release order: the zoom (Dec 11), then Tiny Worlds 1, 2 and 3 (next slots); Tiny Worlds 2
 # approved later that night, with the neutron star's last picture held steady (it faded out and in at its label). The uploaded videos (Dec 1, 4, 8) aren't re-rendered: a new render wouldn't reach YouTube.
 # The takes as plain lines too (# only queued renders only those). After each one, Hexagon Earth renders a trip video.
-# take turns (off for the night of 2026-12-08, by release date: diary 3 has none; put back "# take turns: hexagon" after): hexagon
+# take turns: hexagon
 # 2026-12-01, evening (the author): The Periodic Table approved after the third draft (the nucleus label in frame, the
 # gentle electron path, the zoom on into the superheavies, the neutron star steady): whole tonight, then uploaded for
 # Tue Dec 29 06:00 by a watcher on output/videos/short-06b-atoms.mp4
@@ -218,6 +218,7 @@ short-06c-compton
 short-09-wavelengths
 # 2026-12-08, 21:10 (the author to Hexagon Earth, Fable: "Add it to the render queue. Coordinate with triangle agent,
 # prioritize them by their scheduled date"): Hexagonal diary 3 again with motion blur, rendered by its own tools in
-# ~/Dev/Hexagon-World-video, not a take here. It has no release date, so it comes after the four dated takes above: it may
-# run before 23:50, pauses itself (kill -STOP) while a narration render runs and resumes after; Hexagon takes no turns
-# tonight (the "take turns" line above is off for the night), so the takes go on without waiting.
+# ~/Dev/Hexagon-World-video, not a take here.
+# Correction, 21:40 (Hexagon Earth, Fable): diary 3's slot is Wed Dec 16, so it goes between the zoom and short-06b. It
+# pauses itself while a narration render runs; Hexagon's turn runs output/videos/turn-hexagon.cmd, which waits (3 h at
+# most) until diary 3's log says "=== done", and returns at once after that. Delete the .cmd after tonight.
