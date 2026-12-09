@@ -30,6 +30,12 @@ doc (link above), which is now the wording to read; the beats below in "Shape" a
   billions of degrees is only a massive star's last days; "our strongest theory" for the GUT is a guess; the Big
   Bang reaching the Planck temperature is not known.
 
+## Recorded (2026-12-09): take `short-10-thermometer`
+
+The author recorded draft 2 the same day (rec90 + rec91). Cut, scene and notes: `video/short-10-thermometer/edl.py`,
+`src/narration-scenes/short-10-thermometer.js`, `video/sources/2026-12-09/NOTES.md`. The chart is turned 45° for the
+whole video (the scene's `turn`).
+
 It is the first of three videos the author named that day. The other two are sketched at the end: the Big Bang as a
 cooldown (the same climb run backwards, with time), and Planck units.
 

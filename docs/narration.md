@@ -674,6 +674,16 @@ iconBoost: { from: log r, k } pictures of things that big and up drawn k× large
 the chart's own size curve (main.js iconSizeCurve, which already draws nebulae 1.6–1.8× and
 galaxies 2.1–2.3×; no scene uses it now: video 5's 1.4× came off with that curve); deSitter: false leaves off the de Sitter radius's dotted line (the horizon's far-future size); hideLabels: [names] objects whose own chart label never shows; hideObjects: [names] objects not drawn at all (a cue's hideObjects changes it)
 
+`turn: { deg, scale, ceiling?, window?, glow? }` (short-10-thermometer; the author, 2026-12-09) turns the whole chart about
+the stage's centre (45° clockwise, scaled 1.96 so a 9:16 frame stays covered): the Compton line stands upright, hotter is
+up, the black hole line lies flat across the top. Over a turned chart only the thermometer is drawn (`energyAxis`,
+`tempAxis`, `tempMarks` follow the turn): the chart's own words are hidden, the unit rulers stay off, and chart-space
+highlights (`hl`) would be drawn unturned, so leave them out and name things with tempMarks. `ceiling`: a label under
+the black hole line at the apex; `window: [k0, k1]`: a band between two temperatures; the right ruler ("glows in":
+the peak wavelength of a thing that hot, with the bands' names) shows unless `glow: false`. The scene's `TAT(k, dec, fx)`
+makes a camera frame from a temperature, the decades of temperature down the frame and the line's place across it.
+The chart is drawn at about half resolution under the turn (the scale-up).
+
 Sound cues (optional `sound: [...]`, read by scripts/narration-sound.mjs;
 keep them rare). Each names a phrase like a cue does:
   { at, voice }  (none in use: they read as recording glitches) an effect on the voice for that phrase: "echo" (repeats

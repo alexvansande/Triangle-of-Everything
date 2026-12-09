@@ -588,6 +588,16 @@ export async function startNarration(app) {
 
   // the chart's own temperature arrows and energy bands off for a scene with its own thermometer (`chartTemps: false`)
   document.body.classList.toggle("narr-no-bands", SCENE.chartTemps === false);
+  // a scene's `turn: { deg, scale, glow?, ceiling? }` (short-10-thermometer; the author, 2026-12-09: "the whole triangle
+  // rotated 45° and … a thin slice of the temperature scale now as a vertical line in which we go up"): the whole chart
+  // turned about the stage's centre, clockwise, so the Compton line stands upright and the black hole line lies flat,
+  // and scaled so the turned stage still covers the frame (1.96 for 9:16). Only the thermometer is drawn over a
+  // turned chart (drawEnergy follows the turn); the chart-space highlights and the unit rulers are not, so leave them
+  // out of such a scene, and hide the chart's own (tilted) labels with hideLabels.
+  { const ch = document.getElementById("chart");
+    document.body.classList.toggle("narr-turn", !!SCENE.turn);   // (the chart's own words would be tilted: none show)
+    ch.style.transformOrigin = SCENE.turn ? "50% 50%" : "";
+    ch.style.transform = SCENE.turn ? `rotate(${SCENE.turn.deg ?? 45}deg) scale(${SCENE.turn.scale ?? 1.96})` : ""; }
   // ---------- object labels: a cue's `labels: false` hides them from then on ----------
   const labelCues = cues.filter(c => c.labels !== undefined);
   let labelsNow;
@@ -683,6 +693,7 @@ export async function startNarration(app) {
   const guided = highlights.filter(h => h.obj && h.label !== false);   // see drawGuides
   function unitsOpacity(t) {
     // a thumbnail keeps the rulers and their MASS and SIZE on (the author, 2026-11-09: "as with all thumbnails")
+    if (SCENE.turn) return 0;   // (a turned chart: its rulers would be the flat chart's)
     let o = POSTER ? 1 : 0;
     for (const k of keys) {
       if (k.end - k.t < 0.4 || k.quiet) continue;   // quiet: a move with no rulers
@@ -3251,7 +3262,14 @@ export async function startNarration(app) {
     return names[n] ?? `10${String(n).split("").map(ch => TSUP[ch]).join("")} K`;
   }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
+  const sxFlat = sx, syFlat = sy;
   function drawEnergy(t) {
+    // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
+    // turned: the thermometer reads straight up the screen
+    const TURN = SCENE.turn || null;
+    const turned = (r, m) => { const W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2,
+      a = (TURN.deg ?? 45) * Math.PI / 180, S = TURN.scale ?? 1.96; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
+    const sy = TURN ? (m) => turned(-m - 37.454, m)[1] : syFlat, sx = TURN ? (r) => turned(r, -r - 37.454)[0] : sxFlat;
     const o = energyOpacity(t);
     gEnergy.attr("opacity", o).style("display", o > 0.01 ? null : "none");
     if (o <= 0.01) return;
@@ -3336,6 +3354,42 @@ export async function startNarration(app) {
         .attr("stroke-width", 1).attr("stroke-dasharray", "2 3");
       g.append("path").attr("d", `M${X - 2},${y} L${X - 8},${y - 3.5} L${X - 8},${y + 3.5}Z`).attr("fill", "rgba(255,255,255,0.75)");
       g.append("text").attr("x", Math.min(X - 12, SW - 8)).attr("y", y - 6).attr("text-anchor", "end").attr("class", "narr-tnote").text(nt.label);
+    }
+    if (TURN) {
+      // the line itself, upright, and the black hole line flat across its top (the apex, 10³² K): a soft glow each
+      const X = sx(-10), yC = sy(-4.81), aC = clamp01((SH * 1.2 - yC) / (SH * 0.5)) * clamp01((yC + SH * 0.6) / (SH * 0.3));
+      g.insert("line", ":first-child").attr("x1", X).attr("x2", X).attr("y1", Math.max(0, yC)).attr("y2", SH).attr("stroke", "#c9b8ff").attr("stroke-width", 2.5).attr("opacity", 0.5);
+      if (yC > -40 && yC < SH + 40) {
+        g.append("line").attr("x1", X).attr("x2", SW).attr("y1", yC).attr("y2", yC).attr("stroke", "#ff8a80").attr("stroke-width", 3).attr("opacity", 0.8 * aC);
+        if (TURN.ceiling) g.append("text").attr("x", X + (SW - X) * 0.55).attr("y", yC + 24).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", "#ffb4ab").attr("opacity", aC).text(TURN.ceiling);
+      }
+      // `turn.window: [k0, k1]`: a band between two temperatures, from the ruler past the line (where water is liquid)
+      if (TURN.window) { const y0 = sy(Math.log10(TURN.window[0]) - K_PER_G), y1 = sy(Math.log10(TURN.window[1]) - K_PER_G);
+        if (y0 > 0 && y1 < SH) g.insert("rect", ":first-child").attr("x", xL).attr("y", y1).attr("width", Math.min(SW - xL, X - xL + SW * 0.3)).attr("height", Math.max(1.5, y0 - y1)).attr("fill", "#4fc3f7").attr("opacity", 0.38); }
+      // the right ruler: what a thing at that temperature glows in, the peak of its glow (Wien: λ = 0.29 cm·K / T)
+      if (TURN.glow !== false) {
+        const xR = massAxisX(SW) - Math.round(22 * AXIS_TEXT), mOfL = (logL) => Math.log10(0.2898) - logL - K_PER_G;
+        g.append("line").attr("x1", xR).attr("x2", xR).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
+        const BANDS = [["radio", 9, 1.5, "#ff6b5e"], ["microwaves", 1.5, -1, "#ffa24f"], ["infrared", -1, -4.155, "#e0564a"], ["visible light", -4.155, -4.4, "#ffffff"],
+          ["ultraviolet", -4.4, -6, "#b48cff"], ["X-rays", -6, -9, "#6fb6ff"], ["gamma rays", -9, -13.5, "#7dffb0"]];
+        for (const [name, l0, l1, col] of BANDS) {
+          const y0 = Math.min(SH, sy(mOfL(l0))), y1 = Math.max(SH * 0.1, sy(mOfL(l1)));
+          if (y0 - y1 < 3) continue;
+          g.append("line").attr("x1", xR + 5).attr("x2", xR + 5).attr("y1", y0 - 1.5).attr("y2", y1 + 1.5).attr("stroke", col).attr("stroke-width", 5).attr("opacity", 0.75);
+          if (y0 - y1 > 7 * AXIS_TEXT * name.length || name === "visible light") g.append("text").attr("transform", `translate(${xR + 22 * AXIS_TEXT},${(y0 + y1) / 2}) rotate(90)`).attr("text-anchor", "middle")
+            .attr("class", "narr-unit").style("fill", col).style("font-weight", 700).text(name === "visible light" && y0 - y1 < 60 ? "visible" : name);
+        }
+        const LN = { 2: "1 m", [-1]: "1 mm", [-4]: "1 µm", [-7]: "1 nm", [-10]: "1 pm", [-13]: "1 fm" }, wPlaced = [];
+        for (let n = 3; n >= -13; n--) {
+          const y = sy(mOfL(n)), txt = LN[n] ?? (LN[n - 1] ? "10 " + LN[n - 1].slice(2) : LN[n - 2] ? "100 " + LN[n - 2].slice(2) : null);
+          if (!txt || y < SH * 0.1 || y > yR - 24) continue;
+          if (!LN[n] && wPlaced.some(q => Math.abs(q - y) < 15 * AXIS_TEXT)) continue;
+          wPlaced.push(y);
+          g.append("line").attr("x1", xR - 5).attr("x2", xR).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
+          g.append("text").attr("x", xR - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", LN[n] ? "narr-unit" : "narr-unit narr-unit-minor").text(txt);
+        }
+        g.append("text").attr("x", xR - 8).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").text("GLOWS IN");
+      }
     }
     // the names over the ruler and the equation (Boltzmann's constant k)
     const hy = SH * 0.075;
@@ -4312,6 +4366,7 @@ body.narr-no-text #chart text { visibility: hidden; }
 body.narr-no-text #chart g.energy-bands :is(line, path) { visibility: hidden; }
 body.narr-label-focus #chart g.energy-bands :is(line, path) { opacity: calc(1 - var(--narr-label-fade, 1)) !important; }
 body.narr-no-bands #chart g.energy-bands { display: none; }
+body.narr-turn #chart text { display: none !important; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */
 body.narr-obj-focus #chart :is(g.icon-g, g.obj-g, g.icon-shadow, text.obj-label):not(.narr-keep),
 body.narr-obj-focus #chart :is(.dust-layer, g.dust-picture, .dust-shadows, .dust-named, .dust-name) {

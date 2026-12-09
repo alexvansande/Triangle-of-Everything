@@ -42,6 +42,11 @@ went silent after a minute when it ran out.
 
 ---
 
+## Next to record (2026-12-09): Up the thermometer (`short-10-thermometer`)
+
+The script, the take's transcript as cut, the lines to re-record and the answers to the questions asked in the take
+are in the script doc: https://claude.ai/artifact/6atjbCcyBXGGUvvPDjbVkA (fact check: `video/sources/2026-12-09/NOTES.md`).
+
 ## Next to record (2026-12-02): the fire video, read back — see `video/scripts/fire-2026-12-01.md` (draft 3)
 
 The coldest temperatures, written down from the author's own telling (rec80, 2026-12-02), to read as a clean take.

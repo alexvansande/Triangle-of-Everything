@@ -1,0 +1,131 @@
+# Recordings of 2026-12-09
+
+## rec90 + rec91: "Planck energy take 2", parts 1 and 2 (Up the thermometer, the first recorded take)
+
+ALAC 48 kHz stereo, 7:26 and 6:15, sent in the chat (not in iCloud or Google Drive yet). The author reading draft 2 of
+the script doc (https://claude.ai/artifact/6atjbCcyBXGGUvvPDjbVkA) back in their own words, stopping between lines to
+ask the editor questions (answered in the doc, in bold, and below). No opening line was recorded: the take starts at
+the water window ("I'm not going to be explaining the chart"). "Take one" was the dictated draft of the same morning
+(no audio). Word timings: `rec90.words.json`, `rec91.words.json` (Whisper medium.en, verbatim settings; a few words
+moved onto the kept try by hand from the CTC pass) and `rec90.ctc.json`, `rec91.ctc.json` (every try).
+
+Cut: `video/short-10-thermometer/edl.py`, 28 clips, **4:37** (length not a concern yet, the author: "doesn't matter
+the length right now"), `enhance.py --plain`, pauses kept (0.4 s after a word, 0.55 after a comma, 0.9 after a
+sentence; joins 0.55 / 1.0 s, room tone in the gaps), no speed-up. Music: "Soaring". The CTC pass on the cut finds
+no restart left.
+
+### Takes chosen (take seconds)
+rec90: the window 30.9 (second try); "some things only exist here" 62.8 + 86.2; infrared 104.5 (second try, with
+"luminous beings"); boil 114.7; the glow 172.2 (second try); 6,000 degrees 180.4 (the "the par… the whole periodic
+table" restart at 198.2 cut); plasma 228.5 (to "moved on to the ultraviolet"); the Sun's core 280.0 (after the "at a
+million" restart); "past a billion degrees" 387.9 (the later try) + "light is so energetic…" 303.3 + the nuclei 316.1
+(the first try, without "the weak force"; after the "the force of the…" restart).
+rec91: quarks 64.9 (the last try); the lab 219.1 + 226.9 + 240.3 (**moved**, see below); mass 112.3; "every force has
+a carrier" 171.4 + the photon 176.3 (from the author's second, looser explanation, set before the scripted one); the
+weak force 116.7; "a heavy particle can't travel far" 124.2 (the "can travel force" try cut) to 133.6; above 134.4;
+theory 283.9 + 291.5 + 305.5; the Planck temperature 319.6 + 329.2; the ending 353.2 (the "limit of how hot thing…"
+restart cut).
+
+### Moved against the take's order
+"We have seen this in a lab inside a Large Hadron Collider. That's how we know this is true … it's quite plausible
+that both the hottest and the coldest temperature anywhere in the universe happened recently on Earth" was said after
+the electroweak step. There it is wrong (see the fact check). It is true of the quark–gluon plasma, so in the cut it
+follows "…a soup of quarks and gluons". The author should hear it there and say whether it stays.
+
+### Fact check
+- **Right:**
+  - water liquid between 0 and 100 °C at our air pressure; most life as we know it lives there;
+  - waves, currents and hydrodynamics as things that only exist in the liquid (hydrodynamics is the liquid's word;
+    in a gas it is aerodynamics, as the author says in the take);
+  - everything in this range gives off infrared light;
+  - boiling as how we sterilise; the glow climbing from infrared into visible light as things get hotter;
+  - "at about 6,000 degrees we are past the boiling point of every material there is": tungsten, the last, boils at
+    about 6,200 K (rhenium at about 5,900 K); the Sun's surface is 5,800 K;
+  - heat beating the electromagnetic bonds between atoms; loose atoms, hardly a molecule left;
+  - at 10,000 degrees atoms lose their electrons; plasma is what stars are made of, and most ordinary matter;
+  - at 10,000 degrees the glow's peak is in the ultraviolet (about 290 nm);
+  - the Sun's core shines in X-rays;
+  - past a billion degrees only in the core of a giant star in its last seconds (silicon burning, about 3 billion K,
+    lasts a day; the collapse reaches 10 billion and more); the glow is gamma rays;
+  - light energetic enough to turn into matter: electrons and their antiparticles (fully under way by 6 billion K,
+    the electron's place on the line);
+  - the shaking beating the force that holds nuclei together, which break into protons and neutrons (in the first
+    try, kept);
+  - protons and neutrons melting into quarks and gluons at 2 trillion degrees;
+  - (as moved) that soup seen in a lab, at the LHC (and first at RHIC, in 2000–2005), at about 5 trillion degrees;
+    nothing known in today's universe is that hot, and nothing known is colder than the 38 pK reached in Bremen;
+  - the weak force turns a proton into a neutron and is carried by the W and the Z, which are heavy; a heavy carrier
+    can't travel far; above this temperature they weigh nothing, like light; every force has a carrier; the photon
+    weighs nothing; four forces become three;
+  - from here on, theory only; the X and the Y as the much heavier carriers of the next step, as a guess; one force
+    plus gravity;
+  - the Planck temperature at 10³²; the line of particles meets the black hole line there (at a right angle on the
+    chart: with the chart turned 45° it is a flat ceiling); energy and wavelength tied together on that line;
+    relativity's limit on energy in a size; a particle with more energy would be a black hole;
+  - the ending, with its "maybe" and "if anything was ever this hot".
+- **Wrong (left out of the cut):**
+  - "the force that holds nuclei together, **the weak force**" (rec90 362–367): it is the strong force (its leftover
+    between protons and neutrons, the nuclear force). The weak force holds nothing together. To record: "The shaking
+    is now stronger than the strong force, the one that holds nuclei together. They break into protons and neutrons."
+  - "This is the last wavelength light can be, because any more energetic than it, and light turns into matter" (rec90
+    406–416): gamma rays have no top; light of any energy exists, and pairs turn back into light. The cut uses the
+    earlier "Light is so energetic that it turns into matter".
+  - "We are now shining in the ultraviolet" right after 6,000 degrees (rec90 214): at 6,000 K the peak is visible
+    light (that is the Sun). The cut uses the later "its glow has moved on to the ultraviolet", after 10,000 degrees.
+  - "the weak force, the weakest force of all" (rec91 180, dropped by the author): gravity is the weakest.
+  - "they melt because of magic reasons, and when they melt they become identical to a photon, and therefore their
+    force acts identical to the electromagnetic force" (rec91 194–209): the W and Z lose their mass like the photon,
+    but they are not the photon (they carry the weak charge), and the two forces keep two strengths. The cut uses
+    the scripted version. What "melts" is the Higgs field: see the answers below.
+  - **As placed in the take:** "We have seen this in a lab inside a Large Hadron Collider … the hottest … temperature
+    anywhere in the universe happened recently on Earth", after the electroweak step. The LHC reaches that energy in
+    one collision of two protons, which has no temperature; nothing was ever heated to 10¹⁵ K. Moved (above).
+- **Imprecise (kept):**
+  - "a few million degrees, this is the temperature of the core of the Sun": 15 million.
+  - "the weak force **barely reaches across a proton**" (the script doc's own wording, so the editor's slip): its
+    reach is about a thousandth of a proton's width. To record: "so the weak force reaches less than a thousandth of
+    a proton."
+  - "this is not happening anywhere in the universe, as far as we know it": said of the quark soup it is fair; the
+    hearts of neutron-star collisions may come within reach of it.
+  - "the two **were** one force": "are one force" (the captions say "are").
+  - "From here up, this is all beyond our experiments": single collisions at the LHC reach about a hundred times
+    past the electroweak step; what is beyond experiment is anything from about 10¹⁷ K up, and any hot matter above
+    5 trillion degrees.
+  - "All we have **are** theory"; "the best guess" for the strong force joining is fair (it is a guess: the simplest
+    versions predicted a proton decay that hasn't been seen).
+
+### The author's questions in the take, answered
+- **"Which force is that? Is that the weak force now?"** (nuclei, rec90 342) The strong force. The ladder is:
+  molecules and atoms are held by electromagnetism (a few thousand to ten thousand degrees); nuclei by the leftover
+  of the strong force (billions); the quarks inside a proton by the strong force itself (trillions). The weak force
+  never holds anything: it turns one particle into another.
+- **"Which force is being melted here?"** (the quark soup, rec91 72) The strong force again: it stops being able to
+  lock quarks in threes. Nothing merges at this step.
+- **"How does a photon become an electron?"** (rec90 440) One photon alone can't. Two gamma rays that collide with
+  enough energy between them (twice the electron's mass, about a million electron-volts) turn into an electron and
+  its antiparticle: the energy becomes their mass, E = mc² read backwards, and a pair keeps the charge at zero. They
+  meet again and turn back into light, all the time. At 6 billion degrees an ordinary photon has that energy.
+- **"Is the Higgs boson where the hottest thing is? I thought the Higgs was higher than the quark–gluon plasma."**
+  (rec91 30–55) The Higgs is higher: about 10¹⁵ degrees on the line, beside the W and the Z. But the LHC made it in
+  single collisions, not by heating anything. The hottest *matter* ever made is the quark soup, 5 trillion degrees.
+- **"Why do the W and Z weigh nothing? Why is it happening right now?"** (rec91 159) Their weight comes from the
+  Higgs field, which fills space like water that has frozen: the W and Z drag through it. Above about 10¹⁵ degrees
+  that field melts (it goes to zero), there is nothing to drag through, and they weigh nothing. So mass, like
+  buoyancy, is a property of a temperature. This is also where the Higgs belongs in the video. To record, in place
+  of "because of magic reasons": "Their weight comes from the Higgs field, which fills all of space. Heat it past
+  this point, and the field melts. With nothing to drag through, the W and the Z weigh nothing, like light."
+- **"We never heated anything this hot? But we made this energy, right?"** (rec91 258) Right. To record: "We have
+  never heated anything this hot. But we have reached this energy, in single collisions, and that's how we found
+  the W, the Z and the Higgs."
+- **"I'm not going to say 'remember the dance of the forces' … I want to show similar things"** (rec90 327). Taken
+  out of the script. The picture can echo that video without a word: its simulations (atoms crushed, nuclei pressed
+  into neutrons) shown again in a small window as each force lets go. Not built yet.
+- **"On the left the temperature scale, on the right the wavelength"** (rec90 140). Built: the right ruler shows
+  what a thing that hot glows in (the peak of its glow), so it reads infrared at our temperature, visible at the
+  Sun's, gamma rays at billions.
+- **"Hydrodynamics only exists here, otherwise it's aerodynamics."** Right.
+- **"You can place that phrase anywhere"** ("shining in the ultraviolet"). Placed after the plasma line, where it is true.
+
+### To record next (in the doc)
+An opening line (optional; none was recorded); the nuclei line with "the strong force"; the Higgs line; "less than a
+thousandth of a proton"; "we have reached this energy in single collisions".

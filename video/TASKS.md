@@ -50,6 +50,14 @@ Updated 2026-12-08.
 
 ## Later
 
+- **"Up the thermometer", first take cut (2026-12-09)**: `short-10-thermometer`, the author's take of the same day
+  (rec90 + rec91), 4:37, audio sent in the chat; a first scene on a **turned chart** (the scene's `turn`: the Compton
+  line upright, the black hole line a flat ceiling, a "glows in" wavelength ruler on the right, the author's asks).
+  Notes, fact check and the answers to the questions asked in the take: `video/sources/2026-12-09/NOTES.md` and the
+  script doc. **Waiting on the author:** the "seen in a lab … hottest and coldest on Earth" lines moved to the quark
+  soup (true there, wrong at the electroweak step); the lines to re-record (strong force, the Higgs, "a thousandth of
+  a proton", "reached this energy in collisions", an opening line); Short or long. **Not built:** the sample window
+  (matter coming apart), echoes of the forces video's simulations, the W/Z losing their weight, the force count.
 - **"Up the thermometer"** (the forces merging): outlined 2026-12-07 in `video/plans/up-the-thermometer.md` (the
   author's plan: from the water window up to the apex, things coming apart and the forces merging; then the Big Bang
   as a cooldown; then Planck units). Not recorded, nothing built. **Draft 2 (2026-12-09)** is the author's spoken draft made into one script, in the doc, with its fact check; about 780 words (six minutes), length open. Editable script draft:
