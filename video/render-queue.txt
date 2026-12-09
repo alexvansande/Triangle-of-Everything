@@ -208,8 +208,6 @@
 # DNA strand and hydrogen redrawn in the zoom's checkout, /Users/avsa/Dev/Triangle as it is), The Periodic Table (Dec 29;
 # the elements as clouds on the chart, circles on the tables), The Smallest Anything Can Be (Jan 5). Tonight's order is
 # by release date: another take for tonight gets its own "# next:" line at its date's place among these.
-# next: short-09-wavelengths
-short-09-wavelengths
 # 2026-12-08, 21:10 (the author to Hexagon Earth, Fable: "Add it to the render queue. Coordinate with triangle agent,
 # prioritize them by their scheduled date"): Hexagonal diary 3 again with motion blur, rendered by its own tools in
 # ~/Dev/Hexagon-World-video, not a take here.
