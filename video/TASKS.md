@@ -58,6 +58,16 @@ Updated 2026-12-08.
   soup (true there, wrong at the electroweak step); the lines to re-record (strong force, the Higgs, "a thousandth of
   a proton", "reached this energy in collisions", an opening line); Short or long. **Not built:** the sample window
   (matter coming apart), echoes of the forces video's simulations, the W/Z losing their weight, the force count.
+  - **Draft 2, bare view (2026-12-09, sent in chat)**: the author on draft 1: remove the grid, density lines, dots; keep
+    only the fractal background, the temperature axis and the wavelength axis, a sine wave; start close on 0 to 100 °C
+    with the log sub-lines, zoom out a little, climb slowly. Built as the scene's `bare: true` (docs/narration.md),
+    commit 6c1b08dc. The author also wants in the script: the photon as a particle, two photons becoming an electron,
+    the lines of equal mass and equal size through the electron (and the atoms' line: the chart as a map of density),
+    how particles turn into each other (the chart's decay / made-of lines), carriers of forces with the water metaphor,
+    the Higgs; "probably two different videos". Proposed in the script doc (draft 4): video 1 ends at the quark soup
+    (already recorded, about 2:50), video 2 starts again at the electron and climbs to the Planck temperature (a first
+    script to record is in the doc). **Waiting on the author**: is the split right; °C up to 10,000 then kelvins, or °C
+    all the way. Not built yet: the chart coming back for video 2 (electron point, the two lines, particle lines).
 - **"Up the thermometer"** (the forces merging): outlined 2026-12-07 in `video/plans/up-the-thermometer.md` (the
   author's plan: from the water window up to the apex, things coming apart and the forces merging; then the Big Bang
   as a cooldown; then Planck units). Not recorded, nothing built. **Draft 2 (2026-12-09)** is the author's spoken draft made into one script, in the doc, with its fact check; about 780 words (six minutes), length open. Editable script draft:

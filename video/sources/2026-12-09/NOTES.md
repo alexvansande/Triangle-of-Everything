@@ -129,3 +129,15 @@ follows "…a soup of quarks and gluons". The author should hear it there and sa
 ### To record next (in the doc)
 An opening line (optional; none was recorded); the nuclei line with "the strong force"; the Higgs line; "less than a
 thousandth of a proton"; "we have reached this energy in single collisions".
+
+## The author's notes on draft 1 (2026-12-09), checked
+
+- "Two photons are colliding and they are becoming electrons": right (a pair, electron and positron; one photon alone can't).
+- "Water carries hydrodynamics the same way that the photon carries electromagnetism": the two sides are swapped. The
+  wave is to water what the photon is to the electromagnetic field: a ripple in it. Suggested wording is in the script
+  doc (draft 4), tied to the opening: waves exist only while water is liquid, mass only while the Higgs field is frozen.
+- "They are the same at the Compton line … same mass as an electron goes on this line, same size on the other, and the
+  line of atoms on this other line": right as a picture. The atom is wider than the electron's wave (Bohr radius =
+  reduced Compton wavelength × 137) and its nucleus about 1,836 times heavier. Check which wavelength the chart uses for
+  the electron before a number is recorded.
+- Particle lines: "made of" and "turns into" are two different things; every "turns into" goes through the weak force.
