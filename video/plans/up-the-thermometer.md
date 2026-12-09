@@ -8,6 +8,28 @@ https://claude.ai/artifact/6atjbCcyBXGGUvvPDjbVkA (edits made there are the newe
 > gravity. A metaphor I'll use is how forces like buoyancy or hydrodynamics can only exist in the ranges of
 > temperatures of liquid water, and so is similar to all the other forces."
 
+## Draft 2 (2026-12-09): the author's spoken draft, made into one script
+
+The author dictated a first draft (no audio) on 2026-12-09 and asked for one script to record. It is in the script
+doc (link above), which is now the wording to read; the beats below in "Shape" are the older draft 1. What changed:
+
+- **The opening** (the author): the whole triangle turned 45° so the Compton line stands upright, then a thin slice
+  of the temperature scale as a vertical line the camera climbs. At the top the black hole line lies flat: a ceiling.
+  (Compton slope −1 and black hole slope +1 are at right angles, so this is exact.) The author asked for the whole
+  triangle here, an exception to "no full zoom-outs".
+- **Ten beats:** the turn; the water window; water boils and things glow; everything a gas (about 6,000 K); plasma;
+  nuclei break (with the link to The Dance of the Forces: heat breaks things in the order squeezing did); protons
+  melt (with "the coldest and the hottest are both on Earth", moved here from the electroweak step); mass melts,
+  electroweak; only theory (X and Y); the ceiling, and the Big Bang as the next video (the series finale).
+- **The glow as a second thread** (the author): infrared, visible, ultraviolet, X-rays, gamma rays on the way up.
+- **Length:** about 780 words, near six minutes at the author's pace; a Short would need half. Open with the author.
+- **Fact check of the spoken draft** (in the doc, fixes applied): buoyancy and aerodynamics also exist in gas (use
+  waves, currents, a boat); hot things don't stop emitting visible light; light doesn't stop existing at pair
+  creation; the weak force holds nothing together (protons melting is the strong force); two forces merging leaves
+  three, not two; the electroweak step is not the hottest lab temperature (5 trillion K is); "core of stars" at
+  billions of degrees is only a massive star's last days; "our strongest theory" for the GUT is a guess; the Big
+  Bang reaching the Planck temperature is not known.
+
 It is the first of three videos the author named that day. The other two are sketched at the end: the Big Bang as a
 cooldown (the same climb run backwards, with time), and Planck units.
 

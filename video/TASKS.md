@@ -52,7 +52,7 @@ Updated 2026-12-08.
 
 - **"Up the thermometer"** (the forces merging): outlined 2026-12-07 in `video/plans/up-the-thermometer.md` (the
   author's plan: from the water window up to the apex, things coming apart and the forces merging; then the Big Bang
-  as a cooldown; then Planck units). Not recorded, nothing built. Editable script draft:
+  as a cooldown; then Planck units). Not recorded, nothing built. **Draft 2 (2026-12-09)** is the author's spoken draft made into one script, in the doc, with its fact check; about 780 words (six minutes), length open. Editable script draft:
   https://claude.ai/artifact/6atjbCcyBXGGUvvPDjbVkA. **Waiting on the author:** the outline's open
   questions (the opening, Short or longer, the heat-capacity line) and whether to fix the chart's LHC temperature
   arrow (1.5 × 10¹⁷ K is a collision energy; the hottest matter made is about 5 × 10¹² K).
