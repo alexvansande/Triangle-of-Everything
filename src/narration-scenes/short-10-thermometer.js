@@ -23,7 +23,6 @@
 // lines of constant mass and constant size meeting at an electron, how particles turn into each other.
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
-import OBJECTS from "../objects.json";
 
 const LOGK = 36.81, TURN_SCALE = 1.96;
 const mOf = (k) => Math.log10(k) - LOGK;
@@ -44,14 +43,13 @@ export default {
   // (and wider again, 90 to 1,200 K, so two kelvin decades, 100 K and 1,000 K, frame the water window: the author,
   // 2026-12-09, after seeing that a log of kelvins barely bends between 0 and 100 °C)
   start: TAT(263, 1.68, 0.195, { glide: false }),
-  // the little balls: a box of water at the mid-frame temperature, simulated (src/narr-balls.js), under the wave of its glow
-  // (the author, 2026-12-09: "I don't like the little waves wiggling out on the animation": no wave packets)
-  bare: { balls: true },
+  // the circles: water at the mid-frame temperature, simulated (src/narr-balls.js), drawn as the Dance of the Forces'
+  // atoms, filling the frame behind the two rulers. No cup, no wave, no labels over them (the author, 2026-12-09).
+  bare: { balls: true, wave: false, labels: false },
   credits: 3,
   chartTemps: false,
-  turn: { deg: 45, scale: TURN_SCALE, ceiling: "the black hole line", window: [273.15, 373.15] },
-  // the chart's own labels would be tilted with it: none show, the thermometer's marks name things
-  hideLabels: OBJECTS.map(o => o.name),
+  // (`point`: the electron's place on the line, 6 billion K, where the two lines leave and the chart turns back upright)
+  turn: { deg: 45, scale: TURN_SCALE, ceiling: "the black hole line", window: [273.15, 373.15], point: { r: -10.414, m: -27.04 }, pointName: "electron", revealDur: 2.6 },
   iconBoost: { from: -40, k: 0.6 },
   backing: "Soaring",
   // The cut of 2026-12-09 afternoon (rec92, "From 0 to higgs"): video 1, from ice to the quark soup and the question of
@@ -86,10 +84,13 @@ export default {
     { at: "If two photons collide", tempMarks: [M(5.93e9, "6 billion K", "two photons → electron + anti-electron")] },
     { at: "Light becomes matter", tempMarks: [M(5.93e9, "6 billion K", "light becomes matter")] },
     { at: "meet again", tempMarks: [M(5.93e9, "6 billion K", "and matter becomes light")] },
-    { at: "Up to this point", tempMarks: [M(5.93e9, "6 billion K", "a photon: no mass")] },
-    { at: "but an electron", tempMarks: [M(5.93e9, "6 billion K", "an electron: mass")] },
+    { at: "Up to this point", tempMarks: [M(5.93e9, "6 billion K")] },
+    // the two lines out of the electron's point, then the turn to the real chart: the line we climbed is its diagonal
+    { at: "Here we have mass", reveal: "mass" },
+    { at: "Here we have size", reveal: "size" },
+    { at: "Everything on this line", offset: -0.4, reveal: "turn", cam: { r: -9.6, m: -25.6, span: 12 }, dur: 2.6, ease: "gentle" },
     // ── Nuclei break, protons melt ──
-    { at: "The same heat", cam: TAT(1.3e10, 2.5), tempMarks: [M(1e10, "10 billion K", "nuclei break apart")] },
+    { at: "The same heat", offset: -0.9, reveal: "back", cam: TAT(1.3e10, 2.5, 0.195, { glide: false }), dur: 2.6, ease: "gentle", tempMarks: [M(1e10, "10 billion K", "nuclei break apart")] },
     { at: "At 2 trillion", offset: -1, cam: TAT(2.5e12, 2.5), tempMarks: [M(2e12, "2 trillion K", "protons and neutrons melt")] },
     { at: "quarks and gluons", tempMarks: [M(2e12, "2 trillion K", "a soup of quarks and gluons")] },
     { at: "A gluon is", tempMarks: [M(2e12, "2 trillion K", "gluons carry the strong force")] },

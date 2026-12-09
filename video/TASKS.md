@@ -121,3 +121,8 @@ Updated 2026-12-08.
   (edl.py; the first take's cut kept as edl-first-take.py for video 2). No wave packets ("I don't like the little waves wiggling
   out"). Fact check in NOTES.md. To do, the author's ask: reuse the Dance of the Forces animations in the box, with the temperature
   and wavelength scales. Also open: the chart's turn at "climbing a diagonal of a chart of mass and size"; 14 s over a Short.
+- **Draft 7, circles and the reveal** (2026-12-09, the author: "no cup, no red wave, no labels on top, just the thermometer line,
+  the wavelength axis and the infinite circles in the background … Cold ice shakes too much"; "two diagonal lines coming out of the
+  electron wavelength then we rotate it to reveal the real chart"): the simulation fills the frame behind the rulers in the Dance of
+  the Forces' look (src/narr-balls.js), ice nearly still; on "Here we have mass / size" the two lines leave the electron's point and
+  the chart turns upright (cues' `reveal`, `turn.point`), then turns back for the nuclei. Waiting on the author's look.

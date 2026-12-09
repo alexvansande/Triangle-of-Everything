@@ -704,4 +704,4 @@ keep them rare). Each names a phrase like a cue does:
 bed: true         a quiet rhythmic music bed under the whole take, shaped by
                  where the camera is: small scales quick and high, galaxies
                  slow and low; dense things minor (off by default for now)
-``` `bare: { balls: true, wave: false }` swaps the wave for a simulated box of water at the mid-frame temperature (src/narr-balls.js): its balls melt, boil and come apart as the thermometer climbs, and its photons are the wave.
+``` `bare: { balls: true, wave: false }` swaps the wave for a simulated box of water at the mid-frame temperature (src/narr-balls.js): its balls melt, boil and come apart as the thermometer climbs, and its photons are the wave. `labels: false` leaves the marks' labels out. On a turned chart, cues with `reveal: "mass" | "size" | "turn" | "back"` draw the lines of equal mass and equal size out of `turn.point` ({ r, m }, named by `turn.pointName`), turn the chart back upright over `turn.revealDur` s with its own drawing fading in, and turn it again on "back".

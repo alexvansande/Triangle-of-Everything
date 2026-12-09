@@ -603,6 +603,25 @@ export async function startNarration(app) {
     document.body.classList.toggle("narr-turn", !!SCENE.turn);   // (the chart's own words would be tilted: none show)
     ch.style.transformOrigin = SCENE.turn ? "50% 50%" : "";
     ch.style.transform = SCENE.turn ? `rotate(${SCENE.turn.deg ?? 45}deg) scale(${SCENE.turn.scale ?? 1.96})` : ""; }
+  // the turn undone for a while, to show the real chart (cues' `reveal: "mass" | "size" | "turn" | "back"`; the author,
+  // 2026-12-09: "When I say here we have mass and here we have size we need to make two diagonal lines coming out of the
+  // electron wavelength then we rotate it to reveal the real chart and this is the diagonal"): on "mass" and "size" a
+  // line each leaves the point `turn.point` ({ r, m }: the electron's place on the Compton line), the line of equal mass
+  // and the line of equal size; on "turn" the chart turns back upright over `turn.revealDur` s, its own drawing and
+  // labels fading in as the thermometer fades out; on "back" it turns again and the thermometer returns.
+  const revealTime = (k) => cues.find(c => c.reveal === k)?.time;
+  const REVEAL = SCENE.turn && revealTime("turn") != null ? { mass: revealTime("mass") ?? revealTime("turn"), size: revealTime("size") ?? revealTime("turn"), at: revealTime("turn"), back: revealTime("back"), dur: SCENE.turn.revealDur ?? 2.4 } : null;
+  const revealAt = (t) => !REVEAL ? 0 : smooth((t - REVEAL.at) / REVEAL.dur) * (REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / REVEAL.dur) : 1);
+  let turnDeg = SCENE.turn?.deg ?? 45;
+  function applyTurn(t) {
+    if (!REVEAL) return;
+    const u = revealAt(t), ch = document.getElementById("chart"); turnDeg = (SCENE.turn.deg ?? 45) * (1 - u);
+    ch.style.transform = `rotate(${turnDeg}deg) scale(${SCENE.turn.scale ?? 1.96})`;
+    document.body.classList.toggle("narr-bare", !!SCENE.bare && u <= 0.001);
+    document.body.classList.toggle("narr-turn", u < 0.8);
+    document.body.classList.toggle("narr-reveal", u > 0.001);
+    ch.style.setProperty("--narr-reveal", smooth(u / 0.5).toFixed(3)); ch.style.setProperty("--narr-reveal-text", smooth((u - 0.8) / 0.2).toFixed(3));
+  }
   // ---------- object labels: a cue's `labels: false` hides them from then on ----------
   const labelCues = cues.filter(c => c.labels !== undefined);
   let labelsNow;
@@ -719,7 +738,7 @@ export async function startNarration(app) {
   if (WIDE !== 1) layer.classList.add("narr-wide");
   if (!RENDER) layer.classList.add("live");     // the player's own UI (renders have none)
   const track = SCENE.backings?.length ? SCENE.backings : SCENE.backing && (typeof SCENE.backing === "string" ? SCENE.backing : SCENE.backing.track);
-  layer.innerHTML = `<svg id="narr-svg"></svg><div id="narr-clips"></div><canvas id="narr-diagram" hidden></canvas><div id="narr-cover" hidden><img alt=""></div><div id="narr-photo"><div class="np-imgs"></div><div class="np-cap"></div></div><div id="narr-caption"></div>` + creditsHTML(track) +
+  layer.innerHTML = `<canvas id="narr-balls" hidden></canvas><svg id="narr-svg"></svg><div id="narr-clips"></div><canvas id="narr-diagram" hidden></canvas><div id="narr-cover" hidden><img alt=""></div><div id="narr-photo"><div class="np-imgs"></div><div class="np-cap"></div></div><div id="narr-caption"></div>` + creditsHTML(track) +
     (RENDER ? "" : `<div id="narr-ui"><button id="narr-play" aria-label="Play">▶</button>
       <div id="narr-title">${SCENE.title || "The Triangle of Everything"}<span>${SCENE.title ? "the triangle of everything" : "narrated tour"} · tap to play</span></div>
       <a id="narr-next" href="#" hidden></a>
@@ -3268,15 +3287,38 @@ export async function startNarration(app) {
   }
   // (AXIS_TEXT: the 16:9 videos' bigger ruler numbers; the rulers space them as much)
   const sxFlat = sx, syFlat = sy;
+  // the two lines out of the turn's point (REVEAL): equal mass and equal size, each growing from the point on its cue,
+  // turning with the chart, gone again on the way back
+  const gReveal = nsvg.append("g").attr("class", "narr-reveal-lines");
+  function drawReveal(t) {
+    gReveal.selectAll("*").remove();
+    if (!REVEAL || t < REVEAL.mass - 0.05) return;
+    const out = REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / (REVEAL.dur * 0.6)) : 1; if (out <= 0.01) return;
+    const TR = SCENE.turn, P0 = TR.point, W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = TR.scale ?? 1.96;
+    const pt = (r, m) => { const x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
+    const E = pt(P0.r, P0.m), L = 14;
+    const line = (since, dr, dm, col, name) => { const g = smooth(since / 0.9); if (g <= 0) return;
+      const A = pt(P0.r - dr * L * g, P0.m - dm * L * g), B = pt(P0.r + dr * L * g, P0.m + dm * L * g);
+      gReveal.append("line").attr("x1", A[0]).attr("y1", A[1]).attr("x2", B[0]).attr("y2", B[1]).attr("stroke", col).attr("stroke-width", 2.5).attr("stroke-linecap", "round").attr("opacity", 0.9 * out);
+      // the name rides the line, 150 px from the point, on the side that stays in the frame
+      const ux = (B[0] - A[0]) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1), uy = (B[1] - A[1]) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1), sgn = ux * (W2 - E[0]) + uy * (H2 * 0.7 - E[1]) >= 0 ? 1 : -1;
+      const d = Math.min(150, 150 * g) * AXIS_TEXT, lx = E[0] + sgn * ux * d, ly = E[1] + sgn * uy * d;
+      gReveal.append("text").attr("x", lx - uy * 14).attr("y", ly + ux * 14 + 4).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", col).attr("opacity", smooth((since - 0.5) / 0.5) * out).text(name); };
+    line(t - REVEAL.mass, 1, 0, "#ffab40", TR.massName ?? "same mass");
+    line(t - REVEAL.size, 0, 1, "#4fc3f7", TR.sizeName ?? "same size");
+    gReveal.append("circle").attr("cx", E[0]).attr("cy", E[1]).attr("r", 5.5).attr("fill", "#fff").attr("opacity", out);
+    if (TR.pointName) gReveal.append("text").attr("x", E[0] + 10).attr("y", E[1] - 10).attr("class", "narr-tlabel").attr("opacity", out).text(TR.pointName);
+  }
   let balls = null;
   function drawEnergy(t) {
     // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
     // turned: the thermometer reads straight up the screen
     const TURN = SCENE.turn || null;
     const turned = (r, m) => { const W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2,
-      a = (TURN.deg ?? 45) * Math.PI / 180, S = TURN.scale ?? 1.96; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
+      a = turnDeg * Math.PI / 180, S = TURN.scale ?? 1.96; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
     const sy = TURN ? (m) => turned(-m - 37.454, m)[1] : syFlat, sx = TURN ? (r) => turned(r, -r - 37.454)[0] : sxFlat;
-    const o = energyOpacity(t);
+    const o = energyOpacity(t) * (1 - smooth(revealAt(t) / 0.35));
+    { const bcv = layer.querySelector("#narr-balls"); if (bcv && o <= 0.01) bcv.hidden = true; }
     gEnergy.attr("opacity", o).style("display", o > 0.01 ? null : "none");
     if (o <= 0.01) return;
     gEnergy.selectAll("*").remove();
@@ -3360,12 +3402,16 @@ export async function startNarration(app) {
       g.append("path").attr("d", d).attr("fill", "none").attr("stroke", band[3]).attr("stroke-width", 2).attr("opacity", 0.8);
       g.append("text").attr("x", (xL + xRb - 54 * AXIS_TEXT) / 2).attr("y", yW + aW + 18 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").style("fill", band[3])
         .text(`${fmtLen(lam, 2)} · ${band[0]}`); }
-    // the little balls (narr-balls.js): a box of water at the temperature read at mid-frame, under that reading; its
-    // photons are the wave (the author, 2026-12-09: "those little waves are those little particles we call the photons")
-    if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), lam = 0.2898 / kC, ll = Math.log10(lam), band = WBANDS.find(q => ll <= q[1] && ll > q[2]) || WBANDS[6];
-      const box = { x0: xL + 16, x1: xRb - 64 * AXIS_TEXT, y0: yM + 46 * AXIS_TEXT, y1: SH * 0.785 };
-      (balls ||= createBalls()).draw(g.append("g"), t, kC, box, { lamPx: Math.max(3, Math.min(26, 26 * (kC / 300) ** -0.045)), col: band[3] });
-      yW = (yM - 16 + box.y1) / 2; aW = (box.y1 - yM + 16) / 2; }
+    // the circles (narr-balls.js): water at the temperature read at mid-frame, filling the frame behind the rulers, on
+    // its own canvas under this drawing (the author, 2026-12-09: "no cup, no red wave, no labels on top, just the
+    // thermometer line, the wavelength axis and the infinite circles in the background")
+    const bcv = layer.querySelector("#narr-balls");
+    if (bcv) bcv.hidden = !(BARE && SCENE.bare.balls);
+    if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
+      if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
+      (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC);
+      bcv.style.opacity = tO * o;
+      g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;
@@ -3388,7 +3434,7 @@ export async function startNarration(app) {
       g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit")
         .style("fill", "#ffd54f").style("font-weight", 700).attr("opacity", 0.6 + 0.4 * aM).text(kTxt);
       const x1 = xL + (X - xL) * smooth((M.age - 0.15) / 0.7);
-      if (BARE) { if (mk.label) { const yl = yW != null && Math.abs(y - 9 - yW) < aW + 16 ? yW - aW - 8 : y - 9;
+      if (BARE) { if (mk.label && SCENE.bare.labels !== false) { const yl = yW != null && Math.abs(y - 9 - yW) < aW + 16 ? yW - aW - 8 : y - 9;
           g.append("line").attr("x1", xL).attr("x2", xL + 10 * aM).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 2);
           g.append("text").attr("x", xL + 14).attr("y", yl).attr("text-anchor", "start").attr("class", "narr-tlabel").attr("opacity", smooth((M.age - 0.3) / 0.5)).text(mk.label); }
         return; }
@@ -4049,6 +4095,7 @@ export async function startNarration(app) {
     const arriving = view.phase === "hold" && (lastPhase === "fly" || key !== lastKey);
     app.setCamera(view, !arriving);
     lastKey = key; lastPhase = view.phase;
+    applyTurn(t);
     app.bgNoiseTime(t);    // the fractal background, drawn for this t (its clouds evolve by t)
     if (BG_KEYS.length || SCENE.bgStart != null) app.setBgOpacity?.(bgAt(t));
     if (EDGE_KEYS.length || SCENE.edgesStart != null) app.setChartExtrasOpacity?.(edgesAt(t));
@@ -4060,7 +4107,7 @@ export async function startNarration(app) {
   }
   function overlay() {
     drawUnits(curT);
-    drawEnergy(curT); drawRulerName(curT);
+    drawEnergy(curT); drawRulerName(curT); drawReveal(curT);
     drawDolly(curT);       // first, so drawings over a dive's picture measure this frame's copy
     drawHighlights(curT);
     drawPhoto(curT);
@@ -4427,6 +4474,8 @@ body.narr-no-text #chart g.energy-bands :is(line, path) { visibility: hidden; }
 body.narr-label-focus #chart g.energy-bands :is(line, path) { opacity: calc(1 - var(--narr-label-fade, 1)) !important; }
 body.narr-no-bands #chart g.energy-bands { display: none; }
 body.narr-turn #chart text { display: none !important; }
+body.narr-reveal #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, rect.chart-border) { opacity: var(--narr-reveal, 1); }
+body.narr-reveal #chart text { opacity: var(--narr-reveal-text, 1); }
 body.narr-bare #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, g.mobile-rulers, rect.chart-border, canvas.star-overlay, canvas.hopf-overlay, canvas.laniakea-overlay) { display: none !important; }
 .narr-bgrid { stroke: #fff; stroke-width: 1; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */
@@ -4489,6 +4538,7 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 #narr-photo .np-imgs { position: absolute; inset: 0; will-change: transform; }
 #narr-photo figure { position: absolute; inset: 0; margin: 0; }
 #narr-clips { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#narr-balls { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #narr-diagram { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #narr-clips .narr-clip { position: absolute; }
 #narr-clips .narr-clip-src { position: absolute; width: 2px; height: 2px; opacity: 0; }
