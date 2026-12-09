@@ -20,6 +20,13 @@ hesitation mid-phrase ("start fusing… hydrogen") can be cut much shorter
 than a breath at a full stop.
 GAPS (optional): {"same": s, "beat": s}, the default pause before a clip inside a beat and between beats.
 ROOM (optional): True fills the gaps between clips with the recording's own quietest stretch, not digital silence.
+SILENCE (optional): the last pass, over the finished cut: every real silence (30 dB under the voice, whatever Whisper's
+word times say) longer than `knee` is shortened to knee + ratio × the rest, never over `max` (`beat` where two beats
+join): {"knee": 0.35, "ratio": 0.25, "max": 0.7, "beat": 0.9} by default, so a long pause stays longer than a short
+one but none is left to drag (the author, 2026-12-09: "lots of long silences between and inside phrases, add to the
+pipeline to remove them": the caps above missed them, a breath or the room kept them over their threshold, and the
+quiet at a clip's ends added to the gap before the next). False turns it off; it is off unless asked for in an EDL
+with DECLICK, whose times are the uncut output's. Rebuilding an older cut: SILENCE = False keeps its timing.
 """
 import csv, json, os, sys, wave
 import numpy as np
@@ -155,6 +162,36 @@ for item in EDL:
     out.append(clip); t += len(clip) / SR; prev = beat
 out.append(S.room(int(TAIL * SR)) if ROOM else np.zeros(int(TAIL * SR), np.float32))
 y = np.concatenate(out)
+SIL = getattr(m, "SILENCE", None)
+if SIL is None: SIL = False if getattr(m, "DECLICK", []) else {}
+if SIL is not False:
+    SIL = {"knee": 0.35, "ratio": 0.25, "max": 0.7, "beat": 0.9, **SIL}
+    f = int(0.01 * SR); n = len(y) // f
+    hp = y - np.convolve(y, np.ones(int(SR / 90)) / int(SR / 90), mode="same")
+    e = 20 * np.log10(np.sqrt((hp[:n * f].reshape(n, f) ** 2).mean(1)) + 1e-9)
+    quiet = e < np.percentile(e, 90) - 30
+    joins = [float(r[2]) for i, r in enumerate(rows) if i and r[1] != rows[i - 1][1]]
+    X = int(0.015 * SR); ramp = np.linspace(0, 1, X, dtype=np.float32); pieces, cuts, last, k = [], [], 0, 0
+    while k < n:
+        if not quiet[k]: k += 1; continue
+        j = k
+        while j < n and quiet[j]: j += 1
+        L = (j - k) * f / SR; t0, t1 = k * f / SR, j * f / SR
+        if k > 0 and j < n and L > SIL["knee"]:
+            cap = SIL["beat"] if any(t0 - 0.05 <= q <= t1 + 0.05 for q in joins) else SIL["max"]
+            keep = min(cap, SIL["knee"] + SIL["ratio"] * (L - SIL["knee"]))
+            if L - keep > 0.04:
+                a0 = k * f + int(keep * 0.6 * SR); b0 = j * f - int(keep * 0.4 * SR)   # (the head keeps a word's tail, the end the breath in)
+                pieces.append(y[last:a0]); cuts.append((a0 / SR, (b0 - a0) / SR)); last = b0
+        k = j
+    pieces.append(y[last:])
+    for i in range(len(pieces) - 1):   # 15 ms cross-fades inside the kept quiet
+        if len(pieces[i]) > X and len(pieces[i + 1]) > X:
+            pieces[i] = pieces[i].copy(); pieces[i][-X:] *= ramp[::-1]; pieces[i + 1] = pieces[i + 1].copy(); pieces[i + 1][:X] *= ramp
+    before = len(y) / SR; y = np.concatenate(pieces)
+    mp = lambda t: t - sum(min(d, max(0.0, t - c)) for c, d in cuts)
+    for r in rows: r[2], r[3] = f"{mp(float(r[2])):.2f}", f"{mp(float(r[3])):.2f}"
+    print(f"silences: {len(cuts)} shortened, {before - len(y) / SR:.1f}s out")
 # DECLICK (optional): [output seconds, …] mouth clicks to damp: about 6 ms round each brought down to the room's level,
 # with 1 ms ramps (found by a 3 kHz high-pass transient search; only clicks in silence or right at a word's edge)
 for tc in getattr(m, "DECLICK", []):

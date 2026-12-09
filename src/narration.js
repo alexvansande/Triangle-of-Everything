@@ -3325,7 +3325,7 @@ export async function startNarration(app) {
     const bareRuler = (ticks, x, side, placed, grid) => { const drawn = [];
       for (const tk of ticks.sort((a, b) => a.p - b.p)) {
         if (tk.y < SH * 0.1 || tk.y > yR - 24) continue;
-        const named = !placed.some(q => Math.abs(q - tk.y) < 15 * AXIS_TEXT);
+        const named = tk.txt != null && !placed.some(q => Math.abs(q - tk.y) < 15 * AXIS_TEXT);
         if (!named && drawn.some(q => Math.abs(q - tk.y) < 5)) continue;
         drawn.push(tk.y); if (named) placed.push(tk.y);
         if (grid) g.insert("line", ":first-child").attr("x1", xL).attr("x2", xRb).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-bgrid").attr("opacity", named ? [0.2, 0.13, 0.09][tk.p] : 0.05);
@@ -3335,6 +3335,7 @@ export async function startNarration(app) {
     if (BARE) { const out = [], kLo = 10 ** (mLo + K_PER_G), kHi = 10 ** (mHi + K_PER_G), p125 = (q) => q === 1 || q === 10 ? 0 : q === 2 || q === 5 ? 1 : 2;
       const add = (k, txt, p) => { if (k > 0 && k >= kLo && k <= kHi) out.push({ y: sy(Math.log10(k) - K_PER_G), txt, p }); };
       for (let c = -100; c <= 100; c += 10) add(c + 273.15, `${c < 0 ? "−" + -c : c} °C`, c === 0 || c === 100 ? 0 : c === 20 || c === 50 ? 1 : 2);
+      for (let c = 110; c < 1000; c += 10) if (c % 100) add(c + 273.15, c % 50 ? null : `${c} °C`, 2);   // (only the fifties named)
       for (let n = 2; n <= 3; n++) for (let q = 2; q <= 10; q++) add(q * 10 ** n + 273.15, `${(q * 10 ** n).toLocaleString("en-US")} °C`, p125(q));
       for (let n = 4; n <= 32; n++) for (let q = n === 4 ? 2 : 1; q <= 9; q++) add(q * 10 ** n, q === 1 ? fmtK(n) : n < 6 ? `${(q * 10 ** n).toLocaleString("en-US")} K`
         : n < 15 ? `${q * 10 ** (n % 3)} ${["million", "billion", "trillion"][Math.floor(n / 3) - 2]} K` : `${q} × 10${SUP(n)} K`, p125(q));
