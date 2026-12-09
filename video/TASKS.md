@@ -126,3 +126,7 @@ Updated 2026-12-08.
   electron wavelength then we rotate it to reveal the real chart"): the simulation fills the frame behind the rulers in the Dance of
   the Forces' look (src/narr-balls.js), ice nearly still; on "Here we have mass / size" the two lines leave the electron's point and
   the chart turns upright (cues' `reveal`, `turn.point`), then turns back for the nuclei. Waiting on the author's look.
+- **Draft 8, slower circles, labels, the held lines** (2026-12-09 evening, the author: "everything is moving too fast … flow into
+  each other as a fluid … waves of compression … more labels … first show the two orthogonal lines, then after a few seconds
+  rotate"): commit 48be0ba4, draft sent in the chat (3:10). Two repeated tries cut (CTC check). Waiting for the author's look.
+  Open: 10 s over a Short; two lines to re-record ("carries a boat", "a billion degrees"). Notes: `video/sources/2026-12-09/NOTES.md`.

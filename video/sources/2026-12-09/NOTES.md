@@ -216,3 +216,24 @@ and neutrons melt at 2 trillion; three quarks are about 1% of a proton's weight,
 The author, same hour: "I think we can reuse a lot of the animations in Dance of the Forces, but with a temperature and
 wavelength scale … I don't like the little waves wiggling out on the animation": the wave packets are gone (the steady
 wave over the box stays); the Dance of the Forces animations are the next step for the box.
+
+### Draft 8 (2026-12-09 evening)
+
+The author on draft 7: repeated words to cut; "everything is moving too fast" (ice a crystal that moves slowly, water that
+flows as a fluid, compression waves when the voice says waves, maybe the same for light); "more labels for things. Just
+the labels and dots … No icons"; the mass/size part "all too fast. First talk about it and show the two orthogonal
+lines. Then after a few seconds we rotate everything 45°".
+
+- CTC check (scripts/narration-verbatim.py) on the cut: two lines said twice that Whisper had hidden, both cut in the
+  EDL: "so does most of the life of you know / so does most of the life as you know it" and "so where does the all o /
+  where does the small mass". The rest of its list is stumbles inside a word or numbers written as digits. It also
+  hears "as small as its **wave**" where Whisper wrote "weight": the line was read right; caption fixed. Cut: 190.4 s.
+- Circles (src/narr-balls.js): clock at 1.2 Lennard-Jones times a second (was 4), molecules drawn at their place averaged
+  over a moment, ice's molecules only rock, the liquid stirred by a slow current, a sound wave on "waves" (cues'
+  `balls: { wave, current, light }`), the glow as rings from "makes little waves" on. One thing of each kind is named.
+- Thermometer: `tempNotes` on a bare ruler are a dot and a name (23 of them, dry ice to the Higgs field); lit marks' names back.
+- Reveal: lines on "here we have mass / size", each swells on its sentence (`reveal: "massLit" | "sizeLit"`), the turn
+  on "all the matter we know" (9 s after the first line), upright for 3 s, back during "the same heat…".
+  The SILENCE pass caps any pause at 0.9 s, so a longer hold there can't come from a gap in the EDL.
+- Open: 10 s over a Short; the lines to re-record ("carries a boat", "a billion degrees") as before; "as small as its
+  weight" is off that list.

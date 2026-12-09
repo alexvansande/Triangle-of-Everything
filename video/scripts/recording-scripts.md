@@ -2234,4 +2234,4 @@ things, it's the energy that holds things. So where does the small mass of a qua
 to climb much higher, to a field called the Higgs.
 
 To re-record if you want them right (see NOTES.md, 2026-12-09): "A wave carries a push across the sea; a photon carries a push across
-space." · "Get to a few billion degrees" · "as small as its wave".
+space." · "Get to a few billion degrees". ("as small as its wave" was read right: the CTC check hears "wave" where Whisper wrote "weight"; off the list, 2026-12-09 evening. The cut also lost two repeated tries, now 190.4 s.)
