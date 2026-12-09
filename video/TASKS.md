@@ -76,4 +76,11 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
+- **X catch-up** (the author, 2026-12-08: "Post a new one every day on the order they were published on youtube
+  until they sync", and the author chooses each text). Daily from Dec 9: Super-Jupiter Vertical, Dec 10 Life and Death
+  of Stars, Dec 11 Black Hole Slope, Dec 12 dark matter, Dec 13 Largest Structures, Dec 14 Is Our Universe a Black
+  Hole? and Dec 15 Furthest Light (both the author's own scheduled posts, moved), Dec 16 Dance of the Forces, Dec 17
+  Upper Limit and Dec 18 Outer Limit (YouTube links), Dec 19 the zoom; then same day as YouTube (Periodic Table post
+  moved to Dec 29; swap in the new render). The published masters of the early Shorts are not on disk (only 720p
+  previews, Super-Jupiter's an older 1:43 cut): each needs its file from YouTube or a re-render before posting.
 - **Two iCloud files (0.85 GB)** for the author to remove by hand.
