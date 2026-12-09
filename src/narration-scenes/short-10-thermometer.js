@@ -45,7 +45,17 @@ export default {
   start: TAT(263, 1.68, 0.195, { glide: false }),
   // the circles: water at the mid-frame temperature, simulated (src/narr-balls.js), drawn as the Dance of the Forces'
   // atoms, filling the frame behind the two rulers. No cup, no wave, no labels over them (the author, 2026-12-09).
-  bare: { balls: true, wave: false, labels: false },
+  // Then (same day): slower, the ice a crystal, the water flowing, a sound wave through it when the voice says waves
+  // (the cues' `balls`), and "more labels for things. Just the labels and dots": `tempNotes`, and the lit marks' names.
+  bare: { balls: true, wave: false },
+  tempNotes: [
+    { k: 195, label: "dry ice" }, { k: 273.15, label: "ice melts" }, { k: 310.15, label: "your body" }, { k: 373.15, label: "water boils" },
+    { k: 600.6, label: "lead melts" }, { k: 798, label: "things start to glow" }, { k: 1337, label: "gold melts" }, { k: 1811, label: "iron melts" },
+    { k: 3695, label: "tungsten melts" }, { k: 5772, label: "the Sun's surface" }, { k: 1e4, label: "plasma" }, { k: 3e4, label: "lightning" },
+    { k: 1e6, label: "the Sun's corona" }, { k: 1.57e7, label: "the Sun's core" }, { k: 1.5e8, label: "fusion reactors" }, { k: 3e9, label: "a star about to explode" },
+    { k: 5.93e9, label: "electron" }, { k: 1e10, label: "nuclei break apart" }, { k: 1e11, label: "the heart of a supernova" }, { k: 2e12, label: "protons melt" },
+    { k: 5.5e12, label: "hottest made in a lab (LHC)" }, { k: 1.08e13, label: "proton" }, { k: 1.86e15, label: "the Higgs field" },
+  ],
   credits: 3,
   chartTemps: false,
   // (`point`: the electron's place on the line, 6 billion K, where the two lines leave and the chart turns back upright)
@@ -60,9 +70,14 @@ export default {
     { at: "If you warm it", cam: TAT(290, 1.5, 0.195, { glide: false }), dur: 5, ease: "gentle", tempMarks: [{ ...FREEZE, label: "ice melts" }] },
     { at: "small window", tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
     { at: "Some things only exist", tempMarks: [BOIL, { ...FREEZE, label: "waves · currents" }] },
+    { at: "Waves", balls: { wave: 1 } },
+    { at: "currents", balls: { wave: 0.45, current: 1 } },
     { at: "A boat only", tempMarks: [BOIL, { ...FREEZE, label: "boats" }] },
     { at: "most of the life", tempMarks: [BOIL, { ...FREEZE, label: "and most of life" }] },
+    { at: "Freeze or boil", balls: { wave: 0, current: 0.3 } },
+    { at: "not the only waves", balls: { wave: 1 } },
     { at: "Everything at this temperature", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "you: glowing in infrared")] },
+    { at: "makes little waves", balls: { wave: 0, light: 1 } },
     { at: "is a particle", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "each wave: a photon")] },
     { at: "The hotter a", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "hotter: a shorter wave")] },
     // ── Boiling, glowing ──
@@ -86,12 +101,17 @@ export default {
     { at: "meet again", tempMarks: [M(5.93e9, "6 billion K", "and matter becomes light")] },
     { at: "Up to this point", tempMarks: [M(5.93e9, "6 billion K")] },
     // the two lines out of the electron's point, then the turn to the real chart: the line we climbed is its diagonal
+    // (the author, 2026-12-09: "it's all too fast. First talk about it and show the two orthogonal lines. Then after a
+    // few seconds we rotate everything 45°": the lines stay through the two sentences about them, each swelling as it
+    // is named, and the chart turns only on "all the matter we know", then stays upright for three seconds, into the next line, before it turns back)
     { at: "Here we have mass", reveal: "mass" },
     { at: "Here we have size", reveal: "size" },
-    { at: "Everything on this line", offset: -0.4, reveal: "turn", cam: { r: -9.6, m: -25.6, span: 12 }, dur: 2.6, ease: "gentle" },
+    { at: "Everything on this line", reveal: "massLit" },
+    { at: "Everything on this one", reveal: "sizeLit" },
+    { at: "All the matter", offset: -0.3, reveal: "turn", cam: { r: -9.6, m: -25.6, span: 12 }, dur: 2.6, ease: "gentle" },
     // ── Nuclei break, protons melt ──
-    { at: "The same heat", offset: -0.9, reveal: "back", cam: TAT(1.3e10, 2.5, 0.195, { glide: false }), dur: 2.6, ease: "gentle", tempMarks: [M(1e10, "10 billion K", "nuclei break apart")] },
-    { at: "At 2 trillion", offset: -1, cam: TAT(2.5e12, 2.5), tempMarks: [M(2e12, "2 trillion K", "protons and neutrons melt")] },
+    { at: "The same heat", offset: 0.9, reveal: "back", cam: TAT(1.3e10, 2.5, 0.195, { glide: false }), dur: 2.6, ease: "gentle", tempMarks: [M(1e10, "10 billion K", "nuclei break apart")] },
+    { at: "At 2 trillion", offset: 0.4, cam: TAT(2.5e12, 2.5), tempMarks: [M(2e12, "2 trillion K", "protons and neutrons melt")] },
     { at: "quarks and gluons", tempMarks: [M(2e12, "2 trillion K", "a soup of quarks and gluons")] },
     { at: "A gluon is", tempMarks: [M(2e12, "2 trillion K", "gluons carry the strong force")] },
     { at: "Three quarks make", tempMarks: [M(2e12, "2 trillion K", "3 quarks: 1% of a proton")] },

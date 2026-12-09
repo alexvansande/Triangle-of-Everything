@@ -17,7 +17,7 @@ EDL = [
  ("rec92","water", 19.78, 24.1, {}),     # From zero to a hundred degrees is this small window where water is liquid.
  ("rec92","water", 24.48, 28.48, {}),     # Some things only exist in this window: waves, currents.
  ("rec92","water", 34.52, 36.42, {}),     # A boat only makes sense here.
- ("rec92","water", 57.8, 59.48, {}),     # So does most of the life as you know it.
+ ("rec92","water", 57.8, 59.48, {"s": 59.62}),     # So does most of the life as you know it. (said twice: the second try; found by the CTC check)
  ("rec92","water", 63.22, 66.14, {}),    # Freeze or boil the water and all of that stops existing.
  ("rec92","photon", 67.68, 69.52, {}),   # The waves of the sea are not the only waves here.
  ("rec92","photon", 70.3, 78.06, {}),    # Everything at this temperature, the water, the boat, the fish, you, makes little waves of another kind: light in the infrared.
@@ -47,7 +47,7 @@ EDL = [
  ("rec92","quarks", 426.66, 430.44, {}), # Three quarks make a proton, but the three of them are one percent of its weight.
  ("rec92","quarks", 431.22, 434.18, {}), # The rest is the energy of the gluons holding them together.
  ("rec92","quarks", 435.32, 439.5, {}),  # Most of your weight is not things, it's the energy that holds things.
- ("rec92","higgs", 442.38, 446.16, {}),  # So where does the small mass of a quark come from?
+ ("rec92","higgs", 442.38, 446.16, {"cut": [(442.45, 444.07)]}),  # So where does the small mass of a quark come from? ("where does the…" said twice: the first try cut)
  ("rec92","higgs", 446.62, 447.74, {}),   # Or of an electron?
  ("rec92","higgs", 448.66, 452.7, {}),   # For that, we have to climb much higher, to a field called the Higgs.
 ]

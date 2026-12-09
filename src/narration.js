@@ -610,7 +610,7 @@ export async function startNarration(app) {
   // and the line of equal size; on "turn" the chart turns back upright over `turn.revealDur` s, its own drawing and
   // labels fading in as the thermometer fades out; on "back" it turns again and the thermometer returns.
   const revealTime = (k) => cues.find(c => c.reveal === k)?.time;
-  const REVEAL = SCENE.turn && revealTime("turn") != null ? { mass: revealTime("mass") ?? revealTime("turn"), size: revealTime("size") ?? revealTime("turn"), at: revealTime("turn"), back: revealTime("back"), dur: SCENE.turn.revealDur ?? 2.4 } : null;
+  const REVEAL = SCENE.turn && revealTime("turn") != null ? { mass: revealTime("mass") ?? revealTime("turn"), size: revealTime("size") ?? revealTime("turn"), at: revealTime("turn"), back: revealTime("back"), massLit: revealTime("massLit"), sizeLit: revealTime("sizeLit"), dur: SCENE.turn.revealDur ?? 2.4 } : null;
   const revealAt = (t) => !REVEAL ? 0 : smooth((t - REVEAL.at) / REVEAL.dur) * (REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / REVEAL.dur) : 1);
   let turnDeg = SCENE.turn?.deg ?? 45;
   function applyTurn(t) {
@@ -3297,19 +3297,27 @@ export async function startNarration(app) {
     const TR = SCENE.turn, P0 = TR.point, W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = TR.scale ?? 1.96;
     const pt = (r, m) => { const x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
     const E = pt(P0.r, P0.m), L = 14;
-    const line = (since, dr, dm, col, name) => { const g = smooth(since / 0.9); if (g <= 0) return;
+    // (`reveal: "massLit" | "sizeLit"`: that line swells for two seconds, as the voice points at it)
+    const line = (since, dr, dm, col, name, litAt) => { const g = smooth(since / 0.9); if (g <= 0) return;
+      const lit = litAt == null ? 0 : smooth((t - litAt) / 0.3) * (1 - smooth((t - litAt - 1.8) / 0.8));
+      if (lit > 0.01) { const A = pt(P0.r - dr * L * g, P0.m - dm * L * g), B = pt(P0.r + dr * L * g, P0.m + dm * L * g);
+        gReveal.append("line").attr("x1", A[0]).attr("y1", A[1]).attr("x2", B[0]).attr("y2", B[1]).attr("stroke", col).attr("stroke-width", 12).attr("stroke-linecap", "round").attr("opacity", 0.35 * lit * out); }
       const A = pt(P0.r - dr * L * g, P0.m - dm * L * g), B = pt(P0.r + dr * L * g, P0.m + dm * L * g);
       gReveal.append("line").attr("x1", A[0]).attr("y1", A[1]).attr("x2", B[0]).attr("y2", B[1]).attr("stroke", col).attr("stroke-width", 2.5).attr("stroke-linecap", "round").attr("opacity", 0.9 * out);
       // the name rides the line, 150 px from the point, on the side that stays in the frame
       const ux = (B[0] - A[0]) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1), uy = (B[1] - A[1]) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1), sgn = ux * (W2 - E[0]) + uy * (H2 * 0.7 - E[1]) >= 0 ? 1 : -1;
       const d = Math.min(150, 150 * g) * AXIS_TEXT, lx = E[0] + sgn * ux * d, ly = E[1] + sgn * uy * d;
       gReveal.append("text").attr("x", lx - uy * 14).attr("y", ly + ux * 14 + 4).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", col).attr("opacity", smooth((since - 0.5) / 0.5) * out).text(name); };
-    line(t - REVEAL.mass, 1, 0, "#ffab40", TR.massName ?? "same mass");
-    line(t - REVEAL.size, 0, 1, "#4fc3f7", TR.sizeName ?? "same size");
+    line(t - REVEAL.mass, 1, 0, "#ffab40", TR.massName ?? "same mass", REVEAL.massLit);
+    line(t - REVEAL.size, 0, 1, "#4fc3f7", TR.sizeName ?? "same size", REVEAL.sizeLit);
     gReveal.append("circle").attr("cx", E[0]).attr("cy", E[1]).attr("r", 5.5).attr("fill", "#fff").attr("opacity", out);
     if (TR.pointName) gReveal.append("text").attr("x", E[0] + 10).attr("y", E[1] - 10).attr("class", "narr-tlabel").attr("opacity", out).text(TR.pointName);
   }
   let balls = null;
+  // what the circles are doing, by the voice (cues' `balls: { wave, current, light }`, 0 to 1, each eased over 1.5 s
+  // and kept until a later cue changes it): a sound wave through the liquid, a stronger current, the glow's rings
+  const ballCues = cues.filter(c => c.balls);
+  const ballsAt = (t) => { const v = { wave: 0, current: 0, light: 0 }; for (const c of ballCues) { if (c.time > t) break; const u = smooth((t - c.time) / 1.5); for (const k in c.balls) v[k] += (c.balls[k] - v[k]) * u; } return v; };
   function drawEnergy(t) {
     // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
     // turned: the thermometer reads straight up the screen
@@ -3409,7 +3417,7 @@ export async function startNarration(app) {
     if (bcv) bcv.hidden = !(BARE && SCENE.bare.balls);
     if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
       if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-      (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC);
+      (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = tO * o;
       g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
@@ -3434,9 +3442,9 @@ export async function startNarration(app) {
       g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit")
         .style("fill", "#ffd54f").style("font-weight", 700).attr("opacity", 0.6 + 0.4 * aM).text(kTxt);
       const x1 = xL + (X - xL) * smooth((M.age - 0.15) / 0.7);
-      if (BARE) { if (mk.label && SCENE.bare.labels !== false) { const yl = yW != null && Math.abs(y - 9 - yW) < aW + 16 ? yW - aW - 8 : y - 9;
-          g.append("line").attr("x1", xL).attr("x2", xL + 10 * aM).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 2);
-          g.append("text").attr("x", xL + 14).attr("y", yl).attr("text-anchor", "start").attr("class", "narr-tlabel").attr("opacity", smooth((M.age - 0.3) / 0.5)).text(mk.label); }
+      if (BARE) { if (mk.label && SCENE.bare.labels !== false) { const yl = yW != null && Math.abs(y - 9 - yW) < aW + 16 ? yW - aW - 8 : y + 3.5 * AXIS_TEXT;
+          g.append("circle").attr("cx", xL).attr("cy", y).attr("r", 4.5 * aM).attr("fill", "#ffd54f").attr("stroke", "rgba(0,0,0,0.6)").attr("stroke-width", 1);
+          g.append("text").attr("x", xL + 11).attr("y", yl).attr("text-anchor", "start").attr("class", "narr-tlabel").attr("opacity", smooth((M.age - 0.3) / 0.5)).text(mk.label); }
         return; }
       if (X > xL + 4 && mk.guide !== false) {
         g.append("line").attr("x1", xL).attr("x2", x1).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 1.4)
@@ -3451,7 +3459,15 @@ export async function startNarration(app) {
     });
     // the scene's fixed temperatures (`tempNotes: [{ k, label }]`), always there with the thermometer, as on the app's
     // chart: a dotted arrow from the ruler to the line, the name over it (the author, 2026-12-02)
-    for (const nt of SCENE.tempNotes || []) {
+    // (on a bare thermometer: a dot on the line and the name by it, nothing else; the author, 2026-12-09: "we need more
+    // labels for things. Just the labels and dots for all the things we have. No icons." One too close to a lit mark
+    // or to the note before it waits)
+    if (BARE) { const taken = [...markY];
+      for (const nt of SCENE.tempNotes || []) { const y = sy(Math.log10(nt.k) - K_PER_G);
+        if (y < SH * 0.08 || y > yR - 14 || taken.some(q => Math.abs(q - y) < 19 * AXIS_TEXT)) continue; taken.push(y);
+        g.append("circle").attr("cx", xL).attr("cy", y).attr("r", 3.6).attr("fill", "#fff").attr("stroke", "rgba(0,0,0,0.6)").attr("stroke-width", 1);
+        g.append("text").attr("x", xL + 11).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-tnote").text(nt.label); } }
+    else for (const nt of SCENE.tempNotes || []) {
       const m = Math.log10(nt.k) - K_PER_G, y = sy(m), X = sx(-m - 37.454);
       if (y < SH * 0.1 || y > yR - 24 || X < xL + 20) continue;
       g.append("line").attr("x1", xL + 4).attr("x2", X - 6).attr("y1", y).attr("y2", y).attr("stroke", "rgba(255,255,255,0.6)")
