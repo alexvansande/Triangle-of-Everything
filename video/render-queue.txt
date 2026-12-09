@@ -216,3 +216,8 @@ short-00-powers-of-ten
 short-06b-atoms
 short-06c-compton
 short-09-wavelengths
+# 2026-12-08, 21:10 (the author to Hexagon Earth, Fable: "Add it to the render queue. Coordinate with triangle agent,
+# prioritize them by their scheduled date"): Hexagonal diary 3 again with motion blur, rendered by its own tools in
+# ~/Dev/Hexagon-World-video, not a take here. It has no release date, so it comes after the four dated takes above: it may
+# run before 23:50, pauses itself (kill -STOP) while a narration render runs and resumes after; it answers each
+# "take turns" file by deleting it at once, so the takes go on without waiting.
