@@ -595,6 +595,10 @@ export async function startNarration(app) {
   // turned chart (drawEnergy follows the turn); the chart-space highlights and the unit rulers are not, so leave them
   // out of such a scene, and hide the chart's own (tilted) labels with hideLabels.
   { const ch = document.getElementById("chart");
+    // `bare: true` (the author, 2026-12-09: "remove the grid lines, the density lines, the dots … All I want is the
+    // background with the moving warp fractal … the axis of temperature and the axis of the wavelength"): nothing of the
+    // chart but its background; the thermometer then draws its own sub-ticks, grid lines and a wave (drawEnergy)
+    document.body.classList.toggle("narr-bare", !!SCENE.bare);
     document.body.classList.toggle("narr-turn", !!SCENE.turn);   // (the chart's own words would be tilted: none show)
     ch.style.transformOrigin = SCENE.turn ? "50% 50%" : "";
     ch.style.transform = SCENE.turn ? `rotate(${SCENE.turn.deg ?? 45}deg) scale(${SCENE.turn.scale ?? 1.96})` : ""; }
@@ -3288,6 +3292,8 @@ export async function startNarration(app) {
     if (!eTicks.some(k => !k.minor)) eTicks = [...ENERGY_BASES.map(([d, u]) => ({ at: d, label: `1 ${u}` })),
       ...[21, 24, 27].map(d => ({ at: d, label: `10${SUP(d)} eV` })), ...[-6, -9, -12, -15, -18, -21, -24, -27, -30, -33].map(d => ({ at: d, label: `10${SUP(d)} eV` }))]
       .filter(k => k.at >= mLo + EV_PER_G && k.at <= mHi + EV_PER_G);
+    const BARE = !!SCENE.bare;
+    if (BARE) eTicks = [];
     const ge = gEnergy.append("g").attr("opacity", eO);
     for (const tk of eTicks) {
       const y = sy(tk.at - EV_PER_G);
@@ -3298,7 +3304,7 @@ export async function startNarration(app) {
       ge.append("text").attr("x", xL + 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start")
         .attr("class", tk.minor ? "narr-unit narr-unit-minor" : "narr-unit").call(supText, tk.label);
     }
-    if (tO < 0.5) gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
+    if (tO < 0.5 && !BARE) gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
       .attr("class", "narr-axname").attr("opacity", 1 - 2 * tO).text("ENERGY →");
     if (tO <= 0.01) return;
     // the temperature side: every decade on the left of the line, the marks lit in gold
@@ -3311,7 +3317,41 @@ export async function startNarration(app) {
     const F = fTicksAt(t), fO = F ? smooth(F.age / 0.8) : 0;
     const fName = (f) => f === 0 ? "0 °F" : f < 1e6 ? `${f.toLocaleString("en-US")} °F` : f < 1e15 ? `${f / 10 ** (3 * Math.floor(Math.log10(f) / 3))} ${["million", "billion", "trillion"][Math.floor(Math.log10(f) / 3) - 2]} °F` : `10${SUP(Math.round(Math.log10(f)))} °F`;
     const fT = F ? [0, 100, ...Array.from({ length: 12 }, (_, i) => 10 ** (i + 3))].map(f => ({ y: sy(Math.log10((f - 32) / 1.8 + 273.15) - K_PER_G), txt: fName(f), f: true, lit: F.lit?.includes(f) })) : [];
-    const kT = []; for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) kT.push({ y: sy(n - K_PER_G), txt: fmtK(n), n });
+    const kT = []; if (!BARE) for (let n = Math.ceil(mLo + K_PER_G); n <= Math.floor(mHi + K_PER_G); n++) kT.push({ y: sy(n - K_PER_G), txt: fmtK(n), n });
+    // a bare thermometer: the log scale's own sub-lines (the author, 2026-12-09: "we can see the subgrid lines of the
+    // log chart going from 0 to 20 to 50 to 90 … then 100, 200, 500, 1,000, 2,000, 5,000, 10,000"): °C up to 10,000,
+    // kelvins above (under 3% apart there), 1-2-5 named first, the rest named where there's room, ticks otherwise
+    const xRb = massAxisX(SW) - Math.round(22 * AXIS_TEXT);
+    const bareRuler = (ticks, x, side, placed, grid) => { const drawn = [];
+      for (const tk of ticks.sort((a, b) => a.p - b.p)) {
+        if (tk.y < SH * 0.1 || tk.y > yR - 24) continue;
+        const named = !placed.some(q => Math.abs(q - tk.y) < 15 * AXIS_TEXT);
+        if (!named && drawn.some(q => Math.abs(q - tk.y) < 5)) continue;
+        drawn.push(tk.y); if (named) placed.push(tk.y);
+        if (grid) g.insert("line", ":first-child").attr("x1", xL).attr("x2", xRb).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-bgrid").attr("opacity", named ? [0.2, 0.13, 0.09][tk.p] : 0.05);
+        g.append("line").attr("x1", x + side * (named ? 6 : 3)).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick").attr("opacity", named ? 1 : 0.55);
+        if (named) g.append("text").attr("x", x + side * 9).attr("y", tk.y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", tk.p ? "narr-unit narr-unit-minor" : "narr-unit").text(tk.txt);
+      } };
+    if (BARE) { const out = [], kLo = 10 ** (mLo + K_PER_G), kHi = 10 ** (mHi + K_PER_G), p125 = (q) => q === 1 || q === 10 ? 0 : q === 2 || q === 5 ? 1 : 2;
+      const add = (k, txt, p) => { if (k > 0 && k >= kLo && k <= kHi) out.push({ y: sy(Math.log10(k) - K_PER_G), txt, p }); };
+      for (let c = -100; c <= 100; c += 10) add(c + 273.15, `${c < 0 ? "−" + -c : c} °C`, c === 0 || c === 100 ? 0 : c === 20 || c === 50 ? 1 : 2);
+      for (let n = 2; n <= 3; n++) for (let q = 2; q <= 10; q++) add(q * 10 ** n + 273.15, `${(q * 10 ** n).toLocaleString("en-US")} °C`, p125(q));
+      for (let n = 4; n <= 32; n++) for (let q = n === 4 ? 2 : 1; q <= 9; q++) add(q * 10 ** n, q === 1 ? fmtK(n) : n < 6 ? `${(q * 10 ** n).toLocaleString("en-US")} K`
+        : n < 15 ? `${q * 10 ** (n % 3)} ${["million", "billion", "trillion"][Math.floor(n / 3) - 2]} K` : `${q} × 10${SUP(n)} K`, p125(q));
+      bareRuler(out, xL, -1, tPlaced, true); }
+    // the wave across the bare thermometer, at the temperature in the middle of the frame: its length on screen shrinks
+    // as the real one does (30 decades into two), its colour and the reading under it are the glow's
+    const WBANDS = [["radio", 9, 1.5, "#ff6b5e"], ["microwaves", 1.5, -1, "#ffa24f"], ["infrared", -1, -4.155, "#e0564a"], ["visible light", -4.155, -4.4, "#ffffff"],
+      ["ultraviolet", -4.4, -6, "#b48cff"], ["X-rays", -6, -9, "#6fb6ff"], ["gamma rays", -9, -40, "#7dffb0"]];
+    const fmtLen = (cm, sig) => { const e = Math.floor(Math.log10(cm) + 1e-9) - 2, b = 3 * Math.floor(e / 3), v = cm / 100 / 10 ** (e >= -15 ? b : e), n = sig ? +v.toPrecision(sig) : Math.round(v);
+      return e >= -15 ? `${n} ${{ 0: "m", [-3]: "mm", [-6]: "µm", [-9]: "nm", [-12]: "pm", [-15]: "fm" }[b] ?? "m"}` : `${n === 1 && !sig ? "" : n + " × "}10${SUP(e)} m`; };
+    let yW = null, aW = 0;
+    if (BARE && SCENE.bare.wave !== false) { yW = SH / 2; const kC = 10 ** (iy(yW) + K_PER_G), lam = 0.2898 / kC, ll = Math.log10(lam), band = WBANDS.find(q => ll <= q[1] && ll > q[2]) || WBANDS[6];
+      const P = Math.max(5, Math.min(260, 220 * (kC / 300) ** -0.052)); aW = Math.max(3, Math.min(12, P * 0.4));
+      let d = ""; for (let x = xL + 8; x <= xRb - 62 * AXIS_TEXT; x += 1.5) d += `${d ? "L" : "M"}${x.toFixed(1)},${(yW + aW * Math.sin(2 * Math.PI * ((x - xL) / P - t * 0.7))).toFixed(1)}`;
+      g.append("path").attr("d", d).attr("fill", "none").attr("stroke", band[3]).attr("stroke-width", 2).attr("opacity", 0.8);
+      g.append("text").attr("x", (xL + xRb - 54 * AXIS_TEXT) / 2).attr("y", yW + aW + 18 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-unit").style("fill", band[3])
+        .text(`${fmtLen(lam, 2)} · ${band[0]}`); }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;
@@ -3334,6 +3374,10 @@ export async function startNarration(app) {
       g.append("text").attr("x", xL - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit")
         .style("fill", "#ffd54f").style("font-weight", 700).attr("opacity", 0.6 + 0.4 * aM).text(kTxt);
       const x1 = xL + (X - xL) * smooth((M.age - 0.15) / 0.7);
+      if (BARE) { if (mk.label) { const yl = yW != null && Math.abs(y - 9 - yW) < aW + 16 ? yW - aW - 8 : y - 9;
+          g.append("line").attr("x1", xL).attr("x2", xL + 10 * aM).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 2);
+          g.append("text").attr("x", xL + 14).attr("y", yl).attr("text-anchor", "start").attr("class", "narr-tlabel").attr("opacity", smooth((M.age - 0.3) / 0.5)).text(mk.label); }
+        return; }
       if (X > xL + 4 && mk.guide !== false) {
         g.append("line").attr("x1", xL).attr("x2", x1).attr("y1", y).attr("y2", y).attr("stroke", "#ffd54f").attr("stroke-width", 1.4)
           .attr("stroke-dasharray", "5 4").attr("opacity", 0.85 * aM);
@@ -3358,14 +3402,14 @@ export async function startNarration(app) {
     if (TURN) {
       // the line itself, upright, and the black hole line flat across its top (the apex, 10³² K): a soft glow each
       const X = sx(-10), yC = sy(-4.81), aC = clamp01((SH * 1.2 - yC) / (SH * 0.5)) * clamp01((yC + SH * 0.6) / (SH * 0.3));
-      g.insert("line", ":first-child").attr("x1", X).attr("x2", X).attr("y1", Math.max(0, yC)).attr("y2", SH).attr("stroke", "#c9b8ff").attr("stroke-width", 2.5).attr("opacity", 0.5);
+      if (!BARE) g.insert("line", ":first-child").attr("x1", X).attr("x2", X).attr("y1", Math.max(0, yC)).attr("y2", SH).attr("stroke", "#c9b8ff").attr("stroke-width", 2.5).attr("opacity", 0.5);
       if (yC > -40 && yC < SH + 40) {
-        g.append("line").attr("x1", X).attr("x2", SW).attr("y1", yC).attr("y2", yC).attr("stroke", "#ff8a80").attr("stroke-width", 3).attr("opacity", 0.8 * aC);
-        if (TURN.ceiling) g.append("text").attr("x", X + (SW - X) * 0.55).attr("y", yC + 24).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", "#ffb4ab").attr("opacity", aC).text(TURN.ceiling);
+        g.append("line").attr("x1", BARE ? xL : X).attr("x2", BARE ? xRb : SW).attr("y1", yC).attr("y2", yC).attr("stroke", "#ff8a80").attr("stroke-width", 3).attr("opacity", 0.8 * aC);
+        if (TURN.ceiling) g.append("text").attr("x", BARE ? (xL + xRb) / 2 : X + (SW - X) * 0.55).attr("y", yC + 24).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", "#ffb4ab").attr("opacity", aC).text(TURN.ceiling);
       }
       // `turn.window: [k0, k1]`: a band between two temperatures, from the ruler past the line (where water is liquid)
       if (TURN.window) { const y0 = sy(Math.log10(TURN.window[0]) - K_PER_G), y1 = sy(Math.log10(TURN.window[1]) - K_PER_G);
-        if (y0 > 0 && y1 < SH) g.insert("rect", ":first-child").attr("x", xL).attr("y", y1).attr("width", Math.min(SW - xL, X - xL + SW * 0.3)).attr("height", Math.max(1.5, y0 - y1)).attr("fill", "#4fc3f7").attr("opacity", 0.38); }
+        if (y0 > 0 && y1 < SH) g.insert("rect", ":first-child").attr("x", xL).attr("y", y1).attr("width", BARE ? xRb - xL : Math.min(SW - xL, X - xL + SW * 0.3)).attr("height", Math.max(1.5, y0 - y1)).attr("fill", "#4fc3f7").attr("opacity", BARE ? 0.16 : 0.38); }
       // the right ruler: what a thing at that temperature glows in, the peak of its glow (Wien: λ = 0.29 cm·K / T)
       if (TURN.glow !== false) {
         const xR = massAxisX(SW) - Math.round(22 * AXIS_TEXT), mOfL = (logL) => Math.log10(0.2898) - logL - K_PER_G;
@@ -3380,7 +3424,9 @@ export async function startNarration(app) {
             .attr("class", "narr-unit").style("fill", col).style("font-weight", 700).text(name === "visible light" && y0 - y1 < 60 ? "visible" : name);
         }
         const LN = { 2: "1 m", [-1]: "1 mm", [-4]: "1 µm", [-7]: "1 nm", [-10]: "1 pm", [-13]: "1 fm" }, wPlaced = [];
-        for (let n = 3; n >= -13; n--) {
+        if (BARE) { const out = []; for (let n = 3; n >= -34; n--) for (let q = 1; q <= 9; q++) out.push({ y: sy(mOfL(n + Math.log10(q))), txt: fmtLen(q * 10 ** n), p: q === 1 ? 0 : q === 2 || q === 5 ? 1 : 2 });
+          bareRuler(out, xR, -1, wPlaced); }
+        else for (let n = 3; n >= -13; n--) {
           const y = sy(mOfL(n)), txt = LN[n] ?? (LN[n - 1] ? "10 " + LN[n - 1].slice(2) : LN[n - 2] ? "100 " + LN[n - 2].slice(2) : null);
           if (!txt || y < SH * 0.1 || y > yR - 24) continue;
           if (!LN[n] && wPlaced.some(q => Math.abs(q - y) < 15 * AXIS_TEXT)) continue;
@@ -3388,14 +3434,14 @@ export async function startNarration(app) {
           g.append("line").attr("x1", xR - 5).attr("x2", xR).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
           g.append("text").attr("x", xR - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", LN[n] ? "narr-unit" : "narr-unit narr-unit-minor").text(txt);
         }
-        g.append("text").attr("x", xR - 8).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").text("GLOWS IN");
+        g.append("text").attr("x", xR - 8).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").text(BARE ? "WAVELENGTH" : "GLOWS IN");
       }
     }
     // the names over the ruler and the equation (Boltzmann's constant k)
     const hy = SH * 0.075;
     g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
-    g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
-    g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
+    if (!BARE) g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
+    if (!BARE) g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
   }
   // the rulers' big names (`rulerName: "energy"|"temperature"|false`): energy to the right of its numbers, temperature
   // to the left of its own (the author, 2026-12-02: the axis band's name sat on top of the numbers)
@@ -4367,6 +4413,8 @@ body.narr-no-text #chart g.energy-bands :is(line, path) { visibility: hidden; }
 body.narr-label-focus #chart g.energy-bands :is(line, path) { opacity: calc(1 - var(--narr-label-fade, 1)) !important; }
 body.narr-no-bands #chart g.energy-bands { display: none; }
 body.narr-turn #chart text { display: none !important; }
+body.narr-bare #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, g.mobile-rulers, rect.chart-border, canvas.star-overlay, canvas.hopf-overlay, canvas.laniakea-overlay) { display: none !important; }
+.narr-bgrid { stroke: #fff; stroke-width: 1; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */
 body.narr-obj-focus #chart :is(g.icon-g, g.obj-g, g.icon-shadow, text.obj-label):not(.narr-keep),
 body.narr-obj-focus #chart :is(.dust-layer, g.dust-picture, .dust-shadows, .dust-named, .dust-name) {

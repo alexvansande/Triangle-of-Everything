@@ -737,7 +737,7 @@ let _bgFadeDeep = false;   // narration: fade the over-zoomed painting (app.setB
 // Content wrapper: CSS-transformed during zoom for smooth panning
 // (instead of tearing down & rebuilding all DOM elements each frame)
 const [dMidF, dMid] = dollyDepth(clip);
-const lContent = dMid.append("g");
+const lContent = dMid.append("g").attr("class", "chart-content");
 
 // Layers (all inside lContent so they can be batch-transformed during zoom)
 const lRegion     = lContent.append("g");
@@ -791,7 +791,7 @@ const grainRect = { attr: () => grainRect, style: () => grainRect }; // stub
 
 // Icon layer: rendered above noise for cleaner visibility
 const [dLabF, dLab] = dollyDepth(clip);
-const lLabels = dLab.append("g").style("pointer-events", "none");
+const lLabels = dLab.append("g").style("pointer-events", "none").attr("class", "chart-labels");
 const [dIconF, dIcon] = dollyDepth(clip);
 const lIcons = dIcon.append("g").attr("class", "picture-layer").style("pointer-events", "none");
 // a dive darkens everything behind its object (pictures too: a filter on their
@@ -812,7 +812,7 @@ const whiteOverlay = clip.append("rect")
   .style("pointer-events", "none");
 
 // Axes outside clip (also wrapped for batch CSS-transform during zoom)
-const lAxesWrap = chart.append("g");
+const lAxesWrap = chart.append("g").attr("class", "chart-axes");
 // Phones: rulers that fade in while you pan, pinch or tap (src/mobile-rulers.js).
 // Desktop: the same guides, out to the chart's axes, from a clicked dust dot.
 const lMobileRulers = chart.append("g").style("pointer-events", "none");

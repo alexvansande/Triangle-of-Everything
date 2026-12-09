@@ -683,6 +683,7 @@ the black hole line at the apex; `window: [k0, k1]`: a band between two temperat
 the peak wavelength of a thing that hot, with the bands' names) shows unless `glow: false`. The scene's `TAT(k, dec, fx)`
 makes a camera frame from a temperature, the decades of temperature down the frame and the line's place across it.
 The chart is drawn at about half resolution under the turn (the scale-up).
+- `bare: true` (with `turn`; short-10-thermometer, the author 2026-12-09): nothing of the chart but its background fractal. The thermometer then draws its own log sub-ticks and faint grid lines (°C up to 10,000, kelvins above; 1-2-5 named first), the wavelength ruler gets the same sub-ticks, `tempMarks` become labels by the ruler, and a wave runs between the rulers at the frame's middle temperature (`bare: { wave: false }` to leave it out).
 
 Sound cues (optional `sound: [...]`, read by scripts/narration-sound.mjs;
 keep them rare). Each names a phrase like a cue does:
