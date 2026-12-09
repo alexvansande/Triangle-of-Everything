@@ -146,10 +146,32 @@ def post(a):
         body["media"] = {"media_ids": [upload(a.video, head)]}
     js = {**access(), "Content-Type": "application/json"}   # (a long upload may outlast the token)
     pid = call("POST", API + "/2/tweets", js, json.dumps(body).encode())["data"]["id"]
-    print(f"Posted: https://x.com/i/status/{pid}")
+    print(f"Posted: https://x.com/i/status/{pid}", flush=True)
+    a.url = f"https://x.com/i/status/{pid}"
     if a.reply:
         rid = call("POST", API + "/2/tweets", js, json.dumps({"text": a.reply, "reply": {"in_reply_to_tweet_id": pid}}).encode())["data"]["id"]
         print(f"Reply:  https://x.com/i/status/{rid}")
+
+
+def queue(a):
+    """The dated posts in <config>/queue.json: [{date, title, text, video?, approved, posted?}]. Lists them; with
+    --run, posts today's entries that are approved, not yet posted and have their video on disk (never an older date)."""
+    path = os.path.join(CONF, "queue.json")
+    q = json.load(open(path))
+    today = time.strftime("%Y-%m-%d")
+    for e in q:
+        v = e.get("video") and os.path.join(CONF, "videos", e["video"])
+        state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
+            "video missing" if v and not os.path.isfile(v) else "ready"
+        print(f'{e["date"]}  {state:14}  {e["title"]}', flush=True)
+        if not (a.run and e["date"] == today and state == "ready"):
+            continue
+        n = argparse.Namespace(text=e["text"], video=v or None, reply=None, yes=True)
+        e["posted"] = "started " + time.strftime("%H:%M")          # written first: a crash must not post twice
+        json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
+        post(n)
+        e["posted"] = n.url
+        json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
 
 
 def main():
@@ -158,6 +180,7 @@ def main():
     l = s.add_parser("login"); l.add_argument("--wait", type=int, default=300); l.add_argument("--open", action="store_true"); l.set_defaults(f=login)
     s.add_parser("whoami").set_defaults(f=whoami)
     q = s.add_parser("post"); q.add_argument("--text", required=True); q.add_argument("--video"); q.add_argument("--reply"); q.add_argument("--yes", action="store_true"); q.set_defaults(f=post)
+    u = s.add_parser("queue"); u.add_argument("--run", action="store_true"); u.set_defaults(f=queue)
     a = p.parse_args(); a.f(a)
 
 
