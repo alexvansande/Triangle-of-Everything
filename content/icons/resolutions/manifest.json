@@ -97,7 +97,7 @@
     ]
   },
   "am-radio": {
-    "fingerprint": "156b5c653c78ed45ce1912518ddc442ad27bcc8871036821e8038d29e00ae917",
+    "fingerprint": "84777d37c4878cb3ffe5f1d021a9c97a2342254cd848411c2f4ebc334d054058",
     "baseWidth": 512,
     "source": "content/icons/am-radio.webp",
     "reason": "no larger source",
@@ -1263,7 +1263,7 @@
     ]
   },
   "fm-radio": {
-    "fingerprint": "523681283af1911ed86401b4b53b64b76d7c0f64d11fcd2358e990dbb11537b3",
+    "fingerprint": "5d4d9a3522c72a8a2d7989c55186769c10bdba7056810774401f89848485495f",
     "baseWidth": 512,
     "source": "content/icons/fm-radio.webp",
     "reason": "no larger source",
@@ -1314,7 +1314,7 @@
     ]
   },
   "gamma-ray": {
-    "fingerprint": "bf8e47aa56ce2a5050d1b97e5179c9fa74fe039c0fcf2c57c72cb3f513fc4880",
+    "fingerprint": "693331e901e3ad82d73e9a85e426acdcc858e7490beb85af925608d67666c001",
     "baseWidth": 512,
     "source": "content/icons/gamma-ray.webp",
     "reason": "no larger source",
@@ -1815,7 +1815,7 @@
     "variants": []
   },
   "infrared": {
-    "fingerprint": "9f042c742a0801a3fb823c329abc7ffbded610bfbb241db9a57ad2bb4267e1b1",
+    "fingerprint": "324874b37677d4b986fe81b926a1c4103263baf1b4e639e71ad28ff849fbef33",
     "baseWidth": 512,
     "source": "content/icons/infrared.webp",
     "reason": "no larger source",
@@ -2374,7 +2374,7 @@
     ]
   },
   "microwave": {
-    "fingerprint": "c5a802c2a72bd2cae886f419f236d1889c4bae587fcf8ab6a0b4d780377df1e6",
+    "fingerprint": "6805fc4733c3c0108df4fa849e07ad350444ba8d1c16c4a289b35270a40f7d33",
     "baseWidth": 512,
     "source": "content/icons/microwave.webp",
     "reason": "no larger source",
@@ -3765,7 +3765,7 @@
     ]
   },
   "ultraviolet": {
-    "fingerprint": "95228f0a0cae28f7d591586d77da9d0ea6b4efc284741b4f90208af72d682946",
+    "fingerprint": "bd0c7645489dbb62f59e9aec7189228c8145416bed3cfdd976d2ca1cb7616365",
     "baseWidth": 512,
     "source": "content/icons/ultraviolet.webp",
     "reason": "no larger source",
@@ -3925,7 +3925,7 @@
     "variants": []
   },
   "visible-light": {
-    "fingerprint": "e0dc791941bca4236b70fd609eae805120ed9824c1fbd9893e59cf5707cbadc8",
+    "fingerprint": "4eb7a9d0c99c7c84553b3fe1acd85ec796a3f5ee2a669f78ac882572afe45fd3",
     "baseWidth": 512,
     "source": "content/icons/visible-light.webp",
     "reason": "no larger source",
@@ -4065,7 +4065,7 @@
     ]
   },
   "x-ray": {
-    "fingerprint": "ac0a1053b1793ef499da551dd63b86e571388af1afdf3d08a4b118e82408c62c",
+    "fingerprint": "37142f6b29617cc942c64d618d1735feb0171b3bc97c5aec6b285acb3c9220e1",
     "baseWidth": 512,
     "source": "content/icons/x-ray.webp",
     "reason": "no larger source",
@@ -5737,7 +5737,7 @@
     ]
   },
   "21-cm-line": {
-    "fingerprint": "781adb829a6a07c3cfa90b8147eaed2884ea69f80be78b3275bdb947d0a6bbe5",
+    "fingerprint": "20cfd877b3b4b5a9b2f496bdd3bc399ee796ec783c1eb6a481fd7996c3da9530",
     "baseWidth": 512,
     "source": "content/icons/21-cm-line.webp",
     "reason": "no larger source",
@@ -5754,7 +5754,7 @@
     ]
   },
   "far-infrared": {
-    "fingerprint": "25530d1f682abb1d564b3bb77f26914da8e9cc3dfa2caa954e5c977021d28cdb",
+    "fingerprint": "6c64c447d8a2c23e9e52e52e6baf00a37399f0033aa63648d2d0932a85c08ba7",
     "baseWidth": 512,
     "source": "content/icons/far-infrared.webp",
     "reason": "no larger source",
@@ -5771,7 +5771,7 @@
     ]
   },
   "gev-gamma-ray": {
-    "fingerprint": "83970960f3bf838d307139d63a459839a8a84e7a3e9a2b725473be947c54fbeb",
+    "fingerprint": "a27db4344be2904a3f9edcb8dc29bb739d8a0afd911c41bcd13e7368784ba20d",
     "baseWidth": 512,
     "source": "content/icons/gev-gamma-ray.webp",
     "reason": "no larger source",
@@ -5788,7 +5788,7 @@
     ]
   },
   "near-infrared": {
-    "fingerprint": "e12745b4b7e4d547fb315b2c573c1ed47ed0fb4fd024496902934c05976df1f4",
+    "fingerprint": "f3e4377b1926027be741a06683ba069238793898f9a15a2f24005db316be1cb5",
     "baseWidth": 512,
     "source": "content/icons/near-infrared.webp",
     "reason": "no larger source",
@@ -5805,7 +5805,7 @@
     ]
   },
   "soft-x-ray": {
-    "fingerprint": "0c9a86e685300056b913e5cefec26bf00e26312de59b6516682b8505c7896d32",
+    "fingerprint": "a515d23440b21ab7ea8b46c92a6d37b6d2121bc2e0f61bf7ff894eb40fcbe157",
     "baseWidth": 512,
     "source": "content/icons/soft-x-ray.webp",
     "reason": "no larger source",
@@ -5822,7 +5822,7 @@
     ]
   },
   "submillimetre": {
-    "fingerprint": "701234bd393b84a83561212c4eccd608d198e8a72a3cc99ea3c43e5de93e744f",
+    "fingerprint": "9496cafbfd5f4f11c93a557be91062198f8845e79001903de12ff854efd9a67f",
     "baseWidth": 512,
     "source": "content/icons/submillimetre.webp",
     "reason": "no larger source",

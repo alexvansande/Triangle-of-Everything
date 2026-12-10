@@ -103,6 +103,12 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
+- **Photon icons in the video's seven colours** (the author, 2026-12-10: "update the site's icons for the wavelengths
+  based on the wavelength video, the seven rainbow pieces (with a bit of leak)"). All fourteen photon icons redrawn by
+  `scripts/spectrum-icons.mjs` (the take's own explorer at 134 s, each band's colour in focus, leak 0.55; the seven
+  spoken ones on their colour, the six in between leaning to a neighbour; X-rays twice as bright), sources in
+  `content/icons/src/spectrum/`, converted with `unscreen-icons.mjs --again`. On `video` only: the site shows them
+  once `video` is merged into `main`. To ask: the six in-between ones (the author named seven).
 - **X: "Also on YouTube:" reply** (the author, 2026-12-09: "always add a second comment with a link to the YouTube
   video saying 'Also on YouTube:'"). Each entry of `~/.config/x-publish/queue.json` carries `youtube` (the video's id);
   `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
