@@ -112,6 +112,9 @@ Updated 2026-12-08.
   it as "weekend"). Moved: dark matter Dec 12 → Mon 14, Largest Structures Dec 13 → Tue 15, the zoom Dec 19 → Mon 21.
   2026-12-10, the author: Dance of the Forces to the next day and the rest pushed forward, one post a day: hexagon
   coastline Wed 16, Dance Thu 17, Upper Limit Fri 18, Outer Limit Mon 21, the zoom Tue 22.
+  **Open, asked 2026-12-10:** Mon 14 and Tue 15 now carry two posts each, since the author's own scheduled posts (Is Our
+  Universe a Black Hole?, The Furthest Light) sit there; and which of those two "Meet our second edge of our triangle…"
+  replaces. "Tiling a sphere" (public Dec 9) has no X post or text.
 - **X catch-up** (the author, 2026-12-08: "Post a new one every day on the order they were published on youtube
   until they sync", and the author chooses each text). Daily from Dec 9: Super-Jupiter Vertical, Dec 10 Life and Death
   of Stars, Dec 11 Black Hole Slope, Dec 12 dark matter, Dec 13 Largest Structures, Dec 14 Is Our Universe a Black
