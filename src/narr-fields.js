@@ -36,7 +36,7 @@ function dot(ctx, x, y, r, rgb, a = 1, glow = 0) {
   ctx.fillStyle = `rgba(${c},${(0.26 + 0.3 * Math.min(1, glow)) * a})`; ctx.fill();
   ctx.strokeStyle = `rgba(${c},${0.9 * a})`; ctx.lineWidth = 1.5; ctx.stroke();
 }
-const label = (ctx, text, x, y, rgb, align = "left", a = 1) => { ctx.font = "600 30px Inter, sans-serif"; ctx.textAlign = align; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(text, x, y); };
+const label = (ctx, text, x, y, rgb, align = "left", a = 1, px = 30) => { ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(text, x, y); };
 
 // the circles' own places: a field from y0 down. `surf(x)` lifts the surface (less with depth), `mod(p, x, y, i, j)`
 // changes a circle (p: x, y, a alpha, g glow, l how strongly it is linked, rgb, r, gr its grain, snap: jump there)
@@ -109,14 +109,15 @@ const HOT = [[255, 246, 214], [255, 196, 80], [224, 86, 74]];
 function fire(t) {
   const y0 = 850, heat = ease(t / 2.2);
   return { pairs: GRID_PAIRS, link: 0.25, reach: SP, P: layer({ y0, rgb: GREY, mod: (p, x, y, i, j) => {
-    const mid = gauss(x - 360, 190) * Math.exp(-j / 5), h1 = hash(i, j + 21), h2 = hash(i + 22, j), h3 = hash(i, j + 23);
-    const flies = j < 11 && Math.abs(x - 360) < 250 && h3 < 0.5, t0 = 1.4 + 8.5 * (0.6 * h1 + 0.4 * (1 - mid)), d = t - t0;
+    const mid = gauss(x - 360, 105) * Math.exp(-j / 5), h1 = hash(i, j + 21), h2 = hash(i + 22, j), h3 = hash(i, j + 23);
+    const flies = j < 12 && Math.abs(x - 360) < 150 && h3 < 0.62;   // (only the middle: one stream, a flame while it glows, smoke when dark)
+    const t0 = 1.4 + 8.5 * (0.6 * h1 + 0.4 * (1 - mid)), d = t - t0;
     const h = Math.max(mid * heat, flies ? clamp(1 + d / 1.6) : 0), amp = 1 + 8 * h;
     p.x += amp * Math.sin(t * (2 + 10 * h) + h1 * TAU); p.y += amp * Math.cos(t * (1.7 + 10 * h) + h2 * TAU);
     p.rgb = h < 0.5 ? mix(GREY, HOT[2], h / 0.5) : h < 0.85 ? mix(HOT[2], HOT[1], (h - 0.5) / 0.35) : mix(HOT[1], HOT[0], (h - 0.85) / 0.15);
     p.g = 1.3 * h; p.l = 1 - h; p.a = 0.8;
     if (flies && d > 0) { const up = 600 * (1 - Math.exp(-d / 1.9)) + 42 * d, c = clamp(d / 3.2);   // c: how far it has cooled
-      p.x = 360 + (x - 360) * lerp(1, 0.3, ease(d / 1.3)) + 26 * Math.sin(t * 2.1 + h2 * TAU) * clamp(d) + 70 * c * Math.sin(h1 * TAU + d * 0.7);
+      p.x = 360 + (x - 360) * lerp(1, 0.22, ease(d / 1.1)) + 14 * Math.sin(t * 2.1 + h2 * TAU + up * 0.012) * clamp(d) + 34 * c * Math.sin(h1 * TAU + d * 0.7);
       p.y = y - up; p.rgb = c < 0.3 ? mix(HOT[0], HOT[1], c / 0.3) : c < 0.6 ? mix(HOT[1], HOT[2], (c - 0.3) / 0.3) : mix(HOT[2], GREY, (c - 0.6) / 0.3);
       p.g = 1.5 * (1 - clamp(c / 0.7)); p.r = lerp(R0, R0 * 0.8, c); p.l = 0; p.a = lerp(0.9, 0.55, c); } } }) };
 }
@@ -150,7 +151,7 @@ const MATTER = (() => {
 })();
 const ZC = [360, 610], ORB = [[128, 46, 0.3, 0], [128, 46, 1.35, 2.1], [128, 46, 2.4, 4.2], [74, 74, 0, 1]];   // an electron's path: a, b, tilt, phase
 function matter(t, o, T = t) {
-  const st = o.stage || "mol", broke = st === "mol" ? 0 : st === "atoms" ? ease(t / 2.6) : 1, zu = st === "atom" ? ease(t / 2) : st === "plasma" ? 1 : 0, Z = 1 + 2.5 * zu, loose = st === "plasma" ? t : -1;
+  const st = o.stage || "mol", broke = st === "mol" ? 0 : st === "atoms" ? ease(t / 2.6) : ease((t + (o.since ?? 9)) / 2.6), zu = st === "atom" ? ease(t / 2) : st === "plasma" ? 1 : 0, Z = 1 + 2.5 * zu, loose = st === "plasma" ? t : -1;
   const place = (a) => { const A = MATTER.atoms[a], m = MATTER.mols[A.mi], th = m.rot + 0.3 * Math.sin(T * 0.4 + m.ph), c = Math.cos(th), sn = Math.sin(th);
     const mx = m.x + 12 * Math.sin(T * 0.3 + m.ph) + A.x * c - A.y * sn, my = m.y + 10 * Math.cos(T * 0.27 + m.ph * 1.7) + A.x * sn + A.y * c;
     const gx = A.gx + 16 * Math.sin(T * 0.33 + a), gy = A.gy + 16 * Math.cos(T * 0.29 + a * 1.3);
@@ -172,19 +173,22 @@ function matter(t, o, T = t) {
   return { P, pairs: [], link: 0,
     under: (ctx, al, Q = P) => {
       // the lines that hold the molecules; broken, each turns into dots that spread and fade
-      const la = st === "mol" ? al : st === "atoms" ? 1 - ease(t / 0.3) : 0, da = st === "atoms" ? clamp(1 - t / 1.5) * clamp(t / 0.15) : 0;
+      const tb = st === "atoms" ? t : st === "atom" ? t + (o.since ?? 9) : 99;   // since the lines broke (`since`: how long before this stage)
+      const la = st === "mol" ? al : 1 - ease(tb / 0.3), da = clamp(1 - tb / 1.5) * clamp(tb / 0.15);
       ctx.lineCap = "round";
       for (let b = 0; b < MATTER.bonds.length; b++) { const [i, j] = MATTER.bonds[b], p = Q[body(i)], q = Q[body(j)];
         if (la > 0.01) { ctx.strokeStyle = `rgba(${BLUE},${0.9 * la})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
-        if (da > 0.01) for (let k = 0; k < 9; k++) { const u = (k + 0.5) / 9, h1 = hash(b, k + 80), h2 = hash(b + 7, k + 81), x0 = lerp(pos[i][2], pos[j][2], u), y0 = lerp(pos[i][3], pos[j][3], u), v = (25 + 70 * h2) * t;
+        if (da > 0.01) for (let k = 0; k < 9; k++) { const u = (k + 0.5) / 9, h1 = hash(b, k + 80), h2 = hash(b + 7, k + 81), x0 = lerp(pos[i][2], pos[j][2], u), y0 = lerp(pos[i][3], pos[j][3], u), v = (25 + 70 * h2) * tb;
           dot(ctx, x0 + Math.cos(h1 * TAU) * v, y0 + Math.sin(h1 * TAU) * v, 2.6, [111, 182, 255], da, 1); } }
-      // the strings: nucleus to electron
+      // each electron's orbit, a yellow ring round the nucleus (the author, 2026-12-10: "instead of the lines being a
+      // straight line from the center to the electron, make it a yellow circle of its orbit"); at plasma the rings
+      // break into dots that spread and fade
       const sa = st === "atom" ? zu : st === "plasma" ? 1 - ease(t / 0.35) : 0, sd = st === "plasma" ? clamp(1 - t / 1.3) * clamp(t / 0.12) : 0;
-      if (sa > 0.01 || sd > 0.01) for (let k = 0; k < 72; k++) { const c = Q[k * 12 + 1]; if (c.x < -150 || c.x > 870 || c.y < -150 || c.y > 1430) continue;
-        for (let e = 8; e < 12; e++) { const q = Q[k * 12 + e];
-          if (sa > 0.01) { ctx.strokeStyle = `rgba(${YEL},${0.75 * sa})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
-          if (sd > 0.01) { const [ea, eb, tilt, ph0] = ORB[e - 8], a = MATTER.slot[k]; for (let d = 0; d < 6; d++) { const u = (d + 0.5) / 6, h1 = hash(k * 12 + e, d + 90), ang = tilt + a + h1 * 0.6, v = (20 + 60 * hash(k + d, e + 91)) * t;
-            dot(ctx, c.x + Math.cos(h1 * TAU) * v + Math.cos(ang) * ea * u * 0.8, c.y + Math.sin(h1 * TAU) * v + Math.sin(ang) * ea * u * 0.5, 2.2, [255, 214, 102], sd, 1); } } } }
+      if (sa > 0.01 || sd > 0.01) for (let k = 0; k < 72; k++) { const c = Q[k * 12 + 1], a = MATTER.slot[k]; if (c.x < -150 || c.x > 870 || c.y < -150 || c.y > 1430) continue;
+        for (let e = 8; e < 12; e++) { const [ea, eb, tilt] = ORB[e - 8], rot = tilt + a;
+          if (sa > 0.01) { ctx.strokeStyle = `rgba(${YEL},${0.7 * sa})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(c.x, c.y, Math.max(1, ea * zu), Math.max(1, eb * zu), rot, 0, TAU); ctx.stroke(); }
+          if (sd > 0.01) for (let d = 0; d < 14; d++) { const ph = d * TAU / 14, h1 = hash(k * 12 + e, d + 90), v = (15 + 55 * hash(k + d, e + 91)) * t, ex = ea * Math.cos(ph), ey = eb * Math.sin(ph);
+            dot(ctx, c.x + ex * Math.cos(rot) - ey * Math.sin(rot) + Math.cos(h1 * TAU) * v, c.y + ex * Math.sin(rot) + ey * Math.cos(rot) + Math.sin(h1 * TAU) * v, 2.2, [255, 214, 102], sd, 1); } } }
     },
     over: (ctx, al, Q = P) => { ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let a = 0; a < 72; a++) { const q = Q[body(a)], el = MATTER.atoms[a].el, r0 = EL[el][1]; if (q.y < -40 || q.y > 1320) continue;
@@ -196,11 +200,12 @@ function matter(t, o, T = t) {
 const PX = 470;   // (right of the line and its names, now that the ruler stands further in)
 const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math.floor(n / COLS), i = n % COLS; d.push([Math.hypot((i - 1 + (j % 2) * 0.5) * SP - PX, j * SP * 0.866 * 1.6), n]); }
   return d.sort((a, b) => a[0] - b[0]).slice(0, 19).map(q => q[1]); })();
+// (the two waves tall and narrow: the author, 2026-12-10, "so it's more dramatic")
 function pair(t, o) {
   const tc = 2.5, v = 150, d = Math.max(0, t - tc), y0 = 740;
-  const A = d ? 34 * (1 - ease(d / 3)) : 64, x1 = PX - v * (tc - t), x2 = PX + v * (tc - t);
+  const A = d ? 50 * (1 - ease(d / 3)) : 118, x1 = PX - v * (tc - t), x2 = PX + v * (tc - t);
   const up = 190 * ease(d / 2.4), R = 56 * ease(d / 0.45), hx = PX, hy = y0 + 80 + 200 * ease(d / 2.4), spout = d ? 120 * (1 - ease(d / 0.7)) : 0;
-  const surf = (x) => -A * (gauss(x - x1, 58) + gauss(x - x2, 58)) - spout * gauss(x - PX, 40) - 7 * Math.sin(x * 0.02 - t * 1.6);
+  const surf = (x) => -A * (gauss(x - x1, 30) + gauss(x - x2, 30)) - spout * gauss(x - PX, 40) - 7 * Math.sin(x * 0.02 - t * 1.6);
   const P = layer({ y0, rgb: WATER, surf, depth: 7, mod: (p) => { const dx = p.x - hx, dy = p.y - hy, r = Math.hypot(dx, dy) || 1;
     if (R > 1 && r < R + 14) { const k = (R + 14) / r; p.x = hx + dx * k; p.y = hy + dy * k; p.rgb = mix(WATER, ANTI, 0.75 * clamp((R + 14 - r) / 30 + 0.5)); p.g = 0.7; } } });
   if (d) { const cx = PX, cy = y0 - 130 - up, u = ease(d / 1.6), rgb = mix(WATER, GOLD, u), pinch = ease(d / 0.45);
@@ -219,10 +224,11 @@ const NUCLEI = [["proton", -13.076, -23.777], ["helium", -12.775, -23.178], ["ca
 function chart(t, o, T, env) {
   const base = pair(60, {}), P = base.P, u = ease((t - 1.1) / 2.4), ex = env ? env.xL : 140, ey = env ? env.yK(5.93e9) : 640;
   const c0 = [PX, 420], cx = lerp(c0[0], ex, u), cy = lerp(c0[1], ey, u), sp = lerp(20, 3.2, u);
+  const gone = o.fade ? ease((t - (o.t0 || 0)) / 2) : 0;   // `fade`: everything here leaves over 2 s
   P.forEach((p) => { p.a = 0; p.g = 0; });
   DROP.forEach((n, k) => { const ring = k === 0 ? 0 : k < 7 ? 1 : 2, m = ring === 1 ? 6 : 12, a = ring ? (k - (ring === 1 ? 1 : 7)) * TAU / m + ring * 0.26 + T * 0.5 : 0, q = P[n];
-    q.x = cx + Math.cos(a) * ring * sp; q.y = cy + Math.sin(a) * ring * sp; q.r = lerp(8, 1.6, u); q.rgb = GOLD; q.g = 1.2; q.a = 1; q.fast = u > 0.85; });
-  return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
+    q.x = cx + Math.cos(a) * ring * sp; q.y = cy + Math.sin(a) * ring * sp; q.r = lerp(8, 1.6, u); q.rgb = GOLD; q.g = 1.2; q.a = 1 - gone; q.fast = u > 0.85; });
+  return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { al *= 1 - gone; const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
     ctx.strokeStyle = `rgba(${GOLD},${0.9 * ra})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
     if (u < 0.5) label(ctx, "electron", q.x + R + 14, q.y + 10, GOLD, "left", ra * (1 - u * 2));
     if (!env || !o.proton) return;
@@ -245,9 +251,13 @@ function chart(t, o, T, env) {
 const midX = (env) => env ? (env.xL + 720) / 2 + 10 : 360;
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, reach = lerp(52, 2400, (1 - th) ** 2.2), w = lerp(1.1, 3.4, 1 - th), kx = lerp(0.03, 0.017, 1 - th);
-  const surf = (x) => { const d = Math.abs(x - 360); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); };
-  return { P: layer({ y0: 700, rgb, surf, depth: 8, mod: (p) => { p.g = 0.9 * Math.exp(-Math.abs(p.x - 360) / reach) * p.f; } }), pairs: GRID_PAIRS, link: th, reach: SP,
-    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a); } };
+  // (the author, 2026-12-10: "except during the collision or the disturbance, the waves on any field should be moving
+  // horizontally like a sine wave, not outwards/inwards": a field at rest carries a wave travelling sideways, tall and
+  // quick when free, barely there when thick; `push: true` is the disturbance, spreading from the middle)
+  const A = lerp(34, 4, th ** 0.6), travel = (x) => -A * Math.sin(0.014 * x - lerp(2.3, 0.5, th) * t);
+  const surf = o.push ? (x) => { const d = Math.abs(x - PX); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); } : travel;
+  return { P: layer({ y0: 700, rgb, surf, sway: o.push ? null : (x) => A * 0.35 * Math.cos(0.014 * x - lerp(2.3, 0.5, th) * t), depth: 8, mod: (p) => { p.g = o.push ? 0.9 * Math.exp(-Math.abs(p.x - PX) / reach) * p.f : 0.35 * (1 - th) * p.f; } }), pairs: GRID_PAIRS, link: th, reach: SP,
+    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a, 36); } };
 }
 
 // ---- two fields, one screened over the other: light's runs free, the weak one is stiff; hot (u = 1) they flow as one
@@ -264,7 +274,8 @@ function electroweak(t, o, T, env) {
     surf: (x) => lerp(-7 * Math.sin(x * 0.03 - t * 0.5), free(x), u), sway: (x) => u * sway(x) }) };
   return { P: layer({ y0: 700, rgb: EM, surf: free, sway, glow: 0.5 }), pairs: [], link: 0, screen: true,
     over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; drawLayer(ctx, weak, a); ctx.globalCompositeOperation = "source-over";
-      if (o.labels) { const mx = midX(env); label(ctx, "electromagnetic", mx - 60, 520, [120, 165, 255], "center", a * (1 - u)); label(ctx, "weak", mx + 120, 566, WEAK, "center", a * (1 - u)); label(ctx, "electroweak", mx, 560, [255, 255, 255], "center", a * u); } } };
+      if (o.labels) { // (bigger, and a sum: the author, 2026-12-10, "ELECTROMAGNETIC FORCE + WEAK FORCE and then add a = ELECTROWEAK")
+        const mx = midX(env); label(ctx, "electromagnetic force", mx, 462, [120, 165, 255], "center", a, 34); label(ctx, "+ weak force", mx, 512, WEAK, "center", a, 34); label(ctx, "= electroweak", mx, 566, [255, 255, 255], "center", a * ease((u - 0.45) / 0.3), 38); } } };
 }
 
 // ---- the Higgs field: frozen stiff; a hard hit (at `hit` s) leaves a dent where, for `hold` s, the circles flow

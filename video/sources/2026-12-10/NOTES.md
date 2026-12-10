@@ -39,6 +39,15 @@ the suggested wordings later ("will record it like this in the future"). The per
   the line; helium, carbon and iron the same way.
 - "At 2:25 the weak field fades and appears again": a change of options inside one scene no longer fades it in again.
 
+### The author's notes on the third draft (same day), done
+- Waves on any field travel sideways like a sine wave; only the collision and the disturbance spread from a point
+  (`thick`'s `push: true`).
+- Fire: the hot and rising circles all in the middle, one stream (flame while it glows, smoke when dark).
+- The zoom to the electrons starts at 1:06; each electron on a yellow ring of its orbit, not a straight string.
+- The colliding photons' waves taller and narrower.
+- The other nuclei stay 2 s longer and fade over 2 more.
+- "electromagnetic force + weak force" bigger, then "= electroweak".
+
 ### Takes chosen
 The last clean try of each line, except:
 - the proton passage is the last full try (926.6 to 962.2), set where the author said it goes: after "all the

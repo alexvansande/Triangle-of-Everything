@@ -101,10 +101,11 @@ export default {
     { at: "also an energy chart", offset: -0.6, energyCol: "energy", cam: TAT(1000, 2.2, FX2, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }] },
     { at: "And as that energy", cam: TAT(6000, 3, FX2, HOLD), dur: 4, ease: "gentle", tempMarks: [M(6273, "6,000 °C", "held by electromagnetism")] },
     { at: "those bonds break", offset: -0.15, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
+    // (closer at 1:06, as the lines are still breaking: the author, 2026-12-10; the atom, each electron on its yellow orbit)
+    { t: 66.0, field: ["matter", { stage: "atom", since: 0.75 }] },
     { at: "there are no molecules", tempMarks: [M(6273, "6,000 °C", "no molecules left")] },
     { at: "periodic table", tempMarks: [M(6273, "6,000 °C", "the periodic table, a gas")] },
-    // ── Closer: the atom, its electrons on strings; plasma lets them loose ──
-    { at: "is a gas", offset: 0.5, field: ["matter", { stage: "atom" }] },
+    // ── Plasma: the orbits break, the electrons go loose ──
     { at: "At tens of thousands", tempMarks: [M(30000, "30,000 K", "atoms lose their electrons")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
     { at: "This is plasma", tempMarks: [M(30000, "30,000 K", "plasma")] },
@@ -120,9 +121,12 @@ export default {
     { at: "be an exception", offset: -1.3, cam: TAT(8e12, 4.2, FX2, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 50, proton: true }] },
     { at: "other atomic nuclei", offset: -1.4, cam: TAT(1.5e13, 5.5, FX2, HOLD), dur: 2.5, ease: "gentle", field: ["chart", { t0: 100, proton: true, nuclei: true }] },
     // ── The strong force ──
-    { at: "The universe is made of many fields", cam: TAT(1e12, 2.5, FX2, HOLD), dur: 3, ease: "gentle", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: false },
-    { at: "The strong force", field: ["thick", { thick: 1, name: "strong force" }] },
-    { at: "but heated to", offset: -0.3, cam: TAT(2.5e12, 2.5, FX2, HOLD), field: ["thick", { thick: [1, 0.12, 3], name: "strong force" }], tempMarks: [M(2e12, "2 trillion K", "the strong force lets go")] },
+    // (the nuclei stay 2 s more, then fade over 2: the author, 2026-12-10)
+    { at: "The universe is made of many fields", offset: 2, field: ["chart", { t0: 200, proton: true, nuclei: "done", fade: true }] },
+    { at: "The strong force", offset: -1.2, cam: TAT(1e12, 2.5, FX2, HOLD), dur: 3, ease: "gentle", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: false },
+    { at: "the one that holds", field: ["thick", { thick: 1, name: "strong force" }] },
+    { at: "A disturbance", offset: -0.3, field: ["thick", { thick: 1, name: "strong force", push: true }] },
+    { at: "but heated to", offset: -0.3, cam: TAT(2.5e12, 2.5, FX2, HOLD), field: ["thick", { thick: [1, 0.08, 3], name: "strong force" }], tempMarks: [M(2e12, "2 trillion K", "the strong force lets go")] },
     { at: "Protons melt", tempMarks: [M(2e12, "2 trillion K", "a soup of quarks and gluons")] },
     // ── The weak force, then the two as one (one scene: the weak field doesn't fade in twice) ──
     { at: "The weak force", offset: -0.4, cam: TAT(1e13, 3, FX2, HOLD), field: ["electroweak", { u: 0, labels: true }], tempMarks: false },
