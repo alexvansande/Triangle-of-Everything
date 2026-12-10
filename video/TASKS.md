@@ -107,6 +107,12 @@ Updated 2026-12-08.
   `video/scripts/thermometer-take2-2026-12-10.md` (water to the Higgs in one video, the plan's numbers corrected, the
   pictures listed). **Waiting for:** the author's recording. Then: the new ball scenes (liquid with a surface wave,
   crystal, boiling top, blue force arrows, boat, nucleus, quarks).
+- **Gluon range on the chart** (the author, 2026-12-10: "add the gluon range. It starts as a line and it goes up until
+  one reasonable point and we just fade it … soft gluon or hard gluon label"). `GLUON_RANGE` in `src/data.js`,
+  `drawGluonRange` in `src/main.js`, drawn like the primordial black holes' window: from where protons melt (155 MeV)
+  up the Compton line, full to 5 GeV, faded out by 1 TeV; "GLUONS" along the line, "SOFT GLUONS" / "HARD GLUONS" once
+  zoomed in, an arrow "no free gluons below this" at the lower end; a click opens `content/descriptions/gluon.md`
+  (my text, for the author to edit). Not drawn in videos. On `video` only, **not deployed**.
 - **Photon icons in the video's seven colours** (the author, 2026-12-10: "update the site's icons for the wavelengths
   based on the wavelength video, the seven rainbow pieces (with a bit of leak)"). All fourteen photon icons redrawn by
   `scripts/spectrum-icons.mjs` (the take's own explorer at 134 s, each band's colour in focus, leak 0.55; the seven

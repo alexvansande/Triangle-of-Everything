@@ -910,6 +910,27 @@ export const PBH_WINDOW = {
 };
 
 // =============================================================
+// Gluons: the stretch of the Compton line where a gluon can exist on its own
+// =============================================================
+// A gluon has no mass, so like a photon it sits on the Compton line by its energy. But it is never
+// free below the temperature where protons melt (about 155 MeV, 1.8 trillion K: the QCD crossover,
+// HotQCD and Wuppertal–Budapest lattice results), and a gluon held inside a proton can't have a wave
+// longer than the proton. So the range starts there and runs up with no known end: it is drawn
+// fading out (the author, 2026-12-10: "it starts as a line and it goes up until one reasonable
+// point, and we just fade it").
+// logM = log10(E_eV × 1.7827e-33 g/eV)
+export const GLUON_RANGE = {
+  logM: [Math.log10(155e6 * 1.7827e-33), Math.log10(1e12 * 1.7827e-33)],   // 155 MeV … faded out by 1 TeV
+  solidTo: Math.log10(5e9 * 1.7827e-33),                                     // full strength up to 5 GeV
+  lower: ["No free gluons", "below this"],
+  label: "Gluons",
+  soft: { label: "Soft gluons", logM: Math.log10(400e6 * 1.7827e-33) },
+  hard: { label: "Hard gluons", logM: Math.log10(20e9 * 1.7827e-33) },
+  slug: "gluon",
+  title: "Gluon",
+};
+
+// =============================================================
 // Energy Level Bands (left side of triangle)
 // =============================================================
 // Horizontal lines marking energy thresholds, with labels floating

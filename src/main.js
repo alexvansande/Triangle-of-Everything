@@ -45,7 +45,7 @@ import {
   DENSITY_LINES, RADIUS_UNITS, MASS_UNITS, ENERGY_UNITS,
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
-  PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
+  PBH_WINDOW, GLUON_RANGE, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
 import objectsData from "./objects.json";
@@ -1738,6 +1738,7 @@ function drawWaterPhasePanel() {
 function drawDarkMatterRegions() {
   lDarkMatter.selectAll("*").remove();
   drawPbhWindow();
+  drawGluonRange();
 
   // WIMP label — near Compton line in particle region
   const wimpR = -16, wimpM = -22;
@@ -1837,6 +1838,71 @@ function drawPbhWindow() {
   const t = g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle")
     .attr("fill", col).attr("transform", `rotate(${ang},${lx},${ly})`).text(PBH_WINDOW.label.toUpperCase());
   font(t, 9, 700);
+}
+
+/** Gluons: the stretch of the Compton line where a gluon exists on its own (GLUON_RANGE), drawn like the
+ *  primordial black holes' window on the Schwarzschild line: a band on the triangle's side, an arrow at the
+ *  lower end naming the limit, the name along the line outside it. It has no upper end, so it fades out. */
+function drawGluonRange() {
+  if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
+  const [m0, m1] = GLUON_RANGE.logM;
+  const col = "#7dffb0";
+  const open = (e) => { e.stopPropagation(); openInfoPanel(GLUON_RANGE.slug, GLUON_RANGE.title); setSidebarOpen(true); };
+  const ppd = Math.abs(px(1) - px(0));
+  const ang = screenAngle(-1);                         // the Compton line on screen
+  const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];   // down the line (lower mass)
+  const up = [-down[0], -down[1]];
+  const inward = [-down[1], down[0]].map(v => -v);     // toward the triangle (up and to the right)
+  const outward = [-inward[0], -inward[1]];
+  const at = (m) => [px(comptonR(m)), py(m)];
+  const [ax, ay] = at(m0), [bx, by] = at(m1);
+  if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
+  const w = Math.max(6, Math.min(18, ppd * 0.35));
+  const g = lDarkMatter.append("g").attr("class", "gluon-range").style("cursor", "pointer").on("click", open);
+  // full strength from the lower end to solidTo, then fading to nothing at the top
+  const f = (GLUON_RANGE.solidTo - m0) / (m1 - m0);
+  const grad = g.append("defs").append("linearGradient").attr("id", "gluon-range-fade").attr("gradientUnits", "userSpaceOnUse")
+    .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
+  [[0, 1], [f, 1], [1, 0]].forEach(([o, a]) => grad.append("stop").attr("offset", o).attr("stop-color", col).attr("stop-opacity", a));
+  g.append("polygon")
+    .attr("points", [[ax, ay], [bx, by], [bx + inward[0] * w, by + inward[1] * w], [ax + inward[0] * w, ay + inward[1] * w]].map(p => p.join(",")).join(" "))
+    .attr("fill", "url(#gluon-range-fade)").attr("opacity", 0.28);
+  // (a gradient stroke on a straight line needs a path with some width in both directions: a thin polygon)
+  g.append("polygon")
+    .attr("points", [[ax + outward[0] * 1.25, ay + outward[1] * 1.25], [bx + outward[0] * 1.25, by + outward[1] * 1.25], [bx + inward[0] * 1.25, by + inward[1] * 1.25], [ax + inward[0] * 1.25, ay + inward[1] * 1.25]].map(p => p.join(",")).join(" "))
+    .attr("fill", "url(#gluon-range-fade)");
+  if (currentK < 2) return;
+  const font = (el, size, weight) => el.attr("font-family", "Inter, sans-serif")
+    .attr("font-size", fscale(size)).attr("font-weight", weight).attr("letter-spacing", "1px")
+    .attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.7)").attr("stroke-width", 2.5)
+    .attr("stroke-linejoin", "round");
+  // the name along the line, outside it; with room (zoomed in), "soft" near the lower end and "hard" higher up
+  const along = (m, text, size, weight, alpha) => {
+    const [mx, my] = at(m);
+    const lx = mx + outward[0] * 12, ly = my + outward[1] * 12;
+    font(g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
+      .attr("fill", col).attr("opacity", alpha).attr("transform", `rotate(${ang},${lx},${ly})`).text(text.toUpperCase()), size, weight);
+  };
+  const fadeAt = (m) => m <= GLUON_RANGE.solidTo ? 1 : Math.max(0.35, 1 - (m - GLUON_RANGE.solidTo) / (m1 - GLUON_RANGE.solidTo));
+  const split = (GLUON_RANGE.hard.logM - GLUON_RANGE.soft.logM) * ppd * Math.SQRT2 > 170;   // room for both names
+  if (split) {
+    along(GLUON_RANGE.soft.logM, GLUON_RANGE.soft.label, 9, 700, 1);
+    along(GLUON_RANGE.hard.logM, GLUON_RANGE.hard.label, 9, 700, fadeAt(GLUON_RANGE.hard.logM));
+  } else along((m0 + GLUON_RANGE.solidTo) / 2, GLUON_RANGE.label, 9, 700, 1);
+  if (ppd < 45) return;   // the limit's arrow and name only once there is room beside the cluster labels
+  // the lower limit: an arrow pushing up the line from below, named by what sets it
+  const len = Math.max(26, Math.min(70, ppd * 1.2)), off = 12, hs = 7;
+  const hx = ax + outward[0] * off, hy = ay + outward[1] * off;
+  const tx = hx + down[0] * len, ty = hy + down[1] * len;
+  g.append("line").attr("x1", tx).attr("y1", ty).attr("x2", hx).attr("y2", hy).attr("stroke", col).attr("stroke-width", 1.6);
+  g.append("polygon").attr("fill", col).attr("points", [
+    [hx, hy], [hx - up[0] * hs + up[1] * hs * 0.55, hy - up[1] * hs - up[0] * hs * 0.55],
+    [hx - up[0] * hs - up[1] * hs * 0.55, hy - up[1] * hs + up[0] * hs * 0.55]].map(p => p.join(",")).join(" "));
+  const nx = tx + outward[0] * 6, ny = ty + outward[1] * 6;
+  const nt = g.append("text").attr("x", nx).attr("y", ny).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("fill", col);
+  GLUON_RANGE.lower.forEach((line, i) => nt.append("tspan").attr("x", nx)
+    .attr("dy", i ? "1.2em" : `${-0.6 * (GLUON_RANGE.lower.length - 1)}em`).text(line.toUpperCase()));
+  font(nt, 8, 600);
 }
 
 // =============================================================
