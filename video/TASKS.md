@@ -109,8 +109,8 @@ Updated 2026-12-08.
   line with the suggested wordings; still over 3:00. Their notes on the second draft are done and listed in
   `video/sources/2026-12-10/NOTES.md` (scales sliding in as named, fire from the matter's circles, molecules to atoms
   to plasma, the electron to its mark, the proton off the line). Not built: the arrows from the proton to quarks and
-  gluons; the zoom to two water molecules and their link (the molecules now come at "energy chart"). Waiting for the
-  author's look at the third draft.
+  gluons; the zoom to two water molecules and their link (the molecules now come at "energy chart"). The notes on the third draft are done too (fourth draft sent); the whole script to record again is in
+  `video/scripts/recording-scripts.md`. Waiting for the author's look and the new recording.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

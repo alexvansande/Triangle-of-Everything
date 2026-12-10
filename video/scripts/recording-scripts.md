@@ -2253,7 +2253,51 @@ to move anymore, then nothing weighs anything at all.
 That field has been frozen in place since the first moments of the Big Bang. But once, for a fraction of a second, we hit it hard
 enough to leave a dent. That dent is the Higgs boson. It's the highest energy we have ever reached in a lab.
 
-To re-record (the author, 2026-12-10: "will record it like this in the future"):
+### To record again, whole (given to the author 2026-12-10)
+
+The cut's own words with the two corrected passages in, and five small touch-ups ("bonded to each other", "particles
+that have mass", "But heated to two trillion degrees, even the strong force", "But a thousand times hotter, it behaves",
+"so that it doesn't cost anything to get moving anymore"):
+
+This is a temperature chart. From zero to a hundred degrees Celsius, water is liquid. Below, it freezes into crystals. Above it, it
+boils. If you live on the water, the forces you care about, waves, currents, buoyancy, only exist here. So does most of life as we
+know it.
+
+But water is not the only thing that makes waves here. Everything made of matter gives off light. A wave of light is called a photon.
+
+That wave is happening on the electromagnetic field. It's what holds crystals in ice together. It's even what keeps two molecules
+bonded to each other. It's like a liquid with no friction. Nothing slows the wave down, and light just runs forever.
+
+The hotter a thing is, the faster its wave. Every temperature has its frequency. So this is also a frequency chart. At a thousand
+degrees, the waves are now in a frequency our eyes evolved to see. That's why fire shines.
+
+A faster wave carries more energy, so this is also an energy chart. And as that energy becomes stronger than the electromagnetic
+forces, those bonds break. Past 6,000 degrees, there are no molecules anymore. The whole periodic table is a gas. At tens of
+thousands, atoms lose their electrons. This is plasma.
+
+At 6 billion degrees, the waves of light carry enough energy that if they collide, they will create an electron and an anti-electron.
+Light becomes matter, and matter has mass. So this is also a mass chart. And here we can see all the fundamental particles that have
+mass.
+
+The proton is the first thing on this chart that is bigger than its own wavelength. For the particles before it, the wavelength is
+all the size they have. The proton has a size of its own, so it sits off the line. So does every atomic nucleus.
+
+The universe is made of many fields, but not every field runs free like light. The strong force, the one that holds the proton
+together, is thick like molasses. A disturbance in that force will not be felt outside the proton. But heated to two trillion
+degrees, even the strong force becomes a liquid. Protons melt away into a soup of quarks and gluons.
+
+The weak force is thicker still. Its waves barely move at all. But a thousand times hotter, it behaves and flows exactly like light.
+The two forces can then be considered one, the electroweak force.
+
+The last stiff field we are going to meet is the Higgs field. It fills all of space, and it froze in the first instants of the
+universe. That frozen field decides how hard it is to get a thing moving, and this is what we call mass. It's energy you need to spend
+to change something's movement. If you melt that field, so that it doesn't cost anything to get moving anymore, then nothing weighs
+anything at all.
+
+That field has been frozen in place since the first moments of the Big Bang. But once, for a fraction of a second, we hit it hard
+enough to leave a dent. That dent is the Higgs boson. It's the highest energy we have ever reached in a lab.
+
+The two passages alone (the author, 2026-12-10: "will record it like this in the future"):
 
 - The proton, in place of "For most particles … Its mass and wavelength are orthogonal, so that's why we place it here":
   "The proton is the first thing on this chart that is bigger than its own wavelength. For the particles before it, the
