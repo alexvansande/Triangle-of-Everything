@@ -1851,35 +1851,36 @@ function drawGluonRange() {
   const ppd = Math.abs(px(1) - px(0));
   const ang = screenAngle(-1);                         // the Compton line on screen
   const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];   // down the line (lower mass)
-  const up = [-down[0], -down[1]];
-  const inward = [-down[1], down[0]].map(v => -v);     // toward the triangle (up and to the right)
-  const outward = [-inward[0], -inward[1]];
+  const outward = [-down[1], down[0]];                 // beyond the line (down and to the left), where nothing can be
   const at = (m) => [px(comptonR(m)), py(m)];
   const [ax, ay] = at(m0), [bx, by] = at(m1);
   if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
-  const w = Math.max(6, Math.min(18, ppd * 0.35));
+  // a dashed line beside the Compton line, not on it and with no band (the author, 2026-12-10: "otherwise it makes
+  // it seem that everything there is a gluon … I just want a dashed line"): a range marker, like a bracket
+  const d = Math.max(6, Math.min(11, ppd * 0.22));     // how far beside the line, px
+  const o = (p, k = d) => [p[0] + outward[0] * k, p[1] + outward[1] * k];
+  const [a2x, a2y] = o([ax, ay]), [b2x, b2y] = o([bx, by]);
   const g = lDarkMatter.append("g").attr("class", "gluon-range").style("cursor", "pointer").on("click", open);
   // full strength from the lower end to solidTo, then fading to nothing at the top
   const f = (GLUON_RANGE.solidTo - m0) / (m1 - m0);
   const grad = g.append("defs").append("linearGradient").attr("id", "gluon-range-fade").attr("gradientUnits", "userSpaceOnUse")
-    .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
-  [[0, 1], [f, 1], [1, 0]].forEach(([o, a]) => grad.append("stop").attr("offset", o).attr("stop-color", col).attr("stop-opacity", a));
-  g.append("polygon")
-    .attr("points", [[ax, ay], [bx, by], [bx + inward[0] * w, by + inward[1] * w], [ax + inward[0] * w, ay + inward[1] * w]].map(p => p.join(",")).join(" "))
-    .attr("fill", "url(#gluon-range-fade)").attr("opacity", 0.28);
-  // (a gradient stroke on a straight line needs a path with some width in both directions: a thin polygon)
-  g.append("polygon")
-    .attr("points", [[ax + outward[0] * 1.25, ay + outward[1] * 1.25], [bx + outward[0] * 1.25, by + outward[1] * 1.25], [bx + inward[0] * 1.25, by + inward[1] * 1.25], [ax + inward[0] * 1.25, ay + inward[1] * 1.25]].map(p => p.join(",")).join(" "))
-    .attr("fill", "url(#gluon-range-fade)");
+    .attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y);
+  [[0, 1], [f, 1], [1, 0]].forEach(([t, a]) => grad.append("stop").attr("offset", t).attr("stop-color", col).attr("stop-opacity", a));
+  g.append("line").attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y)
+    .attr("stroke", "url(#gluon-range-fade)").attr("stroke-width", 1.6).attr("stroke-dasharray", "5 4");
+  g.append("line").attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y)   // (a wider, unseen line to click)
+    .attr("stroke", "transparent").attr("stroke-width", 12);
+  // the lower end: a tick from the Compton line out to the dashed line, where the range starts
+  const [t2x, t2y] = o([ax, ay], d + 4);
+  g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", t2x).attr("y2", t2y).attr("stroke", col).attr("stroke-width", 1.6);
   if (currentK < 2) return;
   const font = (el, size, weight) => el.attr("font-family", "Inter, sans-serif")
     .attr("font-size", fscale(size)).attr("font-weight", weight).attr("letter-spacing", "1px")
     .attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.7)").attr("stroke-width", 2.5)
     .attr("stroke-linejoin", "round");
-  // the name along the line, outside it; with room (zoomed in), "soft" near the lower end and "hard" higher up
+  // the name along the dashed line, beyond it; with room (zoomed in), "soft" near the lower end and "hard" higher up
   const along = (m, text, size, weight, alpha) => {
-    const [mx, my] = at(m);
-    const lx = mx + outward[0] * 12, ly = my + outward[1] * 12;
+    const [lx, ly] = o(at(m), d + 5);
     font(g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
       .attr("fill", col).attr("opacity", alpha).attr("transform", `rotate(${ang},${lx},${ly})`).text(text.toUpperCase()), size, weight);
   };
@@ -1889,20 +1890,6 @@ function drawGluonRange() {
     along(GLUON_RANGE.soft.logM, GLUON_RANGE.soft.label, 9, 700, 1);
     along(GLUON_RANGE.hard.logM, GLUON_RANGE.hard.label, 9, 700, fadeAt(GLUON_RANGE.hard.logM));
   } else along((m0 + GLUON_RANGE.solidTo) / 2, GLUON_RANGE.label, 9, 700, 1);
-  if (ppd < 45) return;   // the limit's arrow and name only once there is room beside the cluster labels
-  // the lower limit: an arrow pushing up the line from below, named by what sets it
-  const len = Math.max(26, Math.min(70, ppd * 1.2)), off = 12, hs = 7;
-  const hx = ax + outward[0] * off, hy = ay + outward[1] * off;
-  const tx = hx + down[0] * len, ty = hy + down[1] * len;
-  g.append("line").attr("x1", tx).attr("y1", ty).attr("x2", hx).attr("y2", hy).attr("stroke", col).attr("stroke-width", 1.6);
-  g.append("polygon").attr("fill", col).attr("points", [
-    [hx, hy], [hx - up[0] * hs + up[1] * hs * 0.55, hy - up[1] * hs - up[0] * hs * 0.55],
-    [hx - up[0] * hs - up[1] * hs * 0.55, hy - up[1] * hs + up[0] * hs * 0.55]].map(p => p.join(",")).join(" "));
-  const nx = tx + outward[0] * 6, ny = ty + outward[1] * 6;
-  const nt = g.append("text").attr("x", nx).attr("y", ny).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("fill", col);
-  GLUON_RANGE.lower.forEach((line, i) => nt.append("tspan").attr("x", nx)
-    .attr("dy", i ? "1.2em" : `${-0.6 * (GLUON_RANGE.lower.length - 1)}em`).text(line.toUpperCase()));
-  font(nt, 8, 600);
 }
 
 // =============================================================

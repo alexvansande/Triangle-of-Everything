@@ -922,7 +922,6 @@ export const PBH_WINDOW = {
 export const GLUON_RANGE = {
   logM: [Math.log10(155e6 * 1.7827e-33), Math.log10(1e12 * 1.7827e-33)],   // 155 MeV … faded out by 1 TeV
   solidTo: Math.log10(5e9 * 1.7827e-33),                                     // full strength up to 5 GeV
-  lower: ["No free gluons", "below this"],
   label: "Gluons",
   soft: { label: "Soft gluons", logM: Math.log10(400e6 * 1.7827e-33) },
   hard: { label: "Hard gluons", logM: Math.log10(20e9 * 1.7827e-33) },
