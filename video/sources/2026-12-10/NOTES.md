@@ -11,6 +11,13 @@ Cut: `video/short-10-thermometer/edl.py`, 51 clips, **3:46** (over a Short's 3:0
 pass on (29 s of pauses out), no speed-up. Music: "Soaring". The CTC check on the cut finds no restart left. The cut
 before it (rec92) is `edl-rec92.py`.
 
+### The author's edit of the transcript (same day)
+Marked in https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu; the cut is now 46 clips, **3:20**. Out: "Even you, we are
+luminous beings after all", "A wave in the sea carries a surfer", "A wave of light carries information", "Light is a
+wave in a field", "a force that shapes most of the things", "It's how it determines the flows", the proton's first
+line, "almost like a solid", "and it melts too". The proton and the Higgs lines stay as said: the author will record
+the suggested wordings later ("will record it like this in the future"). The person made of circles left with its line.
+
 ### Takes chosen
 The last clean try of each line, except:
 - the proton passage is the last full try (926.6 to 962.2), set where the author said it goes: after "all the

@@ -78,15 +78,11 @@ export default {
     { at: "So does most of life", tempMarks: [BOIL, { ...FREEZE, label: "and most of life" }] },
     // ── Everything gives off light ──
     { at: "Everything made of matter", field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE] },
-    { at: "Even you", field: ["shape", { shape: "person" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "you: glowing in infrared")] },
-    { at: "A wave in the sea", field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "a wave carries a surfer" }] },
-    { at: "A wave of light carries", field: ["shape", { shape: "person" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "light carries information")] },
     { at: "is called a", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "each wave: a photon")] },
-    // ── The field that holds things ──
-    { at: "Light is a wave in a field", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [BOIL, FREEZE] },
-    { at: "That field is a force", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice: held in a crystal" }] },
-    { at: "how it determines", field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "water: held loosely" }] },
-    { at: "even what keeps", field: ["water", { bonds: true }] },
+    // ── The field that holds things ── (the person, "we are luminous beings", went out with its line: the author's edit)
+    { at: "That wave is happening", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [BOIL, FREEZE] },
+    { at: "That field is", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice: held in a crystal" }] },
+    { at: "even what keeps", field: ["water", { bonds: true }], tempMarks: [BOIL, { ...FREEZE, label: "water: held loosely" }] },
     { at: "like a liquid with no friction", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [BOIL, FREEZE] },
     // ── Frequency, then fire ──
     { at: "The hotter a thing", cam: TAT(480, 1.2), field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
@@ -106,7 +102,7 @@ export default {
     { at: "Light becomes matter", tempMarks: [M(5.93e9, "6 billion K", "light becomes matter")] },
     { at: "mass chart", tempMarks: [M(5.93e9, "6 billion K", "electron: the lightest with mass")] },
     // ── The proton, off the line (its two lines and the other nuclei: to build) ──
-    { at: "The proton will be", offset: -0.5, cam: TAT(2e12, 4.2), dur: 3.5, ease: "gentle", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [M(1.08e13, "10 trillion K", "proton")] },
+    { at: "For most particles", offset: -0.5, cam: TAT(2e12, 4.2), dur: 3.5, ease: "gentle", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [M(1.08e13, "10 trillion K", "proton")] },
     // ── The strong force ──
     { at: "The universe is made of many fields", cam: TAT(1e12, 2.5), tempMarks: false },
     { at: "The strong force", field: ["thick", { thick: 1, name: "strong force" }] },

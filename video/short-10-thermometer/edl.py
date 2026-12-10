@@ -4,6 +4,9 @@
 # lines. The last clean try of each line; where a later try is wrong and an earlier one right, the earlier (see NOTES).
 # The cut before this one (rec92, the little-balls script) is edl-rec92.py. Notes, the author's picture notes and the
 # fact check: video/sources/2026-12-10/NOTES.md.
+# The author's edit of the transcript (2026-12-10, https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu): out went "Even you, we are
+# luminous beings", the surfer and "carries information", "Light is a wave in a field", "It's how it determines the flows",
+# the proton's first line and a few words inside others. The proton and the Higgs lines stay until they are re-recorded.
 # (source, beat, first-word start, last-word start, {s, e, gap, cut}) in source seconds.
 SOURCES = {"rec93": "Up to the Higgs boson.m4a"}
 TREATMENT = "plain"
@@ -16,15 +19,10 @@ EDL = [
  ("rec93","water", 52.14, 57.84, {}),     # If you live on the water, the forces you care about, waves, currents, buoyancy only exists here,
  ("rec93","water", 60.78, 63.02, {"gap": 0.3}),  # so does most of life as we know it.
  ("rec93","light", 93.04, 98.74, {}),     # But water is not the only thing that makes waves here. Everything made of matter gives off light.
- ("rec93","light", 161.68, 165.1, {}),    # Even you, we are luminous beings after all.
- ("rec93","light", 169.32, 171.78, {}),   # A wave in the sea carries a surfer.
- ("rec93","light", 174.76, 177.98, {}),   # A wave of light carries information.
  ("rec93","light", 197.26, 198.84, {}),   # (the third try: "a wave of light, a wave of light is car…" before it) A wave of light is called a photon.
- ("rec93","field", 203.16, 205.34, {}),   # Light is a wave in a field.
  ("rec93","field", 210.6, 212.64, {}),   # (said twice: the second) That wave is happening on the electromagnetic field.
- ("rec93","field", 230.86, 233.74, {}),   # That field is a force that shapes most of the things.
- ("rec93","field", 235.36, 237.7, {}),    # It's what holds crystals in ice together.
- ("rec93","field", 241.68, 243.38, {}),   # It's how it determines the flows.
+ ("rec93","field", 230.86, 231.58, {}),   # That field is (the author's edit of the transcript, 2026-12-10: "a force that shapes most of the things. It's" out)
+ ("rec93","field", 236.04, 237.7, {"gap": 0.08}),    # what holds crystals in ice together.
  ("rec93","field", 247.88, 250.76, {}),   # It's even what keeps two molecules bond to each other.
  ("rec93","field", 290.94, 296.58, {}),   # It's like a liquid with no friction. Nothing slows the wave down and light just runs forever.
  ("rec93","frequency", 299.56, 304.0, {}),  # The hotter a thing is, the faster its wave. Every temperature has its frequency.
@@ -37,7 +35,6 @@ EDL = [
  ("rec93","pair", 484.8, 492.9, {}),      # At 6 billion degrees, the waves of light carry enough energy that if they collide, they will create an electron and an anti-electron.
  ("rec93","pair", 896.5, 898.66, {}),     # Light becomes matter and matter has mass.
  ("rec93","pair", 906.12, 911.8, {}),     # So this is also a mass chart. And here we can see all the fundamental particles who have mass.
- ("rec93","proton", 926.56, 932.08, {}),  # The proton will be the first object in this line whose mass and wavelength are not actually the same thing.
  ("rec93","proton", 933.48, 936.1, {}),   # For most particles, mass and wavelength will be proportional.
  ("rec93","proton", 937.28, 938.5, {}),   # Proton, however, will be an exception.
  ("rec93","proton", 941.94, 943.96, {}),  # Its mass and wavelength are orthogonal, ("its mass," restarted)
@@ -50,9 +47,10 @@ EDL = [
  ("rec93","strong", 999.36, 1000.8, {"gap": 0.4}),   # but heated to two trillion degrees,
  ("rec93","strong", 1005.38, 1007.44, {"gap": 0.3}), # and even the strong force becomes a liquid.
  ("rec93","strong", 1017.84, 1020.66, {}),  # Protons melt away into a soup of quarks and gluons.
- ("rec93","weak", 1037.3, 1040.34, {}),  # The weak force is thicker still, almost like a solid.
- ("rec93","weak", 1041.9, 1043.56, {}),   # Its waves barely move at all.
- ("rec93","weak", 1074.9, 1079.76, {}),   # But a thousand times hotter and it melts too, and then it behaves and flows exactly like light.
+ ("rec93","weak", 1037.3, 1038.76, {}),   # The weak force is thicker still, ("almost like a solid" out: the author's edit)
+ ("rec93","weak", 1041.9, 1043.56, {"gap": 0.3}),   # its waves barely move at all.
+ ("rec93","weak", 1074.9, 1075.78, {}),   # But a thousand times hotter ("and it melts too" out: the author's edit)
+ ("rec93","weak", 1077.24, 1079.76, {"gap": 0.12}),   # and then it behaves and flows exactly like light.
  ("rec93","weak", 1080.2, 1084.84, {}),   # The two forces then can be considered one, the electroweak force.
  ("rec93","higgs", 1148.6, 1153.46, {}),  # The last stiff field we are going to meet is the Higgs field.
  ("rec93","higgs", 1154.52, 1160.96, {}), # It fills all of the space and it has been frozen irregularly in the first instants of the universe.
