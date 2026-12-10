@@ -109,6 +109,11 @@ Updated 2026-12-08.
   spoken ones on their colour, the six in between leaning to a neighbour; X-rays twice as bright), sources in
   `content/icons/src/spectrum/`, converted with `unscreen-icons.mjs --again`. On `video` only: the site shows them
   once `video` is merged into `main`. To ask: the six in-between ones (the author named seven).
+  2026-12-10, the author: "Visible light icon can be just visible light": that one is now the sky and Earth in their
+  own colours, not the seven colours' green.
+- **States of water opened off screen** (the author, 2026-12-10: "not clickable, or the click isn't working"): the
+  tap did open the panel, but it sits in map space left of the bracket, out of view (all of it on a phone). The pill
+  now flies the view to the panel (`frameWaterPhasePanel` in `src/main.js`). On `video`; live with the next deploy.
 - **X: "Also on YouTube:" reply** (the author, 2026-12-09: "always add a second comment with a link to the YouTube
   video saying 'Also on YouTube:'"). Each entry of `~/.config/x-publish/queue.json` carries `youtube` (the video's id);
   `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
@@ -118,6 +123,11 @@ Updated 2026-12-08.
   it as "weekend"). Moved: dark matter Dec 12 → Mon 14, Largest Structures Dec 13 → Tue 15, the zoom Dec 19 → Mon 21.
   2026-12-10, the author: Dance of the Forces to the next day and the rest pushed forward, one post a day: hexagon
   coastline Wed 16, Dance Thu 17, Upper Limit Fri 18, Outer Limit Mon 21, the zoom Tue 22.
+  **The order (the author, 2026-12-10):** "There's a canonical order for the posts … the one we use in the long and
+  it's how we ordered them in YouTube": the order of `video/youtube.json`. So: Black Hole Slope Fri 11, dark matter
+  Mon 14, Largest Structures Tue 15, (hexagon coastline Wed 16), Is Our Universe a Black Hole? Thu 17 and The Furthest
+  Light Fri 18 (the author's own scheduled posts on X, to move from Dec 14 and 15), Dance Mon 21, Upper Limit Tue 22,
+  Outer Limit Wed 23, the zoom Thu 24.
   **Open, asked 2026-12-10:** Mon 14 and Tue 15 now carry two posts each, since the author's own scheduled posts (Is Our
   Universe a Black Hole?, The Furthest Light) sit there; and which of those two "Meet our second edge of our triangle…"
   replaces. "Tiling a sphere" (public Dec 9) has no X post or text.

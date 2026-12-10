@@ -62,6 +62,9 @@ for (const [slug, g] of Object.entries(TUNE)) {
   // as in the film: visible light and the microwaves a little dimmer, Earth dimmer in the low bands so its
   // continents show, its gamma-ray glow and the aurora only in the high ones
   const near = (k) => Math.abs(g - k) < 0.5;
+  // visible light as itself, the sky and Earth in their own colours (the author, 2026-12-10: "Visible light icon can
+  // be just visible light"): the explorer's three channels on red, green and blue light, not the seven colours' green
+  if (slug === "visible-light") { done.push([slug, await sharp(await shot({ seven: 0, chans: [[21, 0], [22, 0], [23, 0]], gainR: 1, gainG: 1, gainB: 1, objGain: 1, gammaE: 0, aurora: 0 })).extract(box).resize(1024, 1024).png().toBuffer()]); continue; }
   const png = await shot({ tune7: g, rest7: 0, leak7: LEAK, bright7: near(3) ? 2 : near(1) ? 2.4 : g > 4.3 && g < 5.5 ? 6 : 3,   // (the X-rays' Cloud is faint: twice as bright here)
     objGain: g <= 2.5 ? 0.3 : 1,
     gammaE: +(g >= 4.5), aurora: +(g >= 4.5) });

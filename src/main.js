@@ -1643,6 +1643,7 @@ function drawEnergyBands() {
             document.getElementById("tour-close")?.click();
             openWaterPhasePanel();
             drawEnergyBands();
+            frameWaterPhasePanel();
           });
         pill.append("rect")
           .attr("class", "wp-pill-rect")
@@ -1690,6 +1691,19 @@ function drawEnergyBands() {
 // on the Liquid Water bracket's logM rows.
 
 const WATER_PANEL_RIGHT_LOGR = -4.6;
+
+// The panel sits in map space to the left of the bracket: where the pill is readable most of it is off screen, and
+// on a phone all of it, so the tap seemed to do nothing (the author, 2026-12-10: "States of water on the site is not
+// clickable, or the click isn't working"). Opening it flies the view to the whole panel, the bracket beside it where
+// there is room.
+function frameWaterPhasePanel() {
+  const wDex = WP_FRAME.w * WP_DEX_PER_UNIT, hDex = WP_FRAME.h * WP_DEX_PER_UNIT;
+  const r0 = WATER_PANEL_RIGHT_LOGR - wDex, r1 = WATER_PANEL_RIGHT_LOGR + (cw > 700 ? 1.3 : 0.08);
+  const m1 = WP_FRAME_TOP_LOGM, m0 = m1 - hDex;
+  const perX = Math.abs(xBase(1) - xBase(0)), perY = Math.abs(yBase(1) - yBase(0));   // px per decade at k = 1
+  const k = Math.min(cw * 0.94 / ((r1 - r0) * perX), ch * 0.92 / ((m1 - m0) * perY));
+  flyTo((r0 + r1) / 2, (m0 + m1) / 2, k, 700);
+}
 
 function drawWaterPhasePanel() {
   lWaterPhase.selectAll("*").remove();
