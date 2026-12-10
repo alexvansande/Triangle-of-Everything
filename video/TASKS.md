@@ -110,10 +110,11 @@ Updated 2026-12-08.
   crystal, boiling top, blue force arrows, boat, nucleus, quarks).
 - **Gluon range on the chart** (the author, 2026-12-10: "add the gluon range. It starts as a line and it goes up until
   one reasonable point and we just fade it … soft gluon or hard gluon label"). `GLUON_RANGE` in `src/data.js`,
-  `drawGluonRange` in `src/main.js`: a dashed line beside the Compton line, no band (the author, 2026-12-10: "otherwise
-  it makes it seem that everything there is a gluon … I just want a dashed line"), from where protons melt (155 MeV)
-  up, full to 5 GeV, faded out by 1 TeV; text sizes as the primordial black holes' window; "GLUONS" along the line, "SOFT GLUONS" / "HARD GLUONS" once
-  zoomed in, a tick at the lower end; a click opens `content/descriptions/gluon.md`
+  `drawGluonRange` in `src/main.js`: drawn as an object's dot stretched into a line (the author, 2026-12-10: "same
+  thickness as every other dot … one rounded cap … the other fades out … a little above or below the line"; before
+  that a band, then a dashed line), in the particles' colour, just beside the Compton line, from where protons melt
+  (155 MeV) up, full to 5 GeV, faded out by 1 TeV; named like an object, "Soft gluons" / "Hard gluons" zoomed in;
+  a click opens `content/descriptions/gluon.md`
   (my text, for the author to edit). Not drawn in videos. On `video` only, **not deployed**.
 - **Photon icons in the video's seven colours** (the author, 2026-12-10: "update the site's icons for the wavelengths
   based on the wavelength video, the seven rainbow pieces (with a bit of leak)"). All fourteen photon icons redrawn by

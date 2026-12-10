@@ -1840,56 +1840,50 @@ function drawPbhWindow() {
   font(t, 9, 700);
 }
 
-/** Gluons: the stretch of the Compton line where a gluon exists on its own (GLUON_RANGE), drawn like the
- *  primordial black holes' window on the Schwarzschild line: a band on the triangle's side, an arrow at the
- *  lower end naming the limit, the name along the line outside it. It has no upper end, so it fades out. */
+/** Gluons: the stretch of the Compton line where a gluon exists on its own (GLUON_RANGE). Not a category's range
+ *  but one thing, so it is drawn as the other objects' dot stretched into a line (the author, 2026-12-10: "a line
+ *  that has the same thickness as every other dot … one rounded cap … the other cap just goes and disappears and
+ *  fades out … a little bit above or below the line"): the dot's width, colour and glow, a round cap where the
+ *  range starts, fading out upward, just beside the Compton line. Named like an object. */
 function drawGluonRange() {
   if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
   const [m0, m1] = GLUON_RANGE.logM;
-  const col = "#7dffb0";
+  const col = CATEGORIES.particle.color, R = 2.8;             // the object dots' colour and radius
   const open = (e) => { e.stopPropagation(); openInfoPanel(GLUON_RANGE.slug, GLUON_RANGE.title); setSidebarOpen(true); };
   const ppd = Math.abs(px(1) - px(0));
   const ang = screenAngle(-1);                         // the Compton line on screen
   const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];   // down the line (lower mass)
   const outward = [-down[1], down[0]];                 // beyond the line (down and to the left), where nothing can be
-  const at = (m) => [px(comptonR(m)), py(m)];
+  const d = R + 4.5;                                   // the line's middle, beside the Compton line
+  const at = (m) => { const x = px(comptonR(m)), y = py(m); return [x + outward[0] * d, y + outward[1] * d]; };
   const [ax, ay] = at(m0), [bx, by] = at(m1);
   if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
-  // a dashed line beside the Compton line, not on it and with no band (the author, 2026-12-10: "otherwise it makes
-  // it seem that everything there is a gluon … I just want a dashed line"): a range marker, like a bracket
-  const d = Math.max(6, Math.min(11, ppd * 0.22));     // how far beside the line, px
-  const o = (p, k = d) => [p[0] + outward[0] * k, p[1] + outward[1] * k];
-  const [a2x, a2y] = o([ax, ay]), [b2x, b2y] = o([bx, by]);
   const g = lDarkMatter.append("g").attr("class", "gluon-range").style("cursor", "pointer").on("click", open);
   // full strength from the lower end to solidTo, then fading to nothing at the top
   const f = (GLUON_RANGE.solidTo - m0) / (m1 - m0);
   const grad = g.append("defs").append("linearGradient").attr("id", "gluon-range-fade").attr("gradientUnits", "userSpaceOnUse")
-    .attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y);
+    .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
   [[0, 1], [f, 1], [1, 0]].forEach(([t, a]) => grad.append("stop").attr("offset", t).attr("stop-color", col).attr("stop-opacity", a));
-  g.append("line").attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y)
-    .attr("stroke", "url(#gluon-range-fade)").attr("stroke-width", 1.6).attr("stroke-dasharray", "5 4");
-  g.append("line").attr("x1", a2x).attr("y1", a2y).attr("x2", b2x).attr("y2", b2y)   // (a wider, unseen line to click)
-    .attr("stroke", "transparent").attr("stroke-width", 12);
-  // the lower end: a tick from the Compton line out to the dashed line, where the range starts
-  const [t2x, t2y] = o([ax, ay], d + 4);
-  g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", t2x).attr("y2", t2y).attr("stroke", col).attr("stroke-width", 1.6);
+  const stroke = (w, o) => g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
+    .attr("stroke", "url(#gluon-range-fade)").attr("stroke-width", w).attr("stroke-linecap", "round").attr("opacity", o);
+  stroke(12, 0.1);        // the dots' glow
+  stroke(R * 2, 0.85);    // the dot itself, stretched
+  g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by).attr("stroke", "transparent").attr("stroke-width", 16);   // (to click)
   if (currentK < 2) return;
-  const font = (el, size, weight) => el.attr("font-family", "Inter, sans-serif")
-    .attr("font-size", fscale(size)).attr("font-weight", weight).attr("letter-spacing", "1px")
-    .attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.7)").attr("stroke-width", 2.5)
-    .attr("stroke-linejoin", "round");
-  // the name along the dashed line, beyond it; with room (zoomed in), "soft" near the lower end and "hard" higher up
-  const along = (m, text, size, weight, alpha) => {
-    const [lx, ly] = o(at(m), d + 5);
-    font(g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
-      .attr("fill", col).attr("opacity", alpha).attr("transform", `rotate(${ang},${lx},${ly})`).text(text.toUpperCase()), size, weight);
+  // named like the objects: level, to the left of the line (its right is the Compton line and what sits on it)
+  const name = (m, text, alpha) => {
+    const [x, y] = at(m);
+    g.append("text").attr("x", x - 9).attr("y", y + 3.5).attr("text-anchor", "end")
+      .attr("font-family", "Inter, sans-serif").attr("font-weight", 600).attr("letter-spacing", "0.5px")
+      .attr("font-size", fscale(10)).attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.85)")
+      .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).attr("opacity", alpha).text(text);
   };
-  const fadeAt = (m) => m <= GLUON_RANGE.solidTo ? 1 : Math.max(0.35, 1 - (m - GLUON_RANGE.solidTo) / (m1 - GLUON_RANGE.solidTo));
-  const split = (GLUON_RANGE.hard.logM - GLUON_RANGE.soft.logM) * ppd * Math.SQRT2 > 170;   // room for both names
+  const fadeAt = (m) => m <= GLUON_RANGE.solidTo ? 1 : Math.max(0.4, 1 - (m - GLUON_RANGE.solidTo) / (m1 - GLUON_RANGE.solidTo));
+  const split = (GLUON_RANGE.hard.logM - GLUON_RANGE.soft.logM) * ppd > 60;   // room for both names, one above the other
   if (split) {
-    along(GLUON_RANGE.soft.logM, GLUON_RANGE.soft.label, 9, 700, 1);
-    along(GLUON_RANGE.hard.logM, GLUON_RANGE.hard.label, 9, 700, fadeAt(GLUON_RANGE.hard.logM));
-  } else along((m0 + GLUON_RANGE.solidTo) / 2, GLUON_RANGE.label, 9, 700, 1);
+    name(GLUON_RANGE.soft.logM, GLUON_RANGE.soft.label, 1);
+    name(GLUON_RANGE.hard.logM, GLUON_RANGE.hard.label, fadeAt(GLUON_RANGE.hard.logM));
+  } else name(m0 + Math.min(0.5, 14 / ppd), GLUON_RANGE.label, 1);
 }
 
 // =============================================================
