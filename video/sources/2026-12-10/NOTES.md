@@ -65,6 +65,13 @@ The author reading the script given back that afternoon, rewording as they went.
   Switzerland, for a fraction of a second. We created a jet of energy strong enough to leave a small temporary dent.
   That little crater was the Higgs boson, from the Large Hadron Collider."
 
+### Restarts cut out (the author on the first cut: "Lots of false starts and words cut in the middle")
+The first cut went out without the CTC check. It found seven restarts Whisper had written once: "those are fi… those
+are forces", "and each of these carry forces tha… and each…", "that field wha… that field is what", "and in… and in
+here", "but… but for the proton", "and then uh… and then weight", "we created… we created a jet". Each clip now starts
+at the finished try (`s` in the EDL), five tight clip starts got more room; the check on the result lists only numbers
+and mumbles. 3:40.
+
 ### The author's spoken note (446 s)
 "This is the part where you need to show the proton together, and then it flows into quarks and gluons, and we have
 the arrows. I've been asking you about the arrows … you've drawn these arrows before. Those are arrows with
