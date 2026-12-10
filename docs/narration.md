@@ -705,3 +705,17 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
                  where the camera is: small scales quick and high, galaxies
                  slow and low; dense things minor (off by default for now)
 ``` `bare: { balls: true, wave: false }` swaps the wave for a simulated box of water at the mid-frame temperature (src/narr-balls.js): its balls melt, boil and come apart as the thermometer climbs, and its photons are the wave. `labels: false` leaves the marks' labels out. On a turned chart, cues with `reveal: "mass" | "size" | "turn" | "back"` draw the lines of equal mass and equal size out of `turn.point` ({ r, m }, named by `turn.pointName`), turn the chart back upright over `turn.revealDur` s with its own drawing fading in, and turn it again on "back".
+- On a bare thermometer the other scales come when the voice names them (the author, 2026-12-10), each sliding in
+  from its side: a cue's `glowAxis: true|false` brings the right ruler (wavelength) in or sends it out (it is there
+  from the start if no cue names it); `energyCol: "energy"|"mass"|false` slides a column of decades in left of the
+  temperatures (1 eV, 10 eV … one name a decade), and `"mass"` turns its eV to eV/c² and its title to MASS. The ruler
+  moves right by the column's width (70 px of the 432), so cameras from then on stand the line at fx 0.357, not 0.195.
+- `bare: { fields: true }` and a cue's `field: [scene, options]` (src/narr-fields.js): one set of 870 circles, pulled
+  by springs to wherever the scene of the moment puts them. Scenes: `water` (`phase: "ice"|"boil"`), `shape`, `fire`
+  (the matter's own circles shake, glow, fly up and cool to grey smoke), `matter` (`stage: "mol"|"atoms"|"atom"|"plasma"`:
+  atoms with letters held by blue lines, the lines breaking, the atom with its electrons on yellow strings, the
+  electrons loose), `pair`, `chart` (the electron carried to its mark; `proton: true` and `nuclei: true` draw them off
+  the line with their two lines at right angles; a later cue of the same scene takes `t0` so the earlier part stays
+  done), `thick`, `electroweak`, `higgs`. `field: null` hands the frame back to narr-balls.
+- A take's `video/<take>/word-fixes.json` lists the words Whisper misheard; `scripts/narration-word-fixes.py <take>`
+  puts them right in words.json (captions and cue phrases) after `narration-take.py`.

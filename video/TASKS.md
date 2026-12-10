@@ -103,13 +103,14 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **Up to the Higgs boson, the recorded take** (rec93, 2026-12-10): cut to 3:46 (`video/short-10-thermometer/edl.py`),
-  mix sent. Two lines wrong and waiting for the author (the proton: size, not mass, against wavelength; the Higgs
-  "frozen irregularly"); over 3:00. The author's seven picture notes are in `video/sources/2026-12-10/NOTES.md`; the
-  scene is rebuilt on the new voice (`src/narr-fields.js`: one set of circles pulled by attraction points, the
-  honeycomb ice, the new fire, the pair without rings; cues' `field`). Not built yet: the zoom to two molecules and
-  their link, the proton's two lines and the other nuclei, the arrows from the proton to quarks and gluons; the
-  bonds-break and plasma stretch still uses the last cut's molecules (`field: null`).
+- **Up to the Higgs boson, the recorded take** (rec93, 2026-12-10): cut to 3:19 after the author's transcript edits
+  (`video/short-10-thermometer/edl.py`; the editable transcript: https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu).
+  The author will re-record the proton line (size, not mass, against wavelength) and the Higgs "frozen irregularly"
+  line with the suggested wordings; still over 3:00. Their notes on the second draft are done and listed in
+  `video/sources/2026-12-10/NOTES.md` (scales sliding in as named, fire from the matter's circles, molecules to atoms
+  to plasma, the electron to its mark, the proton off the line). Not built: the arrows from the proton to quarks and
+  gluons; the zoom to two water molecules and their link (the molecules now come at "energy chart"). Waiting for the
+  author's look at the third draft.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

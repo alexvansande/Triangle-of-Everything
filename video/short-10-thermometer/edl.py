@@ -21,8 +21,7 @@ EDL = [
  ("rec93","light", 93.04, 98.74, {}),     # But water is not the only thing that makes waves here. Everything made of matter gives off light.
  ("rec93","light", 197.26, 198.84, {}),   # (the third try: "a wave of light, a wave of light is car…" before it) A wave of light is called a photon.
  ("rec93","field", 210.6, 212.64, {}),   # (said twice: the second) That wave is happening on the electromagnetic field.
- ("rec93","field", 230.86, 231.58, {}),   # That field is (the author's edit of the transcript, 2026-12-10: "a force that shapes most of the things. It's" out)
- ("rec93","field", 236.04, 237.7, {"gap": 0.08}),    # what holds crystals in ice together.
+ ("rec93","field", 235.36, 237.7, {}),    # It's what holds crystals in ice together. ("That field is" ran into the next word, "a f…": the author, 2026-12-10; this line said whole instead)
  ("rec93","field", 247.88, 250.76, {}),   # It's even what keeps two molecules bond to each other.
  ("rec93","field", 290.94, 296.58, {}),   # It's like a liquid with no friction. Nothing slows the wave down and light just runs forever.
  ("rec93","frequency", 299.56, 304.0, {}),  # The hotter a thing is, the faster its wave. Every temperature has its frequency.
@@ -42,14 +41,14 @@ EDL = [
  # Its mass and wavelength are orthogonal, so that's why we place it here on this chart.
  ("rec93","proton", 960.1, 962.24, {}),   # That's also the case for other atomic nuclei.
  ("rec93","strong", 561.48, 566.24, {}),  # The universe is made of many fields, but not every field runs free like light.
- ("rec93","strong", 567.02, 570.98, {}),  # The strong force, the one that holds the proton together, is thick like molasses.
+ ("rec93","strong", 567.02, 570.98, {"e": 571.27}),  # The strong force, the one that holds the proton together, is thick like molasses.  (end set by hand: a throat sound after "molasses")
  ("rec93","strong", 991.02, 996.0, {"s": 991.1}),    # (the third try) A disturbance in that force will not be felt outside the proton,
  ("rec93","strong", 999.36, 1000.8, {"gap": 0.4}),   # but heated to two trillion degrees,
  ("rec93","strong", 1005.38, 1007.44, {"gap": 0.3}), # and even the strong force becomes a liquid.
  ("rec93","strong", 1017.84, 1020.66, {}),  # Protons melt away into a soup of quarks and gluons.
  ("rec93","weak", 1037.3, 1038.76, {}),   # The weak force is thicker still, ("almost like a solid" out: the author's edit)
  ("rec93","weak", 1041.9, 1043.56, {"gap": 0.3}),   # its waves barely move at all.
- ("rec93","weak", 1074.9, 1075.78, {}),   # But a thousand times hotter ("and it melts too" out: the author's edit)
+ ("rec93","weak", 1074.9, 1075.78, {"e": 1075.95}),   # But a thousand times hotter ("and it melts too" out: the author's edit)  (end by hand, before "and it melts too": the automatic end took the "a" of "and", and 1076.27 took "and it")
  ("rec93","weak", 1077.24, 1079.76, {"gap": 0.12}),   # and then it behaves and flows exactly like light.
  ("rec93","weak", 1080.2, 1084.84, {}),   # The two forces then can be considered one, the electroweak force.
  ("rec93","higgs", 1148.6, 1153.46, {}),  # The last stiff field we are going to meet is the Higgs field.

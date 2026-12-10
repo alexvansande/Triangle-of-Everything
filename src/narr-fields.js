@@ -101,42 +101,153 @@ function shape(t, o) {
       if (al > 0.01) { ctx.strokeStyle = `rgba(${WARM},${al})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(360, 590, r, 0, TAU); ctx.stroke(); } } } };
 }
 
-// ---- fire: the bottom third nearly solid, the middle shaking, the centre flowing up, glowing, then grey and gone
+// ---- fire: the matter's own circles (the author, 2026-12-10: "fire is showing as a cascade with circles fading in
+// and out. Instead take the actual matter circles and shake them until they glow then fly them then cool them down to
+// gray like a smoke"). Each of the hot ones shakes harder and brighter in its place, lets go, flies up glowing, and
+// slows into grey smoke that drifts out of the top. None comes back: the next scene calls them in again.
+const HOT = [[255, 246, 214], [255, 196, 80], [224, 86, 74]];
 function fire(t) {
-  const y0 = 850;
+  const y0 = 850, heat = ease(t / 2.2);
   return { pairs: GRID_PAIRS, link: 0.25, reach: SP, P: layer({ y0, rgb: GREY, mod: (p, x, y, i, j) => {
     const mid = gauss(x - 360, 190) * Math.exp(-j / 5), h1 = hash(i, j + 21), h2 = hash(i + 22, j), h3 = hash(i, j + 23);
-    p.x += (1 + 6 * mid) * Math.sin(t * (2 + 5 * mid) + h1 * TAU); p.y += (1 + 6 * mid) * Math.cos(t * (1.7 + 5 * mid) + h2 * TAU);
-    p.rgb = mix(GREY, [224, 86, 74], mid); p.g = mid * 0.7; p.l = 1 - mid; p.a = 0.75;
-    if (j < 12 && Math.abs(x - 360) < 240 && h3 < 0.42) {   // the flame: some of the top ones, from all over the middle
-      const ph = (t * (0.3 + 0.28 * h1) + h2) % 1;
-      p.x = 360 + (hash(i + 3, j + 5) - 0.5) * 230 * (1 - ph) ** 0.9 + 18 * Math.sin(t * 5 + h1 * TAU) * ph; p.y = y0 + 10 - ph * 560;
-      p.rgb = ph < 0.3 ? mix([255, 246, 214], [255, 196, 80], ph / 0.3) : ph < 0.65 ? mix([255, 196, 80], [224, 86, 74], (ph - 0.3) / 0.35) : mix([224, 86, 74], GREY, (ph - 0.65) / 0.25);
-      p.r = lerp(R0, R0 * 0.55, ph); p.a = (1 - ph ** 3) * clamp(ph / 0.04); p.g = 1.4 * (1 - ph / 0.7); p.l = 0; p.snap = ph < 0.03; } } }) };
+    const flies = j < 11 && Math.abs(x - 360) < 250 && h3 < 0.5, t0 = 1.4 + 8.5 * (0.6 * h1 + 0.4 * (1 - mid)), d = t - t0;
+    const h = Math.max(mid * heat, flies ? clamp(1 + d / 1.6) : 0), amp = 1 + 8 * h;
+    p.x += amp * Math.sin(t * (2 + 10 * h) + h1 * TAU); p.y += amp * Math.cos(t * (1.7 + 10 * h) + h2 * TAU);
+    p.rgb = h < 0.5 ? mix(GREY, HOT[2], h / 0.5) : h < 0.85 ? mix(HOT[2], HOT[1], (h - 0.5) / 0.35) : mix(HOT[1], HOT[0], (h - 0.85) / 0.15);
+    p.g = 1.3 * h; p.l = 1 - h; p.a = 0.8;
+    if (flies && d > 0) { const up = 600 * (1 - Math.exp(-d / 1.9)) + 42 * d, c = clamp(d / 3.2);   // c: how far it has cooled
+      p.x = 360 + (x - 360) * lerp(1, 0.3, ease(d / 1.3)) + 26 * Math.sin(t * 2.1 + h2 * TAU) * clamp(d) + 70 * c * Math.sin(h1 * TAU + d * 0.7);
+      p.y = y - up; p.rgb = c < 0.3 ? mix(HOT[0], HOT[1], c / 0.3) : c < 0.6 ? mix(HOT[1], HOT[2], (c - 0.3) / 0.3) : mix(HOT[2], GREY, (c - 0.6) / 0.3);
+      p.g = 1.5 * (1 - clamp(c / 0.7)); p.r = lerp(R0, R0 * 0.8, c); p.l = 0; p.a = lerp(0.9, 0.55, c); } } }) };
+}
+
+// ---- matter up the thermometer, in four stages (the author, 2026-12-10): molecules (the circles gather into atoms,
+// each with its letter, in the periodic table video's colours; water like Mickey ears, hexagons of carbon; blue lines
+// hold them), `atoms` (the lines break into dots that spread and fade; just atoms), `atom` (closer: the circles grow
+// and fade, and inside is the classic model, a clump of dots and electrons swung round on yellow strings), `plasma`
+// (the strings break and the electrons go loose). 72 atoms of 12 circles each: one is the atom, seven its nucleus,
+// four its electrons, so nothing is new on screen, only the same circles.
+const EL = { H: [[59, 201, 219], 11], C: [[59, 201, 219], 14], O: [[59, 201, 219], 15], Na: [[255, 107, 107], 16], Cl: [[77, 171, 247], 16] };
+const HEX = (cx, cy, r = 46) => Array.from({ length: 6 }, (_, k) => [cx + r * Math.cos(k * TAU / 6 + TAU / 12), cy + r * Math.sin(k * TAU / 6 + TAU / 12)]);
+const MOL = {
+  water: { atoms: [["O", 0, 0], ["H", -34, -31], ["H", 34, -31]], bonds: [[0, 1], [0, 2]] },
+  co2: { atoms: [["C", 0, 0], ["O", -54, 0], ["O", 54, 0]], bonds: [[0, 1], [0, 2]] },
+  o2: { atoms: [["O", -27, 0], ["O", 27, 0]], bonds: [[0, 1]] },
+  salt: { atoms: [["Na", -29, 0], ["Cl", 29, 0]], bonds: [[0, 1]] },
+  ring: { atoms: HEX(0, 0).map(([x, y]) => ["C", x, y]), bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]] },
+  rings: (() => { const a = HEX(-39.8, 0), b = HEX(39.8, 0), pts = [...a, b[0], b[1], b[4], b[5]];   // two hexagons sharing a side
+    return { atoms: pts.map(([x, y]) => ["C", x, y]), bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 7], [7, 6], [6, 9], [9, 8], [8, 5]] }; })(),
+};
+const MATTER = (() => {
+  const order = ["water", "rings", "co2", "water", "salt", "water", "o2", "ring", "water", "co2", "rings", "water", "co2", "water", "salt", "o2", "water", "salt", "co2", "water"];
+  const mols = order.map((kind, n) => ({ kind, x: 150 + (n % 4) * 150 + (hash(n, 61) - 0.5) * 50 + (Math.floor(n / 4) % 2) * 30, y: 190 + Math.floor(n / 4) * 205 + (hash(n, 62) - 0.5) * 70, rot: (hash(n, 63) - 0.5) * 1.6, ph: hash(n, 64) * TAU }));
+  let atoms = [], bonds = [];
+  mols.forEach((m, mi) => { const base = atoms.length; MOL[m.kind].atoms.forEach(([el, x, y]) => atoms.push({ el, mi, x, y, by: m.y + y, bx: m.x + x })); MOL[m.kind].bonds.forEach(([a, b]) => bonds.push([base + a, base + b])); });
+  // in rows from the top (as the grid's circles are numbered), each atom with a free place of its own for later
+  const idx = atoms.map((_, n) => n).sort((a, b) => atoms[a].by - atoms[b].by), rank = [];
+  for (let r = 0; r < idx.length; r += 8) idx.slice(r, r + 8).sort((a, b) => atoms[a].bx - atoms[b].bx).forEach((a, c) => { rank[a] = r + c; atoms[a].gx = 50 + c * 89 + (hash(a, 65) - 0.5) * 44 + ((r / 8) % 2) * 30; atoms[a].gy = 120 + (r / 8) * 128 + (hash(a, 66) - 0.5) * 60; });
+  return { mols, atoms, bonds, rank, slot: rank.map((_, n) => rank.indexOf(n)) };   // slot[k]: the atom the k-th dozen of circles makes
+})();
+const ZC = [360, 610], ORB = [[128, 46, 0.3, 0], [128, 46, 1.35, 2.1], [128, 46, 2.4, 4.2], [74, 74, 0, 1]];   // an electron's path: a, b, tilt, phase
+function matter(t, o, T = t) {
+  const st = o.stage || "mol", broke = st === "mol" ? 0 : st === "atoms" ? ease(t / 2.6) : 1, zu = st === "atom" ? ease(t / 2) : st === "plasma" ? 1 : 0, Z = 1 + 2.5 * zu, loose = st === "plasma" ? t : -1;
+  const place = (a) => { const A = MATTER.atoms[a], m = MATTER.mols[A.mi], th = m.rot + 0.3 * Math.sin(T * 0.4 + m.ph), c = Math.cos(th), sn = Math.sin(th);
+    const mx = m.x + 12 * Math.sin(T * 0.3 + m.ph) + A.x * c - A.y * sn, my = m.y + 10 * Math.cos(T * 0.27 + m.ph * 1.7) + A.x * sn + A.y * c;
+    const gx = A.gx + 16 * Math.sin(T * 0.33 + a), gy = A.gy + 16 * Math.cos(T * 0.29 + a * 1.3);
+    const x = lerp(mx, gx, broke), y = lerp(my, gy, broke); return [ZC[0] + (x - ZC[0]) * Z, ZC[1] + (y - ZC[1]) * Z, mx, my]; };
+  const pos = MATTER.atoms.map((_, a) => place(a)), P = new Array(N);
+  for (let n = 0; n < N; n++) { const k = Math.floor(n / 12), role = n % 12;
+    if (k >= 72) { P[n] = { x: pos[MATTER.slot[71]][0], y: pos[MATTER.slot[71]][1], a: 0, g: 0, l: 0, rgb: WATER, r: 3, gr: 0 }; continue; }
+    const a = MATTER.slot[k], [x, y] = pos[a], [rgb, r0] = EL[MATTER.atoms[a].el];
+    if (role === 0) P[n] = { x, y, a: lerp(1, 0.1, zu), g: 0.12 * (1 - zu), l: 0, rgb, r: lerp(r0, r0 * 6, zu), gr: 0 };
+    else if (role < 8) { const q = role - 1, ang = q * TAU / 6 + a, d = q ? 15 * zu : 0;   // the nucleus: one in the middle, six round it
+      P[n] = { x: x + d * Math.cos(ang), y: y + d * Math.sin(ang), a: zu, g: 0.3, l: 0, rgb: q % 2 ? [255, 120, 110] : [205, 205, 215], r: lerp(3, 9, zu), gr: 0, fast: zu > 0.5 }; }
+    else { const [ea, eb, tilt, ph0] = ORB[role - 8], w = (role === 11 ? 3.4 : 2.3) * (a % 2 ? 1 : -1), ph = w * T + ph0 + a, ex = ea * Math.cos(ph), ey = eb * Math.sin(ph), c = Math.cos(tilt + a), sn = Math.sin(tilt + a);
+      let px = x + (ex * c - ey * sn) * zu, py = y + (ex * sn + ey * c) * zu, snap = false;
+      if (loose > 0) { const h1 = hash(n, 71), v = 110 + 150 * hash(n, 72), fx = px + Math.cos(h1 * TAU) * v * loose * ease(loose / 0.8), fy = py + Math.sin(h1 * TAU) * v * loose * ease(loose / 0.8);
+        px = ((fx + 60) % 840 + 840) % 840 - 60; py = ((fy + 60) % 1400 + 1400) % 1400 - 60; snap = Math.abs(px - fx) > 1 || Math.abs(py - fy) > 1 ? "wrap" : false; }
+      P[n] = { x: px, y: py, a: zu, g: 0.9, l: 0, rgb: [143, 220, 255], r: lerp(2, 7, zu), gr: 0, fast: zu > 0.5, wrap: snap === "wrap" }; }
+  }
+  const body = (a) => MATTER.rank[a] * 12, BLUE = "111,182,255", YEL = "255,214,102";
+  return { P, pairs: [], link: 0,
+    under: (ctx, al, Q = P) => {
+      // the lines that hold the molecules; broken, each turns into dots that spread and fade
+      const la = st === "mol" ? al : st === "atoms" ? 1 - ease(t / 0.3) : 0, da = st === "atoms" ? clamp(1 - t / 1.5) * clamp(t / 0.15) : 0;
+      ctx.lineCap = "round";
+      for (let b = 0; b < MATTER.bonds.length; b++) { const [i, j] = MATTER.bonds[b], p = Q[body(i)], q = Q[body(j)];
+        if (la > 0.01) { ctx.strokeStyle = `rgba(${BLUE},${0.9 * la})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+        if (da > 0.01) for (let k = 0; k < 9; k++) { const u = (k + 0.5) / 9, h1 = hash(b, k + 80), h2 = hash(b + 7, k + 81), x0 = lerp(pos[i][2], pos[j][2], u), y0 = lerp(pos[i][3], pos[j][3], u), v = (25 + 70 * h2) * t;
+          dot(ctx, x0 + Math.cos(h1 * TAU) * v, y0 + Math.sin(h1 * TAU) * v, 2.6, [111, 182, 255], da, 1); } }
+      // the strings: nucleus to electron
+      const sa = st === "atom" ? zu : st === "plasma" ? 1 - ease(t / 0.35) : 0, sd = st === "plasma" ? clamp(1 - t / 1.3) * clamp(t / 0.12) : 0;
+      if (sa > 0.01 || sd > 0.01) for (let k = 0; k < 72; k++) { const c = Q[k * 12 + 1]; if (c.x < -150 || c.x > 870 || c.y < -150 || c.y > 1430) continue;
+        for (let e = 8; e < 12; e++) { const q = Q[k * 12 + e];
+          if (sa > 0.01) { ctx.strokeStyle = `rgba(${YEL},${0.75 * sa})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+          if (sd > 0.01) { const [ea, eb, tilt, ph0] = ORB[e - 8], a = MATTER.slot[k]; for (let d = 0; d < 6; d++) { const u = (d + 0.5) / 6, h1 = hash(k * 12 + e, d + 90), ang = tilt + a + h1 * 0.6, v = (20 + 60 * hash(k + d, e + 91)) * t;
+            dot(ctx, c.x + Math.cos(h1 * TAU) * v + Math.cos(ang) * ea * u * 0.8, c.y + Math.sin(h1 * TAU) * v + Math.sin(ang) * ea * u * 0.5, 2.2, [255, 214, 102], sd, 1); } } } }
+    },
+    over: (ctx, al, Q = P) => { ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let a = 0; a < 72; a++) { const q = Q[body(a)], el = MATTER.atoms[a].el, r0 = EL[el][1]; if (q.y < -40 || q.y > 1320) continue;
+        ctx.font = `700 ${Math.round(r0 * 1.15)}px Inter, sans-serif`; ctx.fillStyle = `rgba(255,255,255,${0.95 * al * lerp(1, 0.7, zu)})`; ctx.fillText(el, q.x, q.y + 1 - 44 * zu); }
+      ctx.textBaseline = "alphabetic"; } };
 }
 
 // ---- two waves collide (at 2.5 s): a droplet goes up, a hole of the same size goes down. No ring round either.
-const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math.floor(n / COLS), i = n % COLS; d.push([Math.hypot((i - 1 + (j % 2) * 0.5) * SP - 360, j * SP * 0.866 * 1.6), n]); }
+const PX = 470;   // (right of the line and its names, now that the ruler stands further in)
+const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math.floor(n / COLS), i = n % COLS; d.push([Math.hypot((i - 1 + (j % 2) * 0.5) * SP - PX, j * SP * 0.866 * 1.6), n]); }
   return d.sort((a, b) => a[0] - b[0]).slice(0, 19).map(q => q[1]); })();
 function pair(t, o) {
   const tc = 2.5, v = 150, d = Math.max(0, t - tc), y0 = 740;
-  const A = d ? 34 * (1 - ease(d / 3)) : 64, x1 = 360 - v * (tc - t), x2 = 360 + v * (tc - t);
-  const up = 190 * ease(d / 2.4), R = 56 * ease(d / 0.45), hx = 360, hy = y0 + 80 + 200 * ease(d / 2.4), spout = d ? 120 * (1 - ease(d / 0.7)) : 0;
-  const surf = (x) => -A * (gauss(x - x1, 58) + gauss(x - x2, 58)) - spout * gauss(x - 360, 40) - 7 * Math.sin(x * 0.02 - t * 1.6);
+  const A = d ? 34 * (1 - ease(d / 3)) : 64, x1 = PX - v * (tc - t), x2 = PX + v * (tc - t);
+  const up = 190 * ease(d / 2.4), R = 56 * ease(d / 0.45), hx = PX, hy = y0 + 80 + 200 * ease(d / 2.4), spout = d ? 120 * (1 - ease(d / 0.7)) : 0;
+  const surf = (x) => -A * (gauss(x - x1, 58) + gauss(x - x2, 58)) - spout * gauss(x - PX, 40) - 7 * Math.sin(x * 0.02 - t * 1.6);
   const P = layer({ y0, rgb: WATER, surf, depth: 7, mod: (p) => { const dx = p.x - hx, dy = p.y - hy, r = Math.hypot(dx, dy) || 1;
     if (R > 1 && r < R + 14) { const k = (R + 14) / r; p.x = hx + dx * k; p.y = hy + dy * k; p.rgb = mix(WATER, ANTI, 0.75 * clamp((R + 14 - r) / 30 + 0.5)); p.g = 0.7; } } });
-  if (d) { const cx = 360, cy = y0 - 130 - up, u = ease(d / 1.6), rgb = mix(WATER, GOLD, u), pinch = ease(d / 0.45);
+  if (d) { const cx = PX, cy = y0 - 130 - up, u = ease(d / 1.6), rgb = mix(WATER, GOLD, u), pinch = ease(d / 0.45);
     DROP.forEach((n, k) => { const ring = k === 0 ? 0 : k < 7 ? 1 : 2, m = ring === 1 ? 6 : 12, a = ring ? (k - (ring === 1 ? 1 : 7)) * TAU / m + ring * 0.26 + t * 0.5 : 0, q = P[n];
       q.x = lerp(q.x, cx + Math.cos(a) * ring * 20, pinch); q.y = lerp(q.y, cy + Math.sin(a) * ring * 20, pinch); q.r = 8; q.rgb = rgb; q.g = 0.4 + u; }); }
-  return { P, pairs: [], link: 0, over: (ctx, a) => { const u = ease(d / 1.6); if (o.labels && u > 0.6) { label(ctx, "electron", 436, y0 - 122 - up, GOLD, "left", a); label(ctx, "anti-electron", hx + 84, hy + 10, ANTI, "left", a); } } };
+  return { P, pairs: [], link: 0, over: (ctx, a) => { const u = ease(d / 1.6); if (o.labels && u > 0.6) { label(ctx, "electron", PX + 74, y0 - 122 - up, GOLD, "left", a); label(ctx, "anti-electron", hx, hy + 112, ANTI, "center", a); } } };
+}
+
+// ---- the electron goes to its place on the chart (the author, 2026-12-10: "make a circle around the electron made of
+// circles then as you zoom in move that circle to point where the electron is on the chart"), the rest fades; then
+// the proton at its own place off the line, joined to it by two lines at right angles: along one its mass, along the
+// other its size ("draw it accordingly on its correct placement outside the Compton line then connect it to it with
+// two lines at right angles of each other"), and the other nuclei the same way. `env`: the chart's places in this
+// frame (narration.js): xL the line, yK(kelvin), pt(log r, log m).
+const NUCLEI = [["proton", -13.076, -23.777], ["helium", -12.775, -23.178], ["carbon", -12.607, -22.700], ["iron", -12.427, -22.032]];
+function chart(t, o, T, env) {
+  const base = pair(60, {}), P = base.P, u = ease((t - 1.1) / 2.4), ex = env ? env.xL : 140, ey = env ? env.yK(5.93e9) : 640;
+  const c0 = [PX, 420], cx = lerp(c0[0], ex, u), cy = lerp(c0[1], ey, u), sp = lerp(20, 3.2, u);
+  P.forEach((p) => { p.a = 0; p.g = 0; });
+  DROP.forEach((n, k) => { const ring = k === 0 ? 0 : k < 7 ? 1 : 2, m = ring === 1 ? 6 : 12, a = ring ? (k - (ring === 1 ? 1 : 7)) * TAU / m + ring * 0.26 + T * 0.5 : 0, q = P[n];
+    q.x = cx + Math.cos(a) * ring * sp; q.y = cy + Math.sin(a) * ring * sp; q.r = lerp(8, 1.6, u); q.rgb = GOLD; q.g = 1.2; q.a = 1; q.fast = u > 0.85; });
+  return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
+    ctx.strokeStyle = `rgba(${GOLD},${0.9 * ra})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
+    if (u < 0.5) label(ctx, "electron", q.x + R + 14, q.y + 10, GOLD, "left", ra * (1 - u * 2));
+    if (!env || !o.proton) return;
+    const tp = t - (o.t0 || 0);
+    NUCLEI.forEach(([name, r, m], n) => { if (n && !o.nuclei) return; const age = n ? (o.nuclei === true ? tp : 99) - (n - 1) * 0.7 : o.nuclei ? 99 : tp; if (age <= 0) return;
+      const onM = env.pt(-m - 37.454, m), at = env.pt(r, m), onR = env.pt(r, -r - 37.454), dx = env.xL - onM[0];   // (the chart's line, brought onto the ruler)
+      const out = ease(age / 1.1), back = ease((age - 1.1) / 0.9), X = lerp(onM[0], at[0], out) + dx, Y = lerp(onM[1], at[1], out), rgb = n ? [190, 200, 255] : [255, 170, 120], col = `${rgb}`;
+      ctx.lineCap = "round"; ctx.lineWidth = n ? 2 : 3;
+      ctx.strokeStyle = `rgba(${col},${0.85 * al})`; ctx.beginPath(); ctx.moveTo(onM[0] + dx, onM[1]); ctx.lineTo(X, Y); ctx.stroke();
+      if (back > 0) { ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(lerp(X, onR[0] + dx, back), lerp(Y, onR[1], back)); ctx.stroke();
+        const s = 11, ux = Math.sign(onM[0] - at[0]) || -1, k1 = [(onM[0] - at[0]), (onM[1] - at[1])], k2 = [(onR[0] - at[0]), (onR[1] - at[1])], n1 = Math.hypot(...k1) || 1, n2 = Math.hypot(...k2) || 1;   // the right angle's little square
+        ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${col},${0.8 * al * back})`; ctx.beginPath(); ctx.moveTo(X + k1[0] / n1 * s, Y + k1[1] / n1 * s); ctx.lineTo(X + (k1[0] / n1 + k2[0] / n2) * s, Y + (k1[1] / n1 + k2[1] / n2) * s); ctx.lineTo(X + k2[0] / n2 * s, Y + k2[1] / n2 * s); ctx.stroke();
+        if (!n) { ctx.font = "600 21px Inter, sans-serif"; ctx.fillStyle = `rgba(${col},${0.9 * al * back})`; ctx.textAlign = "left";
+          ctx.fillText("its mass", (onM[0] + dx + X) / 2 + 10, (onM[1] + Y) / 2 + (onM[1] < Y ? -12 : 26)); ctx.fillText("its size", (onR[0] + dx + X) / 2 + 10, (onR[1] + Y) / 2 + (onR[1] < Y ? -12 : 26)); } }
+      dot(ctx, onM[0] + dx, onM[1], 5, rgb, al, 0.5); if (back > 0.5) dot(ctx, onR[0] + dx, onR[1], 5, rgb, al * back, 0.5);
+      dot(ctx, X, Y, n ? 9 : 12, rgb, al, 1.2); label(ctx, name, X + 20, Y + 10, rgb, "left", al * out); }); } };
 }
 
 // ---- a push in the middle of a field: free, it crosses the frame; thick, it dies out near where it began
-function thick(t, o) {
+const midX = (env) => env ? (env.xL + 720) / 2 + 10 : 360;
+function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, reach = lerp(52, 2400, (1 - th) ** 2.2), w = lerp(1.1, 3.4, 1 - th), kx = lerp(0.03, 0.017, 1 - th);
   const surf = (x) => { const d = Math.abs(x - 360); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); };
   return { P: layer({ y0: 700, rgb, surf, depth: 8, mod: (p) => { p.g = 0.9 * Math.exp(-Math.abs(p.x - 360) / reach) * p.f; } }), pairs: GRID_PAIRS, link: th, reach: SP,
-    over: (ctx, a) => { if (o.name) label(ctx, o.name, 360, 560, rgb, "center", a); } };
+    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a); } };
 }
 
 // ---- two fields, one screened over the other: light's runs free, the weak one is stiff; hot (u = 1) they flow as one
@@ -147,18 +258,18 @@ function drawLayer(ctx, S, a = 1) {
     ctx.strokeStyle = `rgba(${p.rgb[0] | 0},${p.rgb[1] | 0},${p.rgb[2] | 0},${al})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
   for (const p of S.P) dot(ctx, p.x, p.y, p.r, p.rgb, p.a * a, p.g);
 }
-function electroweak(t, o) {
+function electroweak(t, o, T, env) {
   const u = val(o.u, t, 0), free = (x) => -36 * Math.sin(x * 0.014 - t * 2.3), sway = (x) => 12 * Math.cos(x * 0.014 - t * 2.3);
   const weak = { pairs: GRID_PAIRS, link: 1 - u, reach: SP, P: layer({ y0: 700, rgb: WEAK, ox: lerp(SP / 2, 5, u), oy: lerp(SP * 0.29, 3, u), glow: 0.5 * u, r: lerp(SP * 0.24, R0, u),
     surf: (x) => lerp(-7 * Math.sin(x * 0.03 - t * 0.5), free(x), u), sway: (x) => u * sway(x) }) };
   return { P: layer({ y0: 700, rgb: EM, surf: free, sway, glow: 0.5 }), pairs: [], link: 0, screen: true,
     over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; drawLayer(ctx, weak, a); ctx.globalCompositeOperation = "source-over";
-      if (o.labels) { label(ctx, "electromagnetic", 190, 560, [120, 165, 255], "left", a * (1 - u)); label(ctx, "weak", 560, 560, WEAK, "right", a * (1 - u)); label(ctx, "electroweak", 360, 560, [255, 255, 255], "center", a * u); } } };
+      if (o.labels) { const mx = midX(env); label(ctx, "electromagnetic", mx - 60, 520, [120, 165, 255], "center", a * (1 - u)); label(ctx, "weak", mx + 120, 566, WEAK, "center", a * (1 - u)); label(ctx, "electroweak", mx, 560, [255, 255, 255], "center", a * u); } } };
 }
 
 // ---- the Higgs field: frozen stiff; a hard hit (at `hit` s) leaves a dent where, for `hold` s, the circles flow
 const GRAINS = Array.from({ length: 22 }, (_, n) => [hash(n, 41) * 760 - 20, 690 + hash(n, 42) * 620, (hash(n, 43) - 0.5) * 0.7]);
-function higgs(t, o) {
+function higgs(t, o, T, env) {
   const melt = val(o.u, t, 0), th = o.hit ?? 1e9, d = t - th, hold = o.hold ?? 1.3;
   const D = d > 0 ? ease(d / 0.22) * (1 - ease((d - hold) / 1.6)) : 0;
   const m = (x, y) => Math.max(melt, D * gauss(Math.hypot(x - 360, y - 730), 150));
@@ -171,14 +282,14 @@ function higgs(t, o) {
     p.l = 1 - k; p.rgb = mix(HIGGS, GOLD, k); p.g = k; } });
   return { P, pairs: GRID_PAIRS, link: 1, reach: SP, over: (ctx, a) => {
     if (d > -0.5 && d <= 0) { const y = lerp(60, 690, (d + 0.5) / 0.5); for (let k = 0; k < 6; k++) dot(ctx, 360, y - k * 26, 8 - k, [255, 255, 255], (1 - k / 6) * a, 1.5); }
-    if (D > 0.05 && o.labels) label(ctx, "Higgs boson", 360, 520, GOLD, "center", a * D); } };
+    if (D > 0.05 && o.labels) label(ctx, "Higgs boson", midX(env), 520, GOLD, "center", a * D * ease((t - (o.labelAfter ?? 0)) / 0.5)); } };
 }
 
-const SCENES = { water, shape, fire, pair, thick, electroweak, higgs };
+const SCENES = { water, shape, fire, matter, pair, chart, thick, electroweak, higgs };
 /** One frame of a scene at t seconds of its own time, with every circle at its place (a still: no springs). */
 export function drawField(ctx, w, h, scene, t, o = {}) {
   ctx.save(); ctx.scale(w / 720, w / 720);
-  const S = SCENES[scene](t, o);
+  const S = SCENES[scene](t, o, o.T ?? t, o.env);
   S.under?.(ctx, 1); if (S.screen) ctx.globalCompositeOperation = "screen"; drawLayer(ctx, S); ctx.globalCompositeOperation = "source-over"; S.over?.(ctx, 1);
   ctx.restore();
 }
@@ -187,15 +298,16 @@ export function drawField(ctx, w, h, scene, t, o = {}) {
  *  place the scene of the moment gives it, so a change of scene is the circles travelling. */
 export function createFields() {
   let S = null;
-  const DT = 1 / 30, at = (c, t) => SCENES[c.scene](t - c.time + (c.o.t0 || 0), c.o);
+  let ENV = null;
+  const DT = 1 / 30, at = (c, t) => SCENES[c.scene](t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, r: p.r, a: p.a, g: p.g, l: p.l, rgb: [...p.rgb], gr: p.gr }));
   function step(T, dt) {
-    for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = 26 * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * 0.8;
-      if (p.snap) { q.x = p.x; q.y = p.y; q.vx = q.vy = 0; } else { q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+    for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 26) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.8);
+      if (p.snap || (p.wrap && Math.hypot(p.x - q.x, p.y - q.y) > 400)) { q.x = p.x; q.y = p.y; q.vx = q.vy = 0; } else { q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
       const u = Math.min(1, dt * 5); q.r += (p.r - q.r) * u; q.a += (p.a - q.a) * (p.snap ? 1 : u); q.g += (p.g - q.g) * u; q.l += (p.l - q.l) * u; q.gr = p.gr;
       for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
-  return { draw(ctx, w, h, t, cues) {
+  return { draw(ctx, w, h, t, cues, env) { ENV = env;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -206,10 +318,11 @@ export function createFields() {
     }
     let T = at(c, t);
     while (S.t < t - 1e-6) { const dt = Math.min(DT, t - S.t); S.t += dt; step(S.t >= t - 1e-6 ? T : at(c, S.t), dt); }
-    const u = ease((t - c.time) / 0.8);   // the scene's own extras (rings, names, the second field) come in with it
+    // the scene's own extras (rings, names, the second field) come in with it; not again when the scene only changes its options
+    const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8);
     ctx.save(); ctx.scale(w / 720, w / 720);
-    T.under?.(ctx, u); if (T.screen) ctx.globalCompositeOperation = "screen";
-    drawLayer(ctx, { P: S.Q, pairs: T.pairs, link: T.link, reach: T.reach }); ctx.globalCompositeOperation = "source-over"; T.over?.(ctx, u);
+    T.under?.(ctx, u, S.Q); if (T.screen) ctx.globalCompositeOperation = "screen";
+    drawLayer(ctx, { P: S.Q, pairs: T.pairs, link: T.link, reach: T.reach }); ctx.globalCompositeOperation = "source-over"; T.over?.(ctx, u, S.Q);
     ctx.restore(); return true;
   } };
 }

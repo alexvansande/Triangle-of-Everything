@@ -2210,38 +2210,56 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## Up the thermometer, video 1 (short-10-thermometer), as cut 2026-12-09 from "From 0 to higgs"
+## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "Up to the Higgs boson" (rec93)
 
-This is ice. Its molecule shakes, but each one stays in its place. If you warm it to zero degrees Celsius, it melts. From zero to a
-hundred degrees is this small window where water is liquid. Some things only exist in this window: waves, currents. A boat only makes
-sense here. So does most of the life as you know it. Freeze or boil the water and all of that stops existing.
+3:19, after the author's own edit of the transcript (https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu). The cut before it
+(2026-12-09, "From 0 to higgs") is in git.
 
-The waves of the sea are not the only waves here. Everything at this temperature, the water, the boat, the fish, you, makes little
-waves of another kind: light in the infrared. Each of these little waves is a particle that we call the photon. A wave carries a boat
-across the sea, a photon carries information across space. It's a wave on the electromagnetic field. The hotter a thing is, the more
-energy each photon has, and the shorter the wave.
+This is a temperature chart. From 0 to 100 degrees Celsius, water is liquid. Below, it freezes into crystals. Above it, it boils. If
+you live on the water, the forces you care about, waves, currents, buoyancy, only exist here. So does most of life as we know it.
 
-Past a hundred degrees, water boils, but the photons, they keep coming even stronger. That's the heat you feel from a kettle. Keep
-going and things start to glow. The wave is now short enough for your eyes to see. That's why fire shines.
+But water is not the only thing that makes waves here. Everything made of matter gives off light. A wave of light is called a
+photon.
 
-At about 6,000 degrees the shaking is stronger than the bonds between the atoms. Materials are all kept by the electromagnetic bonds
-keeping them together. But beyond this temperature there are no materials anymore, the whole periodic table is just a gas of loose
-atoms. And at 10,000 degrees not even that: atoms start losing their electrons. This is plasma, what stars are made of, and it glows
-in ultraviolet. The core of the Sun reaches a few million degrees, and it glows in X-rays.
+That wave is happening on the electromagnetic field. It's what holds crystals in ice together. It's even what keeps two molecules
+bond to each other. It's like a liquid with no friction. Nothing slows the wave down and light just runs forever.
 
-Get to a billion degrees and we are now in gamma rays. If two photons collide carrying that energy, they will make an electron and
-its anti-electron. Light becomes matter. And when those two meet again, matter becomes light.
+The hotter a thing is, the faster its wave. Every temperature has its frequency. So this is also a frequency chart. At a thousand
+degrees, the waves are now in a frequency our eyes evolved to see. That's why fire shines.
 
-Up to this point, size, energy, mass, it was all the same thing, because a photon carries no mass, but an electron does carry mass.
-In reality what we are doing is climbing a diagonal of a chart of mass and size. Here we have mass, here we have size. Everything on
-this line weighs an electron's weight, everything on this one is as small as its wave. All the matter we know lives in this space
-between.
+A faster wave carries more energy, so this is also an energy chart. And as that energy becomes stronger than the electromagnetic
+forces, those bonds break. Past 6,000 degrees there are no molecules anymore. The whole periodic table is a gas. At tens of
+thousands, atoms lose their electrons. This is plasma.
 
-The same heat will break nuclei into protons and neutrons. At two trillion degrees protons and neutrons melt into quarks and gluons.
-A gluon is to the strong force what the photon is to electromagnetism: the wave that carries it. Three quarks make a proton, but the
-three of them are one percent of its weight. The rest is the energy of the gluons holding them together. Most of your weight is not
-things, it's the energy that holds things. So where does the small mass of a quark come from? Or of an electron? For that, we have
-to climb much higher, to a field called the Higgs.
+At 6 billion degrees, the waves of light carry enough energy that if they collide they will create an electron and an anti-electron.
+Light becomes matter and matter has mass. So this is also a mass chart and here we can see all the fundamental particles who have
+mass.
 
-To re-record if you want them right (see NOTES.md, 2026-12-09): "A wave carries a push across the sea; a photon carries a push across
-space." · "Get to a few billion degrees". ("as small as its wave" was read right: the CTC check hears "wave" where Whisper wrote "weight"; off the list, 2026-12-09 evening. The cut also lost two repeated tries, now 190.4 s.)
+For most particles, mass and wavelength will be proportional. Proton however will be an exception. Its mass and wavelength are
+orthogonal, so that's why we place it here on this chart. That's also the case for other atomic nuclei.
+
+The universe is made of many fields, but not every field runs free like light. The strong force, the one that holds the proton
+together, is thick like molasses. A disturbance in that force will not be felt outside the proton, but heated to 2 trillion degrees
+and even the strong force becomes a liquid. Protons melt away into a soup of quarks and gluons.
+
+The weak force is thicker still, its waves barely move at all, but a thousand times hotter and then it behaves and flows exactly
+like light. The two forces then can be considered one, the electroweak force.
+
+The last stiff field we are going to meet is the Higgs field. It fills all of the space and it has been frozen irregularly in the
+first instants of the universe. That irregular field decides how much energy it costs to move things around. And this is what we
+call mass. It's energy you need to spend to change something's movement. If you melt that field so that energy doesn't cost anything
+to move anymore, then nothing weighs anything at all.
+
+That field has been frozen in place since the first moments of the Big Bang. But once, for a fraction of a second, we hit it hard
+enough to leave a dent. That dent is the Higgs boson. It's the highest energy we have ever reached in a lab.
+
+To re-record (the author, 2026-12-10: "will record it like this in the future"):
+
+- The proton, in place of "For most particles … Its mass and wavelength are orthogonal, so that's why we place it here":
+  "The proton is the first thing on this chart that is bigger than its own wavelength. For the particles before it, the
+  wavelength is all the size they have. The proton has a size of its own, so it sits off the line. So does every atomic
+  nucleus."
+- The Higgs, in place of "It fills all of the space and it has been frozen irregularly … costs to move things around":
+  "It fills all of space, and it froze in the first instants of the universe. That frozen field decides how hard it is
+  to get a thing moving, and this is what we call mass."
+

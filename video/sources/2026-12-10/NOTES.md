@@ -18,6 +18,27 @@ wave in a field", "a force that shapes most of the things", "It's how it determi
 line, "almost like a solid", "and it melts too". The proton and the Higgs lines stay as said: the author will record
 the suggested wordings later ("will record it like this in the future"). The person made of circles left with its line.
 
+### The author's notes on the second draft (same day), and what was done
+- "that field is a fff... what holds crystals": the join ran into the next word. Now "It's what holds crystals in ice
+  together" said whole, without "That field is".
+- A throat sound after "molasses": the clip's end set by hand (571.27). "Another sound cut at 2:22": "hotter" ended on
+  the "a" of "and it melts too"; end set by hand (1075.95).
+- Captions said "the whole periodic table is a guess": `word-fixes.json` (gas, photon, in ice, chart, electroweak,
+  instants, hit, gluons …).
+- The wavelength ruler only from "this is also a frequency chart" (the author wrote "wavelength chart"; the voice says
+  frequency, the ruler reads wavelength), sliding in from the right; it leaves at "this is also a mass chart".
+- "This is also an energy chart": an energy column slides in left of the temperatures, one name a decade; at "mass
+  chart" its eV turns to eV/c².
+- Fire: the matter's own circles shake until they glow, fly up, cool to grey smoke.
+- From 1:03: the circles gather into atoms with letters (the periodic table video's colours), water like Mickey ears,
+  hexagons of carbon, held by blue lines; the lines break into dots; closer, the classic atom, electrons on yellow
+  strings; at plasma the strings break and the electrons go loose.
+- The camera zooms out instead of running up the line (6,000 K and 30,000 K in one frame; 6 billion K by zooming out).
+- After the pair: a ring round the electron, which is carried to its mark on the line as the frame closes on
+  electron-to-proton. The proton at its own place off the line, two lines at right angles to its mass and its size on
+  the line; helium, carbon and iron the same way.
+- "At 2:25 the weak field fades and appears again": a change of options inside one scene no longer fades it in again.
+
 ### Takes chosen
 The last clean try of each line, except:
 - the proton passage is the last full try (926.6 to 962.2), set where the author said it goes: after "all the

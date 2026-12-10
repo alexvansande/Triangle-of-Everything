@@ -1,0 +1,19 @@
+{"_": "Whisper's mishearings in the cut's words.json (captions and cue phrases), put right after scripts/narration-take.py by scripts/narration-word-fixes.py. Each: the words heard, in a row, and what to write (same count, or fewer: the times are merged).",
+ "fixes": [
+  [["only", "exists", "here."], ["only", "exist", "here."]],
+  [["a", "photo."], ["a", "photon."]],
+  [["crystals", "and", "ice"], ["crystals", "in", "ice"]],
+  [["energy", "short."], ["energy", "chart."]],
+  [["a", "guess."], ["a", "gas."]],
+  [["holds", "a", "proton"], ["holds", "the", "proton"]],
+  [["lateral", "weak", "force."], ["electroweak", "force."]],
+  [["later", "weak", "force."], ["electroweak", "force."]],
+  [["letter", "weak", "force."], ["electroweak", "force."]],
+  [["first", "instance"], ["first", "instants"]],
+  [["we", "heat", "it"], ["we", "hit", "it"]],
+  [["what", "hold", "crystals"], ["what", "holds", "crystals"]],
+  [["or", "eyes", "evolve"], ["our", "eyes", "evolved"]],
+  [["the", "for", "other"], ["the", "case", "for", "other"]],
+  [["nothing", "wastes"], ["nothing", "weighs"]],
+  [["quarks", "and", "The"], ["quarks", "and", "gluons.", "The"]]
+ ]}
