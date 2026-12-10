@@ -2210,7 +2210,37 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "Up to the Higgs boson" (rec93)
+## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "From zero to higgs" (rec94)
+
+3:50, the take now in the video:
+
+This is a temperature chart. From 0 to 100 degrees Celsius, water is liquid. Below it freezes into crystals, above it boils. Most of
+the life as we know it exists only in this temperature range. And for water creatures, things like waves, currents, buoyancies,
+those are forces that only exist here. But water is not the only thing that makes waves or carries forces. The universe is made of
+many kinds of fields, and each of these carry forces that act differently depending on the temperature. For example, everything made
+of matter gives off light. That wave is happening on the electromagnetic field, and it's called a photon. That field is what holds
+crystals together. It's what makes the bonds that keep molecules together. And light, like a wave in a perfect fluid, never slows
+down and just runs forever. But the hotter a thing is, the faster its wave. Every temperature has its frequency. So, this is also a
+wavelength chart. At a thousand degrees, the waves are in a frequency our eyes evolved to see. that's why fire shines in visible
+light. A faster wave carries more energy. So this is also an energy chart. And as that energy becomes stronger than the
+electromagnetic forces, those bonds will break. Past 6,000 degrees and there are no molecules anymore. The whole periodic table is
+pure gas. At 10,000 atoms lose their electrons. This is plasma. At 6 billion degrees the waves of light carry enough energy that if
+they collide they will create an electron and an anti-electron. Light becomes matter, and matter has mass. So this is also a mass
+chart. And in here we have all the fundamental particles that have mass. For everything we've seen so far in this chart, mass and
+wavelength sat on the same line. But for the proton, and for things made of protons, that's not the case anymore. The proton has a
+size of its own, so it sits off the line. So does every atomic nucleus. The universe is made of many fields, but not every field
+runs free like light. The strong force, the one that holds the proton together, is thick like the molasses. A disturbance in that
+force will not be felt outside the proton. When heated to 2 trillion degrees and the strong force becomes liquid, protons melt away
+in a soup of quarks and gluons. The weak force is thicker still, its waves barely move at all, but a thousand times hotter and it
+behaves and flows exactly like light. Now the two forces, the electromagnetic and the weak force can be considered one, the
+electroweak force. And now the last stiff field you are going to meet is the Higgs field. It fills all of space, and it froze in the
+first instants of the universe. That frozen field decides how hard it is to get a thing moving, and this is what we call mass. It's
+the energy you need to spend to change the movement. If you liquefy that field, that cost is gone, and then weight doesn't exist
+anymore. But that field has been frozen in place since the first moments after the Big Bang. Except once, in Switzerland, for a
+fraction of a second, we created a jet of energy strong enough to leave a small, temporary dent. That little crater was the Higgs
+boson from the Large Hadron Collider.
+
+### The cut before it, from "Up to the Higgs boson" (rec93)
 
 3:19, after the author's own edit of the transcript (https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu). The cut before it
 (2026-12-09, "From 0 to higgs") is in git.

@@ -103,14 +103,11 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **Up to the Higgs boson, the recorded take** (rec93, 2026-12-10): cut to 3:19 after the author's transcript edits
-  (`video/short-10-thermometer/edl.py`; the editable transcript: https://claude.ai/artifact/Ed3QjjnoqvBWMFNA22NmDu).
-  The author will re-record the proton line (size, not mass, against wavelength) and the Higgs "frozen irregularly"
-  line with the suggested wordings; still over 3:00. Their notes on the second draft are done and listed in
-  `video/sources/2026-12-10/NOTES.md` (scales sliding in as named, fire from the matter's circles, molecules to atoms
-  to plasma, the electron to its mark, the proton off the line). Not built: the arrows from the proton to quarks and
-  gluons; the zoom to two water molecules and their link (the molecules now come at "energy chart"). The notes on the third draft are done too (fourth draft sent); the whole script to record again is in
-  `video/scripts/recording-scripts.md`. Waiting for the author's look and the new recording.
+- **Up to the Higgs boson** (`short-10-thermometer`): re-recorded 2026-12-10 afternoon (rec94, "From zero to
+  higgs.aifc", iCloud), cut to 3:50 (`video/short-10-thermometer/edl.py`; the rec93 cut is `edl-rec93.py`). Fact check
+  in `video/sources/2026-12-10/NOTES.md`: nothing wrong, a few loose lines. The scene is re-timed to it, with the
+  curved arrows from the proton to quarks and gluons the author asked for in the take. Over a Short's 3:00 by 50 s.
+  Waiting for the author's look at the draft, and whether those are the arrows they meant.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

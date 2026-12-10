@@ -37,6 +37,7 @@ const BOIL = M(373.15, "100 °C"), FREEZE = M(273.15, "0 °C");
 // where the line stands in the frame: FX at first, FX2 once the energy column has slid in left of the temperatures
 // (the ruler moves right to make room, and the chart's edge stays under it); HOLD: the camera stops where it's sent
 const FX = 0.195, FX2 = 0.357, HOLD = { glide: false };
+const BLUE = { thick: 0, rgb: [111, 182, 255] };   // the electromagnetic field, running free
 
 export default {
   title: "Up to the Higgs boson",
@@ -73,72 +74,74 @@ export default {
   // The author's notes on the second draft (2026-12-10) are in the cues' comments: the scales slide in as they are
   // named (`glowAxis`, `energyCol`), the fire is the matter's own circles, molecules with letters and blue lines, the
   // atom with its electrons on strings, the electron carried to its mark, the proton off the line with its two lines.
-  // Not built yet: the arrows from the proton to quarks and gluons.
+  // The cut of the afternoon (rec94) keeps them all and adds the curved arrows from the proton to quarks and gluons.
   cues: [
+    // (the take of 2026-12-10 afternoon, rec94: the same pictures on the author's new wording)
     // ── The water window ──
     { t: 0, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: false, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
-    { at: "Below, it freezes", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
-    { at: "Above it", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
-    { at: "If you live on the water", field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "waves · currents · buoyancy" }] },
-    { at: "So does most of life", tempMarks: [BOIL, { ...FREEZE, label: "and most of life" }] },
-    // ── Everything gives off light ──
-    { at: "Everything made of matter", field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE] },
-    { at: "is called a", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "each wave: a photon")] },
-    // ── The field that holds things ── (the person, "we are luminous beings", went out with its line: the author's edit)
-    { at: "That wave is happening", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [BOIL, FREEZE] },
-    { at: "It's what", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice: held in a crystal" }] },
-    { at: "even what keeps", field: ["water", { bonds: true }], tempMarks: [BOIL, { ...FREEZE, label: "water: held loosely" }] },
-    { at: "like a liquid with no friction", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: [BOIL, FREEZE] },
-    // ── Frequency (the right ruler slides in when it's named), then fire: the matter's own circles ──
+    { at: "Below it freezes", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
+    { at: "above it boils", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
+    { at: "Most of the life", field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "most of life" }] },
+    { at: "for water creatures", tempMarks: [BOIL, { ...FREEZE, label: "waves · currents · buoyancy" }] },
+    // ── Fields; everything gives off light ──
+    { at: "But water is not the only", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
+    { at: "For example", field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE] },
+    { at: "That wave is happening", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
+    { at: "called a photon", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "each wave: a photon")] },
+    { at: "That field is what", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice: held in a crystal" }] },
+    { at: "makes the bonds", field: ["water", { bonds: true }], tempMarks: [BOIL, { ...FREEZE, label: "molecules: held together" }] },
+    { at: "And light", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
+    // ── Wavelength (the right ruler slides in when it's named), then fire: the matter's own circles ──
     // (from here the camera zooms out instead of running up the line: the author, 2026-12-10, "don't run too quickly
     // to reach new temperatures … Instead just zoom out more")
-    { at: "The hotter a thing", cam: TAT(600, 2.2, FX, HOLD), dur: 3, ease: "gentle", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
-    { at: "also a frequency chart", offset: -0.5, glowAxis: true },
-    { at: "At a thousand degrees", offset: -0.6, cam: TAT(1000, 2.2, FX, HOLD), field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
+    { at: "But the hotter", offset: -0.2, cam: TAT(600, 2.2, FX, HOLD), dur: 3, ease: "gentle", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
+    { at: "also a wavelength chart", offset: -0.5, glowAxis: true },
+    { at: "a thousand degrees", offset: -0.8, cam: TAT(1000, 2.2, FX, HOLD), field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
     { at: "fire shines", tempMarks: [M(1273, "1,000 °C", "fire")] },
     // ── Energy (its column slides in left of the temperatures): molecules, held by blue lines; the lines break ──
     { at: "A faster wave carries", tempMarks: [M(1273, "1,000 °C", "a faster wave: more energy")] },
-    { at: "also an energy chart", offset: -0.6, energyCol: "energy", cam: TAT(1000, 2.2, FX2, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }] },
+    { at: "also an energy", offset: -0.6, energyCol: "energy", cam: TAT(1000, 2.2, FX2, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }] },
     { at: "And as that energy", cam: TAT(6000, 3, FX2, HOLD), dur: 4, ease: "gentle", tempMarks: [M(6273, "6,000 °C", "held by electromagnetism")] },
-    { at: "those bonds break", offset: -0.15, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
-    // (closer at 1:06, as the lines are still breaking: the author, 2026-12-10; the atom, each electron on its yellow orbit)
-    { t: 66.0, field: ["matter", { stage: "atom", since: 0.75 }] },
+    { at: "bonds will break", offset: -0.15, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
+    // (closer right after, as the lines are still breaking: the atom, each electron on its yellow orbit)
+    { at: "will break", offset: 0.55, field: ["matter", { stage: "atom", since: 0.75 }] },
     { at: "there are no molecules", tempMarks: [M(6273, "6,000 °C", "no molecules left")] },
     { at: "periodic table", tempMarks: [M(6273, "6,000 °C", "the periodic table, a gas")] },
     // ── Plasma: the orbits break, the electrons go loose ──
-    { at: "At tens of thousands", tempMarks: [M(30000, "30,000 K", "atoms lose their electrons")] },
+    { at: "atoms lose", offset: -1.0, tempMarks: [M(30000, "30,000 K", "atoms lose their electrons")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
-    { at: "This is plasma", tempMarks: [M(30000, "30,000 K", "plasma")] },
+    { at: "this is plasma", tempMarks: [M(30000, "30,000 K", "plasma")] },
     // ── Light becomes matter (the two waves meet on "collide": the scene's own 2.5 s) ──
-    { at: "At 6 billion degrees", offset: -0.6, cam: TAT(2e7, 8.5, FX2, HOLD), dur: 3.5, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
+    { at: "billion degrees", offset: -1.2, cam: TAT(2e7, 8.5, FX2, HOLD), dur: 3.5, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
     { at: "if they collide", offset: -1.9, field: ["pair", { labels: true }] },
     { at: "they will create", tempMarks: [M(5.93e9, "6 billion K", "electron + anti-electron")] },
     { at: "Light becomes matter", tempMarks: [M(5.93e9, "6 billion K", "light becomes matter")] },
     // ── Mass (eV turns to eV/c²; the wavelength ruler leaves): the electron goes to its place on the line ──
     { at: "also a mass chart", offset: -0.6, energyCol: "mass", glowAxis: false, field: ["chart"], tempMarks: [M(5.93e9, "6 billion K", "electron: the lightest with mass")] },
-    { at: "here we can see", offset: -0.3, cam: TAT(2.5e11, 5, FX2, HOLD), dur: 3.5, ease: "gentle", tempMarks: false },
+    { at: "in here we have", offset: -0.3, cam: TAT(2.5e11, 5, FX2, HOLD), dur: 3.5, ease: "gentle", tempMarks: false },
     // ── The proton, off the line: its two lines, at right angles; then the other nuclei ──
-    { at: "be an exception", offset: -1.3, cam: TAT(8e12, 4.2, FX2, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 50, proton: true }] },
-    { at: "other atomic nuclei", offset: -1.4, cam: TAT(1.5e13, 5.5, FX2, HOLD), dur: 2.5, ease: "gentle", field: ["chart", { t0: 100, proton: true, nuclei: true }] },
-    // ── The strong force ──
-    // (the nuclei stay 2 s more, then fade over 2: the author, 2026-12-10)
-    { at: "The universe is made of many fields", offset: 2, field: ["chart", { t0: 200, proton: true, nuclei: "done", fade: true }] },
-    { at: "The strong force", offset: -1.2, cam: TAT(1e12, 2.5, FX2, HOLD), dur: 3, ease: "gentle", field: ["thick", { thick: 0, rgb: [111, 182, 255] }], tempMarks: false },
+    { at: "but for the proton", offset: -0.4, cam: TAT(8e12, 4.2, FX2, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 50, proton: true }] },
+    { at: "So does every atomic", offset: -0.9, cam: TAT(1.5e13, 5.5, FX2, HOLD), dur: 2.5, ease: "gentle", field: ["chart", { t0: 100, proton: true, nuclei: true }] },
+    // ── The strong force ── (the nuclei stay 2 s more, then fade over 2: the author, 2026-12-10)
+    { at: "made of many fields", offset: 1.4, field: ["chart", { t0: 200, proton: true, nuclei: "done", fade: true }] },
+    { at: "The strong force", offset: -1.2, cam: TAT(1e12, 2.5, FX2, HOLD), dur: 3, ease: "gentle", field: ["thick", BLUE], tempMarks: false },
     { at: "the one that holds", field: ["thick", { thick: 1, name: "strong force" }] },
     { at: "A disturbance", offset: -0.3, field: ["thick", { thick: 1, name: "strong force", push: true }] },
-    { at: "but heated to", offset: -0.3, cam: TAT(2.5e12, 2.5, FX2, HOLD), field: ["thick", { thick: [1, 0.08, 3], name: "strong force" }], tempMarks: [M(2e12, "2 trillion K", "the strong force lets go")] },
-    { at: "Protons melt", tempMarks: [M(2e12, "2 trillion K", "a soup of quarks and gluons")] },
+    { at: "When heated to", offset: -0.3, cam: TAT(2.5e12, 2.5, FX2, HOLD), field: ["thick", { thick: [1, 0.08, 3], name: "strong force" }], tempMarks: [M(2e12, "2 trillion K", "the strong force lets go")] },
+    // (the proton comes apart: curved arrows from it to the up quark, the down quark and the gluons, each at its own
+    // place on the line; the author, in the take: "arrows with semicircles. I want them to connect to the things")
+    { at: "protons melt", offset: -0.5, cam: TAT(5e11, 4.4, FX2, HOLD), dur: 2, ease: "gentle", field: ["thick", { thick: 0.08, quarks: true }], tempMarks: [M(2.5e10, "25 billion K", "up quark"), M(5.45e10, "55 billion K", "down quark")] },
     // ── The weak force, then the two as one (one scene: the weak field doesn't fade in twice) ──
     { at: "The weak force", offset: -0.4, cam: TAT(1e13, 3, FX2, HOLD), field: ["electroweak", { u: 0, labels: true }], tempMarks: false },
     { at: "a thousand times hotter", offset: -0.5, cam: TAT(1.5e15, 3, FX2, HOLD), dur: 5, ease: "gentle", field: ["electroweak", { u: [0, 1, 4], labels: true }] },
     { at: "can be considered one", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "one force: electroweak")] },
     // ── The Higgs ──
-    { at: "The last stiff field", field: ["higgs"], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "the Higgs field")] },
+    { at: "the last stiff field", field: ["higgs"], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "the Higgs field")] },
     { at: "what we call mass", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "mass")] },
-    { at: "If you melt that field", field: ["higgs", { u: [0, 1, 3] }], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "melted: nothing weighs anything")] },
-    { at: "That field has been frozen", field: ["higgs", { u: [1, 0, 2] }], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "frozen since the Big Bang")] },
-    { at: "hard enough", offset: -1.1, field: ["higgs", { hit: 0.6, hold: 7, labels: true, labelAfter: 3.2 }] },   // (its name comes with "That dent is")
-    { at: "That dent is", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "the Higgs boson")] },
-    { at: "highest energy", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "the highest energy reached in a lab")] },
+    { at: "if you liquefy", field: ["higgs", { u: [0, 1, 3] }], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "melted: nothing weighs anything")] },
+    { at: "that field has been frozen", field: ["higgs", { u: [1, 0, 2] }], tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "frozen since the Big Bang")] },
+    { at: "strong enough", offset: -0.3, field: ["higgs", { hit: 0.6, hold: 10, labels: true, labelAfter: 4 }] },   // (its name comes with "that little crater")
+    { at: "little crater", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "the Higgs boson")] },
+    { at: "Large Hadron", tempMarks: [M(1.86e15, "2 × 10¹⁵ K", "at the Large Hadron Collider")] },
   ],
 };

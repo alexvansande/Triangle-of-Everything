@@ -39,6 +39,59 @@ the suggested wordings later ("will record it like this in the future"). The per
   the line; helium, carbon and iron the same way.
 - "At 2:25 the weak field fades and appears again": a change of options inside one scene no longer fades it in again.
 
+## rec94, "From zero to higgs.aifc" (iCloud recordings, 16:18, 11:12): the script recorded again
+
+The author reading the script given back that afternoon, rewording as they went. Words: `rec94.words.json`
+(restart passages re-timed in slices). The cut: `video/short-10-thermometer/edl.py`, 54 clips, about 3:50.
+
+### What changed from the script
+- The opening: "Most of the life as we know it exists only in this temperature range", then "And, for water creatures,
+  things like waves, currents, buoyancies, those are forces that only exist here" (the author, in the take: "so does
+  most of life as we know it" "doesn't make sense because it seems like we are talking about water").
+- New: "But water is not the only thing that makes waves or carries forces. The universe is made of many kinds of
+  fields and each of these carry forces that act differently depending on the temperature. For example, everything
+  made of matter gives off light."
+- "That wave is happening on the electromagnetic field, and it's called a photon."
+- "That field is what holds crystals together. It's what makes the bonds that keep molecules together."
+- "And light, like a wave in a perfect fluid, never slows down and just runs forever." (no "friction")
+- "So this is also a wavelength chart" (was frequency; it matches the ruler now).
+- The proton, in the author's own words (they tried the suggested lines and said "I don't like that phrasing"): "For
+  everything we've seen so far [in] this chart, mass and wavelength sat on the same line, but for the proton and for
+  things made of protons that's not the case anymore. The proton has a size of its own, so it sits off the line. So
+  does every atomic nucleus."
+- The Higgs as suggested ("It fills all of space and it froze … how hard it is to get the thing moving"), then "And
+  if you liquefy that field, that cost is gone, and then weight doesn't exist anymore."
+- The ending: "But that field has been frozen in place since the first moments after the Big Bang. Except once in
+  Switzerland, for a fraction of a second. We created a jet of energy strong enough to leave a small temporary dent.
+  That little crater was the Higgs boson, from the Large Hadron Collider."
+
+### The author's spoken note (446 s)
+"This is the part where you need to show the proton together, and then it flows into quarks and gluons, and we have
+the arrows. I've been asking you about the arrows … you've drawn these arrows before. Those are arrows with
+semicircles. I want them to connect to the things." Taken to be the periodic table video's curved arrows between
+circles (`narration-elements.js`); built as `meltArrows` in `src/narr-fields.js`: the proton at its place, a curved
+arrow to the up quark, the down quark (their marks on the line) and the gluons.
+
+### Fact check
+Right:
+- Everything in the cut up to the pair; "a perfect fluid" for a field without loss is a fair picture.
+- The Higgs passage as re-recorded: the field froze, it sets how hard a thing is to get moving. "Weight doesn't exist
+  anymore" is loose for mass, fine in speech.
+- The proton has a size of its own and sits off the line; so does every nucleus.
+
+Imprecise (no change needed):
+- "Mass and wavelength sat on the same line … not the case anymore": the proton's mass still gives its wavelength; what
+  differs is that its size is bigger than that wavelength. The next sentence says it right.
+- "At ten thousand(s), atoms lose their electrons": hydrogen is half ionised near 10,000 K, heavier atoms hold their
+  inner electrons far higher. The mark stays at 30,000 K.
+- "Except once in Switzerland": the LHC has made millions of Higgs bosons since 2012, each for about 10⁻²² s, and its
+  ring lies under both Switzerland and France. "Once" reads as "only there".
+- "A jet of energy": two protons colliding head on.
+- "The whole periodic table is pure gas" past 6,000 degrees: tungsten boils at 5,930 °C, a few carbides hold on a
+  little longer; close enough.
+
+Wrong: nothing in this cut.
+
 ### The author's notes on the third draft (same day), done
 - Waves on any field travel sideways like a sine wave; only the collision and the disturbance spread from a point
   (`thick`'s `push: true`).

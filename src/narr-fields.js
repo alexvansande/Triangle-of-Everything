@@ -257,7 +257,26 @@ function thick(t, o, T, env) {
   const A = lerp(34, 4, th ** 0.6), travel = (x) => -A * Math.sin(0.014 * x - lerp(2.3, 0.5, th) * t);
   const surf = o.push ? (x) => { const d = Math.abs(x - PX); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); } : travel;
   return { P: layer({ y0: 700, rgb, surf, sway: o.push ? null : (x) => A * 0.35 * Math.cos(0.014 * x - lerp(2.3, 0.5, th) * t), depth: 8, mod: (p) => { p.g = o.push ? 0.9 * Math.exp(-Math.abs(p.x - PX) / reach) * p.f : 0.35 * (1 - th) * p.f; } }), pairs: GRID_PAIRS, link: th, reach: SP,
-    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a, 36); } };
+    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a, 36); if (o.quarks && env) meltArrows(ctx, a, t, env); } };
+}
+// the proton comes apart (the author, in the take of 2026-12-10: "show the proton together, and then it flows into
+// quarks and gluons, and we have the arrows … arrows with semicircles. I want them to connect to the things"): the
+// proton at its place off the line, and a curved arrow from it to each thing it is made of, at that thing's own place
+// on the line (the periodic table video's arrows, narration-elements.js). The gluons have no mass: their arrow goes to
+// where they hold the proton together, some 200 MeV.
+const PARTS = [["up quark", 2.5e10], ["down quark", 5.45e10], ["gluons", 2.3e12]];
+function meltArrows(ctx, al, t, env) {
+  const [, r, m] = NUCLEI[0], onM = env.pt(-m - 37.454, m), at = env.pt(r, m), X = at[0] + env.xL - onM[0], Y = at[1], rgb = [255, 170, 120], col = `${rgb}`;
+  const here = ease(t / 0.6), gone = ease((t - 3.4) / 1.6);
+  PARTS.forEach(([name, K], n) => { const u = ease((t - 0.7 - 0.45 * n) / 1.1); if (u <= 0) return;
+    const x2 = env.xL + 9, y2 = env.yK(K), mx = (X + x2) / 2, my = (Y + y2) / 2, len = Math.hypot(x2 - X, y2 - Y) || 1, bow = 0.42 * len * (y2 > Y ? 1 : -1);
+    const cx = mx + (y2 - Y) / len * bow + 40, cy = my - (x2 - X) / len * bow, q = (v) => [(1 - v) ** 2 * X + 2 * (1 - v) * v * cx + v * v * x2, (1 - v) ** 2 * Y + 2 * (1 - v) * v * cy + v * v * y2];
+    ctx.strokeStyle = `rgba(${col},${0.9 * al})`; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(X, Y);
+    for (let v = 0.02; v <= u + 1e-6; v += 0.02) ctx.lineTo(...q(v)); ctx.stroke();
+    const [ex, ey] = q(u), [px, py] = q(Math.max(0, u - 0.04)), ang = Math.atan2(ey - py, ex - px), hd = 14;
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - hd * Math.cos(ang - 0.45), ey - hd * Math.sin(ang - 0.45)); ctx.moveTo(ex, ey); ctx.lineTo(ex - hd * Math.cos(ang + 0.45), ey - hd * Math.sin(ang + 0.45)); ctx.stroke();
+    if (n === 2 && u > 0.9) label(ctx, "gluons", x2 + 16, y2 - 14, rgb, "left", al * ease((u - 0.9) / 0.1), 26); });
+  dot(ctx, X, Y, 13, rgb, al * here * (1 - 0.75 * gone), 1.3); label(ctx, "proton", X + 22, Y + 10, rgb, "left", al * here * (1 - 0.75 * gone));
 }
 
 // ---- two fields, one screened over the other: light's runs free, the weak one is stiff; hot (u = 1) they flow as one
