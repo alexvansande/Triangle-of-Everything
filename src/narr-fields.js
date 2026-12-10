@@ -121,7 +121,7 @@ function thick(ctx, t, o) {
   const th = o.thick ?? 1, rgb = o.rgb || STRONG, reach = lerp(52, 2400, (1 - th) ** 2.2), w = lerp(1.1, 3.4, 1 - th), kx = lerp(0.03, 0.017, 1 - th);
   const surf = (x) => { const d = Math.abs(x - 360); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); };
   layer(ctx, { y0: 700, rgb, surf, depth: 8, link: th, mod: (p) => { p.g = 0.9 * Math.exp(-Math.abs(p.x - 360) / reach) * p.f; } });
-  if (o.labels) { label(ctx, o.name || "", 360, 610, rgb, "center"); }
+  if (o.labels) { label(ctx, o.name || "", 360, 560, rgb, "center"); }
 }
 
 // ---- two fields, screened over each other: light's runs free, the weak one is stiff; hot (u = 1) they flow as one
@@ -132,7 +132,7 @@ function electroweak(ctx, t, o) {
   layer(ctx, { y0: 700, rgb: WEAK, ox: lerp(SP / 2, 5, u), oy: lerp(SP * 0.29, 3, u), link: 1 - u, glow: 0.5 * u, r: lerp(SP * 0.24, SP * 0.36, u),
     surf: (x) => lerp(-7 * Math.sin(x * 0.03 - t * 0.5), free(x), u), sway: (x) => u * 12 * Math.cos(x * 0.014 - t * 2.3) });
   ctx.globalCompositeOperation = "source-over";
-  if (o.labels) { if (u < 0.5) { label(ctx, "electromagnetic", 60, 600, [120, 165, 255]); label(ctx, "weak", 660, 600, WEAK, "right"); } else label(ctx, "electroweak", 360, 600, [255, 255, 255], "center"); }
+  if (o.labels) { if (u < 0.5) { label(ctx, "electromagnetic", 190, 560, [120, 165, 255]); label(ctx, "weak", 560, 560, WEAK, "right"); } else label(ctx, "electroweak", 360, 560, [255, 255, 255], "center"); }
 }
 
 const GRAINS = Array.from({ length: 22 }, (_, n) => [hash(n, 41) * 760 - 20, 690 + hash(n, 42) * 620, (hash(n, 43) - 0.5) * 0.7]);
@@ -151,7 +151,7 @@ function higgs(ctx, t, o) {
     p.l = 1 - k; p.rgb = mix(HIGGS, GOLD, k); p.g = k; } });
   if (d > -0.5 && d <= 0) { const y = lerp(60, 690, (d + 0.5) / 0.5); for (let k = 0; k < 6; k++) dot(ctx, 360, y - k * 26, 8 - k, [255, 255, 255], 1 - k / 6, 1.5); }
   if (D > 0.05) { ctx.strokeStyle = `rgba(${GOLD},${0.6 * D})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(360, 730, 60 + 380 * ease(d / 1.4), Math.PI, TAU); ctx.stroke();
-    if (o.labels) label(ctx, "Higgs boson", 360, 560, GOLD, "center"); }
+    if (o.labels) label(ctx, "Higgs boson", 360, 520, GOLD, "center"); }
 }
 
 const SCENES = { water, shape, fire, pair, thick, electroweak, higgs };
