@@ -103,6 +103,11 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
+- **X: "Also on YouTube:" reply** (the author, 2026-12-09: "always add a second comment with a link to the YouTube
+  video saying 'Also on YouTube:'"). Each entry of `~/.config/x-publish/queue.json` carries `youtube` (the video's id);
+  `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
+  post whose text already has the link gets none; a video not public yet gets its reply on a later run. Done for the
+  Dec 9 Super-Jupiter post. Open: the hexagon coastline entry (Dec 16) has no YouTube id yet.
 - **X catch-up** (the author, 2026-12-08: "Post a new one every day on the order they were published on youtube
   until they sync", and the author chooses each text). Daily from Dec 9: Super-Jupiter Vertical, Dec 10 Life and Death
   of Stars, Dec 11 Black Hole Slope, Dec 12 dark matter, Dec 13 Largest Structures, Dec 14 Is Our Universe a Black

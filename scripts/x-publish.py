@@ -149,29 +149,60 @@ def post(a):
     print(f"Posted: https://x.com/i/status/{pid}", flush=True)
     a.url = f"https://x.com/i/status/{pid}"
     if a.reply:
-        rid = call("POST", API + "/2/tweets", js, json.dumps({"text": a.reply, "reply": {"in_reply_to_tweet_id": pid}}).encode())["data"]["id"]
-        print(f"Reply:  https://x.com/i/status/{rid}")
+        reply_to(pid, a.reply)
+
+
+def reply_to(pid, text):
+    js = {**access(), "Content-Type": "application/json"}
+    rid = call("POST", API + "/2/tweets", js, json.dumps({"text": text, "reply": {"in_reply_to_tweet_id": pid}}).encode())["data"]["id"]
+    print(f"Reply:  https://x.com/i/status/{rid}", flush=True)
+    return f"https://x.com/i/status/{rid}"
+
+
+def public(yt):
+    """Whether the YouTube video can be seen by anyone (a private or scheduled one answers 401/403/404)."""
+    try:
+        urllib.request.urlopen("https://www.youtube.com/oembed?format=json&url=https://youtu.be/" + yt, timeout=30).read()
+        return True
+    except Exception:
+        return False
 
 
 def queue(a):
-    """The dated posts in <config>/queue.json: [{date, title, text, video?, approved, posted?}]. Lists them; with
-    --run, posts today's entries that are approved, not yet posted and have their video on disk (never an older date)."""
+    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}].
+    Lists them; with --run, posts today's entries that are approved, not yet posted and have their video on disk
+    (never an older date). The author, 2026-12-09: "always add a second comment with a link to the YouTube video
+    saying 'Also on YouTube:'". So an entry with "youtube" (the video's id) gets that reply under its post, unless
+    the post's own text already carries the link; a video that is not public yet gets it on a later run."""
     path = os.path.join(CONF, "queue.json")
     q = json.load(open(path))
+    save = lambda: json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
     today = time.strftime("%Y-%m-%d")
     for e in q:
         v = e.get("video") and os.path.join(CONF, "videos", e["video"])
         state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
             "video missing" if v and not os.path.isfile(v) else "ready"
-        print(f'{e["date"]}  {state:14}  {e["title"]}', flush=True)
-        if not (a.run and e["date"] == today and state == "ready"):
-            continue
-        n = argparse.Namespace(text=e["text"], video=v or None, reply=None, yes=True)
-        e["posted"] = "started " + time.strftime("%H:%M")          # written first: a crash must not post twice
-        json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
-        post(n)
-        e["posted"] = n.url
-        json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
+        yt = e.get("youtube")
+        owed = bool(yt) and yt not in e["text"] and not e.get("reply")
+        note = "" if not owed else "  (YouTube reply to come)" if e.get("posted") else "  (+ YouTube reply)"
+        if not yt and "youtu" not in e["text"]:
+            note = "  (no YouTube id: no reply)"
+        print(f'{e["date"]}  {state:14}  {e["title"]}{note}', flush=True)
+        if a.run and e["date"] == today and state == "ready":
+            n = argparse.Namespace(text=e["text"], video=v or None, reply=None, yes=True)
+            e["posted"] = "started " + time.strftime("%H:%M")          # written first: a crash must not post twice
+            save()
+            post(n)
+            e["posted"] = n.url
+            save()
+        if a.run and owed and str(e.get("posted", "")).startswith("https://"):
+            if not public(yt):
+                print(f"  reply held: https://youtu.be/{yt} is not public yet", flush=True)
+                continue
+            e["reply"] = "started " + time.strftime("%H:%M")
+            save()
+            e["reply"] = reply_to(e["posted"].rsplit("/", 1)[1], f"Also on YouTube: https://youtu.be/{yt}")
+            save()
 
 
 def main():
