@@ -182,6 +182,8 @@ def queue(a):
         v = e.get("video") and os.path.join(CONF, "videos", e["video"])
         state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
             "video missing" if v and not os.path.isfile(v) else "ready"
+        if state == "ready" and time.strptime(e["date"], "%Y-%m-%d").tm_wday >= 5:
+            state = "weekend"   # the author, 2026-12-09: no posts on Saturdays and Sundays; give it a weekday
         yt = e.get("youtube")
         owed = bool(yt) and yt not in e["text"] and not e.get("reply")
         note = "" if not owed else "  (YouTube reply to come)" if e.get("posted") else "  (+ YouTube reply)"

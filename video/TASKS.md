@@ -108,6 +108,8 @@ Updated 2026-12-08.
   `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
   post whose text already has the link gets none; a video not public yet gets its reply on a later run. Done for the
   Dec 9 Super-Jupiter post. Open: the hexagon coastline entry (Dec 16) has no YouTube id yet.
+- **X: no weekend posts** (the author, 2026-12-09). The queue never posts an entry dated a Saturday or Sunday (it lists
+  it as "weekend"). Moved: dark matter Dec 12 → Mon 14, Largest Structures Dec 13 → Tue 15, the zoom Dec 19 → Mon 21.
 - **X catch-up** (the author, 2026-12-08: "Post a new one every day on the order they were published on youtube
   until they sync", and the author chooses each text). Daily from Dec 9: Super-Jupiter Vertical, Dec 10 Life and Death
   of Stars, Dec 11 Black Hole Slope, Dec 12 dark matter, Dec 13 Largest Structures, Dec 14 Is Our Universe a Black
