@@ -46,7 +46,9 @@ went silent after a minute when it ran out.
 
 The author's new plan (2026-12-10, spoken): one video from liquid water to the Higgs, plain balls in the bottom half
 of the frame, each force giving up in turn. The script, its fact check and the pictures:
-`video/scripts/thermometer-take2-2026-12-10.md`. It replaces the lines below once recorded.
+`video/scripts/thermometer-take3-2026-12-10.md` (the second plan of the day: "this is a temperature chart … also a
+wavelength chart … an energy chart … a mass chart", ending on the Higgs line; take2 is the earlier version). It
+replaces the lines below once recorded.
 
 ## Next to record (2026-12-09): Up the thermometer (`short-10-thermometer`)
 

@@ -103,8 +103,9 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **Up the thermometer, take two** (the author's spoken plan, 2026-12-10): script written,
-  `video/scripts/thermometer-take2-2026-12-10.md` (water to the Higgs in one video, the plan's numbers corrected, the
+- **Up the thermometer, new script** (the author's two spoken plans, 2026-12-10): the current one is
+  `video/scripts/thermometer-take3-2026-12-10.md` (four times "this is also a … chart", ends on the Higgs, no turn;
+  take2 is the earlier version) (water to the Higgs in one video, the plan's numbers corrected, the
   pictures listed). **Waiting for:** the author's recording. Then: the new ball scenes (liquid with a surface wave,
   crystal, boiling top, blue force arrows, boat, nucleus, quarks).
 - **Gluon range on the chart** (the author, 2026-12-10: "add the gluon range. It starts as a line and it goes up until
