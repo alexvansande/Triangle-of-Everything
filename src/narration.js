@@ -26,6 +26,7 @@ import * as d3 from "d3";
 import { iconUrls } from "./assets.js";
 import { drawFire } from "./narr-fire.js";
 import { createBalls } from "./narr-balls.js";
+import { createFields } from "./narr-fields.js";
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
 import { drawCatalogue, cataloguePending } from "./narr-catalogue.js";
 import { drawP10, p10Pending, drawStar as drawNeutronStar } from "./narr-p10.js";
@@ -3318,6 +3319,10 @@ export async function startNarration(app) {
   // and kept until a later cue changes it): a sound wave through the liquid, a stronger current, the glow's rings
   const ballCues = cues.filter(c => c.balls);
   const ballsAt = (t) => { const v = { wave: 0, current: 0, light: 0 }; for (const c of ballCues) { if (c.time > t) break; const u = smooth((t - c.time) / 1.5); for (const k in c.balls) v[k] += (c.balls[k] - v[k]) * u; } return v; };
+  // the fields (narr-fields.js, the scene's `bare.fields`): a cue's `field: [scene, options]` says what the circles are
+  // from then on; `field: null` hands the frame back to the molecules above
+  let fields = null;
+  const fieldCues = cues.filter(c => "field" in c).map(c => ({ time: c.time, scene: c.field?.[0], o: c.field?.[1] || {} }));
   function drawEnergy(t) {
     // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
     // turned: the thermometer reads straight up the screen
@@ -3417,7 +3422,8 @@ export async function startNarration(app) {
     if (bcv) bcv.hidden = !(BARE && SCENE.bare.balls);
     if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
       if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-      (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
+      if (!(SCENE.bare.fields && (fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues)))
+        (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = tO * o;
       g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)

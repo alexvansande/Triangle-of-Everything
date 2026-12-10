@@ -106,7 +106,10 @@ Updated 2026-12-08.
 - **Up to the Higgs boson, the recorded take** (rec93, 2026-12-10): cut to 3:46 (`video/short-10-thermometer/edl.py`),
   mix sent. Two lines wrong and waiting for the author (the proton: size, not mass, against wavelength; the Higgs
   "frozen irregularly"); over 3:00. The author's seven picture notes are in `video/sources/2026-12-10/NOTES.md`; the
-  scene is still the last take's and is being rebuilt from them.
+  scene is rebuilt on the new voice (`src/narr-fields.js`: one set of circles pulled by attraction points, the
+  honeycomb ice, the new fire, the pair without rings; cues' `field`). Not built yet: the zoom to two molecules and
+  their link, the proton's two lines and the other nuclei, the arrows from the proton to quarks and gluons; the
+  bonds-break and plasma stretch still uses the last cut's molecules (`field: null`).
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in
