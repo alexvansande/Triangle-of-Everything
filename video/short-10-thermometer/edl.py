@@ -1,53 +1,67 @@
-# short-10-thermometer, "Up the thermometer", video 1: from ice to the quark soup and the question of the Higgs.
-# Source: rec92, "From 0 to higgs.aifc" (iCloud recordings, 2026-12-09 14:35): the author reading draft 5 of the script
-# doc, the little-balls script, with restarts. The last clean try of each line. Word times are Whisper's.
-# The first take's cut (rec90 + rec91, up to the Planck temperature) is edl-first-take.py: its later beats (mass melts,
-# only theory, the ceiling) are for video 2. Notes and fact check: video/sources/2026-12-09/NOTES.md.
-# Left out: "that's the maximum energy light can reach" (gamma rays have no top), "light ceases existing", the aside
-# about gluons and mass, "its nuclei are made of bare nuclei" (cut from inside the Sun line).
+# short-10-thermometer, "Up to the Higgs boson": from liquid water to the Higgs, every force a field that heat thins.
+# Source: rec93, "Up to the Higgs boson.m4a" (Google Drive "Recordings", 2026-12-10, 23:08): the author reading script
+# four from the storyboard pages, with restarts, rewordings of their own and spoken notes on the pictures between the
+# lines. The last clean try of each line; where a later try is wrong and an earlier one right, the earlier (see NOTES).
+# The cut before this one (rec92, the little-balls script) is edl-rec92.py. Notes, the author's picture notes and the
+# fact check: video/sources/2026-12-10/NOTES.md.
 # (source, beat, first-word start, last-word start, {s, e, gap, cut}) in source seconds.
-SOURCES = {"rec92": "From 0 to higgs.aifc"}
+SOURCES = {"rec93": "Up to the Higgs boson.m4a"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.55, ".": 0.9}
 GAPS = {"same": 0.55, "beat": 1.0}
 ROOM = True
 EDL = [
- ("rec92","ice", 9.76, 14.9, {}),        # This is ice. Its molecules shake, but each one stays in its place.
- ("rec92","ice", 16.0, 18.72, {}),       # If you warm it to zero degrees Celsius, it melts.
- ("rec92","water", 19.78, 24.1, {}),     # From zero to a hundred degrees is this small window where water is liquid.
- ("rec92","water", 24.48, 28.48, {}),     # Some things only exist in this window: waves, currents.
- ("rec92","water", 34.52, 36.42, {}),     # A boat only makes sense here.
- ("rec92","water", 57.8, 59.48, {"s": 59.62}),     # So does most of the life as you know it. (said twice: the second try; found by the CTC check)
- ("rec92","water", 63.22, 66.14, {}),    # Freeze or boil the water and all of that stops existing.
- ("rec92","photon", 67.68, 69.52, {}),   # The waves of the sea are not the only waves here.
- ("rec92","photon", 70.3, 78.06, {}),    # Everything at this temperature, the water, the boat, the fish, you, makes little waves of another kind: light in the infrared.
- ("rec92","photon", 79.56, 82.52, {}),   # Each of these little waves is a particle that we call the photon.
- ("rec92","photon", 84.28, 89.3, {}),    # A wave carries a boat across the sea, a photon carries information across space.
- ("rec92","photon", 107.28, 109.0, {}),  # It's a wave on the electromagnetic field.
- ("rec92","photon", 110.58, 115.7, {}),  # The hotter a thing is, the more energy each photon has, and the shorter the wave.
- ("rec92","boil", 117.08, 124.04, {}),   # Past a hundred degrees, water boils, but the photons, they keep coming even stronger. That's the heat you feel from a kettle.
- ("rec92","boil", 124.26, 131.94, {}),    # Keep going and things start to glow. The wave is now short enough for your eyes to see. That's why fire shines.
- ("rec92","gas", 132.74, 139.64, {}),     # At about 6,000 degrees, the shaking is stronger than the bonds between the atoms.
- ("rec92","gas", 151.28, 155.4, {}),     # Materials are all kept by the electromagnetic bonds keeping them together.
- ("rec92","gas", 159.12, 165.74, {}),    # But beyond this temperature there are no materials anymore, the whole periodic table is just a gas of loose atoms.
- ("rec92","plasma", 167.3, 176.68, {}),  # And at 10,000 degrees not even that: atoms start losing their electrons. This is plasma, what stars are made of, and it glows in ultraviolet.
- ("rec92","sun", 207.34, 217.04, {"cut": [(210.32, 215.78)]}),  # The core of the Sun reaches a few million degrees, and it glows in X-rays.
- ("rec92","pairs", 246.3, 249.04, {}),   # Get to a billion degrees and we are now in gamma rays.
- ("rec92","pairs", 269.42, 273.8, {}),   # If two photons collide carrying that energy, they will make an electron and its anti-electron.
- ("rec92","pairs", 275.0, 275.84, {}),   # Light becomes matter.
- ("rec92","pairs", 277.28, 280.14, {}),  # And when those two meet again, matter becomes light.
- ("rec92","mass", 294.9, 303.48, {}),    # Up to this point, size, energy, mass, it was all the same thing, because a photon carries no mass, but an electron does carry mass.
- ("rec92","mass", 316.42, 321.38, {}),   # In reality what we are doing is climbing a diagonal of a chart of mass and size.
- ("rec92","mass", 342.48, 344.28, {}),   # Here we have mass, here we have size.
- ("rec92","mass", 345.4, 350.74, {}),    # Everything on this line weighs an electron's weight, everything on this one is as small as its wave.
- ("rec92","mass", 352.62, 356.02, {}),   # All the matter we know lives in this space between.
- ("rec92","quarks", 363.84, 367.28, {}), # The same heat will break nuclei into protons and neutrons.
- ("rec92","quarks", 368.5, 372.74, {}),  # At two trillion degrees protons, neutrons melt into quarks and gluons.
- ("rec92","quarks", 373.94, 379.5, {}),  # A gluon is to the strong force what the photon is to electromagnetism: the wave that carries it.
- ("rec92","quarks", 426.66, 430.44, {}), # Three quarks make a proton, but the three of them are one percent of its weight.
- ("rec92","quarks", 431.22, 434.18, {}), # The rest is the energy of the gluons holding them together.
- ("rec92","quarks", 435.32, 439.5, {}),  # Most of your weight is not things, it's the energy that holds things.
- ("rec92","higgs", 442.38, 446.16, {"cut": [(442.45, 444.07)]}),  # So where does the small mass of a quark come from? ("where does the…" said twice: the first try cut)
- ("rec92","higgs", 446.62, 447.74, {}),   # Or of an electron?
- ("rec92","higgs", 448.66, 452.7, {}),   # For that, we have to climb much higher, to a field called the Higgs.
+ ("rec93","water", 36.6, 41.98, {}),      # This is a temperature chart. From zero to 100 degrees Celsius, water is liquid.
+ ("rec93","water", 45.3, 48.82, {}),      # Below, it freezes into crystals. Above it, it boils.
+ ("rec93","water", 52.14, 57.84, {}),     # If you live on the water, the forces you care about, waves, currents, buoyancy only exists here,
+ ("rec93","water", 60.78, 63.02, {"gap": 0.3}),  # so does most of life as we know it.
+ ("rec93","light", 93.04, 98.74, {}),     # But water is not the only thing that makes waves here. Everything made of matter gives off light.
+ ("rec93","light", 161.68, 165.1, {}),    # Even you, we are luminous beings after all.
+ ("rec93","light", 169.32, 171.78, {}),   # A wave in the sea carries a surfer.
+ ("rec93","light", 174.76, 177.98, {}),   # A wave of light carries information.
+ ("rec93","light", 197.26, 198.84, {}),   # (the third try: "a wave of light, a wave of light is car…" before it) A wave of light is called a photon.
+ ("rec93","field", 203.16, 205.34, {}),   # Light is a wave in a field.
+ ("rec93","field", 210.6, 212.64, {}),   # (said twice: the second) That wave is happening on the electromagnetic field.
+ ("rec93","field", 230.86, 233.74, {}),   # That field is a force that shapes most of the things.
+ ("rec93","field", 235.36, 237.7, {}),    # It's what holds crystals in ice together.
+ ("rec93","field", 241.68, 243.38, {}),   # It's how it determines the flows.
+ ("rec93","field", 247.88, 250.76, {}),   # It's even what keeps two molecules bond to each other.
+ ("rec93","field", 290.94, 296.58, {}),   # It's like a liquid with no friction. Nothing slows the wave down and light just runs forever.
+ ("rec93","frequency", 299.56, 304.0, {}),  # The hotter a thing is, the faster its wave. Every temperature has its frequency.
+ ("rec93","frequency", 308.14, 309.8, {}),  # So this is also a frequency chart.
+ ("rec93","fire", 327.94, 333.64, {}),    # At a thousand degrees, the waves are now in a frequency our eyes evolved to see. That's why fire shines.
+ ("rec93","energy", 399.48, 403.48, {}),  # A faster wave carries more energy, so this is also an energy chart,
+ ("rec93","energy", 419.06, 424.14, {"gap": 0.4}),  # and as that energy becomes stronger than the electromagnetic forces, those bonds break.
+ ("rec93","energy", 435.0, 440.36, {}),  # ("past 6,000 degrees" said twice: the second) Past 6,000 degrees, there are no molecules anymore. The whole periodic table is a gas.
+ ("rec93","energy", 455.69, 459.9, {}),   # At tens of thousands, atoms lose their electrons. This is plasma.
+ ("rec93","pair", 484.8, 492.9, {}),      # At 6 billion degrees, the waves of light carry enough energy that if they collide, they will create an electron and an anti-electron.
+ ("rec93","pair", 896.5, 898.66, {}),     # Light becomes matter and matter has mass.
+ ("rec93","pair", 906.12, 911.8, {}),     # So this is also a mass chart. And here we can see all the fundamental particles who have mass.
+ ("rec93","proton", 926.56, 932.08, {}),  # The proton will be the first object in this line whose mass and wavelength are not actually the same thing.
+ ("rec93","proton", 933.48, 936.1, {}),   # For most particles, mass and wavelength will be proportional.
+ ("rec93","proton", 937.28, 938.5, {}),   # Proton, however, will be an exception.
+ ("rec93","proton", 941.94, 943.96, {}),  # Its mass and wavelength are orthogonal, ("its mass," restarted)
+ ("rec93","proton", 946.36, 948.14, {"gap": 0.3}),  # so that's why we place it here on this chart. (said twice: the second)
+ # Its mass and wavelength are orthogonal, so that's why we place it here on this chart.
+ ("rec93","proton", 960.1, 962.24, {}),   # That's also the case for other atomic nuclei.
+ ("rec93","strong", 561.48, 566.24, {}),  # The universe is made of many fields, but not every field runs free like light.
+ ("rec93","strong", 567.02, 570.98, {}),  # The strong force, the one that holds the proton together, is thick like molasses.
+ ("rec93","strong", 991.02, 996.0, {"s": 991.1}),    # (the third try) A disturbance in that force will not be felt outside the proton,
+ ("rec93","strong", 999.36, 1000.8, {"gap": 0.4}),   # but heated to two trillion degrees,
+ ("rec93","strong", 1005.38, 1007.44, {"gap": 0.3}), # and even the strong force becomes a liquid.
+ ("rec93","strong", 1017.84, 1020.66, {}),  # Protons melt away into a soup of quarks and gluons.
+ ("rec93","weak", 1037.3, 1040.34, {}),  # The weak force is thicker still, almost like a solid.
+ ("rec93","weak", 1041.9, 1043.56, {}),   # Its waves barely move at all.
+ ("rec93","weak", 1074.9, 1079.76, {}),   # But a thousand times hotter and it melts too, and then it behaves and flows exactly like light.
+ ("rec93","weak", 1080.2, 1084.84, {}),   # The two forces then can be considered one, the electroweak force.
+ ("rec93","higgs", 1148.6, 1153.46, {}),  # The last stiff field we are going to meet is the Higgs field.
+ ("rec93","higgs", 1154.52, 1160.96, {}), # It fills all of the space and it has been frozen irregularly in the first instants of the universe.
+ ("rec93","higgs", 1229.02, 1238.02, {}), # That irregular field decides how much energy it costs to move things around, and this is what we call mass.
+ ("rec93","higgs", 1195.94, 1199.98, {}), # It's energy you need to spend to change something's movement. (said earlier in the take; moved here)
+ ("rec93","higgs", 1244.38, 1248.72, {}),  # If you melt that field so that energy doesn't cost anything to move anymore,
+ ("rec93","higgs", 1251.66, 1253.7, {"gap": 0.3}),  # then nothing weighs anything at all. ("then nothing will it…" cut)
+ # If you melt that field so that energy doesn't cost anything to move anymore, then nothing weighs anything at all.
+ ("rec93","dent", 1273.14, 1278.18, {}),  # That field has been frozen in place since the first moments of the Big Bang.
+ ("rec93","dent", 1283.54, 1288.28, {}),  # But once, for a fraction of a second, we hit it hard enough to leave a dent. (the first try: the later ones say it was made liquid, which it wasn't)
+ ("rec93","dent", 1319.84, 1325.56, {}),  # That dent is the Higgs boson. It's the highest energy we have ever reached in a lab.
 ]

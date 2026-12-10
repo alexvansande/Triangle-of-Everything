@@ -103,6 +103,10 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
+- **Up to the Higgs boson, the recorded take** (rec93, 2026-12-10): cut to 3:46 (`video/short-10-thermometer/edl.py`),
+  mix sent. Two lines wrong and waiting for the author (the proton: size, not mass, against wavelength; the Higgs
+  "frozen irregularly"); over 3:00. The author's seven picture notes are in `video/sources/2026-12-10/NOTES.md`; the
+  scene is still the last take's and is being rebuilt from them.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

@@ -1,0 +1,76 @@
+# Recordings of 2026-12-10
+
+## rec93: "Up to the Higgs boson" (Up the thermometer, the take on script four)
+
+Google Drive "Recordings", `Up to the Higgs boson.m4a`, 23:08, recorded in the car. The author reading script four
+(`video/scripts/thermometer-take4-2026-12-10.md`) from the storyboard pages, rewording as they go, with restarts and
+spoken notes on the pictures between the lines. Word timings: `rec93.words.json` (Whisper medium.en; seven passages
+re-timed by hand from short slices where a restart was hidden inside a long word).
+
+Cut: `video/short-10-thermometer/edl.py`, 51 clips, **3:46** (over a Short's 3:00), `enhance.py --plain`, the silence
+pass on (29 s of pauses out), no speed-up. Music: "Soaring". The CTC check on the cut finds no restart left. The cut
+before it (rec92) is `edl-rec92.py`.
+
+### Takes chosen
+The last clean try of each line, except:
+- the proton passage is the last full try (926.6 to 962.2), set where the author said it goes: after "all the
+  fundamental particles who have mass", before the strong force;
+- "the strong force … thick like molasses" is the first try (561.5): the second drops the word "proton";
+- "It's energy you need to spend to change something's movement" (1195.9) is moved after "this is what we call mass";
+- "we hit it hard enough to leave a dent" is the first try (1283.5): the later ones say the field was made liquid;
+- "We have never melted it" is out (the author: "we can cut that line");
+- the ending stops at "the highest energy we have ever reached in a lab" (see the fact check).
+
+### The author's notes on the pictures (spoken in the take)
+1. **One set of circles** (101 s): not circles at the bottom and other circles in the middle. The ocean's own circles
+   come together into the square, by attraction points, simulated and not keyframed; the same for the person.
+2. **The field** (252 s): first the crystal, the real one: a hexagon with the middle missing, which is why ice takes
+   more room. Then it flows and becomes water. Then zoom in to one molecule and two, and draw the links between them.
+   "I like the wave animation."
+3. **Fire** (335 s): the bottom third nearly solid, moving slowly; a few in the middle shaking more; in the very
+   centre a bunch flowing upwards; they glow as they shake more, and fade to grey as they float up. See how the fire
+   of the other video (Dance of the Forces) does it.
+4. **The pair** (498 s): liked. No circle round the electron or the anti-electron: just the dots and the empty space.
+5. **Labels** (657 s): everything on the scale named (mesons, gluons and the rest), spoken or not.
+6. **The proton** (714 to 971 s): after "all the fundamental particles who have mass", zoom out: the proton is out
+   of line. Two lines from it at right angles, 45° up and 45° down, to its mass and to its wavelength. Then a little
+   wider: helium and other nuclei, each with its two lines. No turn of the chart.
+7. **Protons melt** (632, 1023 s): zoom out a little; arrows from the proton to the quarks and the gluons.
+
+### Fact check
+- **Wrong, in the cut:**
+  - **The proton** ("the first object in this line whose mass and wavelength are not actually the same thing. For
+    most particles, mass and wavelength will be proportional … Its mass and wavelength are orthogonal"). A proton's
+    wavelength is set by its mass exactly as an electron's is (and the two go opposite ways: more mass, shorter
+    wave). What sets the proton apart is its **size**: it is four times bigger than its own wavelength. To re-record:
+    "The proton is the first thing on this chart that is bigger than its own wavelength. For the particles before
+    it, the wavelength is all the size they have. The proton has a size of its own, so it sits off the line. So does
+    every atomic nucleus." The two lines in the picture then go to its wavelength and to its size.
+  - **"Frozen irregularly … That irregular field decides how much energy it costs to move things around."** The
+    frozen Higgs field is the same everywhere: perfectly even, not jagged. And moving costs nothing; getting a thing
+    moving does. The next line in the cut says it right ("It's energy you need to spend to change something's
+    movement"). To re-record: "It fills all of space, and it froze in the first instants of the universe. That frozen
+    field decides how hard it is to get a thing moving, and this is what we call mass." (The moonscape picture says
+    "jagged" too; "stiff" is the true part.)
+- **Wrong, left out of the cut:**
+  - "we hit it hard enough to liquify it": a Higgs boson is a ripple in the frozen field, nothing melts;
+  - "It might be the highest energy state anywhere in the universe … the most energetic thing that has ever
+    happened in the universe for the last 13 billion years": cosmic rays strike the air every day with far more
+    energy than the collider's. What may be true is another record: the quark soup of the same collider is the
+    hottest matter known since the first instants. That is not the Higgs.
+  - "That irregularity sort of works like friction, costing energy to move things" (friction turns motion into heat;
+    nothing here does).
+- **Imprecise, kept:**
+  - "At a thousand degrees, the waves are now in a frequency our eyes evolved to see": the peak is still in the
+    infrared; the short end of the glow reaches red.
+  - "It's like a liquid with no friction": fine as a picture of a field with a massless carrier.
+  - "even the strong force becomes a liquid": the picture of the script; the strong force is short-ranged because
+    gluons hold on to each other, not because its carrier is heavy.
+  - "Past 6,000 degrees, there are no molecules anymore": a few simple ones last a little longer.
+  - "buoyancy only exists here": gases float things too.
+- **Right:** water's window; everything made of matter gives off light; a wave of light is called a photon; the
+  electromagnetic field holds ice, shapes the flow and bonds two molecules; hotter, faster waves; atoms lose their
+  electrons at tens of thousands of degrees; two waves of light make an electron and an anti-electron at six billion;
+  the strong force not felt outside the proton; protons melt at two trillion; the weak force flows like light a
+  thousand times hotter and the two are one, the electroweak force; the Higgs field fills space and has been frozen
+  since the first moments; the dent is the Higgs boson.
