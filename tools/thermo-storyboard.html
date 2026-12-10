@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Up the thermometer: storyboard</title>
+<style>body{margin:0;background:#0b0b14;color:#ddd;font:15px/1.35 Inter,system-ui,sans-serif;padding:14px}
+h1{font-size:20px;margin:0 0 12px}#g{display:grid;grid-template-columns:repeat(var(--cols,3),300px);gap:14px}
+.p{width:300px}.p canvas{display:block;width:300px;height:420px;background:#06061a;border-radius:6px}
+.p b{display:block;margin:6px 0 2px;color:#fff}.p i{color:#9fb4d8;font-style:normal}.p span{display:block;color:#aaa;font-size:13px;margin-top:3px}</style>
+<h1 id=h>Up the thermometer: storyboard (take four)</h1><div id=g></div>
+<script type=module>
+// The circles' scenes for the take of 2026-12-10 (src/narr-fields.js), one panel per beat, with the line it goes
+// under. ?play=1 animates; ?from=&to= shows a part; ?cols= sets the columns. The top of each frame (the thermometer
+// and the scales) is left out: a panel shows the frame from 300 px down.
+import { drawField } from "/src/narr-fields.js";
+const P = [
+  ["water", 1.0, {}, "Liquid water", "“From zero to a hundred degrees Celsius, water is liquid.”", "The bottom half is water: circles, with waves rolling through."],
+  ["water", 1.0, { phase: "ice" }, "Ice", "“Below, it freezes into crystals.”", "The circles lock into a crystal. The lines are the electromagnetic force holding them."],
+  ["water", 3.0, { phase: "boil" }, "Boiling", "“Above, it boils away.”", "The top half fills with the ones that got away."],
+  ["shape", 2.0, { shape: "square", u: 1 }, "Matter gives off light", "“Everything made of matter gives off light.”", "The circles pack into a square, and it gives off waves."],
+  ["shape", 2.6, { shape: "person", u: 1 }, "Luminous beings", "“You do too. We are luminous beings, after all.”", "The square becomes a person, glowing."],
+  ["water", 2.0, { bonds: true }, "The field that holds", "“It is the same field that holds these molecules together.”", "Ice, water, steam again, now with the bonds drawn: held, loose, gone."],
+  ["fire", 3.0, {}, "Fire", "“At a thousand degrees the waves are fast enough to see. That's why fire shines.”", "The gas fills the frame; its middle catches and shines."],
+  ["pair", 1.6, {}, "Two waves", "“Two waves of light can collide…”", "Water again. Two waves run at each other, in slow motion."],
+  ["pair", 2.75, {}, "They collide", "“…and leave behind…”", "They meet and throw up a spout."],
+  ["pair", 5.2, { labels: true }, "A droplet and a hole", "“…an electron and its opposite, an anti-electron.”", "A droplet rises and turns gold. A hole of the same size sinks."],
+  ["thick", 2.0, { thick: 1, labels: true, name: "strong force" }, "A thick field", "“The strong force is thick like molasses. A push in it dies out.”", "A push in the middle; the wave dies within a few circles."],
+  ["thick", 2.0, { thick: 0.12, labels: true, name: "strong force, at 2 trillion degrees" }, "Heat thins it", "“Heat it to two trillion degrees and it thins. Protons melt.”", "The same push now crosses the frame. The links are gone."],
+  ["electroweak", 2.0, { u: 0, labels: true }, "Two fields", "“The weak force is thicker still, almost solid.”", "Light's field in blue, flowing. The weak one in yellow, stiff."],
+  ["electroweak", 2.0, { u: 1, labels: true }, "One field", "“It flows exactly like light. The two turn out to be one field.”", "The yellow loosens and falls in step with the blue: one field, a little out of register."],
+  ["higgs", 0.5, { hit: 9 }, "The Higgs, frozen", "“One last field, the Higgs. It froze in the first instant of the universe.”", "A jagged, frozen landscape of circles, like the moon."],
+  ["higgs", 2.0, { u: 1 }, "Melted", "“Melt it, and nothing weighs anything at all.”", "What it would look like melted: it flows like the others."],
+  ["higgs", 1.85, { hit: 1.6 }, "The hit", "“We have never melted it. But we have hit it hard enough…”", "Something comes down hard on the frozen field."],
+  ["higgs", 2.35, { hit: 1.6, labels: true }, "The dent", "“…to leave a dent, for an instant. That dent is the Higgs boson.”", "A crater. Inside it, for a moment, the circles flow. Then it closes."],
+];
+const q = new URLSearchParams(location.search), from = +(q.get("from") ?? 0), to = +(q.get("to") ?? P.length), play = q.get("play");
+g.style.setProperty("--cols", q.get("cols") ?? 3);
+if (q.has("from")) h.remove();
+const items = P.slice(from, to).map((p, k) => { const el = document.createElement("div"); el.className = "p";
+  el.innerHTML = `<canvas width=600 height=840></canvas><b>${from + k + 1}. ${p[3]}</b><i>${p[4]}</i><span>${p[5]}</span>`; g.append(el); return [el.firstChild.getContext("2d"), p]; });
+const t0 = performance.now();
+function frame() { const s = play ? (performance.now() - t0) / 1000 : 0;
+  for (const [ctx, p] of items) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#06061a"; ctx.fillRect(0, 0, 600, 840); ctx.translate(0, -250);
+    drawField(ctx, 600, 1067, p[0], play ? (p[1] + s) % (p[0] === "pair" ? 7 : p[0] === "higgs" && p[2].hit < 5 ? 5 : 1e9) : p[1], p[2]); }
+  if (play) requestAnimationFrame(frame); else document.body.dataset.ready = 1; }
+document.fonts.ready.then(frame);
+</script>
