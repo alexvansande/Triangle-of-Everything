@@ -42,6 +42,12 @@ went silent after a minute when it ran out.
 
 ---
 
+## Next to record (2026-12-10): Up the thermometer, take two
+
+The author's new plan (2026-12-10, spoken): one video from liquid water to the Higgs, plain balls in the bottom half
+of the frame, each force giving up in turn. The script, its fact check and the pictures:
+`video/scripts/thermometer-take2-2026-12-10.md`. It replaces the lines below once recorded.
+
 ## Next to record (2026-12-09): Up the thermometer (`short-10-thermometer`)
 
 The script, the take's transcript as cut, the lines to re-record and the answers to the questions asked in the take
