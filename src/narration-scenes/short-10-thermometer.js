@@ -76,12 +76,12 @@ export default {
   // atom with its electrons on strings, the electron carried to its mark, the proton off the line with its two lines.
   // The cut of the afternoon (rec94) keeps them all and adds the curved arrows from the proton to quarks and gluons.
   cues: [
-    // (the take of 2026-12-10 afternoon, rec94: the same pictures on the author's new wording)
+    // (the take of 2026-12-10 afternoon, rec94, cut to under 3:00: the proton off the line and its nuclei went with
+    // their lines; the cues for them are in git, 55777f9d)
     // ── The water window ──
     { t: 0, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: false, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
     { at: "Below it freezes", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
     { at: "above it boils", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
-    { at: "Most of the life", field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "most of life" }] },
     { at: "for water creatures", tempMarks: [BOIL, { ...FREEZE, label: "waves · currents · buoyancy" }] },
     // ── Fields; everything gives off light ──
     { at: "But water is not the only", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
@@ -89,7 +89,6 @@ export default {
     { at: "That wave is happening", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
     { at: "called a photon", tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "each wave: a photon")] },
     { at: "That field is what", field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice: held in a crystal" }] },
-    { at: "makes the bonds", field: ["water", { bonds: true }], tempMarks: [BOIL, { ...FREEZE, label: "molecules: held together" }] },
     { at: "And light", field: ["thick", BLUE], tempMarks: [BOIL, FREEZE] },
     // ── Wavelength (the right ruler slides in when it's named), then fire: the matter's own circles ──
     // (from here the camera zooms out instead of running up the line: the author, 2026-12-10, "don't run too quickly
@@ -97,7 +96,6 @@ export default {
     { at: "But the hotter", offset: -0.2, cam: TAT(600, 2.2, FX, HOLD), dur: 3, ease: "gentle", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
     { at: "also a wavelength chart", offset: -0.5, glowAxis: true },
     { at: "a thousand degrees", offset: -0.8, cam: TAT(1000, 2.2, FX, HOLD), field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
-    { at: "fire shines", tempMarks: [M(1273, "1,000 °C", "fire")] },
     // ── Energy (its column slides in left of the temperatures): molecules, held by blue lines; the lines break ──
     { at: "A faster wave carries", tempMarks: [M(1273, "1,000 °C", "a faster wave: more energy")] },
     { at: "also an energy", offset: -0.6, energyCol: "energy", cam: TAT(1000, 2.2, FX2, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }] },
@@ -106,7 +104,6 @@ export default {
     // (closer right after, as the lines are still breaking: the atom, each electron on its yellow orbit)
     { at: "will break", offset: 0.55, field: ["matter", { stage: "atom", since: 0.75 }] },
     { at: "there are no molecules", tempMarks: [M(6273, "6,000 °C", "no molecules left")] },
-    { at: "periodic table", tempMarks: [M(6273, "6,000 °C", "the periodic table, a gas")] },
     // ── Plasma: the orbits break, the electrons go loose ──
     { at: "atoms lose", offset: -1.0, tempMarks: [M(30000, "30,000 K", "atoms lose their electrons")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
@@ -117,13 +114,10 @@ export default {
     { at: "they will create", tempMarks: [M(5.93e9, "6 billion K", "electron + anti-electron")] },
     { at: "Light becomes matter", tempMarks: [M(5.93e9, "6 billion K", "light becomes matter")] },
     // ── Mass (eV turns to eV/c²; the wavelength ruler leaves): the electron goes to its place on the line ──
-    { at: "also a mass chart", offset: -0.6, energyCol: "mass", glowAxis: false, field: ["chart"], tempMarks: [M(5.93e9, "6 billion K", "electron: the lightest with mass")] },
-    { at: "in here we have", offset: -0.3, cam: TAT(2.5e11, 5, FX2, HOLD), dur: 3.5, ease: "gentle", tempMarks: false },
+    { at: "also a mass chart", offset: -0.6, energyCol: "mass", glowAxis: false, field: ["chart"], cam: TAT(2.5e11, 5, FX2, HOLD), dur: 4, ease: "gentle", tempMarks: [M(5.93e9, "6 billion K", "electron: the lightest with mass")] },
     // ── The proton, off the line: its two lines, at right angles; then the other nuclei ──
-    { at: "but for the proton", offset: -0.4, cam: TAT(8e12, 4.2, FX2, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 50, proton: true }] },
-    { at: "So does every atomic", offset: -0.9, cam: TAT(1.5e13, 5.5, FX2, HOLD), dur: 2.5, ease: "gentle", field: ["chart", { t0: 100, proton: true, nuclei: true }] },
     // ── The strong force ── (the nuclei stay 2 s more, then fade over 2: the author, 2026-12-10)
-    { at: "made of many fields", offset: 1.4, field: ["chart", { t0: 200, proton: true, nuclei: "done", fade: true }] },
+    { at: "universe is made of many fields", offset: -0.3, field: ["thick", BLUE], tempMarks: false },
     { at: "The strong force", offset: -1.2, cam: TAT(1e12, 2.5, FX2, HOLD), dur: 3, ease: "gentle", field: ["thick", BLUE], tempMarks: false },
     { at: "the one that holds", field: ["thick", { thick: 1, name: "strong force" }] },
     { at: "A disturbance", offset: -0.3, field: ["thick", { thick: 1, name: "strong force", push: true }] },

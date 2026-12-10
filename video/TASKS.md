@@ -103,11 +103,12 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **Up to the Higgs boson** (`short-10-thermometer`): re-recorded 2026-12-10 afternoon (rec94, "From zero to
-  higgs.aifc", iCloud), cut to 3:40, restarts out after the CTC check (`video/short-10-thermometer/edl.py`; the rec93 cut is `edl-rec93.py`). Fact check
-  in `video/sources/2026-12-10/NOTES.md`: nothing wrong, a few loose lines. The scene is re-timed to it, with the
-  curved arrows from the proton to quarks and gluons the author asked for in the take. Over a Short's 3:00 by 40 s.
-  Waiting for the author's look at the draft, and whether those are the arrows they meant.
+- **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
+  to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
+  the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.
+  The author's other plan, two videos (the chart's four rulers; the forces, up to the Planck temperature): scripts in
+  `video/plans/thermometer-two-videos.md`. Waiting for the author: the short cut or the split; whether the proton's
+  curved arrows are the ones they meant.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

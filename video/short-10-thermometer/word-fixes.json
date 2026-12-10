@@ -7,6 +7,8 @@
   [["The", "The", "proton"], ["The", "proton"]],
   [["call", "math."], ["call", "mass."]],
   [["for", "a", "water", "creature,"], ["for", "water", "creatures,"]],
+  [["call", "And", "if"], ["call", "mass.", "If"]],
+  [["energy", "short,"], ["energy", "chart,"]],
   [["energy", "short."], ["energy", "chart."]],
   [["first", "instance"], ["first", "instants"]],
   [["then", "wait"], ["then", "weight"]],

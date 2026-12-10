@@ -2,54 +2,41 @@ source,beat,out_start,out_end,src_start,src_end,text
 rec94,water,0.00,2.42,10.18,12.59,This is a temperature chart.
 rec94,water,2.57,6.08,12.78,16.36,"From zero to 100 degrees Celsius, water is liquid."
 rec94,water,6.20,9.71,16.60,20.12,"Below it freezes into crystals, above it boils."
-rec94,water,9.91,14.55,46.05,50.95,Most of the life as we know it exists only in this temperature range.
-rec94,water,14.80,16.47,80.00,81.67,"And, for water creatures,"
-rec94,water,16.66,19.82,81.86,85.02,"things like waves, currents, buoyancies,"
-rec94,water,19.95,23.43,89.34,93.69,those are forces that only exist here.
-rec94,light,23.46,28.32,109.88,114.75,But water is not the only thing that makes waves or carries forces.
-rec94,light,28.45,31.77,130.27,133.59,The universe is made of many kinds of fields
-rec94,light,31.82,36.55,141.95,146.69,and each of these carry forces that act differently depending on the temperature.
-rec94,light,36.84,40.74,162.30,166.21,"For example, everything made of matter gives off light."
-rec94,light,40.77,45.71,173.60,178.54,"That wave is happening on the electromagnetic field, and it's called a photon."
-rec94,field,46.05,48.77,201.48,204.20,That field is what holds crystals together.
-rec94,field,49.00,51.87,186.15,189.06,"it's what makes the bonds that keep molecules together,"
-rec94,field,52.01,53.40,215.34,216.89,"And light,"
-rec94,field,53.53,59.08,221.77,227.37,"like a wave in a perfect fluid, never slows down and just runs forever."
-rec94,frequency,59.48,62.96,227.18,231.25,but the hotter thing is the faster its wave
-rec94,frequency,63.06,65.08,235.65,237.75,every temperature has its frequency
-rec94,frequency,65.24,67.81,237.89,240.47,so this is also a wavelength chart
-rec94,fire,67.95,72.30,244.88,249.23,at a thousand degrees the waves around a frequency or eyes evolve to see.
-rec94,fire,72.46,75.54,249.39,252.51,That's why fire shines in visible light.
-rec94,energy,75.90,80.81,253.50,258.46,A faster wave carries more energy. So this is also an energy short.
-rec94,energy,80.97,86.79,258.83,264.78,"And as that energy becomes stronger than the electromagnetic forces, those bonds will break."
-rec94,energy,86.79,90.29,267.63,271.31,"Past 6 ,000 degrees and there are no molecules anymore."
-rec94,energy,90.54,93.03,271.60,274.09,The whole periodic table is pure gas.
-rec94,energy,93.28,96.56,274.59,277.87,"At 10 ,000 atoms lose their electrons,"
-rec94,energy,96.69,97.87,278.02,279.20,this is plasma.
-rec94,pair,98.15,106.59,280.36,288.96,At six billion degrees the waves of light carry enough energy that if they collide they will create an electron and an anti -electron.
-rec94,pair,106.85,110.09,289.38,292.62,Light becomes matter and matter has mass.
-rec94,pair,110.27,112.43,295.61,297.81,So this is also a mass chart.
-rec94,pair,112.59,116.75,304.82,308.98,And in here we have all the fundamental particles that have mass.
-rec94,proton,117.00,122.68,388.78,395.63,for everything we've seen so far this chart mass and wavelength set on the same line
-rec94,proton,122.78,127.48,408.16,412.87,but for the proton and for things made of protons that's not the case anymore
-rec94,proton,127.66,131.35,413.04,416.84,the proton has a size of its own so it sits off the line.
-rec94,proton,131.61,134.06,417.11,419.56,So does every atomic nucleus.
-rec94,strong,134.35,139.43,421.25,427.52,the universe is made of many fields but not every field runs free like light.
-rec94,strong,139.59,144.70,427.59,432.72,"The strong force, the one that holds the proton together, is thick like the molasses."
-rec94,strong,144.93,148.74,433.06,436.88,A disturbance in that force will not be felt outside the proton.
-rec94,strong,148.83,153.05,436.97,441.28,"When heated to two trillion degrees and the strong force becomes liquid,"
-rec94,strong,153.29,156.97,441.73,445.41,protons melt away in a soup of quarks and gluons.
-rec94,weak,157.12,166.44,473.74,483.28,"The weak force is thicker still. Its waves barely move at all, but a thousand times hotter, and it behaves and flows exactly like light."
-rec94,weak,166.63,173.26,486.85,493.48,"now the two forces, the electromagnetic and the weak force can be considered one, the electroweak force."
-rec94,higgs,173.47,177.05,494.33,497.91,And now the last stiff field you're going to meet is the Higgs field.
-rec94,higgs,177.20,182.35,498.12,503.36,It fills all of space and it froze in the first instance of the universe.
-rec94,higgs,182.51,188.92,503.57,510.01,That frozen field decides how hard it is to get the thing moving. And this is what we call mass.
-rec94,higgs,189.14,191.96,527.00,529.83,It's the energy you need to spend to change the movement.
-rec94,higgs,192.10,194.16,558.02,560.13,"And if you liquefy that field,"
-rec94,higgs,194.24,196.00,562.28,564.04,"that cost is gone,"
-rec94,higgs,196.12,198.88,565.62,568.39,and then wait doesn't exist anymore.
-rec94,dent,199.15,203.69,588.30,592.92,but that field has been frozen in place since the first moments after the Big Bang.
-rec94,dent,203.83,208.46,613.60,618.40,Except once in Switzerland for a fraction of a second.
-rec94,dent,208.59,212.06,627.02,630.50,We created a jet of energy strong enough
-rec94,dent,212.15,215.14,632.94,636.08,to leave a small temporary dent.
-rec94,dent,215.30,219.89,661.25,665.84,that little crater was the Higgs boson from the Large Hadron Collider.
+rec94,water,9.97,11.64,80.00,81.67,"And, for water creatures,"
+rec94,water,11.83,14.99,81.86,85.02,"things like waves, currents, buoyancies,"
+rec94,water,15.12,18.60,89.34,93.69,those are forces that only exist here.
+rec94,light,18.63,23.48,109.88,114.75,But water is not the only thing that makes waves or carries forces.
+rec94,light,23.67,27.57,162.30,166.21,"For example, everything made of matter gives off light."
+rec94,light,27.60,32.54,173.60,178.54,"That wave is happening on the electromagnetic field, and it's called a photon."
+rec94,field,32.88,35.60,201.48,204.20,That field is what holds crystals together.
+rec94,field,35.88,37.25,215.34,216.89,"And light,"
+rec94,field,37.39,42.93,221.77,227.37,"like a wave in a perfect fluid, never slows down and just runs forever."
+rec94,frequency,43.33,46.82,227.18,231.25,but the hotter thing is the faster its wave
+rec94,frequency,46.90,49.48,237.89,240.47,so this is also a wavelength chart
+rec94,fire,49.62,53.97,244.88,249.23,at a thousand degrees the waves around a frequency or eyes evolve to see.
+rec94,energy,54.34,59.26,253.50,258.46,A faster wave carries more energy. So this is also an energy short.
+rec94,energy,59.42,65.22,258.83,264.78,"And as that energy becomes stronger than the electromagnetic forces, those bonds will break."
+rec94,energy,65.22,68.72,267.63,271.31,"Past 6 ,000 degrees and there are no molecules anymore."
+rec94,energy,68.96,72.24,274.59,277.87,"At 10 ,000 atoms lose their electrons,"
+rec94,energy,72.38,73.56,278.02,279.20,this is plasma.
+rec94,pair,73.83,82.26,280.36,288.96,At six billion degrees the waves of light carry enough energy that if they collide they will create an electron and an anti -electron.
+rec94,pair,82.53,85.77,289.38,292.62,Light becomes matter and matter has mass.
+rec94,pair,85.94,88.09,295.61,297.81,So this is also a mass chart.
+rec94,strong,88.44,93.51,421.25,427.52,the universe is made of many fields but not every field runs free like light.
+rec94,strong,93.67,98.78,427.59,432.72,"The strong force, the one that holds the proton together, is thick like the molasses."
+rec94,strong,99.01,102.82,433.06,436.88,A disturbance in that force will not be felt outside the proton.
+rec94,strong,102.91,107.13,436.97,441.28,"When heated to two trillion degrees and the strong force becomes liquid,"
+rec94,strong,107.37,111.05,441.73,445.41,protons melt away in a soup of quarks and gluons.
+rec94,weak,111.20,120.52,473.74,483.28,"The weak force is thicker still. Its waves barely move at all, but a thousand times hotter, and it behaves and flows exactly like light."
+rec94,weak,120.71,127.34,486.85,493.48,"now the two forces, the electromagnetic and the weak force can be considered one, the electroweak force."
+rec94,higgs,127.55,131.13,494.33,497.91,And now the last stiff field you're going to meet is the Higgs field.
+rec94,higgs,131.28,136.43,498.12,503.36,It fills all of space and it froze in the first instance of the universe.
+rec94,higgs,136.59,143.00,503.57,510.01,That frozen field decides how hard it is to get the thing moving. And this is what we call mass.
+rec94,higgs,143.25,145.30,558.02,560.13,"And if you liquefy that field,"
+rec94,higgs,145.40,147.16,562.28,564.04,"that cost is gone,"
+rec94,higgs,147.27,150.04,565.62,568.39,and then wait doesn't exist anymore.
+rec94,dent,150.29,154.84,588.30,592.92,but that field has been frozen in place since the first moments after the Big Bang.
+rec94,dent,154.97,159.61,613.60,618.40,Except once in Switzerland for a fraction of a second.
+rec94,dent,159.74,163.22,627.02,630.50,We created a jet of energy strong enough
+rec94,dent,163.30,166.30,632.94,636.08,to leave a small temporary dent.
+rec94,dent,166.46,171.04,661.25,665.84,that little crater was the Higgs boson from the Large Hadron Collider.

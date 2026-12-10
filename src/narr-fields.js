@@ -57,6 +57,20 @@ const GRID_PAIRS = (() => { const L = []; for (let j = 0; j < ROWS; j++) for (le
 const near = (pts, d) => { const L = []; for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) { const dy = pts[b][1] - pts[a][1]; if (dy > d) break;
   if (Math.abs(pts[b][0] - pts[a][0]) <= d && Math.hypot(pts[b][0] - pts[a][0], dy) <= d) L.push([a, b]); } return L; };
 
+// each circle takes the place nearest to where it sits in the water, so a change of state is a short shuffle and not
+// everything swapping places (the author, 2026-12-10: "everything just goes into random places. Can they just go to
+// the nearest ones"). Greedy, shortest moves first; returns for each circle the index of its place.
+function nearestPlaces(pts) {
+  const G = []; for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) G.push([(i - 1 + (j % 2) * 0.5) * SP, 640 + SP * 0.5 + j * SP * 0.866]);
+  const n = Math.min(G.length, pts.length), C = [];
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const d = (G[a][0] - pts[b][0]) ** 2 + (G[a][1] - pts[b][1]) ** 2; if (d < 200 * 200) C.push([d, a, b]); }
+  C.sort((x, y) => x[0] - y[0]);
+  const of = new Array(n).fill(-1), used = new Uint8Array(n);
+  for (const [, a, b] of C) if (of[a] < 0 && !used[b]) { of[a] = b; used[b] = 1; }
+  const free = []; for (let b = 0; b < n; b++) if (!used[b]) free.push(b);
+  for (let a = 0; a < n; a++) if (of[a] < 0) { let k = 0, best = 1e18; free.forEach((b, q) => { const d = (G[a][0] - pts[b][0]) ** 2 + (G[a][1] - pts[b][1]) ** 2; if (d < best) { best = d; k = q; } }); of[a] = free.splice(k, 1)[0]; }
+  return of;
+}
 // ---- water (waves), ice (the real crystal: hexagons with the middle missing), boiling (the top ones get away)
 const swell = (t) => (x) => -22 * Math.sin(x * 0.012 - t * 1.4) - 9 * Math.sin(x * 0.027 + t * 2.1);
 // honeycomb, bond 23 px: 9% more room for each circle than in the water, so the crystal stands higher
@@ -64,7 +78,8 @@ const HONEY = (() => { const b = 23.1, pts = [], bottom = 640 + SP * 0.5 + (ROWS
   for (let v = 0; pts.length < N + 60; v++) for (let u = -40; u < 60; u++) { if ((((u - v) % 3) + 3) % 3 === 0) continue;
     const x = u * b + v * b / 2 - 10, y = bottom - v * b * 0.866; if (x > -30 && x < 760) pts.push([x, y]); }
   const top = pts.slice(0, N).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
-  return { pts: top, pairs: near(top, b * 1.08) }; })();
+  const of = nearestPlaces(top), back = []; of.forEach((b, a) => { back[b] = a; });
+  return { pts: of.map(b => top[b]), pairs: near(top, b * 1.08).map(([a, c]) => [back[a], back[c]]) }; })();
 function water(t, o) {
   const ph = o.phase || "water";
   if (ph === "ice") return { P: HONEY.pts.map(([x, y], n) => ({ x: x + 1.1 * Math.sin(t * 3 + hash(n, 1) * TAU), y: y + 1.1 * Math.cos(t * 2.6 + hash(n, 2) * TAU), a: 1, g: 0, l: 1, rgb: ICE, r: R0 * 0.82, gr: 0 })),
@@ -92,7 +107,8 @@ function shapeTargets(name) {
   // a few places fewer than circles (no holes in the shape): the circles left over share a place with another
   const F = fill(hi), extra = N - F.length, at = new Set(Array.from({ length: extra }, (_, n) => Math.floor((n + 0.5) * F.length / extra)));
   F.forEach((q, n) => { T.push(q); if (at.has(n)) T.push(q); });
-  return targets[name] = { T: T.slice(0, N), sp: hi };   // (in rows from the top, as the grid's own circles are)
+  const TT = T.slice(0, N), of = nearestPlaces(TT);
+  return targets[name] = { T: of.map(b => TT[b]), sp: hi };   // (each circle to the place nearest its own in the water)
 }
 function shape(t, o) {
   const { T, sp } = shapeTargets(o.shape || "square"), w = (n) => 1.2 * Math.sin(t * 2.4 + n);
