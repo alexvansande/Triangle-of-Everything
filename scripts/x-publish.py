@@ -159,6 +159,13 @@ def reply_to(pid, text):
     return f"https://x.com/i/status/{rid}"
 
 
+def recent():
+    """The account's own latest posts (no replies or reposts)."""
+    h = access()
+    me = call("GET", API + "/2/users/me", h)["data"]["id"]
+    return call("GET", API + f"/2/users/{me}/tweets?max_results=20&exclude=replies,retweets", h).get("data", [])
+
+
 def public(yt):
     """Whether the YouTube video can be seen by anyone (a private or scheduled one answers 401/403/404)."""
     try:
@@ -169,7 +176,8 @@ def public(yt):
 
 
 def queue(a):
-    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}].
+    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}];
+    an entry with "find" (how the text starts) is a post the author scheduled on X themself.
     Lists them; with --run, posts today's entries that are approved, not yet posted and have their video on disk
     (never an older date). The author, 2026-12-09: "always add a second comment with a link to the YouTube video
     saying 'Also on YouTube:'". So an entry with "youtube" (the video's id) gets that reply under its post, unless
@@ -178,12 +186,24 @@ def queue(a):
     q = json.load(open(path))
     save = lambda: json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
     today = time.strftime("%Y-%m-%d")
+    mine = None
     for e in q:
         v = e.get("video") and os.path.join(CONF, "videos", e["video"])
         state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
             "video missing" if v and not os.path.isfile(v) else "ready"
         if state == "ready" and time.strptime(e["date"], "%Y-%m-%d").tm_wday >= 5:
             state = "weekend"   # the author, 2026-12-09: no posts on Saturdays and Sundays; give it a weekday
+        if e.get("find") and not e.get("posted"):
+            # the author's own post, scheduled on X itself: nothing to post, only to find once X has sent it, so the
+            # YouTube reply can go under it (the author, 2026-12-10: "write a script to add the YouTube link")
+            state = "the author's own"
+            if a.run and e["date"] <= today:
+                mine = mine or recent()
+                hit = next((t for t in mine if t["text"].startswith(e["find"][:60])), None)
+                if hit:
+                    e["posted"] = f'https://x.com/i/status/{hit["id"]}'
+                    save()
+                    state = "posted " + e["posted"]
         yt = e.get("youtube")
         owed = bool(yt) and yt not in e["text"] and not e.get("reply")
         note = "" if not owed else "  (YouTube reply to come)" if e.get("posted") else "  (+ YouTube reply)"

@@ -123,6 +123,11 @@ Updated 2026-12-08.
   `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
   post whose text already has the link gets none; a video not public yet gets its reply on a later run. Done for the
   Dec 9 Super-Jupiter post. Open: the hexagon coastline entry (Dec 16) has no YouTube id yet.
+- **X: the author's own scheduled posts get the reply too** (the author, 2026-12-10: "write a script to add the
+  YouTube link"). A queue entry with `find` (how the text starts) posts nothing: once X has sent the post, the run finds
+  it among the account's latest posts and replies "Also on YouTube: …". Entries: Dec 17 (Is Our Universe a Black
+  Hole?), Dec 18 (The Furthest Light), Dec 29 (The Periodic Table). The launchd agent now runs at 8:30 and 10:30, the
+  second run for posts X sends after 8:30.
 - **X: no weekend posts** (the author, 2026-12-09). The queue never posts an entry dated a Saturday or Sunday (it lists
   it as "weekend"). Moved: dark matter Dec 12 → Mon 14, Largest Structures Dec 13 → Tue 15, the zoom Dec 19 → Mon 21.
   2026-12-10, the author: Dance of the Forces to the next day and the rest pushed forward, one post a day: hexagon
