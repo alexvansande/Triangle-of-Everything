@@ -126,11 +126,10 @@ Updated 2026-12-08.
   **The order (the author, 2026-12-10):** "There's a canonical order for the posts … the one we use in the long and
   it's how we ordered them in YouTube": the order of `video/youtube.json`. So: Black Hole Slope Fri 11, dark matter
   Mon 14, Largest Structures Tue 15, (hexagon coastline Wed 16), Is Our Universe a Black Hole? Thu 17 and The Furthest
-  Light Fri 18 (the author's own scheduled posts on X, to move from Dec 14 and 15), Dance Mon 21, Upper Limit Tue 22,
+  Light Fri 18 (the author's own scheduled posts on X, moved there from Dec 14 and 15 on 2026-12-10; they get no automatic "Also on YouTube:" reply), Dance Mon 21, Upper Limit Tue 22,
   Outer Limit Wed 23, the zoom Thu 24.
-  **Open, asked 2026-12-10:** Mon 14 and Tue 15 now carry two posts each, since the author's own scheduled posts (Is Our
-  Universe a Black Hole?, The Furthest Light) sit there; and which of those two "Meet our second edge of our triangle…"
-  replaces. "Tiling a sphere" (public Dec 9) has no X post or text.
+  **Open:** which of the author's two posts "Meet our second edge of our triangle…" replaces; "Tiling a sphere"
+  (public Dec 9) has no X post or text.
 - **X catch-up** (the author, 2026-12-08: "Post a new one every day on the order they were published on youtube
   until they sync", and the author chooses each text). Daily from Dec 9: Super-Jupiter Vertical, Dec 10 Life and Death
   of Stars, Dec 11 Black Hole Slope, Dec 12 dark matter, Dec 13 Largest Structures, Dec 14 Is Our Universe a Black
