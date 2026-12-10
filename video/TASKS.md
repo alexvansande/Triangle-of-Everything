@@ -107,8 +107,10 @@ Updated 2026-12-08.
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.
   The author's other plan, two videos (the chart's four rulers; the forces, up to the Planck temperature): scripts in
-  `video/plans/thermometer-two-videos.md`. Waiting for the author: the short cut or the split; whether the proton's
-  curved arrows are the ones they meant.
+  `video/plans/thermometer-two-videos.md`. **The author chose the split (2026-12-10)**: A ends with the proton breaking
+  the one-line chart, which opens, turns 45° and becomes the triangle (second script and storyboard in that file); B
+  is the waves and forces. Waiting for the author: their edits to the scripts, then a recording of each. To build for
+  A meanwhile: rulers that stay and narrow the window, grams beside eV/c², the two-marks proton, the 45° turn.
 - **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
   `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
   recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in

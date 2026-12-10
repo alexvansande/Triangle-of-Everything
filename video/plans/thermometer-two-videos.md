@@ -6,7 +6,59 @@ energy." One video is the chart and its four rulers; the other is the forces. Ea
 read at the author's pace (about 150 words a minute). Lines already recorded in rec94 are marked (rec94); the rest
 is new.
 
-## Video A: "One chart, four rulers" (temperature, wavelength, energy, mass), about 290 words
+## Decided 2026-12-10: the split, and how video A ends
+
+The author, after the 2:55 cut and these scripts: "I like this." Video A is the chart finding out what it is: each
+"this is also a … chart" adds an axis and narrows the window; the proton breaks it; the chart opens into two
+dimensions, turns 45° and is the Triangle of Everything. Video B is the waves and forces at every energy.
+
+### Video A, second script: "This is a temperature chart" (about 300 words)
+
+This is a temperature chart.
+From zero to a hundred degrees Celsius, water is liquid. Below, it freezes into crystals. Above, it boils.
+Everything made of matter gives off light. And the hotter a thing is, the faster its wave. So this is also a
+wavelength chart.
+At a thousand degrees, the waves are in a frequency our eyes evolved to see. That's why fire shines in visible light.
+A faster wave carries more energy. So this is also an energy chart.
+And as that energy grows, bonds break. Past six thousand degrees there are no molecules anymore. At tens of
+thousands, atoms lose their electrons. This is plasma.
+At six billion degrees, the waves of light carry enough energy that if they collide, they will create an electron
+and an anti-electron. Light becomes matter, and matter has mass. So this is also a mass chart.
+And in here we have every fundamental particle that has mass.
+But the proton is a problem. Until now, everything had one place on this chart: its mass and its size were the same
+mark. The proton's mass is up here. Its size is down here.
+And it's not only the proton. Every atomic nucleus is like this.
+So how do we solve that? It turns out this was never a one-dimensional chart.
+This is where the proton really is: off the line. And here are all the other nuclei.
+We've been looking at this chart the wrong way all this time. It's turned forty-five degrees.
+This is a chart of mass and size. Here are the nuclei. Here is hydrogen, and the atoms. Here are people.
+And it contains everything.
+
+### Storyboard for A
+1. Temperature: the chart as now, wide, one ruler.
+2. Each "also a … chart": a new ruler slides in and STAYS (wavelength right; energy left; mass adds eV/c² AND grams
+   beside energy, nothing replaced). Each time the lit window of the chart gets narrower and everything outside it
+   darker, so the axes and what is in the chart read as two different things. By "mass chart" it is a thin strip.
+3. "Every fundamental particle that has mass": their marks on the strip.
+4. "The proton is a problem": two marks for one thing, "proton: mass" high and "proton: size" lower, a bracket between.
+   Then helium, carbon, iron the same, each with its two marks.
+5. "Never a one-dimensional chart": the strip widens again; each pair of marks is carried out sideways along its two
+   lines at right angles (as built) until they meet at one dot, off the line.
+6. "Turned forty-five degrees": the whole chart turns, in one continuous move; the numbers stay upright and stay at
+   the left and the bottom, becoming the mass and size axes.
+7. "Mass and size": nuclei, hydrogen, atoms, people named as the camera pulls back, to the whole triangle.
+
+### Fact check of the second script
+- "Its mass and its size were the same mark": for a point particle the only size is its wavelength, set by its mass;
+  right. Say SIZE for the proton, not wavelength: the proton's own wavelength still follows its mass (1.3 fm, reduced
+  0.21 fm); what sits elsewhere is its radius, 0.84 fm, about four times the reduced wavelength.
+- "Every atomic nucleus is like this": right, and more so the heavier it is (heavier means shorter wavelength, bigger
+  radius).
+- "Turned forty-five degrees": on the Triangle the Compton line runs diagonally on log mass against log size; the
+  thermometer is that line stood upright. Right.
+- Grams on the mass ruler: electron 9.1 × 10⁻²⁸ g, proton 1.67 × 10⁻²⁴ g.
+
+## Video A, first script (superseded): "One chart, four rulers" (temperature, wavelength, energy, mass), about 290 words
 
 This is a temperature chart. (rec94)
 From zero to a hundred degrees Celsius, water is liquid. Below, it freezes into crystals. Above, it boils. (rec94)
