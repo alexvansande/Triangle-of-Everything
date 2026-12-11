@@ -2362,7 +2362,7 @@ function drawRegionLabels() {
     mx = Math.max(PAD, Math.min(cw - PAD, mx));
     my = Math.max(PAD, Math.min(ch - PAD, my));
 
-    lRegLabel.append("text")
+    lRegLabel.append("text").attr("class", "reg-label")
       .attr("x", mx).attr("y", my)
       .attr("text-anchor", "middle")
       .attr("font-family", "Inter, sans-serif").attr("font-weight", 800)

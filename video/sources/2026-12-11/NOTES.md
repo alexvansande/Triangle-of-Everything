@@ -154,125 +154,102 @@ Imprecise (no change needed):
 - The last paragraph (one entity of light, space and time; one very big bang) is the author's own picture, said as
   "it's possible": speculation, and said so.
 
-## rec98, "One very big bang.m4a" (sent in the chat, 13:47; 12:40; a new recording with the same name as rec97)
+## rec98, "One very big bang (second recording).m4a" (sent in the chat as "One very big bang", 12:40; copied to the iCloud recordings under that longer name, beside rec97's file)
 
-"How the forces melt" recorded whole again, from the tightened script, with lines reworked on the way and picture
-directions between them. Words: `rec98.words.json`. The cut: `video/short-12-forces-melt/edl.py`, 47 clips, 2:54 (+ 5 s
-of ending and credits: 2:59.3). It replaces the rec96 + rec97 cut (`edl-rec96-rec97.py`, 3:26). Nine restarts hidden
-inside Whisper's long words were found by transcribing those windows again and are cut out (water only exists; It's
-also the field; Its waves; a thousand times hotter; how hard it is; It has been frozen; hotter still; Nothing can go;
-At this point; probably lasting). The wav2vec2 check (`narration-verbatim.py`) was not run: no torch in this session.
+The whole of "How the forces melt" recorded again from the tightened script ("Love the forces melt but will record it
+again"), with new lines by the author. Cut: `video/short-12-forces-melt/edl.py`, 42 clips, 172.4 s (2:52). The first
+cut (rec96 + rec97) is kept as `edl-rec96-97.py`; everything kept from rec98 (3:20) as `edl-rec98-full.py`.
 
-### As cut
-What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental
-force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet, a fish probably doesn't even
-know it exists.
-And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred degrees and that
-water is gone. And so are all these forces. And so is that fish.
-Our universe is made of many fields. Each one carries a force that acts differently depending on the temperature. How
-molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic field.
-It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect fluid, never
-slow down and just run forever.
-But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
-strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely, protons
-melt away in the soup of quarks and gluons.
-The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like
-light. In fact, the electromagnetic and the weak can be now considered one: the electroweak force.
-The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
-Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang,
-except inside the Large Hadron Collider, where for a fraction of a second, we hit it hard enough to leave a small
-dent. That's the Higgs boson.
-Beyond this, we have no experiments, only theories. And our best theories predict that maybe a trillion times hotter
-still, the strong force will join the other two in a grand unified force.
-And hotter still, we will finally hit the ceiling, made of gravity. Here, any particle that becomes more massive will
-instantly become a black hole. Nothing can go beyond that.
-This is where quantum mechanics and relativity meet. Beyond here, we don't even have theories anymore, just poetry.
-It's possible that beyond here gravity joins the other three forces into one single entity, made of light and space
-and time, all in one. It has no up nor down nor before nor after. At this point, we have the highest possible energy
-at the smallest possible length, probably lasting for the smallest possible unit of time. From here on, it can do one
-thing: one very big bang.
+### Left out to fit under 3:00
 
-### Left out, to fit a Short (the clean cut ran 2:59.7 before the credits)
-- "how molecules connect to each other," (267 s; it repeats "How molecules and atoms behave").
-- "This is the highest energy we have ever reached in a lab." (575 s; "Beyond this" then follows the Higgs boson.)
-- The pauses are capped tighter than the morning's cut (0.35 / 0.5 / 0.7 s; 0.45 s between clips, 0.8 s between beats).
-Either line can come back if another goes. Also out, by the take itself: "Light is a wave on the electromagnetic
-field" (162 s; the lines after it were said five ways, and the last one, "How molecules and atoms behave … is all set
-on the electromagnetic field. It's also the field that makes light", stands without it); "Right here, we have the
-smallest possible energy" (699 s, a slip: said again as "the highest possible energy").
+- "how molecules connect to each other," (2.5 s, inside the electromagnetic sentence)
+- "At this point we have the highest possible energy, at the smallest possible length." (10 s; said with long stops)
 
-### The author's directions in the take
-- 132 s: "we start the video with just black, maybe. Yeah, with the fractal background … the little circles forming in
-  the shape of a fish. And then when I talk about the temperature range, then we introduce the temperature range
-  slider vertically."
-- 350 s: the fields' colours: bright blue for the electromagnetic field; Whisper has the rest as "yellow when they are
-  the strong force … I think red is the strong force, yellow is the weak one. We need to see the colors from the …
-  video … they will all connect together, and blend in white." At 436 s the strong field is "the yellow field". Taken
-  as: the Dance of the Forces' colours (electromagnetism blue, strong yellow, weak lavender, gravity orange). **To
-  confirm with the author.**
-- 413 s: the strong force "flows very slowly … quarks and gluons are like little color balls that sit on a hole made
-  of the yellow field … that's what makes the proton, and we just point at it and say this is the proton"; heated,
-  "the strong force is like liquid, doesn't make that little hole anymore. So all the little quarks … melt away".
-- 530 s: the electroweak: "we put those two together and they make a single color with a little aberration".
-- 596 s: "now we have the three colors and they are all making like one big white wave … a little separation, a
-  little bit of aberration, but it's going to be very beautiful."
-- 637 s: "we meet both at a right angle and then slowly we turn it 45 degrees and start zooming away as we show the
-  triangle. Very slowly in the beginning. And I really want the transition to be very soft. Right now the transition
-  is kind of weird between the two graphs. I want it to feel like the same one."
-- 745 s: "And then we zoom out from the triangle and then we just shine and glow. Check how we are doing it on the
-  main app."
+### Restarts cut (found with the CTC check, not in Whisper's text)
+
+"and water only exists in it / and water…", "and so are / and so are all these forces", "it's also the field that
+it's al- / it's also the field that makes light", "but a thousand times hotter and it flows / but a thousand…", "how
+hot it is / how hard it is to move", "it has sta- / it has been frozen", "but hotter still and we will / and hotter
+still we will finally hit" (the line now opens "And hotter still"), "nothing can be done / nothing can go beyond that".
+The check on the result: only numbers and mumbles left.
+
+### The author's spoken directions (pictures)
+
+- Open on black, or the fractal background, "with the little circles forming in the shape of a fish"; at "temperature
+  range", "we introduce the temperature range slider vertically".
+- Field colours: "the little balls will be like bright blue when they are electromagnetic field"; the strong force
+  red, the weak yellow ("we need to see the colors … from the [other] video"); "they will all connect together … and
+  blend in white".
+- The strong force as honey: the field "has like a little hole, like honey", and the quarks and gluons are "little
+  color balls that sit on a hole … together in a little ball and that's what makes the proton … we just point it and
+  say this is the proton". At two trillion degrees "the strong force is like liquid, doesn't make that little hole
+  anymore. So all the little quarks … just melt away".
+- Electroweak: "we put those two together and they sort of make a single color with a little aberration".
+- Grand unified: "we have the three colors and they are all making like one big white wave … a little separation, so
+  it's a little bit on aberration, but it's going to be very beautiful".
+- The ceiling: "we meet both as a right angle and then slowly we turn it 45 degrees and start [zooming] away as we show
+  the triangle … very slowly in the beginning. And I really want the transition to be very soft. Right now the
+  transition is kind of weird between the two graphs. I want it to feel like the same one."
+- The end: "we slow out from the triangle and then we just shine and glow. Check how we are doing it on the main app
+  and in [the] short."
 
 ### The author's question in the take (513 s)
-"I would like to have mentioned what is the weak force. Because weak force makes neutrons and protons, right? Isn't
-that what the weak force does? I don't remember. It would be nice to have a phrase." Nearly: the weak force is the one
-that **turns** a neutron into a proton, or a proton into a neutron (it changes one kind of quark into another). It is
-behind radioactive beta decay, and it is the first step of the Sun's fusion. A phrase: "The weak force, the one that
-turns neutrons into protons and lets the Sun burn, is thicker still."
+
+"I would like to have mentioned what is the weak force … weak force makes neutrons and protons, right? … I don't
+remember. It would be nice to have a phrase." Answer: the weak force is the one that turns a proton into a neutron
+(and back): radioactive decay, and the first step of the Sun's fusion. A phrase to record: "The weak force is what
+turns protons into neutrons. Without it, the Sun wouldn't burn."
+
+### As cut (rec98)
+
+What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental
+force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet a fish probably doesn't even
+know it exists. And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred
+degrees and that water is gone, and so are all these forces, and so is that fish.
+Our universe is made of many fields. Each one carries a force that acts differently, depending on the temperature.
+How molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic
+field. It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect
+fluid, never slow down and just run forever.
+But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
+strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely. Protons
+melt away in the soup of quarks and gluons.
+The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like
+light. In fact, the electromagnetic and the weak can be now considered one, the electroweak force.
+The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
+Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang,
+except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small
+dent. That's the Higgs boson.
+This is the highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories. And our
+best theories predict that maybe a trillion times hotter still, the strong force will join the other two in a grand
+unified force.
+And hotter still we will finally hit the ceiling made of gravity. Here any particle that becomes more massive will
+instantly become a black hole. Nothing can go beyond that. This is where quantum mechanics and relativity meet.
+Beyond here, we don't even have theories anymore, just poetry.
+It's possible that beyond here gravity joins the other three forces into one single entity made of light and space
+and time all in one. It has no up nor down nor before nor after. Probably lasting for the smallest possible unit of
+time. From here on, it can do one thing: one very big bang.
 
 ### Fact check
-Right:
-- States of matter and how molecules hold together are set by the electromagnetic field; light of every band is its wave.
-- The proton held by the strong force; quarks and gluons free near 2 trillion K; the weak force joining
-  electromagnetism about a thousand times higher.
-- The Higgs field setting inertia, frozen since about 10⁻¹¹ s, dented at the LHC: the Higgs boson.
-- "A trillion times hotter still" for grand unification: counted from the collider's 13.6 TeV (1.6 × 10¹⁷ K) to
-  10¹⁶ GeV it is 7 × 10¹¹. "A grand unified force" is the theory's name.
-- The ceiling: at the Planck mass a particle's wavelength is as small as its own horizon; heavier, a black hole.
-- "Gravity joins the other **three** forces": the count is right now (rec97 said four).
-Wrong: nothing.
-Imprecise (no change needed, or a word):
-- "Every **fundamental** force that governs its life, like buoyancy, hydrodynamics": to a physicist the fundamental
-  forces are the four the video goes on to name, and hydrodynamics is a science, not a force. It works as the fish's
-  point of view; "every force that governs its life, like buoyancy, waves and currents" would be exact.
-- "A **brief** temperature range": "narrow" is the word. "Water only exists": liquid water.
-- "It breathes it": a fish breathes the oxygen dissolved in the water.
-- "Liquefy it and nothing weighs anything": as on rec96 (most of a proton's mass is the strong force's energy, but
-  there are no protons that hot).
-- "Our best theories predict": grand unification is a family of unproven theories, not a prediction of the Standard
-  Model; "maybe" covers it.
-- "The highest possible energy at the smallest possible length … the smallest possible unit of time": the Planck
-  energy, length and time; that nothing smaller means anything is expected, not known. Said under "just poetry" and
-  "probably".
-- "Relativity meets" in the take; the cut has the "s" barely heard and the caption says "meet".
 
-### Caption fixes (`video/short-12-forces-melt/word-fixes.json`)
-"heated to 2 trillion" → "heat it to two trillion"; "the latter weak force" → "the electroweak force"; "how hot it is"
-→ "how hard it is"; "first instance" → "first instants"; "hotter steel" → "hotter still" (twice); sentence ends.
+Nothing wrong.
 
-### The picture (`src/narration-scenes/short-12-forces-melt.js`; draft of 2026-12-11)
-- Opens on the fractal background and the water's circles, some of them gathering into a fish that swims (new field
-  scene `fish`); no ruler until "a brief temperature range", when the thermometer slides in. The fish is stuck in the
-  ice, flaps when the water has left, goes grey and falls apart on "and so is that fish".
-- Molecules, the crystal, the water, then the free blue field; a push crossing it on "makes light".
-- The strong field in yellow, thick, with three quarks and their gluons in a dent of it ("proton"); heated, the dent
-  closes and they drift off on the waves ("quarks and gluons").
-- The weak field in lavender over the blue one, then both flowing as one, a little apart; the Higgs in ice white, the
-  dent as before.
-- "Beyond this": one zoom out to a frame from the Higgs to the ceiling, the marks climbing it (10¹⁷ K, 10²⁹ K, 10³² K);
-  the strong field joins (new field scene `unified`); a push in to the ceiling, gravity an orange layer still stiff.
-- "This is where quantum mechanics and relativity meet": the upright line and the ceiling named; from "Beyond here" the
-  chart turns back upright over 11 s, slow at first, the camera leaving the apex, the fields staying under it while
-  gravity joins and all four whiten; they fade at "It has no up".
-- The apex lit with its guides to the mass and size rulers; on "bang" the app's own Big Bang: white, then the triangle
-  grows out of the apex with the things that fit inside it, the camera pulling out to the whole of it; credits after.
-Still rough: the notes on the ruler can sit under a field's name; the fish's water leaves a gap round it in the ice.
+Only imprecise:
+- "every fundamental force that governs its life, like buoyancy, hydrodynamics": these are not fundamental forces in
+  the sense the rest of the video uses the word. "every force that governs its life" would avoid the clash.
+- "it breathes it": a fish breathes the oxygen dissolved in the water. Fine as speech.
+- "It decides how hard it is to move something. That's what we call mass": true of the elementary particles; most of
+  a proton's mass comes from the strong force. Fine at this length.
+- "a thousand times hotter" (weak) and "a trillion times hotter still" (unified): right to the order of magnitude
+  (2 × 10¹² K → about 10¹⁵ K; the collider's 10⁴ GeV → about 10¹⁵–10¹⁶ GeV).
+- "Nothing can go beyond that" followed by "beyond here gravity joins the other three": the second "beyond here"
+  reads against the first. "It's possible that right here gravity joins…" would fit.
+- "Probably lasting for the smallest possible unit of time": theory, and said as "probably". Fine.
+
+### The picture (rec98's scene, made the same day in a second session)
+
+`src/narration-scenes/short-12-forces-melt.js`, keyed to this cut. New in the fields (`src/narr-fields.js`,
+`docs/narration.md`): `fish`, `thick`'s `proton`, `unified`, fields without the ruler, `fieldsOut`, the ceiling's
+labels, the app's Big Bang from a cue (`bang`). Colours: the Dance of the Forces' (electromagnetic blue, strong
+yellow, weak violet, gravity orange), since the take says "we need to see the colors from the dance of the forces
+video" and puts the proton in "a hole made of the yellow field"; it also says "I think red is the strong force,
+yellow is the weak one", so this is to confirm with the author. Caption fix added: "hotter steel" → "hotter still".

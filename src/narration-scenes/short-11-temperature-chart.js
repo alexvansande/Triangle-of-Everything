@@ -30,11 +30,11 @@ const FULL = { r: -2.2, m: -4.8, span: 74 };   // the whole triangle (as the hoo
 const FXE = 0.315, FXM = 0.556, FXO = 0.153;
 // the ending: the whole triangle with room round it, its three corners pointed at, then the history diagonals
 // (the density of the universe at each age: 3 / (32πG t²) while light ruled it, the measured densities after)
-const OUT = { r: -2.2, m: -4.8, span: 92 };
+const OUT = { r: -2.2, m: -4.8, span: 80 };
 const NOW = { arrow: true, from: { r: 17, m: 45 }, to: { obj: "Our Universe" }, label: "the universe now" };
 const FUTURE = { arrow: true, from: { r: 17, m: -52 }, to: { obj: "Heat Death" }, label: "its future: heat death" };
 const BEGIN = { arrow: true, from: { r: -21, m: -3 }, to: { r: -32.79, m: -4.66, mark: true }, label: "the beginning" };
-const HISTORY = [{ density: 93.7, label: "the first instant" }, { density: 17.65, label: "a millionth of a second" }, { density: 1.14, label: "3 minutes" }, { density: -29.07, label: "now" }];
+const HISTORY = [{ density: 17.65, label: "a millionth of a second" }, { density: 1.14, label: "3 minutes" }, { density: -29.07, label: "now" }];
 const BLUE = { thick: 0, rgb: [111, 182, 255] };   // the electromagnetic field, running free
 
 export default {
@@ -55,13 +55,13 @@ export default {
     { k: 600.6, label: "lead melts" }, { k: 798, label: "things start to glow" }, { k: 1337, label: "gold melts" }, { k: 1811, label: "iron melts" },
     { k: 3695, label: "tungsten melts" }, { k: 5772, label: "the Sun's surface" }, { k: 1e4, label: "plasma" }, { k: 3e4, label: "lightning" },
     { k: 1e6, label: "the Sun's corona" }, { k: 1.57e7, label: "the Sun's core" }, { k: 1.5e8, label: "fusion reactors" }, { k: 3e9, label: "a star about to explode" },
-    { k: 5.93e9, label: "electron" }, { k: 1e10, label: "nuclei break apart" }, { k: 1e11, label: "the heart of a supernova" }, { k: 1.23e12, label: "muon" }, { k: 1.57e12, label: "mesons" }, { k: 2e12, label: "protons melt" },
- { k: 1.08e13, label: "proton" }, { k: 1.5e13, label: "charm quark" }, { k: 4.9e13, label: "bottom quark" }, { k: 9.3e14, label: "W" }, { k: 1.06e15, label: "Z" }, { k: 1.45e15, label: "Higgs boson" }, { k: 1.86e15, label: "the Higgs field" }, { k: 2e15, label: "top quark" },
+    { k: 5.93e9, label: "electron", p: true }, { k: 1e10, label: "nuclei break apart" }, { k: 2.5e10, label: "up quark", p: true, strip: true }, { k: 5.45e10, label: "down quark", p: true, strip: true }, { k: 1e11, label: "the heart of a supernova" }, { k: 1.1e12, label: "strange quark", p: true, strip: true }, { k: 1.23e12, label: "muon", p: true }, { k: 1.57e12, label: "mesons" }, { k: 2e12, label: "protons melt" },
+ { k: 1.08e13, label: "proton" }, { k: 1.5e13, label: "charm quark", p: true }, { k: 2.06e13, label: "tau", p: true }, { k: 4.9e13, label: "bottom quark", p: true }, { k: 9.3e14, label: "W", p: true }, { k: 1.06e15, label: "Z", p: true }, { k: 1.45e15, label: "Higgs boson", p: true }, { k: 1.86e15, label: "the Higgs field" }, { k: 2e15, label: "top quark", p: true },
   ],
   credits: 3,
   chartTemps: false,
   // (`point`: the electron's place on the line, 6 billion K, where the two lines leave and the chart turns back upright)
-  turn: { deg: 45, scale: TURN_SCALE, ceiling: "the black hole line", window: [273.15, 373.15], point: { r: -10.414, m: -27.04 }, pointName: "electron", revealDur: 2.6 },
+  turn: { deg: 45, scale: TURN_SCALE, fit: true, open: true, ceiling: "the black hole line", window: [273.15, 373.15], point: { r: -10.414, m: -27.04 }, pointName: "electron", revealDur: 2.6 },
   iconBoost: { from: -40, k: 0.6 },
   backing: "Soaring",
   // The cut of 2026-12-10 (rec93, "Up to the Higgs boson"): every force a field of circles (src/narr-fields.js, the
@@ -115,21 +115,21 @@ export default {
     { at: "So this is also a size", offset: -0.1, sizeCol: true },
     // ── The proton: its mass up here, its size down there ──
     { at: "The proton, however", offset: -0.3, cam: TAT(6e12, 3.2, FXM, HOLD), dur: 2, ease: "gentle", tempMarks: false },
-    { at: "The mass is up", offset: -0.2, tempMarks: [M(1.09e13, "10 trillion K", "its mass")] },
-    { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "10 trillion K", "its mass"), M(2.7e12, "3 trillion K", "its size")] },
+    { at: "The mass is up", offset: -0.2, tempMarks: [M(1.09e13, "10 trillion K", "a proton's mass")] },
+    { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "10 trillion K", "a proton's mass"), M(2.7e12, "3 trillion K", "a proton's size")] },
     // ── The chart opens: every ruler but mass and size slides away; the proton's two marks meet off the line ──
     { at: "it turns out", offset: -0.2, openChart: true, glowAxis: false, cam: TAT(8e12, 4.2, FXO, HOLD), dur: 2.2, ease: "gentle" },
-    { at: "This is where the proton", offset: -0.3, field: ["chart", { t0: 50, proton: true }], tempMarks: false },
-    { at: "here are all the other", offset: -0.4, cam: TAT(1.5e13, 5.5, FXO, HOLD), dur: 2, ease: "gentle", field: ["chart", { t0: 100, proton: true, nuclei: true }] },
+    { at: "This is where the proton", offset: -0.3, field: ["chart", { t0: 50, proton: true, own: true }], tempMarks: false },
+    { at: "here are all the other", offset: -0.4, cam: TAT(1.5e13, 5.5, FXO, HOLD), dur: 2, ease: "gentle", field: ["chart", { t0: 100, proton: true, own: true, nuclei: true }] },
     // (wider, to where whole atoms sit: some 100,000 times bigger than their nuclei, as heavy)
-    { at: "since we now have", offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, nuclei: "done" }] },
-    { at: "Here's hydrogen", offset: -0.3, field: ["chart", { t0: 300, proton: true, nuclei: "done", atoms: 0 }] },
+    { at: "since we now have", offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, own: true, nuclei: "done" }] },
+    { at: "Here's hydrogen", offset: -0.3, field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0 }] },
     // ── The chart turns back upright, and it is the triangle ──
-    { at: "Turns out we've", offset: -0.2, field: ["chart", { t0: 400, proton: true, nuclei: "done", atoms: -9, fade: true }] },
-    { at: "a rotated", offset: -1.0, reveal: "turn", cam: { r: -10.5, m: -23.5, span: 11 }, dur: 2.6, ease: "gentle" },
-    { at: "a triangle", offset: -0.8, cam: { r: -7, m: -17, span: 30 }, dur: 3, ease: "gentle" },
-    { at: "it contains everything", offset: -0.2, cam: { r: 1.9, m: 4.9, span: 34 }, dur: 2.4, ease: "gentle", hl: [{ obj: "Human" }] },
-    { at: "planets", offset: -0.2, cam: { r: 9, m: 27, span: 52 }, dur: 2.6, ease: "gentle" },
+    { at: "Turns out we've", offset: -0.2, field: ["chart", { t0: 400, proton: true, own: true, nuclei: "done", atoms: -9, fade: true }] },
+    { at: "a rotated", offset: -1.0, reveal: "turn", cam: { r: -10.5, m: -23.5, span: 6.5 }, dur: 2.6, ease: "gentle" },
+    { at: "a triangle", offset: -0.8, cam: { r: -7, m: -17, span: 18 }, dur: 3, ease: "gentle" },
+    { at: "it contains everything", offset: -0.2, cam: { r: 1.9, m: 4.9, span: 26 }, dur: 2.4, ease: "gentle", hl: [{ obj: "Human" }] },
+    { at: "planets", offset: -0.2, cam: { r: 6, m: 18, span: 46 }, dur: 2.6, ease: "gentle" },
     { at: "black holes", offset: -0.6, cam: FULL, dur: 3, ease: "gentle" },
     // (right back, past the triangle's edges, to point at its corners: now, the heat death, the beginning)
     { at: "the whole universe", offset: -0.3, cam: OUT, dur: 2.5, ease: "gentle", hl: [NOW] },

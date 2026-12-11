@@ -88,6 +88,7 @@ export default {
     { at: "except inside", tempMarks: [{ ...HIGGS_K, label: "the Large Hadron Collider" }] },
     { at: "we hit it", offset: -0.45, field: ["higgs", { ...HG, hit: 0.6, hold: 6, labels: true, labelAfter: 2.7 }] },
     { at: "That's the Higgs boson", tempMarks: [{ ...HIGGS_K, label: "the Higgs boson" }] },
+    { at: "This is the highest energy", offset: -0.2, tempMarks: [HIGGS_K, { ...LHC, label: "the highest energy reached in a lab" }] },
     // ── Only theories: one zoom out, from the Higgs to the ceiling; the marks climb it ──
     { at: "Beyond this", offset: -0.3, cam: TAT(1.2e24, 18.5, FX, HOLD), dur: 3.6, ease: "gentle", field: ["higgs", HG], tempMarks: [{ ...LHC, label: "our experiments end here" }] },
     { at: "only theories", offset: -0.2, tempMarks: [{ ...LHC, label: "from here up: only theories" }] },
@@ -105,11 +106,11 @@ export default {
     { at: "It's possible", offset: -0.2, field: ["unified", { rgb: RGB, w: 1, s: 1, grav: 1, g: [0, 1, 6], names: [] }] },
     { at: "It has no up", offset: -0.3, fieldsOut: true },
     // ── The apex: the highest energy, the smallest length, the smallest time ──
-    { at: "At this point", offset: -0.4, cam: APEX(26), dur: 13, ease: "gentle", hl: [{ obj: "Singularity" }] },
+    { at: "It has no up", offset: 0.9, cam: APEX(26), dur: 8.5, ease: "gentle", hl: [{ obj: "Singularity" }] },
     { at: "probably lasting", offset: -0.2, hl: [{ obj: "Singularity" }, { density: 93.7, label: "the first instant" }] },
     // ── One very big bang: the app's own (white, then the triangle grows out of its apex), the camera pulling right out ──
     // (the camera sets off a second before the white, so the whole triangle is in frame while it grows)
-    { at: "very big bang", offset: -0.1, cam: OUT, dur: 4, hl: [] },
+    { at: "very big bang", offset: -0.8, cam: APEX(55), dur: 3.3, hl: [] },
     { at: "very big bang", offset: 1.1, bang: { whiteIn: 0.3, hold: 0.2, grow: 2.4, fade: 1.8 } },
   ],
 };
