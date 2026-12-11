@@ -52,7 +52,7 @@ export default {
   // the end card waits for the bang to finish (3 s after the last word), then stays 2 s: 2:59.3 in all
   credits: 5, creditsAfter: 3,
   chartTemps: false,
-  turn: { deg: 45, scale: TURN_SCALE, ceiling: "gravity", window: [273.15, 373.15], revealDur: 11 },
+  turn: { deg: 45, scale: TURN_SCALE, line: FX, ceiling: "gravity", window: [273.15, 373.15], revealDur: 11 },
   iconBoost: { from: -40, k: 0.6 },
   backing: "Dreamer",   // (the author, 2026-12-11: "Use dreamer for the force melting")
   sound: [{ at: "very big bang", fx: "boom", offset: 1.15 }],

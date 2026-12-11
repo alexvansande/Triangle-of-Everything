@@ -7,4 +7,4 @@ const cues = base.cues.map(c =>
   // the fish's spheres gather into a drop of water before they freeze into a cube
   c.at === "And water only exists" ? { ...c, field: ["fish", { phase: "drop" }] } : c);
 
-export default { ...base, bare: { ...base.bare, fields: "3d" }, cues };
+export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, cues };

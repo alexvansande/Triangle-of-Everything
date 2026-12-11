@@ -41,6 +41,7 @@ import { narrClassic, classicFrameClient, classicAxisNumbers, classicRect, class
 // Scene scripts, one per file in ./narration-scenes/ (lazy chunks)
 const SCENES = import.meta.glob("./narration-scenes/*.js");
 let make3D = null;
+const LOOK3D = new URLSearchParams(location.search).get("look");   // (?look=: a 3D take's spheres in another look, to compare; read before the app rewrites the address)
 let SCENE;
 
 let params, RENDER, CAPTIONS;
@@ -457,7 +458,14 @@ export async function startNarration(app) {
   function camera(t) {
     let i = -1;
     while (i + 1 < keys.length && keys[i + 1].t <= t) i++;
-    return { view: camAt(t, i), key: i };
+    const view = camAt(t, i);
+    // `turn.line: fx` (short-12-forces-melt; the author, 2026-12-11: "make sure the edge of the chart always aligns
+    // with the axis"): on the turned chart the line stays at fx of the frame's width through every zoom and drift
+    // (a zoom between two frames bends its path, and the edge wandered off the ruler), until the chart turns back
+    const LF = SCENE.turn?.line;
+    if (LF != null && t < (cues.find(c => c.reveal === "turn")?.time ?? Infinity) && Number.isFinite(view.span)) { const m0 = (view.m - view.r - 37.454) / 2, d = (0.5 - LF) * view.span * Math.SQRT1_2 / (SCENE.turn.scale || 1);
+      return { view: { ...view, r: -37.454 - m0 + d, m: m0 + d }, key: i }; }
+    return { view, key: i };
   }
 
   // ---------- classic figure ----------
@@ -3427,7 +3435,7 @@ export async function startNarration(app) {
       const bcv = layer.querySelector("#narr-balls");
       if (bcv && SCENE.bare?.fields) { const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
         if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-        bcv.hidden = !(fields ||= (make3D || createFields)()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
+        bcv.hidden = !(fields ||= make3D ? make3D(LOOK3D || SCENE.bare.look) : createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
         bcv.style.opacity = oF; }
       return; }
     // the temperature side: every decade on the left of the line, the marks lit in gold
@@ -3526,7 +3534,7 @@ export async function startNarration(app) {
     if (bcv) bcv.hidden = !(BARE && SCENE.bare.balls);
     if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
       if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-      if (!(SCENE.bare.fields && (fields ||= (make3D || createFields)()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
+      if (!(SCENE.bare.fields && (fields ||= make3D ? make3D(LOOK3D || SCENE.bare.look) : createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
           { xL: xL * 720 / SW, xR: xRb * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
         (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = SCENE.bare.fields ? oF : tO * o;
