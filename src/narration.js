@@ -40,6 +40,7 @@ import { makeElements, elementCloudsPending } from "./narration-elements.js";
 import { narrClassic, classicFrameClient, classicAxisNumbers, classicRect, classicScreen, classicFullView, classicWiden, classicTextScale, classicTextQuads } from "./classic.js";
 // Scene scripts, one per file in ./narration-scenes/ (lazy chunks)
 const SCENES = import.meta.glob("./narration-scenes/*.js");
+let make3D = null;
 let SCENE;
 
 let params, RENDER, CAPTIONS;
@@ -256,6 +257,8 @@ export async function startNarration(app) {
   const audioBase = import.meta.env.VITE_NARR_AUDIO_BASE ? `${import.meta.env.VITE_NARR_AUDIO_BASE}${app.take}/` : base;
   const take = await fetch(base + "words.json").then(r => r.json());
   SCENE = (await SCENES[`./narration-scenes/${take.scene || app.take}.js`]()).default;
+  // `bare.fields: "3d"` (short-12-forces-melt-3d): the fields as shaded spheres, three.js loaded only for such a take
+  make3D = SCENE.bare?.fields === "3d" ? (await import("./narr-fields3d.js")).createFields3D : null;
   // &poster=1: the scene's thumbnail shot (scene `poster`: { at, cues }) in place of its cues, with
   // no journal cover; scripts/narration-poster.mjs stills it at `at` seconds, without captions
   // &poster=wide: the 16:9 shot (scene `posterWide`, else `poster`), for a video YouTube doesn't count as a Short
@@ -3424,7 +3427,7 @@ export async function startNarration(app) {
       const bcv = layer.querySelector("#narr-balls");
       if (bcv && SCENE.bare?.fields) { const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
         if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-        bcv.hidden = !(fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
+        bcv.hidden = !(fields ||= (make3D || createFields)()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
         bcv.style.opacity = oF; }
       return; }
     // the temperature side: every decade on the left of the line, the marks lit in gold
@@ -3523,7 +3526,7 @@ export async function startNarration(app) {
     if (bcv) bcv.hidden = !(BARE && SCENE.bare.balls);
     if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
       if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-      if (!(SCENE.bare.fields && (fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
+      if (!(SCENE.bare.fields && (fields ||= (make3D || createFields)()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
           { xL: xL * 720 / SW, xR: xRb * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
         (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = SCENE.bare.fields ? oF : tO * o;
