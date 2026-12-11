@@ -3435,7 +3435,7 @@ export async function startNarration(app) {
       const bcv = layer.querySelector("#narr-balls");
       if (bcv && SCENE.bare?.fields) { const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
         if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
-        bcv.hidden = !(fields ||= make3D ? make3D(LOOK3D || SCENE.bare.look) : createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
+        bcv.hidden = !(fields ||= make3D ? make3D(LOOK3D || SCENE.bare.look) : createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW), cues, scene: SCENE });
         bcv.style.opacity = oF; }
       return; }
     // the temperature side: every decade on the left of the line, the marks lit in gold

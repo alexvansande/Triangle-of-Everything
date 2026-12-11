@@ -9,7 +9,25 @@ import * as THREE from "./vendor/three/three.module.min.js";
 // The plane runs three times as far as the frame needs and fades in a fog, so its end is never seen, and it slides
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
-const TAU = Math.PI * 2, GX = 36, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 4, ZN = 32, LEN = GZ * SP, FLY = 1.7;
+const TAU = Math.PI * 2, GX = 36, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 4, ZN = 32, LEN = GZ * SP;
+// The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
+// camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
+// the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
+// units to a power of ten, the spheres stay where they are on it and the camera flies up it. `lkAt(T)` is the
+// temperature (log10 K) under the middle of the frame at video time T, from the cues' `k3d`; KA is the ceiling.
+const DEC = 40, XA = -14, KA = Math.log10(1.42e32), CX = -4;
+let PATH = [[0, 2], [1, 2.01]];
+function setPath(keys) {   // a monotone curve through the keys (Fritsch–Carlson), so the flight never stops or turns back
+  const k = keys.filter((p, i) => i === 0 || p[0] > keys[i - 1][0] + 1e-3), n = k.length, d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((k[i + 1][1] - k[i][1]) / (k[i + 1][0] - k[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  PATH = k.map((p, i) => [p[0], p[1], m[i]]);
+}
+function lkAt(T) { const P = PATH, n = P.length; if (T <= P[0][0]) return P[0][1]; if (T >= P[n - 1][0]) return P[n - 1][1];
+  let i = 0; while (P[i + 1][0] < T) i++;
+  const h = P[i + 1][0] - P[i][0], u = (T - P[i][0]) / h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * P[i][1] + (u3 - 2 * u2 + u) * h * P[i][2] + (-2 * u3 + 3 * u2) * P[i + 1][1] + (u3 - u2) * h * P[i + 1][2]; }
+const travel = (T) => DEC * (lkAt(T) - PATH[0][1]);
 const mod = (a, b) => ((a % b) + b) % b;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, u) => a + (b - a) * clamp(u);
@@ -20,12 +38,12 @@ const mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 const val = (v, t, d) => v == null ? d : Array.isArray(v) ? lerp(v[0], v[1], ease(t / (v[2] || 1.5))) : v;
 const WATER = [70, 150, 255], ICE = [215, 235, 255], FISH_RGB = [255, 140, 60], GOLD = [255, 205, 80], WHITE = [255, 255, 255], SMOKE = [190, 195, 205];
 const HIGGS = [196, 170, 255], STRONG = [255, 232, 0];
-const C0 = [0, 7.5, 0];   // where the fish, the drop and the cube are
+const C0 = [CX, 7.5, 0];   // where the fish, the drop and the cube are
 
 // ---- the places ----
 // a sphere's place on the plane at video time T: its row comes towards the camera and, past the near edge (below the
 // frame), starts again at the far one (in the fog). `zw` is its own z, which it carries with it.
-const floorXZ = (n, T) => { const j = Math.floor(n / GX); return [((n % GX) - (GX - 1) / 2) * SP, ZN - mod(j * SP - FLY * T, LEN), -j * SP]; };
+const floorXZ = (n, T) => { const j = Math.floor(n / GX); return [XA + 1 + (n % GX) * SP, ZN - mod(j * SP - travel(T), LEN), -j * SP]; };
 // a plane of spheres at height h(x, z, n, zw); `rgb` a colour or (x, z, y, n) => colour
 function plane(T, h, rgb, o = {}) {
   const P = new Array(N);
@@ -59,12 +77,14 @@ function fish(t, o, T) {
     return { P: plane(T, h, WATER).map((p, n) => { const h1 = hash(n, 6), h2 = hash(n, 7), d = t - melt - 3.2 * h1;
       if (d > 0) { p.y += d * (3.5 + 3.5 * h2); p.x += 1.6 * Math.sin(T * (1 + h2) + h1 * TAU) * clamp(d); p.z += 1.6 * Math.cos(T * (0.8 + h1) + h2 * TAU) * clamp(d); p.s = lerp(1, 0, (d - 0.8) / 3.2) * (1 + 0.5 * clamp(d)); p.rgb = mix(WATER, SMOKE, d / 1.2); }
       return p; }) }; }
-  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.55 * Math.sin(T * 0.4) - 0.25 + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = 1.5 + 3 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
+  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = CX + 1.5 + 3 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
   const P = shape(T, (n) => { const [x, y, z] = CLOUD[n], k = FISH.is[n];
-    const wx = x + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = z + 1.2 * Math.sin(T * 0.37 + n * 0.7);
+    // (the water is stuck to the graph too: it comes past as we go, and the fish swims into it)
+    const zc = mod(z + 30 + travel(T) * 3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
+    const wx = CX + x + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = -34 + zc;
     if (k < 0) { // the water gives way round the fish
       let dx = wx - cx, dy = wy - cy, dz = wz, q = Math.hypot(dx / 9, dy / 5, dz / 4.5); if (q < 1 && formed > 0.02) { const m = lerp(1, 1 / Math.max(q, 0.2), formed); dx *= m; dy *= m; dz *= m; }
-      return { x: cx + dx, y: cy + dy, z: dz, s: 0.42, rgb: WATER }; }
+      return { x: cx + dx, y: cy + dy, z: dz, s: 0.42 * edge, rgb: WATER, wrap: true }; }
     // (the whole body bends as it swims, more towards the tail: the author, 2026-12-11, "all its body curving")
     const [fx, fy, fz] = FISH.pts[k], back = clamp((10 - fx) / 24), wag = (0.5 + 3.4 * back * back) * Math.sin(T * 4.6 + fx * 0.36), [rx, ry, rz] = rotY([fx * FS, fy * FS, (fz + wag) * FS], yaw);
     return { x: lerp(wx, cx + rx, formed), y: lerp(wy, cy + ry, formed), z: lerp(wz, rz, formed), s: lerp(0.42, FS, formed), rgb: mix(WATER, FISH_RGB, formed), fast: formed > 0.95 }; });
@@ -75,7 +95,7 @@ function water(t, o, T) {
   return { P: plane(T, swell(T), WATER, { fast: t > 1.6 }) };
 }
 // a field: a plane with a wave travelling over it, tall and quick when free, barely there when thick
-const PC = [2, -9];   // the proton's place on the plane
+const PC = [CX + 2, -9];   // the proton's place on the plane
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, A = lerp(2.3, 0.22, th ** 0.6), w = lerp(2.3, 0.5, th);
   const pin = o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold = clamp((th - 0.2) / 0.5), free = ease(1 - hold);
@@ -94,7 +114,7 @@ const MOLS = [[-9, -14, 0.2], [8, -8, 0.9], [-7, 2, 0.5], [9, 9, 0.1], [-9, 15, 
 function matter(t, o, T) {
   const up = ease(t / 1.4), R = 4.3;
   const h = (x, z) => { let m = 0;
-    for (const [mx, mz, ph] of MOLS) { const cx = mx + 1.2 * Math.sin(T * 0.3 + ph * 9), cz = mz + 1.2 * Math.cos(T * 0.26 + ph * 7), a0 = ph + 0.15 * Math.sin(T * 0.4 + ph * 5);
+    for (const [mx, mz, ph] of MOLS) { const cx = CX + mx + 1.2 * Math.sin(T * 0.3 + ph * 9), cz = mz + 1.2 * Math.cos(T * 0.26 + ph * 7), a0 = ph + 0.15 * Math.sin(T * 0.4 + ph * 5);
       const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); if (d > R + 3) continue;
       const a = ((Math.atan2(dz, dx) - a0) % (TAU / 6) + TAU / 6) % (TAU / 6) - TAU / 12, edge = R * Math.cos(TAU / 12) / Math.cos(a);   // a hexagon's outline
       m = Math.max(m, 0.75 * gauss(d - edge, 0.75), gauss(Math.hypot(d - R, a * R * 1.0 + (a > 0 ? -1 : 1) * R * Math.sin(TAU / 12) * 1), 1.0)); }
@@ -123,7 +143,8 @@ function higgs(t, o, T, env) {
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
-const SCENES = { fish, water, thick, matter, unified, higgs };
+const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
+const SCENES = { fish, water, thick, matter, unified, higgs, off };
 
 // how a sphere is drawn (`?look=` in the address, to compare): `glsl` sets gl_FragColor from base (its colour), lit
 // (the colour with light and shadow), ndv (1 facing the camera, 0 at its rim) and fr = 1 - ndv
@@ -140,19 +161,56 @@ const LOOKS = {
 };
 const LOOK = "plastic";
 
-/** `draw(ctx, w, h, t, cues, env)`, as createFields() of narr-fields.js. */
+// ---- the chart as the ground: its colour by temperature, its grid of sizes and masses (diagonals here), the axis with
+// its ticks, the forbidden zone left of the axis and past the ceiling, the black hole line across; far away it fades
+const SKY = [0.02, 0.026, 0.06];
+const GROUND = {
+  vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragment: `varying vec3 vW; uniform float uK, uGlow;
+    float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
+    vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
+      c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
+      c = mix(c, vec3(0.66, 0.13, 0.55), smoothstep(16.0, 24.0, k)); c = mix(c, vec3(0.72, 0.34, 0.42), smoothstep(24.0, 30.0, k));
+      return mix(c, vec3(0.56, 0.50, 0.44), smoothstep(30.0, 32.2, k)); }
+    void main() { float k = uK - vW.z / ${DEC}.0, u = (vW.x - (${XA}.0)) / ${DEC}.0, d = distance(cameraPosition, vW);
+      float n = sin(vW.x * 0.21 + sin(vW.z * 0.13 + k)) * sin(vW.z * 0.17 + sin(vW.x * 0.11));
+      vec3 c = pal(k) * (0.82 + 0.1 * n);
+      c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17;                    // the chart's own grid: masses and sizes
+      float inside = step(0.0, u) * step(k, ${KA});
+      c = mix(vec3(0.03, 0.026, 0.05) * (1.0 + 0.5 * n), c, inside);   // the forbidden zone
+      float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
+      float tk = step(-1.5, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * ln(k, 1.4);                 // a tick at each power of ten
+      tk += step(-0.8, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * (ln(k - 0.30103, 1.2) + ln(k - 0.69897, 1.2)) * 0.7;
+      c = mix(c, vec3(0.95), clamp(ax + tk * step(k, ${KA}), 0.0, 1.0));
+      float bh = (1.0 - smoothstep(0.1, 0.3, abs(k - ${KA}) * ${DEC}.0)) * step(-0.02, u);   // the black hole line
+      c = mix(c, vec3(1.0, 0.5, 0.48), bh);
+      c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
+      gl_FragColor = vec4(mix(c, vec3(${SKY}), smoothstep(110.0, 230.0, d)), 1.0); }`,
+};
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = (n) => (n < 0 ? "⁻" : "") + String(Math.abs(n)).split("").map(d => SUP[d]).join("");
+const BIG = [[12, "trillion"], [9, "billion"], [6, "million"]];
+function kelvin(n, mul) {   // 10^n × mul
+  if (n < 6) return `${(mul * 10 ** n).toLocaleString("en-US")} K`;
+  if (n < 15) { const [e, w] = BIG.find(b => n >= b[0]); return `${mul * 10 ** (n - e)} ${w} K`; }
+  return `${mul > 1 ? mul + " × " : ""}10${sup(n)} K`;
+}
+
+/** `draw(ctx, w, h, t, cues, env)`, as createFields() of narr-fields.js; env.cues are all the take's cues (the flight's
+ *  `k3d`, the marks, the ending) and env.scene the take's scene. */
 export function createFields3D(look = LOOK) {
   const cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0x000000, 0);
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 9 / 16, 1, 400);
-  cam.position.set(0, 50, 78); cam.lookAt(0, 17, 0);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 9 / 16, 1, 700);
   scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x1a1830, 1.15));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-34, 60, 30); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-34 + CX, 60, 30); sun.target.position.set(CX, 0, 0); scene.add(sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
+  const gU = { uK: { value: 2 }, uGlow: { value: 0 } };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
   const mat = new THREE.MeshStandardMaterial({ roughness: L.rough ?? 0.42, metalness: 0.05, transparent: true, depthWrite: L.depth !== false, blending: L.add ? THREE.AdditiveBlending : THREE.NormalBlending });
-  // the fog takes the spheres' opacity, not their colour (the chart shows behind them); the look colours them
+  // the fog takes the spheres' opacity, not their colour; the look colours them
   mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>", `
     float fa = 1.0 - smoothstep(fogNear, fogFar, vFogDepth);
     vec3 nn = normalize(normal); float ndv = clamp(abs(dot(nn, normalize(vViewPosition))), 0.0, 1.0); float fr = 1.0 - ndv; vec3 base = diffuseColor.rgb; vec3 lit = gl_FragColor.rgb;
@@ -160,18 +218,20 @@ export function createFields3D(look = LOOK) {
     gl_FragColor.a *= fa;`); };
   const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 24, 16), mat, N + EXTRA);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
-  const M = new THREE.Matrix4(), col = new THREE.Color(), V = new THREE.Vector3();
-  let S = null, ENV = null;
+  const M = new THREE.Matrix4(), col = new THREE.Color(), V = new THREE.Vector3(), tmp = new THREE.Vector3();
+  let S = null, ENV = null, pathOf = null, END = {};
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb] }));
-  const tmp = new THREE.Vector3();
   function step(T, dt) {
     for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 22) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.85);
-      if (p.wrap && Math.abs(p.z - q.z) > 60) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
+      if (p.wrap && Math.abs(p.z - q.z) > 50) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
       q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.vz += (k * (p.z - q.z) - c * q.vz) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       const u = Math.min(1, dt * 5); q.s += (p.s - q.s) * u; for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
+    const all = env?.cues || [];
+    if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9 }; S = null; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -187,13 +247,53 @@ export function createFields3D(look = LOOK) {
     for (let e = 0; e < EXTRA; e++) put(N + e, (T.X || [])[e] || { x: 0, y: -99, z: 0, s: 0, rgb: WHITE });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
     if (cv.width !== w || cv.height !== h) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    cam.position.set(3.5 * Math.sin(0.11 * t), 50 + 1.5 * Math.sin(0.07 * t), 78); cam.lookAt(tmp.set(0, 17, 0));   // never still
-    R.render(scene, cam); ctx.drawImage(cv, 0, 0);
-    const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8);
+    // the camera: over the middle of the frame, never still. At the end (the author: "we stay in perspective, but we
+    // rotate it so that now the forbidden zone is ahead of us … sitting on the graph, looking at the Big Bang") it
+    // comes round an eighth of a turn, to look at the apex from inside the triangle
+    const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu;
+    cam.position.set(fx + 78 * Math.sin(yaw), 50 + 1.5 * Math.sin(0.07 * t), fz + 78 * Math.cos(yaw)); cam.lookAt(tmp.set(fx, lerp(17, 3, tu), fz));   // at the end the apex comes to the middle of the frame
+    const bt = t - END.bang;
+    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) + (bt > 0 ? 3 * ease(bt / 0.3) : 0);
+    R.render(scene, cam);
+    ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
+    const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
+    const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * 0.5 * HH, V.z]; };
+    const text = (txt, x, y, rgb, px, a, align = "center") => { if (a <= 0.02) return; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, px / 5);
+      ctx.strokeStyle = `rgba(0,0,0,${0.6 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(txt, x, y); };
     ctx.save(); ctx.scale(w / 720, w / 720);
-    for (const L of T.labels || []) { let x = L.x, y = L.y; if (L.at) { V.set(...L.at).project(cam); x = (V.x + 1) * 360; y = (1 - V.y) * 0.5 * 720 * h / w; }
-      ctx.font = `600 ${L.px || 30}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.strokeStyle = `rgba(0,0,0,${0.55 * (L.a ?? 1) * u})`; ctx.strokeText(L.txt, x, y);
-      ctx.fillStyle = `rgba(${L.rgb},${(L.a ?? 1) * u})`; ctx.fillText(L.txt, x, y); }
+    // the axis's numbers: flat, floating at their places on it; nearer ones larger
+    const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
+    const axisA = 1 - ease((t - END.bang - 0.2) / 0.5), marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
+    const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && z < 40 && z > -190, far: clamp((z + 190) / 60) * clamp((44 - z) / 8) }; };
+    if (axisA > 0.02) {
+      for (let n = Math.floor(lk - 1); n <= Math.min(32, Math.ceil(lk + 5)); n++) for (const mul of [1, 2, 5]) { const K = n + Math.log10(mul); if (K > KA) continue;
+        const sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.16)) continue;
+        const px = clamp(sp.px * (mul === 1 ? 1.5 : 1.15), 0, mul === 1 ? 24 : 17); if (px < (mul === 1 ? 7 : 9)) continue;
+        ctx.font = `600 ${px}px Inter, sans-serif`; const tw = ctx.measureText(kelvin(n, mul)).width;
+        text(kelvin(n, mul), Math.max(tw + 6, sp.x - 8 - px * 0.5), sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, axisA * sp.far * clamp((px - (mul === 1 ? 7 : 9)) / 3) * clamp((sp.x - 4) / 30), "right"); }
+      for (const nt of env?.scene?.tempNotes || []) { const K = Math.log10(nt.k), sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.3)) continue;
+        const px = clamp(sp.px * 1.2, 0, 19); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85;
+        ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.2, 0, TAU); ctx.fill(); text(nt.label, sp.x + px * 0.6, sp.y + px * 0.35, [225, 230, 240], px, a, "left"); }
+      for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5);
+        ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
+        if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
+      const ce = live("ceil3"), li = live("line3");
+      if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA)); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
+      if (li?.line3) { const [x, y, d] = proj(XA, 1, zOf(KA) + 22); if (d < 1) text(li.line3, x + 14, y, [235, 238, 245], 24, axisA * ease((t - li.time) / 0.5), "left"); }
+    }
+    if (tu > 0.5 && axisA > 0.02) { const [x, y] = proj(XA, 0, zOf(KA)); text("Singularity", x, y - 22, [255, 120, 140], 30, axisA * ease((tu - 0.5) / 0.4)); }
+    for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
+    // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
+    // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
+    if (bt > 0) { const [ax, ay] = proj(XA, 0, zOf(KA)), fl = ease(bt / 0.35), s = clamp((bt - 0.35) / 3.4), run = s * s * (3 - 2 * s);
+      const g = ctx.createRadialGradient(ax, ay, 0, ax, ay, 60 + 900 * fl); g.addColorStop(0, `rgba(255,255,255,${fl})`); g.addColorStop(0.25, `rgba(255,250,235,${0.75 * fl})`); g.addColorStop(1, "rgba(255,240,220,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 720, HH);
+      if (s > 0) { const d = 4 + run * 80, [, yb] = proj(XA + d * Math.sin(yaw), 0, zOf(KA) + d * Math.cos(yaw)), yB = run > 0.97 ? HH + 40 : Math.min(HH + 40, yb);
+        ctx.fillStyle = "rgba(255,255,255,1)"; ctx.fillRect(0, 0, 720, yB);
+        const g2 = ctx.createLinearGradient(0, yB, 0, yB + 160 + 500 * run); g2.addColorStop(0, "rgba(255,255,255,1)"); g2.addColorStop(0.2, "rgba(255,246,225,0.6)"); g2.addColorStop(1, "rgba(255,240,210,0)");
+        ctx.fillStyle = g2; ctx.fillRect(0, yB, 720, 160 + 500 * run + 2);
+        const e = Math.round(lerp(-43, -36, run)), ca = ease((bt - 0.5) / 0.5); ctx.textAlign = "center";
+        ctx.fillStyle = `rgba(20,22,40,${ca})`; ctx.font = "700 76px Inter, sans-serif"; ctx.fillText(`10${sup(e)} s`, 360, 330); ctx.font = "600 28px Inter, sans-serif"; ctx.fillText("after the Big Bang", 360, 378); } }
     ctx.restore(); return true;
   } };
 }

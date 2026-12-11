@@ -1,10 +1,35 @@
 // "How the forces melt", the experiment in three dimensions (the author, 2026-12-11: "Keep the old video, but let's do
-// one experiment"): the same voice, cues and camera as short-12-forces-melt, with the fields drawn as shaded spheres
-// (src/narr-fields3d.js). Its sound is the other take's (public/narration/short-12-forces-melt-3d is a link to it).
+// one experiment"; then: "make the whole chart 3D … the camera is moving towards larger and larger temperatures slowly
+// … always the same zoom … on the final moment … we rotate it so that now the forbidden zone is ahead of us … a white
+// wall coming towards the camera"). The voice and the words' cues are short-12-forces-melt's; everything seen is drawn
+// by src/narr-fields3d.js: the chart as the ground, the spheres stuck to it, the axis's numbers floating over it.
+// Its sound is the other take's (public/narration/short-12-forces-melt-3d is a link to it).
 import base from "./short-12-forces-melt.js";
 
-const cues = base.cues.map(c =>
-  // the fish's spheres gather into a drop of water before they freeze into a cube
-  c.at === "And water only exists" ? { ...c, field: ["fish", { phase: "drop" }] } : c);
+// the temperature (log10 K) under the middle of the frame when each line starts: the flight's path, never going back
+const K3D = { "like buoyancy": 1.95, "Yet, a fish": 2.1, "And water only exists": 2.36, "Freeze it": 2.42, "Above a hundred": 2.47, "Our universe is made": 2.7,
+  "How molecules and atoms": 3.2, "if they hold": 3.4, "or flow like": 3.55, "is all set": 3.75, "It's also the field": 4.1, "Its waves": 5.2,
+  "The proton is held": 11.5, "And if light is water": 11.95, "But heat it": 12.1, "protons melt": 12.35, "The weak force": 13.1, "a thousand times hotter": 14.8,
+  "can be now considered": 15.15, "The toughest field": 15.25, "what we call mass": 15.3, "Liquefy it": 15.4, "It has been frozen": 15.5, "except inside": 15.58, "we hit it": 15.65, "That's the Higgs boson": 15.8,
+  "This is the highest energy": 16.85, "Beyond this": 17.2, "only theories": 19, "And our best theories": 28.5, "the strong force will join": 29.2, "And hotter still": 30.4,
+  "Here, any particle": 31.5, "Nothing can go": 31.75, "This is where quantum": 31.9, "Beyond here, we": 32.0 };
+const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLabel", "reveal", "hl", "bang", "fieldsOut", "energyFade"];
 
-export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, cues };
+const seen = new Set();
+const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
+  const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
+  if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
+  if (c.ceiling !== undefined) n.ceil3 = c.ceiling;
+  if (c.lineLabel !== undefined) n.line3 = c.lineLabel;
+  if (c.t === 0) n.k3d = 1.75;
+  if (c.at && K3D[c.at] != null && !seen.has(c.at)) { seen.add(c.at); n.k3d = K3D[c.at]; }
+  // the fish's spheres gather into a drop of water before they freeze into a cube
+  if (c.at === "And water only exists") n.field = ["fish", { phase: "drop" }];
+  if (c.fieldsOut) n.field = ["off"];   // the ceiling: the fields sink away, the chart stays
+  if (c.reveal === "turn") n.turn3d = true;
+  return n; });
+// the flight reaches the apex 8 s into the turn; the bang on its word
+cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });
+cues.push({ at: "very big bang", offset: 0.9, bang3d: true });
+
+export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues, sound: [{ at: "very big bang", fx: "boom", offset: 1.0 }] };
