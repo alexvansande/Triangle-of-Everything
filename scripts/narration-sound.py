@@ -448,7 +448,7 @@ def lufs(x):
 # ---------- backing track: a real piece of music under the whole take ----------
 # Kevin MacLeod's tracks (incompetech.com, CC BY 4.0; video/music/CREDITS.md,
 # fetched by video/music/fetch.sh). The scene names one: backing: "Dreamer" or
-# { track, offset (s into the track), delay (s into the take before it starts), gain (dB) }. It sits about 9 LU under the
+# { track, offset (s into the track), delay (s into the take before it starts), gain (dB), loop }. It sits about 9 LU under the
 # voice on its own (about 19 dB under it while it talks, ducked 8 dB), fades in over 2 s and
 # out over the last 3, and steps aside for cue music (out 2 s before, back after;
 # after a "cut", a few seconds later).
@@ -503,6 +503,13 @@ if bk:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(off), "-i", path, "-t", str(TC + 1), "-ac", "2", "-ar", str(SR),
                           "-f", "f32le", "-"], capture_output=True, check=True).stdout
     trk = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2).T
+    # `loop: true`: a track shorter than the take starts again where it ends, the two crossed over 3 s (Space X-plorers,
+    # 1:42, under the 2:17 of short-11-temperature-chart; the author chose it, 2026-12-11)
+    if bk.get("loop") and trk.shape[1] < M - int(dly * SR):
+        xf = 3 * SR; ramp = np.linspace(0, 1, xf); one = trk; out = one.copy()
+        while out.shape[1] < M:
+            out[:, -xf:] = out[:, -xf:] * np.sqrt(1 - ramp) + one[:, :xf] * np.sqrt(ramp); out = np.concatenate([out, one[:, xf:]], axis=1)
+        trk = out
     trk = np.pad(trk, ((0, 0), (int(dly * SR), 0)))                     # a late start: a track whose own ending should land on the credits
     trk = np.pad(trk, ((0, 0), (0, max(0, M - trk.shape[1]))))[:, :M]
     k = np.arange(M) / SR

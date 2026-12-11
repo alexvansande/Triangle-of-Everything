@@ -52,7 +52,7 @@ export default {
   chartTemps: false,
   turn: { deg: 45, scale: TURN_SCALE, ceiling: "gravity", window: [273.15, 373.15], revealDur: 11 },
   iconBoost: { from: -40, k: 0.6 },
-  backing: "Soaring",
+  backing: "Dreamer",   // (the author, 2026-12-11: "Use dreamer for the force melting")
   sound: [{ at: "very big bang", fx: "boom", offset: 1.15 }],
   cues: [
     // ── A fish in its water: no ruler yet, the water's own circles gathering into the fish ──

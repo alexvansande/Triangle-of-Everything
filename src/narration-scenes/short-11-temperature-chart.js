@@ -63,7 +63,7 @@ export default {
   // (`point`: the electron's place on the line, 6 billion K, where the two lines leave and the chart turns back upright)
   turn: { deg: 45, scale: TURN_SCALE, fit: true, open: true, ceiling: "the black hole line", window: [273.15, 373.15], point: { r: -10.414, m: -27.04 }, pointName: "electron", revealDur: 2.6 },
   iconBoost: { from: -40, k: 0.6 },
-  backing: "Soaring",
+  backing: { track: "Space X-plorers", loop: true },   // (the author, 2026-12-11; 1:42 long, so it comes round once)
   // The cut of 2026-12-10 (rec93, "Up to the Higgs boson"): every force a field of circles (src/narr-fields.js, the
   // cues' `field: [scene, options]`), one set of circles pulled from picture to picture. The author's notes on the
   // storyboard: video/sources/2026-12-10/NOTES.md. `field: null`: the molecules and atoms of the last cut
