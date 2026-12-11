@@ -15,7 +15,7 @@ const K3D = { "like buoyancy": 0.95, "Yet, a fish": 1.55, "And water only exists
   "Here, any particle": 31.5, "Nothing can go": 31.75, "This is where quantum": 31.9, "Beyond here, we": 32.0 };
 const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLabel", "reveal", "hl", "bang", "fieldsOut", "energyFade"];
 
-const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [24, 150, 70];
+const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [16, 122, 54];
 const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
   const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
   if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
@@ -44,6 +44,8 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.5, name: "weak force", decay: 2.2, site: 33 }];
   // (the author, 2026-12-11: a dotted line at "the highest energy we have ever reached", and at the ceiling "the limits of the theory")
   if (c.at === "This is the highest energy") n.limit3 = { k: LHC_K, txt: "experimental limit" };
+  // (the author, 2026-12-11: "Add the quark gluon plasma line as a dotted line with a label")
+  if (c.at === "But heat it") n.limit3 = { k: 2e12, txt: "quark-gluon plasma" };   // (shown from here, so that we see it ahead and cross it)
   if (c.at === "This is where quantum") n.limit3 = { k: 1.42e32, txt: "the limit of theory", below: true };
   if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.5, name: "weak force", soup: true }];
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hitK: LHC_K, hold: 99 }];

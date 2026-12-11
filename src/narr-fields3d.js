@@ -230,7 +230,7 @@ function higgs(t, o, T, env) {
   if (d > 0 && d < 1.4) for (let j = 0; j < 10; j++) { const a = TAU * hash(j, 91), v = 9 + 9 * hash(j, 92), e = d;   // what the hit throws out
     X.push({ x: PC[0] + Math.cos(a) * v * e, y: 0.5 + (13 + 6 * hash(j, 93)) * e - 16 * e * e, z: PC[1] + Math.sin(a) * v * e, s: 0.9 * (1 - e / 1.4), rgb: HG, solid: 0.7 }); }
   if (D > 0.05) X.push({ x: PC[0], y: -1.8 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
-  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(HG, [80, 215, 105], clamp(y / 6)), GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
+  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(HG, [40, 190, 92], clamp(y / 6)), GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
