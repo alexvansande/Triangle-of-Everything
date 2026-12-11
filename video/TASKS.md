@@ -110,9 +110,12 @@ Updated 2026-12-08.
   to the whole triangle. Still to build, from the author's directions in the take: the lit window narrowing and the
   outside darker with each new ruler; grams beside eV/c²; size/wavelength right, the rest left; rulers pushed out as
   the chart opens; hydrogen, helium and a water molecule placed off the line.
-- **How the forces melt** (`short-12-forces-melt`, the split's second video): part one recorded 2026-12-11 (rec96),
-  cut to 2:04 (voice only, sent in the chat), fact check clean. Waiting for the author: part two (the dent at the LHC,
-  above the Higgs, the Planck temperature) from another place. No scene yet: the thermometer's field pictures fit it.
+- **How the forces melt** (`short-12-forces-melt`, the split's second video): both parts recorded 2026-12-11 (rec96,
+  rec97), cut to 3:26 (voice only, sent in the chat); fact check: "the other four forces" cut to "the other", the
+  rest right or loose. 26 s over a Short. No scene yet: the thermometer's field pictures fit the first two minutes;
+  to build: the climb past the Higgs, the unified force, the ceiling and the turn at the apex (the author's note
+  at 274 s in rec97), the big bang. Waiting for the author: their ear on the room change at the Higgs, and what to
+  cut for 3:00.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.

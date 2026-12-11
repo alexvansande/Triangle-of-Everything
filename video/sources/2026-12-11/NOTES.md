@@ -103,3 +103,53 @@ Imprecise (no change needed):
   viscosity. Fine as an image.
 - "Frozen since the first fraction of seconds": about 10⁻¹¹ s after the Big Bang.
 Wrong: nothing.
+
+## rec97, "One very big bang.m4a" (sent in the chat, 9:39; copied to the iCloud recordings)
+
+Part two of "How the forces melt", from a quieter place: the Higgs again, the dent at the LHC, theory above it, the
+ceiling, the apex, one very big bang. Words: `rec97.words.json`. With part one it is `video/short-12-forces-melt/edl.py`:
+46 clips, 3:26 (rec96 to the electroweak force, rec97 from the Higgs on; rec96's Higgs lines are left out, "Liquefy
+it, and nothing weighs anything" with them). Over a Short's 3:00 by 26 s.
+
+### The author's notes in the take
+- 26 s: "Why do you have two scripts for video A? … I just recorded the first one. Why is it this confusing?" The doc
+  held the new script above the superseded one. Fixed: one script per video in the doc.
+- 141 s: "You're not guessing, it's theory. Don't say we are guessing."
+- 274 s: "so far the graph is turned 45 degrees and then we meet the ceiling, it's the gravity, we are on the top
+  of the chart, and then we rotate everything slowly as we say the relativity, nothing can exist here, etc."
+
+### As cut (rec97)
+The toughest field of all is called the Higgs field. It decides how hard it is to move something or to change a
+movement. That's what we call mass. It has stayed frozen solid since the first instants after the Big Bang. Except
+for one glorious moment inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to
+leave a small dent. This was the Higgs boson. This is the highest energy we ever reached in a lab, and this is also
+our experimental limit. From here on, all we have is theory.
+And our best theories predict that maybe a trillion times hotter still, and the strong force will join the other
+two, making one unified force. And as we increase the temperature more and more we'll finally hit the ceiling, made
+of gravity. At this point, relativity states that any particle that becomes more massive will instantly become a
+black hole. And nothing can go beyond it.
+Those two lines, the black hole and the wavelength line, represent where quantum mechanics and relativity meet, at
+this exact point. At this exact junction we have a particle that is both the smallest it can be and as energetic as
+it can be. Beyond it, and our math simply breaks down.
+It's possible that here gravity joins the other fundamental forces into one single entity. It's made of light and
+space and time, all in one. It has no up, nor down, nor before, or after. It only exists for the smallest possible
+time, because it is itself time. And then it can do one thing: one very big bang.
+
+### Fact check
+Right:
+- The Higgs field sets inertia; frozen since about 10⁻¹¹ s; the LHC's collisions are the highest energies made in a
+  lab, and the Higgs boson is the field disturbed.
+- The Planck point: a particle whose wavelength is as small as its own horizon; heavier and it is a black hole. It is
+  where the black hole line and the Compton line cross, the chart's apex.
+- "Our math simply breaks down": the standard statement.
+Wrong (cut out):
+- "Gravity joins the other **four** fundamental forces": there are four in all, so three others. The word "four" is
+  cut; the line now says "the other fundamental forces".
+Imprecise (no change needed):
+- "One glorious moment": the LHC has made millions of Higgs bosons since 2012; reads as "only there".
+- "Maybe a trillion times hotter": grand unification, if it happens, is nearer ten trillion times the electroweak
+  temperature (10²⁹ K); "maybe" covers it.
+- "The smallest unit of time we can measure" (a try left out): the Planck time is far below anything measurable; the
+  cut uses "the smallest possible time".
+- The last paragraph (one entity of light, space and time; one very big bang) is the author's own picture, said as
+  "it's possible": speculation, and said so.
