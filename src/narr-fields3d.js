@@ -45,9 +45,13 @@ const C0 = [CX, 7.5, 0];   // where the fish, the drop and the cube are
 // frame), starts again at the far one (in the fog). `zw` is its own z, which it carries with it.
 const floorXZ = (n, T) => { const j = Math.floor(n / GX); return [XA + 1 + (n % GX) * SP, ZN - mod(j * SP - travel(T), LEN), -j * SP]; };
 // a plane of spheres at height h(x, z, n, zw); `rgb` a colour or (x, z, y, n) => colour
+// Past the black hole line there is no chart: the spheres that reach it pour off its edge (the author, 2026-12-11:
+// "at the black hole line they fall down like the edge of a flat earth").
 function plane(T, h, rgb, o = {}) {
-  const P = new Array(N);
-  for (let n = 0; n < N; n++) { const [x, z, zw] = floorXZ(n, T), y = h(x, z, n, zw); P[n] = { x, y, z, s: 1, rgb: typeof rgb === "function" ? rgb(x, z, y, n) : rgb, fast: o.fast, wrap: true }; }
+  const P = new Array(N), zE = -(KA - lkAt(T)) * DEC;
+  for (let n = 0; n < N; n++) { const [x, z, zw] = floorXZ(n, T), y = h(x, z, n, zw), p = P[n] = { x, y, z, s: 1, rgb: typeof rgb === "function" ? rgb(x, z, y, n) : rgb, fast: o.fast, wrap: true };
+    if (z < zE) { if (z < zE - 14) { p.s = 0; p.y = -30; continue; }
+      const ph = mod(T * 0.5 + hash(n, 12), 1); p.z = zE - 0.4 - ph * 6; p.y = y * (1 - ph) - ph * ph * 46; p.s = 1 - 0.55 * ph; p.snap = ph < 0.06; p.fast = true; } }
   return P;
 }
 // the spheres a shape doesn't use wait on the plane, shrunk to nothing
@@ -80,7 +84,7 @@ function fish(t, o, T) {
   const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = CX + 1.5 + 3 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
   const P = shape(T, (n) => { const [x, y, z] = CLOUD[n], k = FISH.is[n];
     // (the water is stuck to the graph too: it comes past as we go, and the fish swims into it)
-    const zc = mod(z + 30 + travel(T) * 3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
+    const zc = mod(z + 30 + travel(T) * 1.3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
     const wx = CX + x + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = -34 + zc;
     if (k < 0) { // the water gives way round the fish
       let dx = wx - cx, dy = wy - cy, dz = wz, q = Math.hypot(dx / 9, dy / 5, dz / 4.5); if (q < 1 && formed > 0.02) { const m = lerp(1, 1 / Math.max(q, 0.2), formed); dx *= m; dy *= m; dz *= m; }
@@ -105,7 +109,7 @@ function thick(t, o, T, env) {
   const h = (x, z) => rest(x, z) * (1 - 0.85 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 5.5)) - dent(x, z);
   const QK = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];
   const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
-    const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c }; }) : [];
+    const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
   return { P: plane(T, h, rgb, { fast: t > 1.6 }), X,
     labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }].filter(Boolean) };
 }
@@ -134,17 +138,27 @@ function unified(t, o, T, env) {
 // the Higgs field: frozen rough; a hard hit leaves a dent that rings for `hold` s, with a gold ball in it
 function higgs(t, o, T, env) {
   const melt = val(o.u, t, 0), th = o.hit ?? 1e9, d = t - th, hold = o.hold ?? 1.3, D = d > 0 ? ease(d / 0.22) * (1 - ease((d - hold) / 1.6)) : 0, HG = o.rgb || HIGGS;
+  // `hitK`: the hit lands on that temperature's line of the chart and its dent stays there as the camera goes on
+  const PC = [CX + 6, o.hitK ? -(Math.log10(o.hitK) - lkAt(T)) * DEC : -9];
   const rough = (x, z) => /* z: the sphere's own, so the frozen grain travels with it */ 1.5 * (hash(Math.floor(x / 3.4), Math.floor(z / 3.4)) - 0.5) + 0.5 * (hash(Math.floor(x / 1.2) + 40, Math.floor(z / 1.2)) - 0.5);
   const h = (x, z, n, zw) => { const r = Math.hypot(x - PC[0], z - PC[1]), k = Math.max(melt, D * gauss(r, 8));
     return rough(x, zw) * (1 - k) + melt * 2 * Math.sin(0.32 * x - 2.3 * T) + D * (-3.4 * gauss(r, 3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9) * clamp(r / 3)); };
   const X = []; if (d > -0.5 && d <= 0.05) X.push({ x: PC[0], y: lerp(34, 0.5, ((d + 0.5) / 0.5) ** 2), z: PC[1], s: 1.6, rgb: WHITE });
-  if (D > 0.05) X.push({ x: PC[0], y: -1.6 + 0.4 * Math.sin(9 * d), z: PC[1], s: 2.4 * D, rgb: GOLD });
+  if (D > 0.05) X.push({ x: PC[0], y: -1.6 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
   return { P: plane(T, h, (x, z) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(HG, GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }), X,
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
+// after the bang: the spheres fill the corner of the triangle, brighter, and one wave runs out from the apex over them,
+// the universe expanding (the author, 2026-12-11)
+const WEDGE = (() => { const W = []; for (let i = 0; W.length < N; i++) { const r = 2 + i * 1.5, m = Math.max(1, Math.floor(Math.PI / 2 * r / 1.5)); for (let j = 0; j < m && W.length < N; j++) W.push([r, (j + 0.5) / m * Math.PI / 2]); } return W; })();
+const BANG_V = 21, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
+function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, rf = BANG_V * t;
+  return { P: WEDGE.map(([r, a], n) => { const k = r - rf, y = 6 * gauss(k, 4.5) + (k < 0 ? 1.5 * Math.sin(0.45 * k) * Math.exp(k / 26) : 0);
+    return { x: XA + r * Math.sin(a), y, z: zA + r * Math.cos(a), s: k > 9 ? 0 : 1, rgb: mix(BANG_RGB[n % 3], WHITE, 0.25 + 0.75 * gauss(k, 6)), snap: t < 0.4 || k > 9, fast: true }; }) };
+}
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
-const SCENES = { fish, water, thick, matter, unified, higgs, off };
+const SCENES = { fish, water, thick, matter, unified, higgs, off, bang };
 
 // how a sphere is drawn (`?look=` in the address, to compare): `glsl` sets gl_FragColor from base (its colour), lit
 // (the colour with light and shadow), ndv (1 facing the camera, 0 at its rim) and fr = 1 - ndv
@@ -166,7 +180,7 @@ const LOOK = "plastic";
 const SKY = [0.02, 0.026, 0.06];
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uK, uGlow;
+  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -185,7 +199,7 @@ const GROUND = {
       float bh = (1.0 - smoothstep(0.1, 0.3, abs(k - ${KA}) * ${DEC}.0)) * step(-0.02, u);   // the black hole line
       c = mix(c, vec3(1.0, 0.5, 0.48), bh);
       c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
-      gl_FragColor = vec4(mix(c, vec3(${SKY}), smoothstep(110.0, 230.0, d)), 1.0); }`,
+      gl_FragColor = vec4(mix(c * uBright, vec3(${SKY}), smoothstep(110.0 * uFar, 230.0 * uFar, d)), 1.0); }`,
 };
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = (n) => (n < 0 ? "⁻" : "") + String(Math.abs(n)).split("").map(d => SUP[d]).join("");
 const BIG = [[12, "trillion"], [9, "billion"], [6, "million"]];
@@ -205,33 +219,37 @@ export function createFields3D(look = LOOK) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-34 + CX, 60, 30); sun.target.position.set(CX, 0, 0); scene.add(sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
-  const gU = { uK: { value: 2 }, uGlow: { value: 0 } };
+  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 } };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
   const mat = new THREE.MeshStandardMaterial({ roughness: L.rough ?? 0.42, metalness: 0.05, transparent: true, depthWrite: L.depth !== false, blending: L.add ? THREE.AdditiveBlending : THREE.NormalBlending });
   // the fog takes the spheres' opacity, not their colour; the look colours them
-  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>", `
+  mat.onBeforeCompile = (sh) => { sh.vertexShader = "attribute float aSolid; varying float vSolid;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vSolid = aSolid;");
+    sh.fragmentShader = "varying float vSolid;\n" + sh.fragmentShader.replace("#include <fog_fragment>", `
     float fa = 1.0 - smoothstep(fogNear, fogFar, vFogDepth);
     vec3 nn = normalize(normal); float ndv = clamp(abs(dot(nn, normalize(vViewPosition))), 0.0, 1.0); float fr = 1.0 - ndv; vec3 base = diffuseColor.rgb; vec3 lit = gl_FragColor.rgb;
     ${L.glsl}
+    // a solid sphere (the quarks, the Higgs boson): a ball of its own light whatever the look
+    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * 0.4, 1.0), vSolid);
     gl_FragColor.a *= fa;`); };
-  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 24, 16), mat, N + EXTRA);
+  const geo = new THREE.SphereGeometry(0.5, 24, 16), aSolid = new THREE.InstancedBufferAttribute(new Float32Array(N + EXTRA), 1); geo.setAttribute("aSolid", aSolid);
+  const mesh = new THREE.InstancedMesh(geo, mat, N + EXTRA);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
   const M = new THREE.Matrix4(), col = new THREE.Color(), V = new THREE.Vector3(), tmp = new THREE.Vector3();
   let S = null, ENV = null, pathOf = null, END = {};
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
-  const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb] }));
+  const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {
     for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 22) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.85);
-      if (p.wrap && Math.abs(p.z - q.z) > 50) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
+      if (p.snap || (p.wrap && Math.abs(p.z - q.z) > 50)) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
       q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.vz += (k * (p.z - q.z) - c * q.vz) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
-      const u = Math.min(1, dt * 5); q.s += (p.s - q.s) * u; for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
+      const u = Math.min(1, dt * 5); q.s += (p.s - q.s) * u; q.solid = p.solid || 0; for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
     const all = env?.cues || [];
     if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
-      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9 }; S = null; }
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, wave: cues.find(c => c.scene === "bang")?.time ?? 1e9 }; S = null; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -242,18 +260,20 @@ export function createFields3D(look = LOOK) {
     }
     const T = at(c, t);
     while (S.t < t - 1e-6) { const dt = Math.min(DT, t - S.t); S.t += dt; step(S.t >= t - 1e-6 ? T : at(c, S.t), dt); }
-    const put = (n, p) => { const s = Math.max(0, p.s); M.makeScale(s, s, s); M.setPosition(p.x, p.y, p.z); mesh.setMatrixAt(n, M); mesh.setColorAt(n, col.setRGB(p.rgb[0] / 255, p.rgb[1] / 255, p.rgb[2] / 255, THREE.SRGBColorSpace)); };
+    const put = (n, p) => { const s = Math.max(0, p.s); M.makeScale(s, s, s); M.setPosition(p.x, p.y, p.z); mesh.setMatrixAt(n, M); aSolid.array[n] = p.solid || 0; mesh.setColorAt(n, col.setRGB(p.rgb[0] / 255, p.rgb[1] / 255, p.rgb[2] / 255, THREE.SRGBColorSpace)); };
     S.Q.forEach((q, n) => put(n, q));
     for (let e = 0; e < EXTRA; e++) put(N + e, (T.X || [])[e] || { x: 0, y: -99, z: 0, s: 0, rgb: WHITE });
-    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; aSolid.needsUpdate = true;
     if (cv.width !== w || cv.height !== h) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     // the camera: over the middle of the frame, never still. At the end (the author: "we stay in perspective, but we
     // rotate it so that now the forbidden zone is ahead of us … sitting on the graph, looking at the Big Bang") it
     // comes round an eighth of a turn, to look at the apex from inside the triangle
     const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu;
-    cam.position.set(fx + 78 * Math.sin(yaw), 50 + 1.5 * Math.sin(0.07 * t), fz + 78 * Math.cos(yaw)); cam.lookAt(tmp.set(fx, lerp(17, 3, tu), fz));   // at the end the apex comes to the middle of the frame
-    const bt = t - END.bang;
-    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) + (bt > 0 ? 3 * ease(bt / 0.3) : 0);
+    // after the bang (a second of white) it pulls away from the chart
+    const bt = t - END.bang, post = ease((bt - 2.2) / 1.0), Z = 1 + 2.0 * ease((bt - 2.2) / 6);
+    cam.position.set(fx + 78 * Z * Math.sin(yaw), (50 + 1.5 * Math.sin(0.07 * t)) * Z, fz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(fx + 10 * (Z - 1), lerp(17, 3, tu), fz + 10 * (Z - 1)));   // at the end the apex comes to the middle of the frame
+    scene.fog.near = 96 * Z; scene.fog.far = 176 * Z * (1 + post); gU.uFar.value = Z * (1 + post); gU.uBright.value = 1 + 0.5 * post;
+    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) + (bt > 0 ? 3 * ease(bt / 0.3) * (1 - 0.6 * post) : 0);
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
@@ -281,19 +301,26 @@ export function createFields3D(look = LOOK) {
       if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA)); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
       if (li?.line3) { const [x, y, d] = proj(XA, 1, zOf(KA) + 22); if (d < 1) text(li.line3, x + 14, y, [235, 238, 245], 24, axisA * ease((t - li.time) / 0.5), "left"); }
     }
+    ctx.globalCompositeOperation = "lighter";   // the solid spheres' glow
+    for (const x of T.X || []) if (x.halo > 0.02 && x.s > 0.05) { const [hx, hy, hd] = proj(x.x, x.y, x.z), [hx1] = proj(x.x + 1, x.y, x.z), rr = Math.abs(hx1 - hx) * x.s * 1.15; if (hd >= 1) continue;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); g.addColorStop(0, `rgba(${x.rgb},${0.38 * x.halo * u})`); g.addColorStop(1, `rgba(${x.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); }
+    ctx.globalCompositeOperation = "source-over";
     if (tu > 0.5 && axisA > 0.02) { const [x, y] = proj(XA, 0, zOf(KA)); text("Singularity", x, y - 22, [255, 120, 140], 30, axisA * ease((tu - 0.5) / 0.4)); }
     for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
-    if (bt > 0) { const [ax, ay] = proj(XA, 0, zOf(KA)), fl = ease(bt / 0.35), s = clamp((bt - 0.35) / 3.4), run = s * s * (3 - 2 * s);
-      const g = ctx.createRadialGradient(ax, ay, 0, ax, ay, 60 + 900 * fl); g.addColorStop(0, `rgba(255,255,255,${fl})`); g.addColorStop(0.25, `rgba(255,250,235,${0.75 * fl})`); g.addColorStop(1, "rgba(255,240,220,0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 720, HH);
-      if (s > 0) { const d = 4 + run * 80, [, yb] = proj(XA + d * Math.sin(yaw), 0, zOf(KA) + d * Math.cos(yaw)), yB = run > 0.97 ? HH + 40 : Math.min(HH + 40, yb);
-        ctx.fillStyle = "rgba(255,255,255,1)"; ctx.fillRect(0, 0, 720, yB);
-        const g2 = ctx.createLinearGradient(0, yB, 0, yB + 160 + 500 * run); g2.addColorStop(0, "rgba(255,255,255,1)"); g2.addColorStop(0.2, "rgba(255,246,225,0.6)"); g2.addColorStop(1, "rgba(255,240,210,0)");
-        ctx.fillStyle = g2; ctx.fillRect(0, yB, 720, 160 + 500 * run + 2);
-        const e = Math.round(lerp(-43, -36, run)), ca = ease((bt - 0.5) / 0.5); ctx.textAlign = "center";
-        ctx.fillStyle = `rgba(20,22,40,${ca})`; ctx.font = "700 76px Inter, sans-serif"; ctx.fillText(`10${sup(e)} s`, 360, 330); ctx.font = "600 28px Inter, sans-serif"; ctx.fillText("after the Big Bang", 360, 378); } }
+    if (bt > 0) { const [ax, ay] = proj(XA, 0, zOf(KA)), fl = ease(bt / 0.3), run = ease((bt - 0.3) / 0.9), white = 1 - ease((bt - 2.2) / 1.1);
+      if (white > 0.01) { const g = ctx.createRadialGradient(ax, ay, 0, ax, ay, 60 + 900 * fl); g.addColorStop(0, `rgba(255,255,255,${fl * white})`); g.addColorStop(0.25, `rgba(255,250,235,${0.75 * fl * white})`); g.addColorStop(1, "rgba(255,240,220,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 720, HH);
+        if (bt > 0.3) { const d = 4 + run * 80, [, yb] = proj(XA + d * Math.sin(yaw), 0, zOf(KA) + d * Math.cos(yaw)), yB = run > 0.97 ? HH + 40 : Math.min(HH + 40, yb);
+          ctx.fillStyle = `rgba(255,255,255,${white})`; ctx.fillRect(0, 0, 720, yB);
+          const g2 = ctx.createLinearGradient(0, yB, 0, yB + 160 + 500 * run); g2.addColorStop(0, `rgba(255,255,255,${white})`); g2.addColorStop(0.2, `rgba(255,246,225,${0.6 * white})`); g2.addColorStop(1, "rgba(255,240,210,0)");
+          ctx.fillStyle = g2; ctx.fillRect(0, yB, 720, 160 + 500 * run + 2); } }
+      // the time that goes with the density the wave has reached (t ∝ r^1.5 at one mass), from the Planck time on
+      const rf = Math.max(0, BANG_V * (bt - (END.wave - END.bang))), e = Math.round(Math.min(-34, -43 + 1.5 * rf / (DEC / Math.SQRT2))), ca = ease((bt - 0.5) / 0.5), dark = white > 0.5;
+      ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 8; ctx.strokeStyle = `rgba(0,0,0,${dark ? 0 : 0.6 * ca})`; ctx.fillStyle = dark ? `rgba(20,22,40,${ca})` : `rgba(255,255,255,${ca})`;
+      ctx.font = "700 76px Inter, sans-serif"; ctx.strokeText(`10${sup(e)} s`, 360, 300); ctx.fillText(`10${sup(e)} s`, 360, 300);
+      ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText("after the Big Bang", 360, 348); ctx.fillText("after the Big Bang", 360, 348); }
     ctx.restore(); return true;
   } };
 }

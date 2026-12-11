@@ -224,7 +224,33 @@ def fx_whoosh():          # a soft womp and air sweeping past: the universe open
     st = np.stack([x * np.cos(p), x * np.sin(p)])
     return st / np.abs(st).max() * db(-21)
 
-FX = {"whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
+# water and its changes (short-12-forces-melt-3d; the author, 2026-12-11: "Add more sounds for water, fluids, boiling")
+def fx_swish():           # water moving past: a soft wash and two bloops under it
+    n = I(1.7); x = fft_filter(rng.standard_normal(n), lo=300, hi=1500); out = x / np.abs(x).max() * env(n, 0.5, 0.9) * db(-29)
+    for j, tt in enumerate((0.35, 0.8)):
+        b = blip(300 + 90 * j, 520 + 90 * j, 0.09, db(-27)); a = I(tt); out[a:a + len(b)] += b
+    return out
+
+def fx_wave():            # a slow swell passing
+    n = I(2.8); x = fft_filter(rng.standard_normal(n), lo=140, hi=900)
+    return x / np.abs(x).max() * env(n, 1.1, 1.5) * db(-27)
+
+def fx_boil():            # a rolling boil: many small bubbles, steam under them
+    n = I(3.0); out = np.zeros(n)
+    for j in range(46):
+        f = rng.uniform(260, 900); b = blip(f, f * rng.uniform(1.5, 2.4), rng.uniform(0.035, 0.07), db(-28) * rng.uniform(0.5, 1)); a = I(rng.uniform(0, 2.8) ** 0.85)
+        out[a:a + len(b)] += b[: n - a]
+    st = fft_filter(rng.standard_normal(n), lo=2200, hi=7000)
+    return (out + st / np.abs(st).max() * db(-36)) * env(n, 0.5, 0.8, hold=1.6)
+
+def fx_crack():           # ice taking hold: a few sharp ticks and a high ping
+    n = I(1.3); out = np.zeros(n)
+    for tt in (0.0, 0.07, 0.19, 0.24, 0.41, 0.62, 0.66, 0.93):
+        k = I(0.012); c = fft_filter(rng.standard_normal(k * 4), lo=2500)[:k] * np.linspace(1, 0, k) ** 2; a = I(tt); out[a:a + k] += c / (np.abs(c).max() + 1e-9) * db(-24) * rng.uniform(0.5, 1)
+    b = blip(2600, 1900, 0.09, db(-30)); out[I(0.2):I(0.2) + len(b)] += b
+    return out
+
+FX = {"swish": (fx_swish, 0.2), "wave": (fx_wave, 0.15), "boil": (fx_boil, 0.25), "crack": (fx_crack, 0.3), "whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
       "drops": (fx_drops, 0.35), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
       "static": (lambda: static(1.4), 0.1)}
 

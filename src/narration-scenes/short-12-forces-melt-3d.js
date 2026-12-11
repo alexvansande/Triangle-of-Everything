@@ -7,29 +7,47 @@
 import base from "./short-12-forces-melt.js";
 
 // the temperature (log10 K) under the middle of the frame when each line starts: the flight's path, never going back
-const K3D = { "like buoyancy": 1.95, "Yet, a fish": 2.1, "And water only exists": 2.36, "Freeze it": 2.42, "Above a hundred": 2.47, "Our universe is made": 2.7,
+const K3D = { "like buoyancy": 0.95, "Yet, a fish": 1.55, "And water only exists": 2.36, "Freeze it": 2.42, "Above a hundred": 2.47, "Our universe is made": 2.7,
   "How molecules and atoms": 3.2, "if they hold": 3.4, "or flow like": 3.55, "is all set": 3.75, "It's also the field": 4.1, "Its waves": 5.2,
   "The proton is held": 11.5, "And if light is water": 11.95, "But heat it": 12.1, "protons melt": 12.35, "The weak force": 13.1, "a thousand times hotter": 14.8,
-  "can be now considered": 15.15, "The toughest field": 15.25, "what we call mass": 15.3, "Liquefy it": 15.4, "It has been frozen": 15.5, "except inside": 15.58, "we hit it": 15.65, "That's the Higgs boson": 15.8,
-  "This is the highest energy": 16.85, "Beyond this": 17.2, "only theories": 19, "And our best theories": 28.5, "the strong force will join": 29.2, "And hotter still": 30.4,
+  "can be now considered": 15.15, "The toughest field": 15.25, "what we call mass": 15.35, "Liquefy it": 15.5, "It has been frozen": 15.8, "except inside": 16.5, "we hit it": 16.98, "That's the Higgs boson": 17.03,
+  "This is the highest energy": 17.1, "Beyond this": 17.3, "only theories": 19, "And our best theories": 28.5, "the strong force will join": 29.2, "And hotter still": 30.4,
   "Here, any particle": 31.5, "Nothing can go": 31.75, "This is where quantum": 31.9, "Beyond here, we": 32.0 };
 const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLabel", "reveal", "hl", "bang", "fieldsOut", "energyFade"];
 
-const seen = new Set();
+const seen = new Set(), LHC_K = 1.6e17;
 const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
   const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
   if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
   if (c.ceiling !== undefined) n.ceil3 = c.ceiling;
   if (c.lineLabel !== undefined) n.line3 = c.lineLabel;
-  if (c.t === 0) n.k3d = 1.75;
+  if (c.t === 0) n.k3d = 0.3;   // (the author, 2026-12-11: start colder, "so we can already move forward")
   if (c.at && K3D[c.at] != null && !seen.has(c.at)) { seen.add(c.at); n.k3d = K3D[c.at]; }
   // the fish's spheres gather into a drop of water before they freeze into a cube
   if (c.at === "And water only exists") n.field = ["fish", { phase: "drop" }];
-  if (c.fieldsOut) n.field = ["off"];   // the ceiling: the fields sink away, the chart stays
+  // (the author, 2026-12-11: "keep the bubbles until the end"; "don't show the united electroweak force until we mention
+  // it, before show just the weak"; "have the Higgs boson hit it at exactly the LHC line, and keep it there")
+  if (c.fieldsOut) n.field = ["unified", { solid: true, w: 1, s: 1, names: [] }];
+  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: [255, 0, 220], name: "weak force" }];
+  if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], hitK: LHC_K, hold: 99 }];
+  if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], hit: -9, hold: 99, labels: true, hitK: LHC_K }];
+  if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));
   if (c.reveal === "turn") n.turn3d = true;
   return n; });
 // the flight reaches the apex 8 s into the turn; the bang on its word
 cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });
-cues.push({ at: "very big bang", offset: 0.9, bang3d: true });
+// the bang on its word: a flash, a second of white, then the spheres again in one wave from the apex
+cues.push({ at: "very big bang", offset: 0.8, bang3d: true }, { at: "very big bang", offset: 2.3, field: ["bang"] });
 
-export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues, sound: [{ at: "very big bang", fx: "boom", offset: 1.0 }] };
+export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues,
+  // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
+  credits: 7.4, creditsAfter: 6.2,
+  sound: [
+    { at: "What is water", fx: "swish", offset: 0.2 }, { at: "it lives on it", fx: "bubble" }, { at: "like buoyancy", fx: "swish" }, { at: "Yet, a fish", fx: "glug" },
+    { at: "And water only exists", fx: "drops", offset: 0.3 }, { at: "Freeze it", fx: "crack", offset: 0.1 }, { at: "Above a hundred", fx: "boil", offset: 0.2 }, { at: "Above a hundred", fx: "hiss", offset: 2.6 },
+    { at: "Our universe is made", fx: "wave" }, { at: "or flow like", fx: "swish" }, { at: "It's also the field", fx: "wave" },
+    { at: "The proton is held", fx: "whoosh", offset: -1.0 }, { at: "And if light is water", fx: "glug", offset: 0.6 }, { at: "But heat it", fx: "boil", offset: 0.3 },
+    { at: "a thousand times hotter", fx: "wave" }, { at: "Liquefy it", fx: "boil" }, { at: "we hit it", fx: "drop", offset: 0.1 },
+    { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
+    { at: "very big bang", fx: "boom", offset: 0.85 }, { at: "very big bang", fx: "wave", offset: 3.0 },
+  ] };
