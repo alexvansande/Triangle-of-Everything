@@ -103,6 +103,13 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
+- **This is a temperature chart** (`short-11-temperature-chart`, the split's first video): recorded 2026-12-11 (rec95,
+  "This is a chart.m4a"), cut to 2:14, restarts out. Fact check in `video/sources/2026-12-11/NOTES.md`: one word
+  wrong ("energy was proportional to its wavelength": inversely), told to the author with a re-wording. First draft
+  of the scene: the thermometer's pictures on the new voice, then the chart turns upright (`reveal`) and pulls back
+  to the whole triangle. Still to build, from the author's directions in the take: the lit window narrowing and the
+  outside darker with each new ruler; grams beside eV/c²; size/wavelength right, the rest left; rulers pushed out as
+  the chart opens; hydrogen, helium and a water molecule placed off the line.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.

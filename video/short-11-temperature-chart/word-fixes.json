@@ -1,0 +1,7 @@
+{"_": "Whisper's mishearings in the cut's words.json, put right after scripts/narration-take.py by scripts/narration-word-fixes.py.",
+ "fixes": [
+  [["eyes", "have", "hoped"], ["eyes", "evolved"]],
+  [["of", "order."], ["of", "water."]],
+  [["history", "short."], ["history", "chart."]],
+  [["time.", "because"], ["time,", "because"]]
+ ]}
