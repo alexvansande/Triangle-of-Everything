@@ -52,13 +52,13 @@ const floorXZ = (n, T) => { const j = Math.floor(n / GX), H = 1 + HOP * hopOf(T)
   return [XA + (f > 0 ? mod(xr + 7, WID) - 7 : xr) * H, (ZN - mod(j * SP - travel(T) + 5 * f, LEN)) * H, -j * SP]; };
 // a plane of spheres at height h(x, z, n, zw); `rgb` a colour or (x, z, y, n) => colour
 // Past the black hole line there is no chart: the spheres that reach it pour off its edge (the author, 2026-12-11:
-// "at the black hole line they fall down like the edge of a flat earth"; "I want the water to be flowing towards and
-// falling off the Compton line and falling off the black hole line").
+// "at the black hole line they fall down like the edge of a flat earth"; then, later that day, "the balls are all moving
+// and they're outside of the field … stop all animations and just leave the balls stuck to the floor": the field simply
+// ends at the edges).
 function plane(T, h, rgb, o = {}) {
   const P = new Array(N), zE = -(KA - lkAt(T)) * DEC;
   for (let n = 0; n < N; n++) { const [x, z, zw] = floorXZ(n, T), y = h(x, z, n, zw), p = P[n] = { x, y, z, s: 1, rgb: typeof rgb === "function" ? rgb(x, z, y, n) : rgb, fast: o.fast, wrap: true };
-    const ph = Math.max((zE - z) / 7, (XA - x) / 7);   // over an edge: down it goes
-    if (ph > 0) { if (ph >= 1) { p.s = 0; p.y = -40; p.snap = true; continue; } p.y = y * (1 - ph) - ph * ph * 46; p.s = 1 - 0.5 * ph; p.fast = true; } }
+    if (z < zE || x < XA) { p.s = 0; p.snap = true; } }   // nothing past the chart's edges
   return P;
 }
 // the spheres a shape doesn't use wait on the plane, shrunk to nothing
@@ -149,14 +149,17 @@ function matter(t, o, T) {
   return { P: plane(T, h, (x, z, y) => mix([46, 74, 130], y > 2.5 ? [255, 255, 255] : [0, 229, 255], y / 2.2), { fast: true }) };
 }
 // every field at once: three kinds of sphere in one plane, each kind stiff in its own colour until it joins the wave
+// At the ceiling everything stops: the spheres lie still on the chart, in colours taken from the background there (the
+// author, 2026-12-11: "colours that are similar to the colours on the background at that point").
+const GROUND_RGB = [[255, 198, 226], [222, 190, 255], [255, 222, 184], [255, 244, 196], [250, 238, 246], [240, 156, 214], [196, 176, 240]];
 function unified(t, o, T, env) {
   const C = { em: [0, 229, 255], weak: [255, 0, 220], strong: STRONG, ...(o.rgb || {}) };
   const w = val(o.w, t, 1), s = val(o.s, t, 0), showS = val(o.strong, t, 1), one = (w + s) / 2;
   // `calm: [after, over]` s: the waves die down (the author, 2026-12-11: "slowly calm the waves down as we speak so we can focus on the singularity")
-  const calm = o.calm ? lerp(1, 0.05, ease((t - o.calm[0]) / o.calm[1])) : 1, free = (x, z) => 2.2 * calm * Math.sin(0.32 * xi(x, z) + 2.3 * T);
+  const still = o.calm ? ease((t - o.calm[0]) / o.calm[1]) : 0, calm = 1 - still, free = (x, z) => 2.2 * calm * Math.sin(0.32 * xi(x, z) + 2.3 * T);
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
-    p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
+    p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
   return { P, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
 // the Higgs field: frozen rough; a hard hit leaves a dent that rings for `hold` s, with a gold ball in it
@@ -316,10 +319,14 @@ export function createFields3D(look = LOOK) {
     // Through the last lines it closes in on the one sphere that sits on the apex, until that fills the frame; the bang
     // is a flash, and then it pulls away and comes round and up, in BANG_S seconds, to the whole triangle seen from
     // above as the app shows it (the author, 2026-12-11)
-    const zi = clamp((t - (END.bang - 17)) / 17), Zin = Math.exp(Math.log(0.022) * zi ** 2.6), bs = clamp(bt / BANG_S), bw = bs ** 2.2;
-    let dist;
+    const zi = clamp((t - (END.bang - 17)) / 17), Zin = Math.exp(Math.log(0.0125) * zi ** 2.6), bs = clamp(bt / BANG_S), bw = bs ** 2.2;
+    // (the author, later: "as we zoom into the singularity, we are just zooming in one of the balls. It's not a separate
+    // ball": the sphere of the field that lies nearest the apex; it takes on light as the camera reaches it)
+    let dist, bx = fx, bz = fz, by = lerp(17, 3, tu);
+    if (zi > 0 && bt <= 0) { let best = -1, bd = 1e9; for (let n = 0; n < N; n++) { const q = S.Q[n]; if (q.s < 0.6) continue; const d = Math.hypot(q.x - XA - 0.6, q.z - zA - 0.6); if (d < bd) { bd = d; best = n; } }
+      if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, q.y, e); aSolid.array[best] = 0.9 * ease((zi - 0.45) / 0.45); aSolid.needsUpdate = true; } }
     if (bt <= 0) { const Z = Zin * Zh; dist = 92.6 * Z;
-      cam.position.set(fx + 78 * Z * Math.sin(yaw), (50 + 1.5 * Math.sin(0.07 * t)) * Z, fz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(fx + 10 * (Zh - 1), lerp(lerp(17, 3, tu), 0.7, zi), fz + 10 * (Zh - 1)));
+      cam.position.set(bx + 78 * Z * Math.sin(yaw), by * 0 + (50 + 1.5 * Math.sin(0.07 * t)) * Z, bz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(bx + 10 * (Zh - 1), by, bz + 10 * (Zh - 1)));
       ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
       scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
     } else { const e = ease(bs), yw = Math.PI / 4 - Math.PI / 2 * e, el = lerp(0.571, 1.36, e), tx = XA + 609 * bw, tz = zA + 609 * bw; dist = 2.04 + 7900 * bw;
@@ -328,7 +335,6 @@ export function createFields3D(look = LOOK) {
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
     }
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
-    if (tu > 0.2 && bt < 0.3) put(N + EXTRA - 1, { x: XA, y: 0.7, z: zA, s: 1.5 * ease((tu - 0.2) / 0.3), rgb: [255, 248, 228], solid: 0.9 }), mesh.instanceMatrix.needsUpdate = true;
     gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
