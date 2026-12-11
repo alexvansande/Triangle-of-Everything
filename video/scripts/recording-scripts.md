@@ -2210,6 +2210,40 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
+## How the forces melt (short-12-forces-melt): to record again, tightened to under 3:00 (2026-12-11)
+
+As cut from rec96 + rec97 it runs 3:26 (the text is in `video/sources/2026-12-11/NOTES.md`). The author will record it
+again; this is the tightened script (about 350 words, 2:40), with their two new lines ("Beyond this we have no
+experiments, only theories" / "Beyond here we don't even have theories anymore, just poetry"). "A trillion times
+hotter" stays: counted from the collider's energy it is right.
+
+Does a fish know what water is? Maybe not. But it lives in it, it swims in it, its life depends on it.
+Buoyancy, waves, currents: every force in a fish's life exists through water.
+But water only exists in a temperature range. Freeze it and it crystallizes. Above a hundred degrees the water is
+gone, and so are all these forces, and so is the fish.
+Our universe is made of many fields, and each one carries a force that acts differently depending on the temperature.
+Light is a wave on the electromagnetic field. That is the field that holds crystals and molecules together. And its
+waves, like waves in a perfect fluid, never slow down. They just run forever.
+But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
+strong force is more like honey.
+But heat it to two trillion degrees and now the strong force flows freely. Protons melt away into a soup of quarks
+and gluons.
+The weak force is thicker still. Its waves barely move at all. But a thousand times hotter, it flows exactly like
+light. In fact, the electromagnetic and the weak can now be considered one: the electroweak force.
+The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
+Liquefy it, and nothing weighs anything.
+But it has stayed frozen solid since the first instants after the Big Bang. Except inside the Large Hadron Collider,
+where for a fraction of a second we hit it hard enough to leave a small dent. That dent was the Higgs boson.
+This is the highest energy we ever reached in a lab. Beyond this we have no experiments, only theories.
+Our best theories predict that maybe a trillion times hotter still, the strong force will join the other two.
+And hotter still, we finally hit the ceiling, made of gravity. Here, any particle that becomes more massive will
+instantly become a black hole. Nothing can go beyond it.
+This is where quantum mechanics and relativity meet. Beyond here we don't even have theories anymore, just poetry.
+It's possible that here gravity joins the other three forces into one single entity, made of light and space and
+time, all in one. It has no up, nor down, nor before, nor after.
+It only exists for the smallest possible time, because it is itself time. And then it can do one thing: one very big
+bang.
+
 ## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "From zero to higgs" (rec94)
 
 2:55, the take now in the video, cut to fit a Short (the 3:40 cut with the proton off the line is `edl-rec94-full.py`; scripts for
