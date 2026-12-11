@@ -239,8 +239,11 @@ function pair(t, o) {
 // whole atoms and a molecule, far off the line (`atoms: <scene seconds when the first appears>`; the author, 2026-12-11:
 // "since we now have mass and size, we can place a lot of other things. Here's hydrogen, here's helium, here's a single
 // molecule of water")
-const ATOMS = [["hydrogen atom", -8.276, -23.776, -18, 36, "right"], ["helium atom", -8.51, -23.177, -18, -8, "right"], ["water molecule", -7.86, -22.524, -18, -16, "right"]];   // (name, log r, log m, its name's place)
-const NUCLEI = [["proton", -13.076, -23.777], ["helium", -12.775, -23.178], ["carbon", -12.607, -22.700], ["iron", -12.427, -22.032]];
+const ATOMS = [["hydrogen atom", -8.276, -23.776, -18, 36, "right"], ["helium atom", -8.51, -23.177, -18, 6, "right"], ["water molecule", -7.86, -22.524, -18, -22, "right"]];   // (name, log r, log m, its name's place)
+const NUCLEI = [["proton", -13.076, -23.777], ["helium nucleus", -12.775, -23.178], ["carbon nucleus", -12.607, -22.700], ["iron nucleus", -12.427, -22.032]];
+// names in the chart's own lettering (main.js' obj-label: Inter 600, a dark edge round it), at its size on a 720 canvas
+const clabel = (ctx, text, x, y, rgb, align = "left", a = 1, px = 19) => { ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = 5;
+  ctx.strokeStyle = `rgba(6,6,26,${0.85 * a})`; ctx.strokeText(text, x, y); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(text, x, y); };
 function chart(t, o, T, env) {
   const base = pair(60, {}), P = base.P, u = ease((t - 1.1) / 2.4), ex = env ? env.xL : 140, ey = env ? env.yK(5.93e9) : 640;
   const c0 = [PX, 420], cx = lerp(c0[0], ex, u), cy = lerp(c0[1], ey, u), sp = lerp(20, 3.2, u);
@@ -261,10 +264,10 @@ function chart(t, o, T, env) {
       if (back > 0) { ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(lerp(X, onR[0] + dx, back), lerp(Y, onR[1], back)); ctx.stroke();
         const s = 11, ux = Math.sign(onM[0] - at[0]) || -1, k1 = [(onM[0] - at[0]), (onM[1] - at[1])], k2 = [(onR[0] - at[0]), (onR[1] - at[1])], n1 = Math.hypot(...k1) || 1, n2 = Math.hypot(...k2) || 1;   // the right angle's little square
         ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${col},${0.8 * al * back})`; ctx.beginPath(); ctx.moveTo(X + k1[0] / n1 * s, Y + k1[1] / n1 * s); ctx.lineTo(X + (k1[0] / n1 + k2[0] / n2) * s, Y + (k1[1] / n1 + k2[1] / n2) * s); ctx.lineTo(X + k2[0] / n2 * s, Y + k2[1] / n2 * s); ctx.stroke();
-        if (!n) { ctx.font = "600 21px Inter, sans-serif"; ctx.fillStyle = `rgba(${col},${0.9 * al * back})`; ctx.textAlign = "left";
-          ctx.fillText("its mass", (onM[0] + dx + X) / 2 + 10, (onM[1] + Y) / 2 + (onM[1] < Y ? -12 : 26)); ctx.fillText("its size", (onR[0] + dx + X) / 2 + 10, (onR[1] + Y) / 2 + (onR[1] < Y ? -12 : 26)); } }
+        if (!n) { clabel(ctx, "a proton's mass", (onM[0] + dx + X) / 2 + 12, (onM[1] + Y) / 2 + (onM[1] < Y ? -12 : 26), rgb, "left", 0.95 * al * back, 18);
+          clabel(ctx, "a proton's size", (onR[0] + dx + X) / 2 + 12, (onR[1] + Y) / 2 + (onR[1] < Y ? -12 : 26), rgb, "left", 0.95 * al * back, 18); } }
       dot(ctx, onM[0] + dx, onM[1], 5, rgb, al, 0.5); if (back > 0.5) dot(ctx, onR[0] + dx, onR[1], 5, rgb, al * back, 0.5);
-      dot(ctx, X, Y, n ? 9 : 12, rgb, al, 1.2); label(ctx, name, X + lx, Y + ly, rgb, la, al * out); }); } };
+      dot(ctx, X, Y, n ? 9 : 12, rgb, al, 1.2); if (!(o.own && (!n || n >= NUCLEI.length))) clabel(ctx, name, X + lx * 0.8, Y + ly * 0.7, rgb, la, al * out); }); } };
 }
 
 // ---- a push in the middle of a field: free, it crosses the frame; thick, it dies out near where it began

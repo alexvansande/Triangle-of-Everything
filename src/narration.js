@@ -614,12 +614,23 @@ export async function startNarration(app) {
   const REVEAL = SCENE.turn && revealTime("turn") != null ? { mass: revealTime("mass") ?? revealTime("turn"), size: revealTime("size") ?? revealTime("turn"), at: revealTime("turn"), back: revealTime("back"), massLit: revealTime("massLit"), sizeLit: revealTime("sizeLit"), dur: SCENE.turn.revealDur ?? 2.4 } : null;
   const revealAt = (t) => !REVEAL ? 0 : smooth((t - REVEAL.at) / REVEAL.dur) * (REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / REVEAL.dur) : 1);
   let turnDeg = SCENE.turn?.deg ?? 45;
+  // (`turn.fit: true`: the scale follows the angle, just enough for the turned stage to cover the frame, so the chart
+  // ends upright at its own size, its labels the chart's usual ones, not 1.96 times as big; the author, 2026-12-11:
+  // "The label sizes are not the standard of our triangle chart … a lot of cut off labels like 'mpton lin'")
+  const turnS = () => { const T = SCENE.turn; if (!T) return 1; if (!T.fit) return T.scale ?? 1.96; const a = Math.abs(turnDeg) * Math.PI / 180; return Math.cos(a) + (window.innerHeight / window.innerWidth) * Math.sin(a); };
+  // (`turn.open`, with `bare.panels`: from the cue `openChart` on, the chart's own dots, pictures and lines are there,
+  // turned with it, its objects' names kept upright; so the turn back is only a turn, nothing fades in. The author,
+  // 2026-12-11: "The triangle transition is very bad. It feels like you're fading from one to the other. Why not use
+  // the same engine for the initial chart since the beginning but rotate the things?")
   function applyTurn(t) {
     if (!REVEAL) return;
     const u = revealAt(t), ch = document.getElementById("chart"); turnDeg = (SCENE.turn.deg ?? 45) * (1 - u);
-    ch.style.transform = `rotate(${turnDeg}deg) scale(${SCENE.turn.scale ?? 1.96})`;
-    document.body.classList.toggle("narr-bare", !!SCENE.bare && u <= 0.001);
+    const OPEN = SCENE.turn.open ? openChartAt(t) : 0;
+    ch.style.transform = `rotate(${turnDeg}deg) scale(${turnS()})`;
+    document.body.classList.toggle("narr-bare", !!SCENE.bare && u <= 0.001 && OPEN <= 0.001);
     document.body.classList.toggle("narr-turn", u < 0.8);
+    document.body.classList.toggle("narr-open", OPEN > 0.001);
+    ch.style.setProperty("--narr-open", OPEN.toFixed(3)); ch.style.setProperty("--narr-deg", `${-turnDeg}deg`); ch.style.setProperty("--narr-unscale", (1 / turnS()).toFixed(4)); ch.style.setProperty("--narr-push", `${(16 * turnDeg / 45 / turnS()).toFixed(2)}px`);
     document.body.classList.toggle("narr-reveal", u > 0.001);
     ch.style.setProperty("--narr-reveal", smooth(u / 0.5).toFixed(3)); ch.style.setProperty("--narr-reveal-text", smooth((u - 0.8) / 0.2).toFixed(3));
   }
@@ -3312,7 +3323,7 @@ export async function startNarration(app) {
     gReveal.selectAll("*").remove();
     if (!REVEAL || t < REVEAL.mass - 0.05) return;
     const out = REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / (REVEAL.dur * 0.6)) : 1; if (out <= 0.01) return;
-    const TR = SCENE.turn, P0 = TR.point, W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = TR.scale ?? 1.96;
+    const TR = SCENE.turn, P0 = TR.point, W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = turnS();
     const pt = (r, m) => { const x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
     const E = pt(P0.r, P0.m), L = 14;
     // (`reveal: "massLit" | "sizeLit"`: that line swells for two seconds, as the voice points at it)
@@ -3345,7 +3356,7 @@ export async function startNarration(app) {
     // turned: the thermometer reads straight up the screen
     const TURN = SCENE.turn || null;
     const turned = (r, m) => { const W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2,
-      a = turnDeg * Math.PI / 180, S = TURN.scale ?? 1.96; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
+      a = turnDeg * Math.PI / 180, S = turnS(); return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
     const sy = TURN ? (m) => turned(-m - 37.454, m)[1] : syFlat, sx = TURN ? (r) => turned(r, -r - 37.454)[0] : sxFlat;
     const o = energyOpacity(t) * (1 - smooth(revealAt(t) / 0.35));
     { const bcv = layer.querySelector("#narr-balls"); if (bcv && o <= 0.01) bcv.hidden = true; }
@@ -3516,10 +3527,13 @@ export async function startNarration(app) {
     // labels for things. Just the labels and dots for all the things we have. No icons." One too close to a lit mark
     // or to the note before it waits)
     if (BARE) { const taken = [...markY];
+      // (panels: on the narrow strip only the particles are named, `p: true`; a note's `strip: true` is for the strip alone)
+      const NARROW = PAN && xRb - xL < 150 * AXIS_TEXT, noteOp = PAN && SCENE.turn?.open ? 1 - PAN.O : 1;
       for (const nt of SCENE.tempNotes || []) { const y = sy(Math.log10(nt.k) - K_PER_G);
+        if (PAN && (NARROW ? !nt.p : nt.strip) || noteOp <= 0.01) continue;
         if (y < SH * 0.08 || y > yR - 14 || taken.some(q => Math.abs(q - y) < 19 * AXIS_TEXT)) continue; taken.push(y);
-        g.append("circle").attr("cx", xL).attr("cy", y).attr("r", 3.6).attr("fill", "#fff").attr("stroke", "rgba(0,0,0,0.6)").attr("stroke-width", 1);
-        g.append("text").attr("x", xL + 11).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-tnote").attr("opacity", PAN ? clamp01((xRb - xL - 110) / 50) : null).text(nt.label); } }
+        g.append("circle").attr("cx", xL).attr("cy", y).attr("r", 3.6).attr("fill", "#fff").attr("stroke", "rgba(0,0,0,0.6)").attr("stroke-width", 1).attr("opacity", noteOp);
+        g.append("text").attr("x", xL + 11).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-tnote").attr("opacity", noteOp).text(nt.label); } }
     else for (const nt of SCENE.tempNotes || []) {
       const m = Math.log10(nt.k) - K_PER_G, y = sy(m), X = sx(-m - 37.454);
       if (y < SH * 0.1 || y > yR - 24 || X < xL + 20) continue;
@@ -4552,7 +4566,10 @@ body.narr-label-focus #chart g.energy-bands :is(line, path) { opacity: calc(1 - 
 body.narr-no-bands #chart g.energy-bands { display: none; }
 body.narr-turn #chart text { display: none !important; }
 body.narr-reveal #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, rect.chart-border) { opacity: var(--narr-reveal, 1); }
-body.narr-reveal #chart text { opacity: var(--narr-reveal-text, 1); }
+body.narr-reveal #chart text:not(.reg-label) { opacity: var(--narr-reveal-text, 1); }   /* (the edges' big names keep their own faintness) */
+body.narr-open #chart :is(g.chart-content, g.chart-labels, g.picture-layer) { opacity: var(--narr-open, 1); }
+body.narr-open #chart :is(g.chart-axes, g.mobile-rulers, rect.chart-border) { opacity: var(--narr-reveal, 0); }
+body.narr-open.narr-turn #chart text.obj-label { display: block !important; opacity: 1; transform-box: fill-box; transform-origin: 50% 50%; translate: var(--narr-push, 0px) calc(var(--narr-push, 0px) * -1); rotate: var(--narr-deg, 0deg); scale: var(--narr-unscale, 1); }
 body.narr-bare #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, g.mobile-rulers, rect.chart-border, canvas.star-overlay, canvas.hopf-overlay, canvas.laniakea-overlay) { display: none !important; }
 .narr-bgrid { stroke: #fff; stroke-width: 1; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */
