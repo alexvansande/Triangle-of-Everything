@@ -27,7 +27,8 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at === "And water only exists") n.field = ["fish", { phase: "drop" }];
   // (the author, 2026-12-11: "keep the bubbles until the end"; "don't show the united electroweak force until we mention
   // it, before show just the weak"; "have the Higgs boson hit it at exactly the LHC line, and keep it there")
-  if (c.fieldsOut) n.field = ["unified", { solid: true, w: 1, s: 1, names: [] }];
+  if (c.fieldsOut) { n.field = ["unified", { solid: true, w: 1, s: 1, names: [] }]; n.spill3d = true; }
+  if (c.at === "if they hold") n.field = ["water", { phase: "still" }];   // (not the cube a second time)
   if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: [255, 0, 220], name: "weak force" }];
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], hitK: LHC_K, hold: 99 }];
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], hit: -9, hold: 99, labels: true, hitK: LHC_K }];
@@ -37,7 +38,7 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
 // the flight reaches the apex 8 s into the turn; the bang on its word
 cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });
 // the bang on its word: a flash, a second of white, then the spheres again in one wave from the apex
-cues.push({ at: "very big bang", offset: 0.8, bang3d: true }, { at: "very big bang", offset: 2.3, field: ["bang"] });
+cues.push({ at: "very big bang", offset: 1.2, bang3d: true, field: ["bang"] });
 
 export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues,
   // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
@@ -49,5 +50,5 @@ export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, 
     { at: "The proton is held", fx: "whoosh", offset: -1.0 }, { at: "And if light is water", fx: "glug", offset: 0.6 }, { at: "But heat it", fx: "boil", offset: 0.3 },
     { at: "a thousand times hotter", fx: "wave" }, { at: "Liquefy it", fx: "boil" }, { at: "we hit it", fx: "drop", offset: 0.1 },
     { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
-    { at: "very big bang", fx: "boom", offset: 0.85 }, { at: "very big bang", fx: "wave", offset: 3.0 },
+    { at: "very big bang", fx: "boom", offset: 1.2 }, { at: "very big bang", fx: "wave", offset: 1.8 },
   ] };

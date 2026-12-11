@@ -9,7 +9,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 // The plane runs three times as far as the frame needs and fades in a fog, so its end is never seen, and it slides
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
-const TAU = Math.PI * 2, GX = 36, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 4, ZN = 32, LEN = GZ * SP;
+const TAU = Math.PI * 2, GX = 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 4, ZN = 32, LEN = GZ * SP;
 // The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
 // camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
 // the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
@@ -43,15 +43,22 @@ const C0 = [CX, 7.5, 0];   // where the fish, the drop and the cube are
 // ---- the places ----
 // a sphere's place on the plane at video time T: its row comes towards the camera and, past the near edge (below the
 // frame), starts again at the far one (in the fog). `zw` is its own z, which it carries with it.
-const floorXZ = (n, T) => { const j = Math.floor(n / GX); return [XA + 1 + (n % GX) * SP, ZN - mod(j * SP - travel(T), LEN), -j * SP]; };
+// In the climb between the collider and grand unification (`hopOf`) the plane spreads with the camera's height, so the
+// frame stays full of spheres, only smaller (the author, 2026-12-11: "we need to feel more things"). From SPILL on (the
+// ceiling) the whole plane flows towards the apex, off the Compton line and off the black hole line.
+let SPILL = 1e9;
+const HOP = 0.8, hopOf = (T) => Math.sin(Math.PI * clamp((lkAt(T) - 17.35) / (29.0 - 17.35))) ** 2, WID = GX * SP;
+const floorXZ = (n, T) => { const j = Math.floor(n / GX), H = 1 + HOP * hopOf(T), f = Math.max(0, T - SPILL), xr = (n % GX) * SP + 0.5 - 3 * f;
+  return [XA + (f > 0 ? mod(xr + 7, WID) - 7 : xr) * H, (ZN - mod(j * SP - travel(T) + 5 * f, LEN)) * H, -j * SP]; };
 // a plane of spheres at height h(x, z, n, zw); `rgb` a colour or (x, z, y, n) => colour
 // Past the black hole line there is no chart: the spheres that reach it pour off its edge (the author, 2026-12-11:
-// "at the black hole line they fall down like the edge of a flat earth").
+// "at the black hole line they fall down like the edge of a flat earth"; "I want the water to be flowing towards and
+// falling off the Compton line and falling off the black hole line").
 function plane(T, h, rgb, o = {}) {
   const P = new Array(N), zE = -(KA - lkAt(T)) * DEC;
   for (let n = 0; n < N; n++) { const [x, z, zw] = floorXZ(n, T), y = h(x, z, n, zw), p = P[n] = { x, y, z, s: 1, rgb: typeof rgb === "function" ? rgb(x, z, y, n) : rgb, fast: o.fast, wrap: true };
-    if (z < zE) { if (z < zE - 14) { p.s = 0; p.y = -30; continue; }
-      const ph = mod(T * 0.5 + hash(n, 12), 1); p.z = zE - 0.4 - ph * 6; p.y = y * (1 - ph) - ph * ph * 46; p.s = 1 - 0.55 * ph; p.snap = ph < 0.06; p.fast = true; } }
+    const ph = Math.max((zE - z) / 7, (XA - x) / 7);   // over an edge: down it goes
+    if (ph > 0) { if (ph >= 1) { p.s = 0; p.y = -40; p.snap = true; continue; } p.y = y * (1 - ph) - ph * ph * 46; p.s = 1 - 0.5 * ph; p.fast = true; } }
   return P;
 }
 // the spheres a shape doesn't use wait on the plane, shrunk to nothing
@@ -70,7 +77,10 @@ const CLOUD = Array.from({ length: NS }, (_, n) => [(hash(n, 1) - 0.5) * 46, has
 const BALL = Array.from({ length: NS }, (_, n) => { const r = 7.4 * Math.cbrt((n + 0.5) / NS), th = Math.acos(1 - 2 * hash(n, 4)), ph = TAU * hash(n, 5); return [r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph)]; });
 const CUBE = Array.from({ length: NS }, (_, n) => [(n % 12) - 5.5, (Math.floor(n / 12) % 12) - 5.5, Math.floor(n / 144) - 5.5]);
 const rotY = ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a); return [x * c + z * s, y, -x * s + z * c]; };
-const swell = (T, A = 1) => (x, z) => A * (0.9 * Math.sin(0.3 * x - 1.5 * T) + 0.45 * Math.sin(0.22 * z + 0.16 * x - 1.1 * T));
+// Every wave's front lies along a line of equal density (x + 2z = const on this ground) and travels up the chart, the
+// way the camera goes, so we follow it (the author, 2026-12-11). `xi`: the place across the fronts.
+const xi = (x, z) => (x + 2 * z) / 2.236;
+const swell = (T, A = 1) => (x, z) => A * (0.9 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 0.45 * Math.sin(0.21 * xi(x, z) + 0.1 * x + 1.1 * T));
 
 // ---- the scenes: (t of the scene, options, T of the video) => { P: N spheres, X: extra spheres, labels } ----
 function fish(t, o, T) {
@@ -95,6 +105,9 @@ function fish(t, o, T) {
   return { P, labels: (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) })) };
 }
 function water(t, o, T) {
+  // "if they hold": the whole plane held still, not the cube again (the author, 2026-12-11: the second cube "breaks
+  // the idea that there's a lot of things there")
+  if (o.phase === "still") return { P: plane(T, () => 0, ICE, { fast: t > 1.6 }) };
   if ((o.phase || "water") === "ice") return fish(t, { phase: "ice" }, T);
   return { P: plane(T, swell(T), WATER, { fast: t > 1.6 }) };
 }
@@ -103,7 +116,7 @@ const PC = [CX + 2, -9];   // the proton's place on the plane
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, A = lerp(2.3, 0.22, th ** 0.6), w = lerp(2.3, 0.5, th);
   const pin = o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold = clamp((th - 0.2) / 0.5), free = ease(1 - hold);
-  const travel = (x, z) => A * Math.sin(0.32 * x + 0.05 * z - w * T);
+  const travel = (x, z) => A * Math.sin(0.32 * xi(x, z) + w * T);
   const rest = o.push ? (x, z) => { const d = Math.hypot(x - PC[0], z - PC[1]); return lerp(3, 2.2, th) * Math.sin(0.6 * d - 3 * t) * Math.exp(-d / lerp(4, 60, (1 - th) ** 2)) * clamp(d / 2 + 0.4); } : travel;
   const dent = (x, z) => 4.2 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 3.1);
   const h = (x, z) => rest(x, z) * (1 - 0.85 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 5.5)) - dent(x, z);
@@ -129,7 +142,7 @@ function matter(t, o, T) {
 function unified(t, o, T, env) {
   const C = { em: [0, 229, 255], weak: [255, 0, 220], strong: STRONG, ...(o.rgb || {}) };
   const w = val(o.w, t, 1), s = val(o.s, t, 0), showS = val(o.strong, t, 1), one = (w + s) / 2;
-  const free = (x, z) => 2.2 * Math.sin(0.32 * x + 0.05 * z - 2.3 * T);
+  const free = (x, z) => 2.2 * Math.sin(0.32 * xi(x, z) + 2.3 * T);
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const i = n % GX, j = Math.floor(n / GX), kind = showS > 0.5 ? (i + j * 2) % 3 : (i + j) % 2;
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
     p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = mix(base, WHITE, 0.85 * u * one * (showS > 0.5 ? one : w)); return p; });
@@ -142,22 +155,24 @@ function higgs(t, o, T, env) {
   const PC = [CX + 6, o.hitK ? -(Math.log10(o.hitK) - lkAt(T)) * DEC : -9];
   const rough = (x, z) => /* z: the sphere's own, so the frozen grain travels with it */ 1.5 * (hash(Math.floor(x / 3.4), Math.floor(z / 3.4)) - 0.5) + 0.5 * (hash(Math.floor(x / 1.2) + 40, Math.floor(z / 1.2)) - 0.5);
   const h = (x, z, n, zw) => { const r = Math.hypot(x - PC[0], z - PC[1]), k = Math.max(melt, D * gauss(r, 8));
-    return rough(x, zw) * (1 - k) + melt * 2 * Math.sin(0.32 * x - 2.3 * T) + D * (-3.4 * gauss(r, 3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9) * clamp(r / 3)); };
+    return rough(x, zw) * (1 - k) + melt * 2 * Math.sin(0.32 * xi(x, z) + 2.3 * T) + D * (-3.4 * gauss(r, 3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9) * clamp(r / 3)); };
   const X = []; if (d > -0.5 && d <= 0.05) X.push({ x: PC[0], y: lerp(34, 0.5, ((d + 0.5) / 0.5) ** 2), z: PC[1], s: 1.6, rgb: WHITE });
   if (D > 0.05) X.push({ x: PC[0], y: -1.6 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
   return { P: plane(T, h, (x, z) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(HG, GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }), X,
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
-// After the bang the spheres lie on the ground over the corner of the triangle, and one tsunami comes out of the
-// singularity over them: a steep wall with a long back, not a ripple, its front a line of equal density (the author,
-// 2026-12-11). On this ground density is 4k - 2u (k along the axis, u across it), so the front is the line
-// dx + 2 dz = const from the apex, and with density falling as 1/t² its place gives the time: log t = -43 + (dx + 2 dz) / DEC.
-const BANG_N = 72, BANG_SP = 2.0, BANG_V = 21, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]], R5 = Math.sqrt(5);
-function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, sf = BANG_V * t;
-  return { P: Array.from({ length: N }, (_, n) => { const dx = 1 + (n % BANG_N) * BANG_SP, dz = 1 + Math.floor(n / BANG_N) * BANG_SP, d = sf - (dx + 2 * dz) / R5;
-    const h = d > 0 ? 26 * (1 - Math.exp(-d / 1.5)) * Math.exp(-d / 16) : 0, f = 0.3 * h, c = Math.min(1, h / 8);   // the crest leans forward
-    return { x: XA + dx + f / R5, y: h, z: zA + dz + 2 * f / R5, s: 1 + 1.6 * c, solid: c, rgb: mix(BANG_RGB[n % 3], WHITE, 0.2 + 0.6 * c), snap: t < 0.4, fast: true }; }) };
+// After the bang (the author, 2026-12-11: "we zoom out and we can see the waves forming, and we zoom out more and more
+// until we see the whole triangle, until we reach now … the bubbles can become tiny dots … of course, it's not real
+// time"): the spheres fill the part of the triangle the universe has reached, behind a front that is a line of equal
+// density, dx + 2 dz = c from the apex. With density falling as 1/t² the front's place is the time,
+// log t = -43 + c / DEC, and c = NOW_C is today. They spread with it: the expansion.
+const NOW_C = 2430, BANG_S = 3.6, cF = (tau) => NOW_C * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
+const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
+function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, c = Math.max(4, cF(t)), sp = c / BANG_NX, sz = sp * lerp(1.5, 0.75, clamp(t / 2));
+  return { P: Array.from({ length: N }, (_, n) => { let a = ((n % BANG_NX) + 0.5) / BANG_NX, b = (Math.floor(n / BANG_NX) + 0.5) / BANG_NZ; if (a + b > 1) { a = 1 - a; b = 1 - b; }
+    const q = 1 - a - b, wall = Math.exp(-q / 0.04) * (1 - Math.exp(-q / 0.006)), sw = 0.5 + 0.5 * Math.sin(TAU * 7 * q - 6 * t);   // the front's wall, the swells behind it
+    return { x: XA + a * c, y: c * (0.05 * wall + 0.008 * sw * (1 - Math.exp(-q / 0.08))), z: zA + b * c / 2, s: sz, solid: 0.75, rgb: mix(BANG_RGB[n % 3], WHITE, clamp(0.15 + wall + 0.45 * sw * sw)), snap: true }; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
 const SCENES = { fish, water, thick, matter, unified, higgs, off, bang };
@@ -182,14 +197,14 @@ const LOOK = "plastic";
 const SKY = [0.02, 0.026, 0.06];
 // The ground's colours are the app's own background (the author, 2026-12-11: "if not the real background of the app at
 // least its colours underneath the bubbles"): the chart's tiles (public/tiles, level 4: 23 px to a power of ten) that
-// hold the line from 1 K to the ceiling, joined into one picture. TILE: first column and row, columns, rows.
-const TILE = { z: 4, c0: 1, r0: 5, nc: 3, nr: 3, px: 512, sx: 46.1 / 2, sy: 43.5 / 2, rMin: -78.09110629067244, mMax: 132.3287356321839 };
+// hold the whole triangle, joined into one picture. TILE: first column and row, columns, rows.
+const TILE = { z: 4, c0: 1, r0: 3, nc: 4, nr: 6, px: 512, sx: 46.1 / 2, sy: 43.5 / 2, rMin: -78.09110629067244, mMax: 132.3287356321839 };
 const BG = document.createElement("canvas"); BG.width = TILE.nc * TILE.px; BG.height = TILE.nr * TILE.px;
 await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promise((done) => { const c = k % TILE.nc, r = Math.floor(k / TILE.nc), im = new Image();
   im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright; uniform sampler2D uBg;
+  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -200,13 +215,13 @@ const GROUND = {
       float cr = -0.644 - k + u, cm = k - 36.81 + u;   // the chart's own coordinates: log size, log mass
       vec2 uv = vec2(((cr - (${TILE.rMin})) * ${TILE.sx} - ${TILE.c0 * TILE.px}.0) / ${TILE.nc * TILE.px}.0, 1.0 - ((${TILE.mMax} - cm) * ${TILE.sy} - ${TILE.r0 * TILE.px}.0) / ${TILE.nr * TILE.px}.0);
       vec3 c = texture2D(uBg, uv).rgb * (0.95 + 0.06 * n);
-      c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17;                    // the chart's own grid: masses and sizes
-      float inside = step(0.0, u) * step(k, ${KA});
+      c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17 * uGrid;                    // the chart's own grid: masses and sizes
+      float inside = step(0.0, u) * step(k, ${KA}) * step(u + ${KA} - k, 60.9);   // the third edge: the universe's own size
       c = mix(c * 0.55, c, inside);   // the forbidden zone
       float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
       float tk = step(-1.5, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * ln(k, 1.4);                 // a tick at each power of ten
       tk += step(-0.8, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * (ln(k - 0.30103, 1.2) + ln(k - 0.69897, 1.2)) * 0.7;
-      c = mix(c, vec3(0.95), clamp(ax + tk * step(k, ${KA}), 0.0, 1.0));
+      c = mix(c, vec3(0.95), clamp(ax + tk * step(k, ${KA}), 0.0, 1.0) * uGrid);
       float bh = (1.0 - smoothstep(0.1, 0.3, abs(k - ${KA}) * ${DEC}.0)) * step(-0.02, u);   // the black hole line
       c = mix(c, vec3(1.0, 0.5, 0.48), bh);
       c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
@@ -231,7 +246,7 @@ export function createFields3D(look = LOOK) {
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
-  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uBg: { value: bgTex } };
+  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uBg: { value: bgTex } };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
@@ -254,14 +269,14 @@ export function createFields3D(look = LOOK) {
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {
     for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 22) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.85);
-      if (p.snap || (p.wrap && Math.abs(p.z - q.z) > 50)) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
+      if (p.snap || (p.wrap && (Math.abs(p.z - q.z) > 50 || Math.abs(p.x - q.x) > 40))) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
       q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.vz += (k * (p.z - q.z) - c * q.vz) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       const u = Math.min(1, dt * 5); q.s += (p.s - q.s) * u; q.solid = p.solid || 0; for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
     const all = env?.cues || [];
     if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
-      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, wave: cues.find(c => c.scene === "bang")?.time ?? 1e9 }; S = null; }
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -280,15 +295,27 @@ export function createFields3D(look = LOOK) {
     // the camera: over the middle of the frame, never still. At the end (the author: "we stay in perspective, but we
     // rotate it so that now the forbidden zone is ahead of us … sitting on the graph, looking at the Big Bang") it
     // comes round an eighth of a turn, to look at the apex from inside the triangle
-    const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu;
-    // after the bang (a second of white) it pulls away from the chart
-    // (and between the collider and grand unification, twelve powers of ten in a few seconds, it climbs and comes down
-    // again: the author, 2026-12-11, "as if a plane taking off and then landing at the GUT")
-    const hop = Math.sin(Math.PI * clamp((lk - 17.35) / (29.0 - 17.35))) ** 2;
-    const bt = t - END.bang, post = ease((bt - 2.2) / 1.0), Z = (1 + 2.0 * ease((bt - 2.2) / 6)) * (1 + 1.5 * hop);
-    cam.position.set(fx + 78 * Z * Math.sin(yaw), (50 + 1.5 * Math.sin(0.07 * t)) * Z, fz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(fx + 10 * (Z - 1), lerp(17, 3, tu), fz + 10 * (Z - 1)));   // at the end the apex comes to the middle of the frame
-    scene.fog.near = 96 * Z; scene.fog.far = 176 * Z * (1 + post); gU.uFar.value = Z * (1 + 2 * post); gU.uBright.value = 1 + 0.15 * post;
-    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - 0.6 * post) + (bt > 0 ? 3 * ease(bt / 0.3) * (1 - 0.93 * post) : 0);
+    const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu, zA = -(KA - lk) * DEC;
+    // between the collider and grand unification, twelve powers of ten in a few seconds, it climbs and comes down again
+    // (the author, 2026-12-11: "as if a plane taking off and then landing at the GUT")
+    const Zh = 1 + HOP * hopOf(t), bt = t - END.bang;
+    // Through the last lines it closes in on the one sphere that sits on the apex, until that fills the frame; the bang
+    // is a flash, and then it pulls away and comes round and up, in BANG_S seconds, to the whole triangle seen from
+    // above as the app shows it (the author, 2026-12-11)
+    const zi = clamp((t - (END.bang - 17)) / 17), Zin = Math.exp(Math.log(0.022) * zi ** 2.6), bs = clamp(bt / BANG_S), bw = bs ** 2.2;
+    let dist;
+    if (bt <= 0) { const Z = Zin * Zh; dist = 92.6 * Z;
+      cam.position.set(fx + 78 * Z * Math.sin(yaw), (50 + 1.5 * Math.sin(0.07 * t)) * Z, fz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(fx + 10 * (Zh - 1), lerp(lerp(17, 3, tu), 0.7, zi), fz + 10 * (Zh - 1)));
+      ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
+      scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
+    } else { const e = ease(bs), yw = Math.PI / 4 - Math.PI / 2 * e, el = lerp(0.571, 1.36, e), tx = XA + 609 * bw, tz = zA + 609 * bw; dist = 2.04 + 7900 * bw;
+      cam.position.set(tx + dist * Math.cos(el) * Math.sin(yw), dist * Math.sin(el), tz + dist * Math.cos(el) * Math.cos(yw)); cam.lookAt(tmp.set(tx, 0.7 * (1 - bs), tz));
+      ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
+      scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
+    }
+    cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
+    if (tu > 0.2 && bt < 0.3) put(N + EXTRA - 1, { x: XA, y: 0.7, z: zA, s: 1.5 * ease((tu - 0.2) / 0.3), rgb: [255, 248, 228], solid: 0.9 }), mesh.instanceMatrix.needsUpdate = true;
+    gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
@@ -324,18 +351,17 @@ export function createFields3D(look = LOOK) {
     for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
-    if (bt > 0) { const [ax, ay] = proj(XA, 0, zOf(KA)), fl = ease(bt / 0.3), run = ease((bt - 0.3) / 0.9), white = 1 - ease((bt - 2.2) / 1.1);
-      if (white > 0.01) { const g = ctx.createRadialGradient(ax, ay, 0, ax, ay, 60 + 900 * fl); g.addColorStop(0, `rgba(255,255,255,${fl * white})`); g.addColorStop(0.25, `rgba(255,250,235,${0.75 * fl * white})`); g.addColorStop(1, "rgba(255,240,220,0)");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 720, HH);
-        if (bt > 0.3) { const d = 4 + run * 80, [, yb] = proj(XA + d * Math.sin(yaw), 0, zOf(KA) + d * Math.cos(yaw)), yB = run > 0.97 ? HH + 40 : Math.min(HH + 40, yb);
-          ctx.fillStyle = `rgba(255,255,255,${white})`; ctx.fillRect(0, 0, 720, yB);
-          const g2 = ctx.createLinearGradient(0, yB, 0, yB + 160 + 500 * run); g2.addColorStop(0, `rgba(255,255,255,${white})`); g2.addColorStop(0.2, `rgba(255,246,225,${0.6 * white})`); g2.addColorStop(1, "rgba(255,240,210,0)");
-          ctx.fillStyle = g2; ctx.fillRect(0, yB, 720, 160 + 500 * run + 2); } }
-      // the time that goes with the density the wave has reached (t ∝ r^1.5 at one mass), from the Planck time on
-      const rf = Math.max(0, BANG_V * (bt - (END.wave - END.bang))), e = Math.round(Math.min(-34, -43 + Math.sqrt(5) * rf / DEC)), ca = ease((bt - 0.5) / 0.5), dark = white > 0.5;
+    if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second
+      if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, 720, HH); }
+      if (bs > 0.55) { const ea = ease((bs - 0.55) / 0.3), pts = [[0, 0], [60.9 * DEC, 0], [0, 60.9 * DEC]].map(([dx, dz]) => proj(XA + dx, 0, zA + dz));   // the whole triangle's edges
+        ctx.strokeStyle = `rgba(255,255,255,${0.75 * ea})`; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); }
+      // the time that goes with the density the front has reached, from the Planck time to today
+      const e = -43 + cF(bt) / DEC, yr = Math.round(e - 7.5), ca = ease((bt - 0.1) / 0.3), dark = fl > 0.5;
+      const big = bs >= 1 ? "13.8 billion years" : e < 7.5 ? `10${sup(Math.round(e))} s` : yr < 6 ? `${(10 ** Math.max(0, yr)).toLocaleString("en-US")} year${yr > 0 ? "s" : ""}` : `${10 ** (yr - (yr < 9 ? 6 : 9))} ${yr < 9 ? "million" : "billion"} years`;
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 8; ctx.strokeStyle = `rgba(0,0,0,${dark ? 0 : 0.6 * ca})`; ctx.fillStyle = dark ? `rgba(20,22,40,${ca})` : `rgba(255,255,255,${ca})`;
-      ctx.font = "700 76px Inter, sans-serif"; ctx.strokeText(`10${sup(e)} s`, 360, 300); ctx.fillText(`10${sup(e)} s`, 360, 300);
-      ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText("after the Big Bang", 360, 348); ctx.fillText("after the Big Bang", 360, 348); }
+      ctx.font = `700 ${e < 7.5 ? 76 : 58}px Inter, sans-serif`; ctx.strokeText(big, 360, 300); ctx.fillText(big, 360, 300);
+      const small = bs >= 1 ? "after the Big Bang: now" : "after the Big Bang";
+      ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText(small, 360, 348); ctx.fillText(small, 360, 348); }
     ctx.restore(); return true;
   } };
 }
