@@ -9,7 +9,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 // The plane runs three times as far as the frame needs and fades in a fog, so its end is never seen, and it slides
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
-const TAU = Math.PI * 2, GX = 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 4, ZN = 32, LEN = GZ * SP;
+const TAU = Math.PI * 2, GX = 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 72, ZN = 32, LEN = GZ * SP;
 // The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
 // camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
 // the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
@@ -112,45 +112,56 @@ function water(t, o, T) {
   return { P: plane(T, swell(T), WATER, { fast: t > 1.6 }) };
 }
 const QK3 = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];   // the three quarks' colours
+// The atoms and particles are stuck to the chart, many of them along it (the author, 2026-12-11: "Stick the atoms and
+// particles to their place. There can be many others so that when we reach the next bit there are other atoms there"):
+// one site every 0.36 of a power of ten, to one side of the axis or the other. What a site holds follows from where it
+// is: a hydrogen atom below 10⁴ K, a proton and a loose electron above (plasma), three loose quarks above 2 × 10¹² K.
+const SITES = Array.from({ length: 36 }, (_, i) => ({ i, k: 2.6 + 0.36 * i, x: XA + (i % 2 ? 6 : 15) + 7 * hash(i, 41) }));
+const sitesAt = (T) => { const lk = lkAt(T), out = []; for (const q of SITES) { const z = -(q.k - lk) * DEC; if (z > -150 && z < 46) out.push({ ...q, z }); } return out; };
+const focus = (V) => V.reduce((b, q) => !b || Math.abs(q.z + 9) < Math.abs(b.z + 9) ? q : b, null);
 // A hydrogen atom on the electromagnetic field (the author, 2026-12-11: "a 3D model of a hydrogen atom with the proton
 // that we have already built as those little coloured balls, but also an electron flowing around and being held by the
 // electromagnetic field. And then we show those fields changing, and now the nucleus and the electron are free, that's
 // plasma"): the proton's three quarks at the bottom of a well in the plane, the electron circling on its slope. `free`
 // (0…1) flattens the well: the electron wanders off. `push`: light spreading from the atom.
 function atom(t, o, T, env) {
-  const a = o.shown ? 1 : ease(t / 1.2), free = val(o.free, t, 0), hold = 1 - free, rgb = o.rgb || [0, 229, 255];
-  const px = PC[0] + 3 * free * Math.sin(T * 0.3), pz = PC[1];
-  const h = (x, z) => { const d = Math.hypot(x - px, z - pz);
-    return 0.45 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 1.7 * free * Math.sin(0.32 * xi(x, z) + 2.3 * T) + (o.push ? 1.2 * hold * Math.sin(0.7 * d - 4 * T) * Math.exp(-d / 26) * clamp(d / 5 - 1.2) : 0) - 4.8 * a * hold * gauss(d, 4.4); };
-  const ang = T * 2.4, ox = px + 5 * Math.cos(ang), oz = pz + 5 * Math.sin(ang), wx = px + 13 * Math.cos(0.5 * T + 1), wz = pz + 4 + 9 * Math.sin(0.37 * T), ex = lerp(ox, wx, free), ez = lerp(oz, wz, free), ey = h(ex, ez) + 1.1;
-  const py = h(px, pz) + 1.1 + 0.5 * free;
-  const X = QK3.map((c, k) => { const q = k * TAU / 3 + T * 1.1; return { x: px + 0.8 * Math.cos(q), y: py + 0.15 * Math.sin(T * 3 + k), z: pz + 0.8 * Math.sin(q), s: 1.1 * a, rgb: c, solid: 1, halo: 0.6 * a }; });
-  X.push({ x: ex, y: ey, z: ez, s: 0.9 * a, rgb: [200, 246, 255], solid: 1, halo: a });
-  return { P: plane(T, h, rgb, { fast: t > 1.6 }), X, labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 },
-    { txt: free > 0.5 ? "plasma" : "hydrogen atom", at: [px, 8, pz], rgb: WHITE, px: 32, a }, { txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: a * 0.9 },
-    { txt: "proton", at: [px, py - 2.6, pz], rgb: WHITE, px: 22, a: a * 0.9 }].filter(Boolean) };
+  const a = o.shown ? 1 : ease(t / 1.2), rgb = o.rgb || [0, 229, 255], V = sitesAt(T).map(q => ({ ...q, free: clamp((q.k - 3.85) / 0.4) })), f = focus(V), hot = clamp((lkAt(T) - 3.6) / 0.6);
+  const h = (x, z) => { let y = 0.45 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 1.5 * hot * Math.sin(0.32 * xi(x, z) + 2.3 * T);
+    if (o.push && f) { const d = Math.hypot(x - f.x, z - f.z); y += 1.2 * Math.sin(0.7 * d - 4 * T) * Math.exp(-d / 26) * clamp(d / 5 - 1.2); }
+    for (const q of V) if (q.free < 1) y -= 4.8 * a * (1 - q.free) * gauss(Math.hypot(x - q.x, z - q.z), 4.4);
+    return y; };
+  const X = [], L = [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }];
+  for (const q of V) { const py = h(q.x, q.z) + 1.1 + 0.5 * q.free, ang = T * 2.4 + q.i * 1.7;
+    const ex = q.x + lerp(5 * Math.cos(ang), 7 * Math.cos(0.5 * T + q.i), q.free), ez = q.z + lerp(5 * Math.sin(ang), 5 * Math.sin(0.37 * T + 2 * q.i), q.free), ey = h(ex, ez) + 1.1;
+    QK3.forEach((c, k) => { const w = k * TAU / 3 + T * 1.1 + q.i; X.push({ x: q.x + 0.8 * Math.cos(w), y: py + 0.15 * Math.sin(T * 3 + k), z: q.z + 0.8 * Math.sin(w), s: 1.1 * a, rgb: c, solid: 1, halo: 0.6 * a }); });
+    X.push({ x: ex, y: ey, z: ez, s: 0.9 * a, rgb: [200, 246, 255], solid: 1, halo: a });
+    if (q === f) L.push({ txt: q.free > 0.5 ? "plasma" : "hydrogen atom", at: [q.x, 8, q.z], rgb: WHITE, px: 32, a }, { txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: a * 0.9 },
+      { txt: "proton", at: [q.x, py - 2.6, q.z], rgb: WHITE, px: 22, a: a * 0.9 }); }
+  return { P: plane(T, h, rgb, { fast: t > 1.6 }), X, labels: L.filter(Boolean) };
 }
 // a field: a plane with a wave travelling over it, tall and quick when free, barely there when thick
 const PC = [CX + 2, -9];   // the proton's place on the plane
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, A = lerp(2.3, 0.22, th ** 0.6), w = lerp(2.3, 0.5, th);
-  const pin = o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold = clamp((th - 0.2) / 0.5), free = ease(1 - hold);
+  const pin = o.decay != null ? 1 : o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold0 = o.decay != null ? 0 : clamp((th - 0.2) / 0.5);
+  // the protons, each three quarks in a dent of the field, at their sites; above two trillion degrees (and when the
+  // field melts) the dents close and the quarks come loose
+  const V = pin > 0.01 ? sitesAt(T).filter(q => q.k > 9).map(q => { const hold = hold0 * (1 - clamp((q.k - 12.25) / 0.2)); return { ...q, hold, free: ease(1 - hold) }; }) : [], f = focus(V);
   const travel = (x, z) => A * Math.sin(0.32 * xi(x, z) + w * T);
-  const rest = o.push ? (x, z) => { const d = Math.hypot(x - PC[0], z - PC[1]); return lerp(3, 2.2, th) * Math.sin(0.6 * d - 3 * t) * Math.exp(-d / lerp(4, 60, (1 - th) ** 2)) * clamp(d / 2 + 0.4); } : travel;
-  const dent = (x, z) => 4.2 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 3.1);
-  const h = (x, z) => rest(x, z) * (1 - 0.85 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 5.5)) - dent(x, z);
-  const QK = QK3;
-  const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
-    const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
+  const rest = o.push && f ? (x, z) => { const d = Math.hypot(x - f.x, z - f.z); return lerp(3, 2.2, th) * Math.sin(0.6 * d - 3 * t) * Math.exp(-d / lerp(4, 60, (1 - th) ** 2)) * clamp(d / 2 + 0.4); } : travel;
+  const dent = (x, z) => { let y = 0; for (const q of V) if (q.hold > 0) y += 4.2 * pin * q.hold * gauss(Math.hypot(x - q.x, z - q.z), 3.1); return y; };
+  const h = (x, z) => { let m = 0; for (const q of V) if (q.hold > 0) m = Math.max(m, q.hold * gauss(Math.hypot(x - q.x, z - q.z), 5.5)); return rest(x, z) * (1 - 0.85 * pin * m) - dent(x, z); };
+  const loose = (q, k) => [q.x + (k - 1) * 5 + 2 * Math.sin(T * 0.5 + k * 2 + q.i), q.z + 3 * Math.cos(T * 0.4 + k * 2.1 + q.i)], X = [];
+  for (const q of V) QK3.forEach((c, k) => { if (o.decay != null && q.i === (o.site ?? 31) && k === 2) return; const w = k * TAU / 3 + T * 1.1 + q.i, [fx, fz] = loose(q, k), x = lerp(q.x + 1.25 * Math.cos(w), fx, q.free), z = lerp(q.z + 1.25 * Math.sin(w), fz, q.free);
+    X.push({ x, y: lerp(-dent(q.x, q.z) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, q.free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }); });
   // `decay`: one of the quarks the proton melted into comes to the middle and grows ("we get one of those coloured
   // quarks, we enlarge it to show it's the zoom … feeding on the weak force … and changing": the author, 2026-12-11).
   // At `decay` s it gives a W boson to the field and is an up quark, no longer a down one; the W becomes an electron
   // and an antineutrino (unlabelled). Its colour stays: here colour is the strong force's charge, which only gluons change.
   const DL = [];
-  if (o.decay != null) { const d = t - o.decay, g = ease(t / 1.3), fl = gauss(d, 0.2), bx = PC[0] + 3, bz = PC[1] + 2, by = 2.2 + 0.2 * Math.sin(T * 2.4), W0 = 0.7;
-    const at0 = (k) => [PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1)], [sx, sz] = at0(2), qx = lerp(sx, bx, g), qz = lerp(sz, bz, g);
+  const D = o.decay != null && V.find(q => q.i === (o.site ?? 31));   // the quark that changes: the blue one of that site, in its place
+  if (D) { const d = t - o.decay, g = ease(t / 1.3), fl = gauss(d, 0.2), [qx, qz] = loose(D, 2), bx = qx, bz = qz, by = 2.2 + 0.2 * Math.sin(T * 2.4), W0 = 0.7;
     X.push({ x: qx, y: lerp(1.5, by, g), z: qz, s: lerp(1.9, 3.4, g) * (d > 0 ? lerp(1, 0.8, ease(d / 0.4)) : 1) * (1 + 0.35 * fl), rgb: mix(QK3[2], WHITE, 0.6 * fl), solid: 1, halo: 0.8 + fl });
-    for (const k of [0, 1]) { const out = 1 - ease(t / 0.8), [x, z] = at0(k); if (out > 0.02) X.push({ x, y: 1.5, z, s: 1.9 * out, rgb: QK3[k], solid: 1, halo: out }); }
     DL.push({ txt: d < 0 ? "down quark" : "up quark", at: [qx, by + 3.6, qz], rgb: WHITE, px: 28, a: g });
     if (d > 0 && d < W0) { const u = d / W0; X.push({ x: bx - 5 * u, y: by + 1.2 * Math.sin(Math.PI * u), z: bz + u, s: 1.4, rgb: rgb, solid: 1, halo: 1 }); DL.push({ txt: "W boson", at: [bx - 5 * u, by + 3, bz + u], rgb, px: 24, a: clamp(u * 4) }); }
     if (d >= W0) { const e = d - W0, out = 1 - ease((e - 2.2) / 0.8), ex = bx - 5 - 5.5 * e, ey = by + 1.2 * Math.sin(Math.min(e, 1.5)), ez = bz + 1 + 2.5 * e;
@@ -158,7 +169,7 @@ function thick(t, o, T, env) {
       DL.push({ txt: "electron", at: [ex, ey + 2, ez], rgb: [0, 229, 255], px: 26, a: out * ease(e / 0.3) }); }
     if (d > 0) DL.push({ txt: "it turns one particle into another", x: midX(env), y: 606, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); }
   return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
-    labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }, ...DL].filter(Boolean) };
+    labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, f && f.hold > 0.3 && { txt: "proton", at: [f.x, 3.6, f.z], rgb: WHITE, px: 30, a: pin * f.hold }, ...DL].filter(Boolean) };
 }
 // Matter (the author, 2026-12-11: the molecules' animation "is not smooth. Let's replace it with a lenia-like
 // animation of little gliders moving and colliding with each other"): soft creatures pressed up out of the plane, each
@@ -405,7 +416,7 @@ export function createFields3D(look = LOOK) {
     }
     ctx.globalCompositeOperation = "lighter";   // the solid spheres' glow
     for (const x of T.X || []) if (x.halo > 0.02 && x.s > 0.05) { const [hx, hy, hd] = proj(x.x, x.y, x.z), [hx1] = proj(x.x + 1, x.y, x.z), rr = Math.abs(hx1 - hx) * x.s * 1.15; if (hd >= 1) continue;
-      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); g.addColorStop(0, `rgba(${x.rgb},${0.38 * x.halo * u})`); g.addColorStop(1, `rgba(${x.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); }
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); const far = bt > 0 ? 1 : clamp((x.z + 130) / 60); g.addColorStop(0, `rgba(${x.rgb},${0.38 * x.halo * u * far})`); /* far ones fade with the field's fog */ g.addColorStop(1, `rgba(${x.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); }
     ctx.globalCompositeOperation = "source-over";
     if (tu > 0.5 && axisA > 0.02) { const [x, y] = proj(XA, 0, zOf(KA)); text("Singularity", x, y - 22, [255, 120, 140], 30, axisA * ease((tu - 0.5) / 0.4)); }
     for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }

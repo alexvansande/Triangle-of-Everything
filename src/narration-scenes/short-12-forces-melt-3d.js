@@ -34,7 +34,7 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at === "if they hold" || c.at === "or flow like") n.field = ["atom", { shown: true }];
   if (c.at === "is all set") n.field = ["atom", { shown: true, name: "electromagnetic field" }];
   if (c.at === "It's also the field") n.field = ["atom", { shown: true, name: "electromagnetic field", push: true }];
-  if (c.at === "Its waves") n.field = ["atom", { shown: true, name: "electromagnetic field", free: [0, 1, 2.6] }];
+  if (c.at === "Its waves") n.field = ["atom", { shown: true, name: "electromagnetic field", }];
   // (the author, 2026-12-11: "we can barely see the weak field. Show the weak field first, and then only when it says
   // it flows like the electromagnetic, then we show the electromagnetic": the weak alone, bright on the purple ground,
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")
