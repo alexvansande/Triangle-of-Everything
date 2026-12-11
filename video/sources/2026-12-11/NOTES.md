@@ -153,3 +153,94 @@ Imprecise (no change needed):
   cut uses "the smallest possible time".
 - The last paragraph (one entity of light, space and time; one very big bang) is the author's own picture, said as
   "it's possible": speculation, and said so.
+
+## rec98, "One very big bang (second recording).m4a" (sent in the chat as "One very big bang", 12:40; copied to the iCloud recordings under that longer name, beside rec97's file)
+
+The whole of "How the forces melt" recorded again from the tightened script ("Love the forces melt but will record it
+again"), with new lines by the author. Cut: `video/short-12-forces-melt/edl.py`, 42 clips, 172.4 s (2:52). The first
+cut (rec96 + rec97) is kept as `edl-rec96-97.py`; everything kept from rec98 (3:20) as `edl-rec98-full.py`.
+
+### Left out to fit under 3:00
+
+- "how molecules connect to each other," (2.5 s, inside the electromagnetic sentence)
+- "At this point we have the highest possible energy, at the smallest possible length." (10 s; said with long stops)
+
+### Restarts cut (found with the CTC check, not in Whisper's text)
+
+"and water only exists in it / and water…", "and so are / and so are all these forces", "it's also the field that
+it's al- / it's also the field that makes light", "but a thousand times hotter and it flows / but a thousand…", "how
+hot it is / how hard it is to move", "it has sta- / it has been frozen", "but hotter still and we will / and hotter
+still we will finally hit" (the line now opens "And hotter still"), "nothing can be done / nothing can go beyond that".
+The check on the result: only numbers and mumbles left.
+
+### The author's spoken directions (pictures)
+
+- Open on black, or the fractal background, "with the little circles forming in the shape of a fish"; at "temperature
+  range", "we introduce the temperature range slider vertically".
+- Field colours: "the little balls will be like bright blue when they are electromagnetic field"; the strong force
+  red, the weak yellow ("we need to see the colors … from the [other] video"); "they will all connect together … and
+  blend in white".
+- The strong force as honey: the field "has like a little hole, like honey", and the quarks and gluons are "little
+  color balls that sit on a hole … together in a little ball and that's what makes the proton … we just point it and
+  say this is the proton". At two trillion degrees "the strong force is like liquid, doesn't make that little hole
+  anymore. So all the little quarks … just melt away".
+- Electroweak: "we put those two together and they sort of make a single color with a little aberration".
+- Grand unified: "we have the three colors and they are all making like one big white wave … a little separation, so
+  it's a little bit on aberration, but it's going to be very beautiful".
+- The ceiling: "we meet both as a right angle and then slowly we turn it 45 degrees and start [zooming] away as we show
+  the triangle … very slowly in the beginning. And I really want the transition to be very soft. Right now the
+  transition is kind of weird between the two graphs. I want it to feel like the same one."
+- The end: "we slow out from the triangle and then we just shine and glow. Check how we are doing it on the main app
+  and in [the] short."
+
+### The author's question in the take (513 s)
+
+"I would like to have mentioned what is the weak force … weak force makes neutrons and protons, right? … I don't
+remember. It would be nice to have a phrase." Answer: the weak force is the one that turns a proton into a neutron
+(and back): radioactive decay, and the first step of the Sun's fusion. A phrase to record: "The weak force is what
+turns protons into neutrons. Without it, the Sun wouldn't burn."
+
+### As cut (rec98)
+
+What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental
+force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet a fish probably doesn't even
+know it exists. And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred
+degrees and that water is gone, and so are all these forces, and so is that fish.
+Our universe is made of many fields. Each one carries a force that acts differently, depending on the temperature.
+How molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic
+field. It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect
+fluid, never slow down and just run forever.
+But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
+strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely. Protons
+melt away in the soup of quarks and gluons.
+The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like
+light. In fact, the electromagnetic and the weak can be now considered one, the electroweak force.
+The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
+Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang,
+except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small
+dent. That's the Higgs boson.
+This is the highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories. And our
+best theories predict that maybe a trillion times hotter still, the strong force will join the other two in a grand
+unified force.
+And hotter still we will finally hit the ceiling made of gravity. Here any particle that becomes more massive will
+instantly become a black hole. Nothing can go beyond that. This is where quantum mechanics and relativity meet.
+Beyond here, we don't even have theories anymore, just poetry.
+It's possible that beyond here gravity joins the other three forces into one single entity made of light and space
+and time all in one. It has no up nor down nor before nor after. Probably lasting for the smallest possible unit of
+time. From here on, it can do one thing: one very big bang.
+
+### Fact check
+
+Nothing wrong.
+
+Only imprecise:
+- "every fundamental force that governs its life, like buoyancy, hydrodynamics": these are not fundamental forces in
+  the sense the rest of the video uses the word. "every force that governs its life" would avoid the clash.
+- "it breathes it": a fish breathes the oxygen dissolved in the water. Fine as speech.
+- "It decides how hard it is to move something. That's what we call mass": true of the elementary particles; most of
+  a proton's mass comes from the strong force. Fine at this length.
+- "a thousand times hotter" (weak) and "a trillion times hotter still" (unified): right to the order of magnitude
+  (2 × 10¹² K → about 10¹⁵ K; the collider's 10⁴ GeV → about 10¹⁵–10¹⁶ GeV).
+- "Nothing can go beyond that" followed by "beyond here gravity joins the other three": the second "beyond here"
+  reads against the first. "It's possible that right here gravity joins…" would fit.
+- "Probably lasting for the smallest possible unit of time": theory, and said as "probably". Fine.

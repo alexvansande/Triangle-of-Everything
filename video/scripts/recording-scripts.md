@@ -2210,39 +2210,38 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## How the forces melt (short-12-forces-melt): to record again, tightened to under 3:00 (2026-12-11)
+## How the forces melt (short-12-forces-melt): as cut from rec98 (2026-12-11), 2:52
 
-As cut from rec96 + rec97 it runs 3:26 (the text is in `video/sources/2026-12-11/NOTES.md`). The author will record it
-again; this is the tightened script (about 350 words, 2:40), with their two new lines ("Beyond this we have no
-experiments, only theories" / "Beyond here we don't even have theories anymore, just poetry"). "A trillion times
-hotter" stays: counted from the collider's energy it is right.
-
-Does a fish know what water is? Maybe not. But it lives in it, it swims in it, its life depends on it.
-Buoyancy, waves, currents: every force in a fish's life exists through water.
-But water only exists in a temperature range. Freeze it and it crystallizes. Above a hundred degrees the water is
-gone, and so are all these forces, and so is the fish.
-Our universe is made of many fields, and each one carries a force that acts differently depending on the temperature.
-Light is a wave on the electromagnetic field. That is the field that holds crystals and molecules together. And its
-waves, like waves in a perfect fluid, never slow down. They just run forever.
+What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental
+force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet a fish probably doesn't even
+know it exists. And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred
+degrees and that water is gone, and so are all these forces, and so is that fish.
+Our universe is made of many fields. Each one carries a force that acts differently, depending on the temperature.
+How molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic
+field. It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect
+fluid, never slow down and just run forever.
 But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
-strong force is more like honey.
-But heat it to two trillion degrees and now the strong force flows freely. Protons melt away into a soup of quarks
-and gluons.
-The weak force is thicker still. Its waves barely move at all. But a thousand times hotter, it flows exactly like
-light. In fact, the electromagnetic and the weak can now be considered one: the electroweak force.
+strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely. Protons
+melt away in the soup of quarks and gluons.
+The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like
+light. In fact, the electromagnetic and the weak can be now considered one, the electroweak force.
 The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
-Liquefy it, and nothing weighs anything.
-But it has stayed frozen solid since the first instants after the Big Bang. Except inside the Large Hadron Collider,
-where for a fraction of a second we hit it hard enough to leave a small dent. That dent was the Higgs boson.
-This is the highest energy we ever reached in a lab. Beyond this we have no experiments, only theories.
-Our best theories predict that maybe a trillion times hotter still, the strong force will join the other two.
-And hotter still, we finally hit the ceiling, made of gravity. Here, any particle that becomes more massive will
-instantly become a black hole. Nothing can go beyond it.
-This is where quantum mechanics and relativity meet. Beyond here we don't even have theories anymore, just poetry.
-It's possible that here gravity joins the other three forces into one single entity, made of light and space and
-time, all in one. It has no up, nor down, nor before, nor after.
-It only exists for the smallest possible time, because it is itself time. And then it can do one thing: one very big
-bang.
+Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang,
+except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small
+dent. That's the Higgs boson.
+This is the highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories. And our
+best theories predict that maybe a trillion times hotter still, the strong force will join the other two in a grand
+unified force.
+And hotter still we will finally hit the ceiling made of gravity. Here any particle that becomes more massive will
+instantly become a black hole. Nothing can go beyond that. This is where quantum mechanics and relativity meet.
+Beyond here, we don't even have theories anymore, just poetry.
+It's possible that beyond here gravity joins the other three forces into one single entity made of light and space
+and time all in one. It has no up nor down nor before nor after. Probably lasting for the smallest possible unit of
+time. From here on, it can do one thing: one very big bang.
+
+Left out for length: "how molecules connect to each other", "At this point we have the highest possible energy, at
+the smallest possible length." Wanted by the author, not yet recorded: a phrase on what the weak force does
+(suggested: "The weak force is what turns protons into neutrons. Without it, the Sun wouldn't burn.").
 
 ## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "From zero to higgs" (rec94)
 
