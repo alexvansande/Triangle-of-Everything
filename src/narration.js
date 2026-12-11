@@ -3522,7 +3522,24 @@ export async function startNarration(app) {
           { xL: xL * 720 / SW, xR: xRb * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
         (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = SCENE.bare.fields ? oF : tO * o;
-      g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
+      // the reading at mid-frame, as through a magnifier on the line (the author, 2026-12-11: "Replace the little triangle
+      // with a sort of magnified viewer, a little roundrect that has an enlarged dial showing the current temperature,
+      // energy and mass"): the temperature large, the energy and the mass under it (on panels, each once its axis is in)
+      if (SCENE.bare.dial === false) g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f");
+      else { const sg = (v) => +v.toPrecision(2), WORD = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
+        const fT2 = (K) => { if (K < 1500) { const c = K - 273.15; return `${Math.abs(c) < 100 ? Math.round(c) : sg(c).toLocaleString("en-US")} °C`; }
+          if (K >= 1e15) { const e = Math.floor(Math.log10(K) + 1e-9), m = sg(K / 10 ** e); return `${m === 1 ? "" : m + " × "}10${SUP(e)} K`; }
+          for (const [v, w] of WORD) if (K >= v) return `${sg(K / v)} ${w} K`; return `${sg(K).toLocaleString("en-US")} K`; };
+        const UN = [[1e24, "10²⁴ eV", 1e24], [1e21, "ZeV"], [1e18, "EeV"], [1e15, "PeV"], [1e12, "TeV"], [1e9, "GeV"], [1e6, "MeV"], [1e3, "keV"], [1, "eV"], [1e-3, "meV"], [1e-6, "µeV"]];
+        const fE = (eV) => { if (eV >= 1e21) { const e = Math.floor(Math.log10(eV / 1e9) + 1e-9); return `10${SUP(e)} GeV`; } for (const [v, u] of UN) if (eV >= v) return `${sg(eV / v)} ${u}`; return `${sg(eV * 1e6)} µeV`; };
+        const fG = (gr) => { const e = Math.floor(Math.log10(gr) + 1e-9), m = sg(gr / 10 ** e); return `${m === 10 ? 1 : m} × 10${SUP(m === 10 ? e + 1 : e)} g`; };
+        const eV = kC * 8.617333e-5, aE = PAN ? Math.max(ECOL.a, PAN.M) : 1, aMs = PAN ? PAN.M : 1, A = AXIS_TEXT;
+        const W = 92 * A, H = (26 + 15 * aE + 26 * aMs) * A, x0 = Math.max(2, xL - 7 - W), y0 = yM - H / 2, gd = g.append("g").attr("class", "narr-dial");
+        gd.append("path").attr("d", `M${xL - 0.5},${yM}l-7,-5v10z`).attr("fill", "#ffd54f");
+        gd.append("rect").attr("x", x0).attr("y", y0).attr("width", W).attr("height", H).attr("rx", 9 * A).attr("fill", "rgba(8,8,24,0.94)").attr("stroke", "#ffd54f").attr("stroke-width", 1.6);
+        const row = (dy, txt, cls, op = 1, fill) => { if (op <= 0.02) return; const tx = gd.append("text").attr("x", x0 + W / 2).attr("y", y0 + dy * A).attr("text-anchor", "middle").attr("class", cls).attr("opacity", op).text(txt); if (fill) tx.style("fill", fill); };
+        row(18, fT2(kC), "narr-dial-big"); row(18 + 14 * aE, fE(eV), "narr-dial-sm", aE, "#ffd9a0");
+        row(18 + 15 * aE + 13 * aMs, `${fE(eV)}/c²`, "narr-dial-sm", aMs, "#ffb38a"); row(18 + 15 * aE + 25 * aMs, fG(eV * 1.782662e-33), "narr-dial-xs", aMs); } }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
       if (y < SH * 0.1 || y > yR - 24) continue;
@@ -3581,6 +3598,7 @@ export async function startNarration(app) {
       g.append("path").attr("d", `M${X - 2},${y} L${X - 8},${y - 3.5} L${X - 8},${y + 3.5}Z`).attr("fill", "rgba(255,255,255,0.75)");
       g.append("text").attr("x", Math.min(X - 12, SW - 8)).attr("y", y - 6).attr("text-anchor", "end").attr("class", "narr-tnote").text(nt.label);
     }
+    g.select("g.narr-dial").raise();   // (the magnifier over the ticks and names it covers)
     if (TURN) {
       // the line itself, upright, and the black hole line flat across its top (the apex, 10³² K): a soft glow each
       const X = sx(-10), yC = sy(-4.81), aC = clamp01((SH * 1.2 - yC) / (SH * 0.5)) * clamp01((yC + SH * 0.6) / (SH * 0.3));
@@ -4651,6 +4669,9 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
+.narr-dial-big { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.narr-dial-sm { fill: #fff; font-size: calc(10px * var(--narr-axis-text, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.narr-dial-xs { fill: rgba(255,255,255,0.7); font-size: calc(8.5px * var(--narr-axis-text, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .narr-axbig { fill: #fff; font-size: calc(21px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.18em; paint-order: stroke; stroke: rgba(0,0,0,0.85); stroke-width: 5px; }
 .narr-axname { fill: rgba(255,255,255,0.6); font-size: calc(9px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.2em; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: block;
