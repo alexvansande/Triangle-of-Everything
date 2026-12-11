@@ -3282,6 +3282,15 @@ export async function startNarration(app) {
   const glowCues = cues.filter(c => c.glowAxis !== undefined), ecolCues = cues.filter(c => c.energyCol !== undefined);
   const glowAxisAt = (t) => { if (!glowCues.length) return 1; let v = 0; for (const c of glowCues) { if (c.time > t) break; v += ((c.glowAxis ? 1 : 0) - v) * smooth((t - c.time) / 1.1); } return v; };
   const energyColAt = (t) => { let a = 0, mass = 0; for (const c of ecolCues) { if (c.time > t) break; const u = smooth((t - c.time) / 1.1); a += ((c.energyCol ? 1 : 0) - a) * u; if (c.energyCol) mass += ((c.energyCol === "mass" ? 1 : 0) - mass) * u; } return { a, mass }; };
+  // `bare.panels` (short-11-temperature-chart; the author, 2026-12-11: "make the border between what is the chart and
+  // what is not the chart stronger … black at 80%, so we can really feel that it's pressing … every time we add an
+  // axis … the axes on the right side also cut the chart"): each ruler is a column on a dark panel at the frame's side,
+  // and each one added pushes the chart's edge in. Left of the temperatures: energy (`energyCol`), then mass in eV/c²
+  // and grams (cues' `massCol: true`); right: wavelength (`glowAxis`), then size (`sizeCol: true`). `openChart: true`
+  // ("this was never a one-dimensional chart … it pushes all the bunch of axes out, we only remain with the mass" and
+  // the size): every column but mass and size slides away and the chart opens.
+  const flagAt = (key, dur = 1.1) => { const cs = cues.filter(c => c[key] !== undefined); return (t) => { let v = 0; for (const c of cs) { if (c.time > t) break; v += ((c[key] ? 1 : 0) - v) * smooth((t - c.time) / dur); } return v; }; };
+  const massColAt = flagAt("massCol"), sizeColAt = flagAt("sizeCol"), openChartAt = flagAt("openChart", 2.2);
   const fCues = cues.filter(c => c.fTicks !== undefined);
   const fTicksAt = (t) => { let c = null, first = null; for (const q of fCues) if (q.time <= t) { c = q; if (q.fTicks && !first) first = q; } return c?.fTicks ? { age: t - first.time, lit: c.fTicks.lit, litAge: t - c.time } : null; };
   const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
@@ -3346,8 +3355,10 @@ export async function startNarration(app) {
     const SW = layer.clientWidth, SH = layer.clientHeight;
     const tO = tempOpacity(t), shift = Math.round(70 * AXIS_TEXT * smooth(tO));   // (room for the longest name, the ruler near the edge: the author, 2026-12-02)
     const ECOL = SCENE.bare ? energyColAt(t) : { a: 0, mass: 0 }, GLOW = SCENE.bare ? glowAxisAt(t) : 1, ECOL_W = Math.round(70 * AXIS_TEXT);
-    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = SW - massAxisX(SW) + shift + Math.round(ECOL_W * ECOL.a);
-    gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
+    const PAN = SCENE.bare?.panels ? { M: massColAt(t), S: sizeColAt(t), O: openChartAt(t) } : null, CW = Math.round(52 * AXIS_TEXT), KEEP = PAN ? 1 - PAN.O : 1;
+    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = PAN ? SW - massAxisX(SW) + Math.round(shift * KEEP + CW * (ECOL.a * KEEP + PAN.M + PAN.M * KEEP)) : SW - massAxisX(SW) + shift + Math.round(ECOL_W * ECOL.a);
+    if (PAN) gEnergy.append("rect").attr("x", 0).attr("y", 0).attr("width", xL).attr("height", SH).attr("fill", "rgba(0,0,0,0.8)");
+    else gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
       .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
     gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
     const mppd = Math.abs(sy(1) - sy(0)), iy = (y) => (y - sy(0)) / (sy(1) - sy(0));
@@ -3387,7 +3398,10 @@ export async function startNarration(app) {
     // a bare thermometer: the log scale's own sub-lines (the author, 2026-12-09: "we can see the subgrid lines of the
     // log chart going from 0 to 20 to 50 to 90 … then 100, 200, 500, 1,000, 2,000, 5,000, 10,000"): °C up to 10,000,
     // kelvins above (under 3% apart there), 1-2-5 named first, the rest named where there's room, ticks otherwise
-    const xRb0 = massAxisX(SW) - Math.round(22 * AXIS_TEXT), xRb = xRb0 + (SW - xRb0) * (1 - GLOW);
+    const WCW = Math.round(58 * AXIS_TEXT), SCW = Math.round(50 * AXIS_TEXT);
+    const xRb0 = massAxisX(SW) - Math.round(22 * AXIS_TEXT), xRb = PAN ? SW - Math.round(WCW * GLOW * KEEP + SCW * PAN.S) : xRb0 + (SW - xRb0) * (1 - GLOW);
+    if (PAN && xRb < SW - 0.5) { g.append("rect").attr("x", xRb).attr("y", 0).attr("width", SW - xRb).attr("height", SH).attr("fill", "rgba(0,0,0,0.8)");
+      g.append("line").attr("x1", xRb).attr("x2", xRb).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis"); }
     const bareRuler = (ticks, x, side, placed, grid, G = g) => { const drawn = [];
       for (const tk of ticks.sort((a, b) => a.p - b.p)) {
         if (tk.y < SH * 0.1 || tk.y > yR - 24) continue;
@@ -3396,7 +3410,7 @@ export async function startNarration(app) {
         drawn.push(tk.y); if (named) placed.push(tk.y);
         if (grid) g.insert("line", ":first-child").attr("x1", xL).attr("x2", xRb).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-bgrid").attr("opacity", named ? tk.g ?? [0.2, 0.13, 0.09][tk.p] : 0.05);
         G.append("line").attr("x1", x + side * (named ? 6 : 3)).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick").attr("opacity", named ? 1 : 0.55);
-        if (named) G.append("text").attr("x", x + side * 9).attr("y", tk.y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", tk.p > 0 ? "narr-unit narr-unit-minor" : "narr-unit").style("fill", tk.col ?? null).style("font-weight", tk.col && tk.p < 0 ? 700 : null).text(tk.txt);
+        if (named) G.append("text").attr("x", x + side * 9).attr("y", tk.y + 3.5 * AXIS_TEXT).attr("text-anchor", side > 0 ? "start" : "end").attr("class", tk.p > 0 ? "narr-unit narr-unit-minor" : "narr-unit").style("fill", tk.col ?? null).style("font-weight", tk.col && tk.p < 0 ? 700 : null).text(tk.txt);
       } };
     if (BARE) { const out = [], kLo = 10 ** (mLo + K_PER_G), kHi = 10 ** (mHi + K_PER_G), p125 = (q) => q === 1 || q === 10 ? 0 : q === 2 || q === 5 ? 1 : 2;
       const add = (k, txt, p) => { if (k > 0 && k >= kLo && k <= kHi) out.push({ y: sy(Math.log10(k) - K_PER_G), txt, p }); };
@@ -3410,10 +3424,23 @@ export async function startNarration(app) {
       for (let n = 2; n <= 3; n++) for (let q = 2; q <= 10; q++) add(q * 10 ** n + 273.15, `${(q * 10 ** n).toLocaleString("en-US")} °C`, p125(q));
       for (let n = 4; n <= 32; n++) for (let q = n === 4 ? 2 : 1; q <= 9; q++) add(q * 10 ** n, q === 1 ? fmtK(n) : n < 6 ? `${(q * 10 ** n).toLocaleString("en-US")} K`
         : n < 15 ? `${q * 10 ** (n % 3)} ${["million", "billion", "trillion"][Math.floor(n / 3) - 2]} K` : `${q} × 10${SUP(n)} K`, p125(q));
-      bareRuler(out, xL, -1, tPlaced, true);
+      bareRuler(out, xL, -1, tPlaced, true, PAN && KEEP < 0.999 ? g.append("g").attr("opacity", KEEP) : g);
+      // the panel columns left of the temperatures (see `bare.panels`): energy, mass in eV/c², grams
+      if (PAN) { const EVU = { [-6]: "µeV", [-3]: "meV", 0: "eV", 3: "keV", 6: "MeV", 9: "GeV", 12: "TeV", 15: "PeV", 18: "EeV" };
+        const col = (x, op, ticks, title, fill) => { if (op <= 0.01) return; const gc = g.append("g").attr("opacity", op);
+          gc.append("line").attr("x1", x).attr("x2", x).attr("y1", SH * 0.1).attr("y2", SH).attr("class", "narr-axis").attr("opacity", 0.6);
+          for (const tk of ticks) { if (tk.y < SH * 0.1 || tk.y > yR - 24) continue;
+            gc.append("line").attr("x1", x - 5).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick");
+            gc.append("text").attr("x", x - 7).attr("y", tk.y + 3 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit narr-unit-minor").style("fill", fill).style("font-size", `${8 * AXIS_TEXT}px`).text(tk.txt); }
+          gc.append("text").attr("x", x - 5).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").style("font-size", `${7 * AXIS_TEXT}px`).style("letter-spacing", "0.12em").text(title); };
+        const eT = (sfx) => { const o2 = []; for (let n = Math.ceil(mLo + EV_PER_G); n <= Math.floor(mHi + EV_PER_G); n++) { const b = 3 * Math.floor(n / 3), u = EVU[b]; if (u) o2.push({ y: sy(n - EV_PER_G), txt: `${10 ** (n - b)} ${u}${sfx}` }); } return o2; };
+        const gT = []; for (let n = Math.ceil(mLo); n <= Math.floor(mHi); n++) gT.push({ y: sy(n), txt: `10${SUP(n)} g` });
+        const xE = xL - Math.round(shift * KEEP), xM = xE - Math.round(CW * ECOL.a * KEEP), xG = xM - Math.round(CW * PAN.M);
+        col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, eT("/c²"), "MASS", "#ffb38a"); col(xG, PAN.M * KEEP, gT, "GRAMS", "#ffb38a");
+        gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis"); }
       // the energy column: one name a decade, its own thin line, sliding in from the left edge; eV turns to eV/c² and
       // its title to MASS when the voice calls the chart a mass chart
-      if (ECOL.a > 0.01) { const xE = xL - Math.round(92 * AXIS_TEXT), ge2 = g.append("g").attr("opacity", ECOL.a).attr("transform", `translate(${-(1 - ECOL.a) * xE},0)`);
+      if (!PAN && ECOL.a > 0.01) { const xE = xL - Math.round(92 * AXIS_TEXT), ge2 = g.append("g").attr("opacity", ECOL.a).attr("transform", `translate(${-(1 - ECOL.a) * xE},0)`);
         ge2.append("line").attr("x1", xE).attr("x2", xE).attr("y1", SH * 0.1).attr("y2", SH).attr("class", "narr-axis").attr("opacity", 0.6);
         for (let n = Math.ceil(mLo + EV_PER_G); n <= Math.floor(mHi + EV_PER_G); n++) { const y = sy(n - EV_PER_G), b = 3 * Math.floor(n / 3), u = { [-6]: "µeV", [-3]: "meV", 0: "eV", 3: "keV", 6: "MeV", 9: "GeV", 12: "TeV", 15: "PeV" }[b];
           if (!u || y < SH * 0.1 || y > yR - 24) continue;
@@ -3442,7 +3469,7 @@ export async function startNarration(app) {
     if (BARE && SCENE.bare.balls) { const yM = SH / 2, kC = 10 ** (iy(yM) + K_PER_G), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
       if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
       if (!(SCENE.bare.fields && (fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
-          { xL: xL * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
+          { xL: xL * 720 / SW, xR: xRb * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
         (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
       bcv.style.opacity = tO * o;
       g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
@@ -3492,7 +3519,7 @@ export async function startNarration(app) {
       for (const nt of SCENE.tempNotes || []) { const y = sy(Math.log10(nt.k) - K_PER_G);
         if (y < SH * 0.08 || y > yR - 14 || taken.some(q => Math.abs(q - y) < 19 * AXIS_TEXT)) continue; taken.push(y);
         g.append("circle").attr("cx", xL).attr("cy", y).attr("r", 3.6).attr("fill", "#fff").attr("stroke", "rgba(0,0,0,0.6)").attr("stroke-width", 1);
-        g.append("text").attr("x", xL + 11).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-tnote").text(nt.label); } }
+        g.append("text").attr("x", xL + 11).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "start").attr("class", "narr-tnote").attr("opacity", PAN ? clamp01((xRb - xL - 110) / 50) : null).text(nt.label); } }
     else for (const nt of SCENE.tempNotes || []) {
       const m = Math.log10(nt.k) - K_PER_G, y = sy(m), X = sx(-m - 37.454);
       if (y < SH * 0.1 || y > yR - 24 || X < xL + 20) continue;
@@ -3516,20 +3543,20 @@ export async function startNarration(app) {
       const gAll = g;
       if (TURN.glow !== false && GLOW > 0.01) {
         // (the ruler slides in from the right edge, and out again, by the cues' `glowAxis`)
-        const xR = massAxisX(SW) - Math.round(22 * AXIS_TEXT), g = gAll.append("g").attr("opacity", GLOW).attr("transform", `translate(${(1 - GLOW) * (SW - xR + 70 * AXIS_TEXT)},0)`), mOfL = (logL) => Math.log10(0.2898) - logL - K_PER_G;
+        const xR = PAN ? xRb : massAxisX(SW) - Math.round(22 * AXIS_TEXT), g = gAll.append("g").attr("opacity", PAN ? GLOW * KEEP : GLOW).attr("transform", PAN ? null : `translate(${(1 - GLOW) * (SW - xR + 70 * AXIS_TEXT)},0)`), mOfL = (logL) => Math.log10(0.2898) - logL - K_PER_G;
         g.append("line").attr("x1", xR).attr("x2", xR).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
         const BANDS = [["radio", 9, 1.5, "#ff6b5e"], ["microwaves", 1.5, -1, "#ffa24f"], ["infrared", -1, -4.155, "#e0564a"], ["visible light", -4.155, -4.4, "#ffffff"],
           ["ultraviolet", -4.4, -6, "#b48cff"], ["X-rays", -6, -9, "#6fb6ff"], ["gamma rays", -9, -13.5, "#7dffb0"]];
         for (const [name, l0, l1, col] of BANDS) {
           const y0 = Math.min(SH, sy(mOfL(l0))), y1 = Math.max(SH * 0.1, sy(mOfL(l1)));
           if (y0 - y1 < 3) continue;
-          g.append("line").attr("x1", xR + 5).attr("x2", xR + 5).attr("y1", y0 - 1.5).attr("y2", y1 + 1.5).attr("stroke", col).attr("stroke-width", 5).attr("opacity", 0.75);
-          if (y0 - y1 > 7 * AXIS_TEXT * name.length || name === "visible light") g.append("text").attr("transform", `translate(${xR + 22 * AXIS_TEXT},${(y0 + y1) / 2}) rotate(90)`).attr("text-anchor", "middle")
+          g.append("line").attr("x1", xR + (PAN ? WCW - 3 : 5)).attr("x2", xR + (PAN ? WCW - 3 : 5)).attr("y1", y0 - 1.5).attr("y2", y1 + 1.5).attr("stroke", col).attr("stroke-width", PAN ? 3 : 5).attr("opacity", 0.75);
+          if (!PAN && y0 - y1 > 7 * AXIS_TEXT * name.length || name === "visible light") g.append("text").attr("transform", `translate(${xR + 22 * AXIS_TEXT},${(y0 + y1) / 2}) rotate(90)`).attr("text-anchor", "middle")
             .attr("class", "narr-unit").style("fill", col).style("font-weight", 700).text(name === "visible light" && y0 - y1 < 60 ? "visible" : name);
         }
         const LN = { 2: "1 m", [-1]: "1 mm", [-4]: "1 µm", [-7]: "1 nm", [-10]: "1 pm", [-13]: "1 fm" }, wPlaced = [];
         if (BARE) { const out = []; for (let n = 3; n >= -34; n--) for (let q = 1; q <= 9; q++) out.push({ y: sy(mOfL(n + Math.log10(q))), txt: fmtLen(q * 10 ** n), p: q === 1 ? 0 : q === 2 || q === 5 ? 1 : 2 });
-          bareRuler(out, xR, -1, wPlaced, false, g); }
+          bareRuler(out, xR, PAN ? 1 : -1, wPlaced, false, g); }
         else for (let n = 3; n >= -13; n--) {
           const y = sy(mOfL(n)), txt = LN[n] ?? (LN[n - 1] ? "10 " + LN[n - 1].slice(2) : LN[n - 2] ? "100 " + LN[n - 2].slice(2) : null);
           if (!txt || y < SH * 0.1 || y > yR - 24) continue;
@@ -3538,12 +3565,18 @@ export async function startNarration(app) {
           g.append("line").attr("x1", xR - 5).attr("x2", xR).attr("y1", y).attr("y2", y).attr("class", "narr-tick");
           g.append("text").attr("x", xR - 8).attr("y", y + 3.5 * AXIS_TEXT).attr("text-anchor", "end").attr("class", LN[n] ? "narr-unit" : "narr-unit narr-unit-minor").text(txt);
         }
-        g.append("text").attr("x", xR - 8).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").text(BARE ? "WAVELENGTH" : "GLOWS IN");
+        g.append("text").attr("x", xR + (PAN ? 5 : -8)).attr("y", SH * 0.075).attr("text-anchor", PAN ? "start" : "end").attr("class", "narr-axname").style("font-size", PAN ? `${7 * AXIS_TEXT}px` : null).style("letter-spacing", PAN ? "0.06em" : null).text(BARE ? "WAVELENGTH" : "GLOWS IN");
       }
+      // the size column (panels): a thing's own size where it sits on the line, its wavelength (r = −37.454 − m)
+      if (PAN && PAN.S > 0.01) { const xS = xRb + Math.round(WCW * GLOW * KEEP), gs = gAll.append("g").attr("opacity", PAN.S), sPlaced = [], out = [];
+        gs.append("line").attr("x1", xS).attr("x2", xS).attr("y1", SH * 0.1).attr("y2", SH).attr("class", "narr-axis").attr("opacity", 0.6);
+        for (let n = 3; n >= -34; n--) out.push({ y: sy(-37.454 - n), txt: fmtLen(10 ** n), p: 0, col: "#9fe8c8" });
+        bareRuler(out, xS, 1, sPlaced, false, gs);
+        gs.append("text").attr("x", xS + 5).attr("y", SH * 0.075).attr("text-anchor", "start").attr("class", "narr-axname").style("font-size", `${7 * AXIS_TEXT}px`).style("letter-spacing", "0.12em").text("SIZE"); }
     }
     // the names over the ruler and the equation (Boltzmann's constant k)
     const hy = SH * 0.075;
-    g.append("text").attr("x", xL - 8).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").text("TEMPERATURE");
+    g.append("text").attr("x", xL - (PAN ? 5 : 8)).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").attr("opacity", KEEP).style("font-size", PAN ? `${7 * AXIS_TEXT}px` : null).style("letter-spacing", PAN ? "0.06em" : null).text("TEMPERATURE");
     if (!BARE) g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
     if (!BARE) g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
   }

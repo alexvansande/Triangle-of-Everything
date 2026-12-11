@@ -236,6 +236,10 @@ function pair(t, o) {
 // other its size ("draw it accordingly on its correct placement outside the Compton line then connect it to it with
 // two lines at right angles of each other"), and the other nuclei the same way. `env`: the chart's places in this
 // frame (narration.js): xL the line, yK(kelvin), pt(log r, log m).
+// whole atoms and a molecule, far off the line (`atoms: <scene seconds when the first appears>`; the author, 2026-12-11:
+// "since we now have mass and size, we can place a lot of other things. Here's hydrogen, here's helium, here's a single
+// molecule of water")
+const ATOMS = [["hydrogen atom", -8.276, -23.776, -18, 36, "right"], ["helium atom", -8.51, -23.177, -18, -8, "right"], ["water molecule", -7.86, -22.524, -18, -16, "right"]];   // (name, log r, log m, its name's place)
 const NUCLEI = [["proton", -13.076, -23.777], ["helium", -12.775, -23.178], ["carbon", -12.607, -22.700], ["iron", -12.427, -22.032]];
 function chart(t, o, T, env) {
   const base = pair(60, {}), P = base.P, u = ease((t - 1.1) / 2.4), ex = env ? env.xL : 140, ey = env ? env.yK(5.93e9) : 640;
@@ -249,7 +253,7 @@ function chart(t, o, T, env) {
     if (u < 0.5) label(ctx, "electron", q.x + R + 14, q.y + 10, GOLD, "left", ra * (1 - u * 2));
     if (!env || !o.proton) return;
     const tp = t - (o.t0 || 0);
-    NUCLEI.forEach(([name, r, m], n) => { if (n && !o.nuclei) return; const age = n ? (o.nuclei === true ? tp : 99) - (n - 1) * 0.7 : o.nuclei ? 99 : tp; if (age <= 0) return;
+    [...NUCLEI, ...(o.atoms != null ? ATOMS : [])].forEach(([name, r, m, lx = 20, ly = 10, la = "left"], n) => { if (n && !o.nuclei) return; const age = n >= NUCLEI.length ? t - o.atoms - (n - NUCLEI.length) * 1.1 : n ? (o.nuclei === true ? tp : 99) - (n - 1) * 0.7 : o.nuclei ? 99 : tp; if (age <= 0) return;
       const onM = env.pt(-m - 37.454, m), at = env.pt(r, m), onR = env.pt(r, -r - 37.454), dx = env.xL - onM[0];   // (the chart's line, brought onto the ruler)
       const out = ease(age / 1.1), back = ease((age - 1.1) / 0.9), X = lerp(onM[0], at[0], out) + dx, Y = lerp(onM[1], at[1], out), rgb = n ? [190, 200, 255] : [255, 170, 120], col = `${rgb}`;
       ctx.lineCap = "round"; ctx.lineWidth = n ? 2 : 3;
@@ -260,11 +264,11 @@ function chart(t, o, T, env) {
         if (!n) { ctx.font = "600 21px Inter, sans-serif"; ctx.fillStyle = `rgba(${col},${0.9 * al * back})`; ctx.textAlign = "left";
           ctx.fillText("its mass", (onM[0] + dx + X) / 2 + 10, (onM[1] + Y) / 2 + (onM[1] < Y ? -12 : 26)); ctx.fillText("its size", (onR[0] + dx + X) / 2 + 10, (onR[1] + Y) / 2 + (onR[1] < Y ? -12 : 26)); } }
       dot(ctx, onM[0] + dx, onM[1], 5, rgb, al, 0.5); if (back > 0.5) dot(ctx, onR[0] + dx, onR[1], 5, rgb, al * back, 0.5);
-      dot(ctx, X, Y, n ? 9 : 12, rgb, al, 1.2); label(ctx, name, X + 20, Y + 10, rgb, "left", al * out); }); } };
+      dot(ctx, X, Y, n ? 9 : 12, rgb, al, 1.2); label(ctx, name, X + lx, Y + ly, rgb, la, al * out); }); } };
 }
 
 // ---- a push in the middle of a field: free, it crosses the frame; thick, it dies out near where it began
-const midX = (env) => env ? (env.xL + 720) / 2 + 10 : 360;
+const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, reach = lerp(52, 2400, (1 - th) ** 2.2), w = lerp(1.1, 3.4, 1 - th), kx = lerp(0.03, 0.017, 1 - th);
   // (the author, 2026-12-10: "except during the collision or the disturbance, the waves on any field should be moving

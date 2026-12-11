@@ -103,13 +103,12 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **This is a temperature chart** (`short-11-temperature-chart`, the split's first video): recorded 2026-12-11 (rec95,
-  "This is a chart.m4a"), cut to 2:14, restarts out. Fact check in `video/sources/2026-12-11/NOTES.md`: one word
-  wrong ("energy was proportional to its wavelength": inversely), told to the author with a re-wording. First draft
-  of the scene: the thermometer's pictures on the new voice, then the chart turns upright (`reveal`) and pulls back
-  to the whole triangle. Still to build, from the author's directions in the take: the lit window narrowing and the
-  outside darker with each new ruler; grams beside eV/c²; size/wavelength right, the rest left; rulers pushed out as
-  the chart opens; hydrogen, helium and a water molecule placed off the line.
+- **This is a temperature chart** (`short-11-temperature-chart`, the split's first video): rec95 cut to 2:14. Second
+  draft after the author's notes of 2026-12-11: rulers on dark panels (black 80%) that cut the chart with each "also
+  a … chart" (temperature, wavelength, energy, mass in eV/c² and grams, size); the chart opens at "never a
+  one-dimensional chart" (only mass and size stay); proton, nuclei, hydrogen, helium, a water molecule off the line;
+  the turn; humans; the three corners pointed at (now, heat death, the beginning); history diagonals. Waiting for
+  the author's look. Still wrong in the voice: "energy was proportional to its wavelength" (inversely).
 - **How the forces melt** (`short-12-forces-melt`, the split's second video): both parts recorded 2026-12-11 (rec96,
   rec97), cut to 3:26 (voice only, sent in the chat); fact check: "the other four forces" cut to "the other", the
   rest right or loose. 26 s over a Short. No scene yet: the thermometer's field pictures fit the first two minutes;
