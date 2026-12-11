@@ -123,8 +123,17 @@ function thick(t, o, T, env) {
   const QK = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];
   const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
     const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
+  // `decay`: at that time a down quark lying on the field becomes an up quark and throws out an electron and an antineutrino (unlabelled):
+  // what the weak force does (the author, 2026-12-11: "it would be nice to show something that the weak force does")
+  const DL = [];
+  if (o.decay != null) { const d = t - o.decay, a = ease((t - 0.3) / 0.6), fl = gauss(d, 0.2), bx = PC[0] + 3, bz = PC[1] + 2, by = 1.5 + 0.2 * Math.sin(T * 2.4);
+    X.push({ x: bx, y: by, z: bz, s: 2.1 * a * (1 + 0.6 * fl), rgb: mix([120, 170, 255], [255, 176, 90], ease(d / 0.3)), solid: 1, halo: a * (0.7 + fl) });
+    DL.push({ txt: d < 0 ? "down quark" : "up quark", at: [bx, by + 3, bz], rgb: WHITE, px: 28, a });
+    if (d > 0) { const out = 1 - ease((d - 2.2) / 0.8), ex = bx - 6.5 * d, ey = by + 1.5 * Math.sin(Math.min(d, 1.5)), ez = bz + 2.5 * d;
+      X.push({ x: ex, y: ey, z: ez, s: 1.0 * out, rgb: [0, 229, 255], solid: 1, halo: out }, { x: bx + 9 * d, y: by + 0.6 * d, z: bz - 4 * d, s: 0.5 * out, rgb: WHITE, solid: 0.6 });
+      DL.push({ txt: "electron", at: [ex, ey + 2, ez], rgb: [0, 229, 255], px: 26, a: out * ease(d / 0.3) }, { txt: "it turns one particle into another", x: midX(env), y: 606, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); } }
   return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
-    labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }].filter(Boolean) };
+    labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }, ...DL].filter(Boolean) };
 }
 // Matter (the author, 2026-12-11: the molecules' animation "is not smooth. Let's replace it with a lenia-like
 // animation of little gliders moving and colliding with each other"): soft creatures pressed up out of the plane, each
@@ -159,7 +168,8 @@ function unified(t, o, T, env) {
   const still = o.calm ? ease((t - o.calm[0]) / o.calm[1]) : 0, calm = 1 - still, free = (x, z) => 2.2 * calm * Math.sin(0.32 * xi(x, z) + 2.3 * T);
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
-    p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
+    // (above two trillion degrees the strong field already flows: until it joins, it keeps its own, quicker rhythm)
+    p.y = lerp(kind === 2 ? 1.5 * Math.sin(0.55 * xi(p.x, p.z) + 3.6 * T + 1) : 0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
   return { P, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
 // the Higgs field: frozen rough; a hard hit leaves a dent that rings for `hold` s, with a gold ball in it
@@ -359,6 +369,11 @@ export function createFields3D(look = LOOK) {
       for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5);
         ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
         if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
+      // the limits: a dashed line across the chart at the collider's reach and at the ceiling (the author, 2026-12-11)
+      for (const q of all) { if (q.time > t || !q.limit3) continue; /* (the list is not in time order) */ const z = zOf(Math.log10(q.limit3.k)), [x0, y0, d0] = proj(XA, 0.2, z), [x1, y1, d1] = proj(XA + 80, 0.2, z), [tx, ty] = proj(XA + (q.limit3.dx ?? 24), 0.2, z + (q.limit3.dz ?? 0));
+        if (d0 >= 1 || d1 >= 1 || z > 44 || z < -190) continue; const a = axisA * ease((t - q.time) / 0.6) * clamp((z + 190) / 60) * clamp((44 - z) / 8);
+        ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,255,255,${0.85 * a})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+        text(q.limit3.txt, 700, y0 + (y1 - y0) * (700 - x0) / (x1 - x0) + (q.limit3.below ? 40 : -14), WHITE, 30, a, "right"); }
       const ce = live("ceil3"), li = live("line3");
       if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA)); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
       if (li?.line3) { const [x, y, d] = proj(XA, 1, zOf(KA) + 22); if (d < 1) text(li.line3, x + 14, y, [235, 238, 245], 24, axisA * ease((t - li.time) / 0.5), "left"); }
