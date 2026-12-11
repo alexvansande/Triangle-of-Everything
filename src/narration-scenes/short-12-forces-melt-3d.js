@@ -28,7 +28,13 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // (the author, 2026-12-11: "keep the bubbles until the end"; "don't show the united electroweak force until we mention
   // it, before show just the weak"; "have the Higgs boson hit it at exactly the LHC line, and keep it there")
   if (c.fieldsOut) { n.field = ["unified", { solid: true, w: 1, s: 1, names: [], calm: [0, 3] }]; }
-  if (c.at === "if they hold") n.field = ["water", { phase: "still" }];   // (not the cube a second time)
+  // (the author, 2026-12-11: in place of the molecules, the crystal and the water here, one hydrogen atom held by the
+  // electromagnetic field; then the field lets go: plasma)
+  if (c.at === "How molecules and atoms") n.field = ["atom", {}];
+  if (c.at === "if they hold" || c.at === "or flow like") n.field = ["atom", { shown: true }];
+  if (c.at === "is all set") n.field = ["atom", { shown: true, name: "electromagnetic field" }];
+  if (c.at === "It's also the field") n.field = ["atom", { shown: true, name: "electromagnetic field", push: true }];
+  if (c.at === "Its waves") n.field = ["atom", { shown: true, name: "electromagnetic field", free: [0, 1, 2.6] }];
   // (the author, 2026-12-11: "we can barely see the weak field. Show the weak field first, and then only when it says
   // it flows like the electromagnetic, then we show the electromagnetic": the weak alone, bright on the purple ground,
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")

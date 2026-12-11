@@ -111,6 +111,25 @@ function water(t, o, T) {
   if ((o.phase || "water") === "ice") return fish(t, { phase: "ice" }, T);
   return { P: plane(T, swell(T), WATER, { fast: t > 1.6 }) };
 }
+const QK3 = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];   // the three quarks' colours
+// A hydrogen atom on the electromagnetic field (the author, 2026-12-11: "a 3D model of a hydrogen atom with the proton
+// that we have already built as those little coloured balls, but also an electron flowing around and being held by the
+// electromagnetic field. And then we show those fields changing, and now the nucleus and the electron are free, that's
+// plasma"): the proton's three quarks at the bottom of a well in the plane, the electron circling on its slope. `free`
+// (0…1) flattens the well: the electron wanders off. `push`: light spreading from the atom.
+function atom(t, o, T, env) {
+  const a = o.shown ? 1 : ease(t / 1.2), free = val(o.free, t, 0), hold = 1 - free, rgb = o.rgb || [0, 229, 255];
+  const px = PC[0] + 3 * free * Math.sin(T * 0.3), pz = PC[1];
+  const h = (x, z) => { const d = Math.hypot(x - px, z - pz);
+    return 0.45 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 1.7 * free * Math.sin(0.32 * xi(x, z) + 2.3 * T) + (o.push ? 1.2 * hold * Math.sin(0.7 * d - 4 * T) * Math.exp(-d / 26) * clamp(d / 5 - 1.2) : 0) - 4.8 * a * hold * gauss(d, 4.4); };
+  const ang = T * 2.4, ox = px + 5 * Math.cos(ang), oz = pz + 5 * Math.sin(ang), wx = px + 13 * Math.cos(0.5 * T + 1), wz = pz + 4 + 9 * Math.sin(0.37 * T), ex = lerp(ox, wx, free), ez = lerp(oz, wz, free), ey = h(ex, ez) + 1.1;
+  const py = h(px, pz) + 1.1 + 0.5 * free;
+  const X = QK3.map((c, k) => { const q = k * TAU / 3 + T * 1.1; return { x: px + 0.8 * Math.cos(q), y: py + 0.15 * Math.sin(T * 3 + k), z: pz + 0.8 * Math.sin(q), s: 1.1 * a, rgb: c, solid: 1, halo: 0.6 * a }; });
+  X.push({ x: ex, y: ey, z: ez, s: 0.9 * a, rgb: [200, 246, 255], solid: 1, halo: a });
+  return { P: plane(T, h, rgb, { fast: t > 1.6 }), X, labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 },
+    { txt: free > 0.5 ? "plasma" : "hydrogen atom", at: [px, 8, pz], rgb: WHITE, px: 32, a }, { txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: a * 0.9 },
+    { txt: "proton", at: [px, py - 2.6, pz], rgb: WHITE, px: 22, a: a * 0.9 }].filter(Boolean) };
+}
 // a field: a plane with a wave travelling over it, tall and quick when free, barely there when thick
 const PC = [CX + 2, -9];   // the proton's place on the plane
 function thick(t, o, T, env) {
@@ -120,18 +139,24 @@ function thick(t, o, T, env) {
   const rest = o.push ? (x, z) => { const d = Math.hypot(x - PC[0], z - PC[1]); return lerp(3, 2.2, th) * Math.sin(0.6 * d - 3 * t) * Math.exp(-d / lerp(4, 60, (1 - th) ** 2)) * clamp(d / 2 + 0.4); } : travel;
   const dent = (x, z) => 4.2 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 3.1);
   const h = (x, z) => rest(x, z) * (1 - 0.85 * pin * hold * gauss(Math.hypot(x - PC[0], z - PC[1]), 5.5)) - dent(x, z);
-  const QK = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];
+  const QK = QK3;
   const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
     const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
-  // `decay`: at that time a down quark lying on the field becomes an up quark and throws out an electron and an antineutrino (unlabelled):
-  // what the weak force does (the author, 2026-12-11: "it would be nice to show something that the weak force does")
+  // `decay`: one of the quarks the proton melted into comes to the middle and grows ("we get one of those coloured
+  // quarks, we enlarge it to show it's the zoom … feeding on the weak force … and changing": the author, 2026-12-11).
+  // At `decay` s it gives a W boson to the field and is an up quark, no longer a down one; the W becomes an electron
+  // and an antineutrino (unlabelled). Its colour stays: here colour is the strong force's charge, which only gluons change.
   const DL = [];
-  if (o.decay != null) { const d = t - o.decay, a = ease((t - 0.3) / 0.6), fl = gauss(d, 0.2), bx = PC[0] + 3, bz = PC[1] + 2, by = 1.5 + 0.2 * Math.sin(T * 2.4);
-    X.push({ x: bx, y: by, z: bz, s: 2.1 * a * (1 + 0.6 * fl), rgb: mix([120, 170, 255], [255, 176, 90], ease(d / 0.3)), solid: 1, halo: a * (0.7 + fl) });
-    DL.push({ txt: d < 0 ? "down quark" : "up quark", at: [bx, by + 3, bz], rgb: WHITE, px: 28, a });
-    if (d > 0) { const out = 1 - ease((d - 2.2) / 0.8), ex = bx - 6.5 * d, ey = by + 1.5 * Math.sin(Math.min(d, 1.5)), ez = bz + 2.5 * d;
-      X.push({ x: ex, y: ey, z: ez, s: 1.0 * out, rgb: [0, 229, 255], solid: 1, halo: out }, { x: bx + 9 * d, y: by + 0.6 * d, z: bz - 4 * d, s: 0.5 * out, rgb: WHITE, solid: 0.6 });
-      DL.push({ txt: "electron", at: [ex, ey + 2, ez], rgb: [0, 229, 255], px: 26, a: out * ease(d / 0.3) }, { txt: "it turns one particle into another", x: midX(env), y: 606, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); } }
+  if (o.decay != null) { const d = t - o.decay, g = ease(t / 1.3), fl = gauss(d, 0.2), bx = PC[0] + 3, bz = PC[1] + 2, by = 2.2 + 0.2 * Math.sin(T * 2.4), W0 = 0.7;
+    const at0 = (k) => [PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1)], [sx, sz] = at0(2), qx = lerp(sx, bx, g), qz = lerp(sz, bz, g);
+    X.push({ x: qx, y: lerp(1.5, by, g), z: qz, s: lerp(1.9, 3.4, g) * (d > 0 ? lerp(1, 0.8, ease(d / 0.4)) : 1) * (1 + 0.35 * fl), rgb: mix(QK3[2], WHITE, 0.6 * fl), solid: 1, halo: 0.8 + fl });
+    for (const k of [0, 1]) { const out = 1 - ease(t / 0.8), [x, z] = at0(k); if (out > 0.02) X.push({ x, y: 1.5, z, s: 1.9 * out, rgb: QK3[k], solid: 1, halo: out }); }
+    DL.push({ txt: d < 0 ? "down quark" : "up quark", at: [qx, by + 3.6, qz], rgb: WHITE, px: 28, a: g });
+    if (d > 0 && d < W0) { const u = d / W0; X.push({ x: bx - 5 * u, y: by + 1.2 * Math.sin(Math.PI * u), z: bz + u, s: 1.4, rgb: rgb, solid: 1, halo: 1 }); DL.push({ txt: "W boson", at: [bx - 5 * u, by + 3, bz + u], rgb, px: 24, a: clamp(u * 4) }); }
+    if (d >= W0) { const e = d - W0, out = 1 - ease((e - 2.2) / 0.8), ex = bx - 5 - 5.5 * e, ey = by + 1.2 * Math.sin(Math.min(e, 1.5)), ez = bz + 1 + 2.5 * e;
+      X.push({ x: ex, y: ey, z: ez, s: 1.0 * out, rgb: [0, 229, 255], solid: 1, halo: out }, { x: bx - 5 + 7 * e, y: by + 0.8 * e, z: bz + 1 - 5 * e, s: 0.5 * out, rgb: WHITE, solid: 0.6 });
+      DL.push({ txt: "electron", at: [ex, ey + 2, ez], rgb: [0, 229, 255], px: 26, a: out * ease(e / 0.3) }); }
+    if (d > 0) DL.push({ txt: "it turns one particle into another", x: midX(env), y: 606, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); }
   return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
     labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }, ...DL].filter(Boolean) };
 }
@@ -199,7 +224,7 @@ function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, c = Math.max(4, cF(t)
     return { x: XA + a * c, y: c * (0.05 * wall + 0.008 * sw * (1 - Math.exp(-q / 0.08))), z: zA + b * c / 2, s: sz, solid: 0.75, rgb: mix(BANG_RGB[n % 3], WHITE, clamp(0.15 + wall + 0.45 * sw * sw)), snap: true }; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
-const SCENES = { fish, water, thick, matter, unified, higgs, off, bang };
+const SCENES = { fish, water, thick, matter, atom, unified, higgs, off, bang };
 
 // how a sphere is drawn (`?look=` in the address, to compare): `glsl` sets gl_FragColor from base (its colour), lit
 // (the colour with light and shadow), ndv (1 facing the camera, 0 at its rim) and fr = 1 - ndv
