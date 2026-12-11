@@ -107,8 +107,10 @@ Updated 2026-12-08.
   draft after the author's notes of 2026-12-11: rulers on dark panels (black 80%) that cut the chart with each "also
   a … chart" (temperature, wavelength, energy, mass in eV/c² and grams, size); the chart opens at "never a
   one-dimensional chart" (only mass and size stay); proton, nuclei, hydrogen, helium, a water molecule off the line;
-  the turn; humans; the three corners pointed at (now, heat death, the beginning); history diagonals. Waiting for
-  the author's look. Still wrong in the voice: "energy was proportional to its wavelength" (inversely).
+  the turn; humans; the three corners pointed at (now, heat death, the beginning); history diagonals. Draft 7 (2026-12-11): voice re-cut (life "in this range", "its size was proportional to its wavelength", "rotated chart"
+  out; 2:10); a magnifier dial on the line that goes to what is mentioned; one mass axis; big axis names; only
+  particles named after "mass chart"; the chart's own axes back after the turn; Space X-plorers. Waiting for the
+  author's look.
 - **How the forces melt** (`short-12-forces-melt`, the split's second video): recorded again 2026-12-11 (rec98) and
   cut to 2:52, voice sent. Its scene is built from the author's spoken directions in the take
   (`src/narration-scenes/short-12-forces-melt.js`: a fish of circles, the proton in the strong field's dent, the fields

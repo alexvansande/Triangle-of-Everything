@@ -60,6 +60,14 @@ Imprecise (no change needed):
   fair, though the video doesn't show why.
 - "Its size are down here": grammar only; "its size down here" in the cut if the edit allows.
 
+### Re-cut on the author's notes (2026-12-11, afternoon): 129.9 s
+
+- "Most of life as we know it lives here and everything in this range gives off heat" → "Most of life as we know it
+  lives in this range, and everything gives off heat" (the same words re-ordered; four pieces).
+- "its energy was proportional to the wavelength which is its size" → "its size was proportional to its wavelength"
+  ("its size," from the try before). This also takes out the one wrong line of the fact check.
+- "This is a rotated chart." out: straight to "This is the real chart."
+
 ## rec96, "Vida Instituto Médico.m4a" (sent in the chat, 9:01; copied to the iCloud recordings)
 
 Part one of the split's second video, "How the forces melt": from the fish in its water to the frozen Higgs field.

@@ -13,7 +13,12 @@ EDL = [
  ("rec95","water", 65.44, 67.4, {}),          # This is a temperature chart,
  ("rec95","water", 68.38, 70.84, {}),         # from 0 to 100 degrees Celsius, water is liquid,
  ("rec95","water", 71.56, 73.68, {}),         # below it freezes, above it boils.
- ("rec95","water", 157.06, 162.66, {}),       # Most of life as we know it lives here and everything in this range gives off heat.
+ # (the author, 2026-12-11: "can you cut the audio to 'most of the life as we know it lives in this range, and everything
+ # gives off heat'?": said as "…lives here and everything in this range gives off heat"; the words re-ordered)
+ ("rec95","water", 157.06, 158.82, {"e": 159.07}),                 # Most of life as we know it lives
+ ("rec95","water", 160.46, 160.9, {"s": 160.45, "e": 161.33, "gap": 0.02}),   # in this range
+ ("rec95","water", 159.54, 160.04, {"s": 159.56, "e": 160.45, "gap": 0.22}),  # and everything
+ ("rec95","water", 161.32, 162.66, {"s": 161.33, "gap": 0.02}),    # gives off heat.
  ("rec95","water", 184.6, 186.4, {"s": 185.3, "gap": 0.25}),   # which is just a kind of light,
  ("rec95","water", 188.28, 189.32, {"gap": 0.2}),              # but in the infrared range.
  ("rec95","light", 192.5, 198.5, {}),         # Actually everything made of matter is always giving off light, and the hotter it is, the faster its wave.
@@ -33,7 +38,10 @@ EDL = [
  ("rec95","mass", 282.6, 284.1, {}),          # So this is also a mass chart.
  ("rec95","mass", 324.54, 328.02, {}),        # And in here we have every fundamental particle that has mass.
  ("rec95","size", 413.86, 415.04, {}),        # for every particle in this chart,
- ("rec95","size", 420.84, 425.0, {"s": 421.6, "gap": 0.25}),   # its energy was proportional to the wavelength which is its size.
+ # (the author, 2026-12-11: "Its size is proportional to its wavelength": was "its energy was proportional to the
+ # wavelength which is its size", wrong way round for energy; "its size," from the try before)
+ ("rec95","size", 416.56, 416.7, {"e": 417.28, "gap": 0.25}),                   # its size
+ ("rec95","size", 422.26, 423.58, {"s": 422.31, "e": 424.08, "gap": 0.06}),                  # was proportional to the wavelength
  ("rec95","size", 425.84, 427.58, {}),        # So this is also a size chart.
  ("rec95","proton", 456.96, 461.94, {}),      # The proton, however, is an exception. The mass is up here, and its size are down here.
  ("rec95","proton", 467.26, 468.58, {}),      # They are separate dimensions.
@@ -45,7 +53,7 @@ EDL = [
  ("rec95","open", 582.84, 584.26, {}),        # Here's hydrogen, here's helium,
  ("rec95","open", 586.48, 588.94, {"s": 587.7, "gap": 0.3}),   # here's a single molecule of water.
  ("rec95","turn", 599.14, 602.86, {"s": 599.95, "e": 603.5}),  # Turns out we've been looking at this chart wrong all this time.
- ("rec95","turn", 613.28, 614.82, {}),        # This is a rotated chart.
+ #("rec95","turn", 613.28, 614.82, {}),       # This is a rotated chart. (out: the author, 2026-12-11: "remove the phrase … we just go to 'this is the real chart'")
  ("rec95","turn", 618.74, 620.08, {}),        # This is the real chart.
  ("rec95","triangle", 705.62, 708.28, {}),    # This is a triangle chart, and it contains everything.
  ("rec95","triangle", 709.5, 712.76, {}),     # Humans, animals, planets, stars, galaxies, black holes.

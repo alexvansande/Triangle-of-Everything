@@ -743,7 +743,9 @@ export async function startNarration(app) {
   const guided = highlights.filter(h => h.obj && h.label !== false);   // see drawGuides
   function unitsOpacity(t) {
     // a thumbnail keeps the rulers and their MASS and SIZE on (the author, 2026-11-09: "as with all thumbnails")
-    if (SCENE.turn) return 0;   // (a turned chart: its rulers would be the flat chart's)
+    // (a turned chart: its rulers would be the flat chart's; once it has turned back upright they stay up, `turn.open`:
+    // the author, 2026-12-11: "Add back the axis of mass and size after we rotate it")
+    if (SCENE.turn) return SCENE.turn.open && REVEAL ? smooth((revealAt(t) - 0.8) / 0.2) : 0;
     let o = POSTER ? 1 : 0;
     for (const k of keys) {
       if (k.end - k.t < 0.4 || k.quiet) continue;   // quiet: a move with no rulers
@@ -3315,7 +3317,7 @@ export async function startNarration(app) {
   // ("this was never a one-dimensional chart … it pushes all the bunch of axes out, we only remain with the mass" and
   // the size): every column but mass and size slides away and the chart opens.
   const flagAt = (key, dur = 1.1) => { const cs = cues.filter(c => c[key] !== undefined); return (t) => { let v = 0; for (const c of cs) { if (c.time > t) break; v += ((c[key] ? 1 : 0) - v) * smooth((t - c.time) / dur); } return v; }; };
-  const massColAt = flagAt("massCol"), sizeColAt = flagAt("sizeCol"), openChartAt = flagAt("openChart", 2.2);
+  const massColAt = flagAt("massCol"), sizeColAt = flagAt("sizeCol"), openChartAt = flagAt("openChart", 2.2), dialOffAt = flagAt("dialOff", 0.8);
   const fCues = cues.filter(c => c.fTicks !== undefined);
   const fTicksAt = (t) => { let c = null, first = null; for (const q of fCues) if (q.time <= t) { c = q; if (q.fTicks && !first) first = q; } return c?.fTicks ? { age: t - first.time, lit: c.fTicks.lit, litAge: t - c.time } : null; };
   const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
@@ -3482,11 +3484,14 @@ export async function startNarration(app) {
         col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, [...eT("/c²"), ...gT.map(q => ({ ...q, dim: true }))], "MASS", "#ffb38a");
         // a new axis's name, large and upright along it, for a moment as it comes in ("Whenever a new axis appears show
         // briefly a vertical label with large font over it")
-        const big = (x, at, name) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
-          g.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").attr("opacity", o).text(name); };
+        const big = (x, at, name, wd) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
+          // (on the axis itself: its column darkened under the name for that moment, over the ticks, the notes and the dial)
+          const gb = g.append("g").attr("class", "narr-axbig-g").attr("opacity", o), w = (wd ?? CW) - 4;
+          gb.append("rect").attr("x", x - w / 2).attr("y", SH * 0.1).attr("width", w).attr("height", SH * 0.9).attr("fill", "rgba(0,0,0,0.82)");
+          gb.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").text(name); };
         const cueT = (k, v) => cues.find(c => v === undefined ? c[k] : c[k] === v)?.time;
-        big(xL - shift / 2, 0.4, "TEMPERATURE"); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH"); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY");
-        big(xM - MW / 2, cueT("massCol"), "MASS"); big(SW - SCW / 2, cueT("sizeCol"), "SIZE");
+        big(xL - shift / 2, 0.4, "TEMPERATURE", shift); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH", WCW); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY", CW);
+        big(xM - MW / 2, cueT("massCol"), "MASS", MW); big(SW - SCW / 2, cueT("sizeCol"), "SIZE", SCW);
         gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis"); }
       // the energy column: one name a decade, its own thin line, sliding in from the left edge; eV turns to eV/c² and
       // its title to MASS when the voice calls the chart a mass chart
@@ -3527,18 +3532,25 @@ export async function startNarration(app) {
       // energy and mass"): the temperature large, the energy and the mass under it (on panels, each once its axis is in)
       if (SCENE.bare.dial === false) g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f");
       else { const sg = (v) => +v.toPrecision(2), WORD = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
-        const fT2 = (K) => { if (K < 1500) { const c = K - 273.15; return `${Math.abs(c) < 100 ? Math.round(c) : sg(c).toLocaleString("en-US")} °C`; }
+        const fT2 = (K) => { if (K < 10500) { const c = K - 273.15; return `${Math.abs(c) < 100 ? Math.round(c) : sg(c).toLocaleString("en-US")} °C`; }
           if (K >= 1e15) { const e = Math.floor(Math.log10(K) + 1e-9), m = sg(K / 10 ** e); return `${m === 1 ? "" : m + " × "}10${SUP(e)} K`; }
           for (const [v, w] of WORD) if (K >= v) return `${sg(K / v)} ${w} K`; return `${sg(K).toLocaleString("en-US")} K`; };
         const UN = [[1e24, "10²⁴ eV", 1e24], [1e21, "ZeV"], [1e18, "EeV"], [1e15, "PeV"], [1e12, "TeV"], [1e9, "GeV"], [1e6, "MeV"], [1e3, "keV"], [1, "eV"], [1e-3, "meV"], [1e-6, "µeV"]];
         const fE = (eV) => { if (eV >= 1e21) { const e = Math.floor(Math.log10(eV / 1e9) + 1e-9); return `10${SUP(e)} GeV`; } for (const [v, u] of UN) if (eV >= v) return `${sg(eV / v)} ${u}`; return `${sg(eV * 1e6)} µeV`; };
         const fG = (gr) => { const e = Math.floor(Math.log10(gr) + 1e-9), m = sg(gr / 10 ** e); return `${m === 10 ? 1 : m} × 10${SUP(m === 10 ? e + 1 : e)} g`; };
-        const eV = kC * 8.617333e-5, aE = PAN ? Math.max(ECOL.a, PAN.M) : 1, aMs = PAN ? PAN.M : 1, A = AXIS_TEXT;
-        const W = 92 * A, H = (26 + 15 * aE + 26 * aMs) * A, x0 = Math.max(2, xL - 7 - W), y0 = yM - H / 2, gd = g.append("g").attr("class", "narr-dial");
-        gd.append("path").attr("d", `M${xL - 0.5},${yM}l-7,-5v10z`).attr("fill", "#ffd54f");
+        // (cues' `dial: K` holds the reading at that temperature, `dial: null` lets it go back to mid-frame, `dialOff: true`
+        // fades it out: "Have the dial change when we mention things. Above 100 and below 0 when I'm talking about ice and
+        // water, above 6000 when I mention that number and so on. When I say 'it's a mass chart' it can fade out")
+        const dC = cues.filter(c => c.dial !== undefined), lMid = Math.log10(kC); let lD = lMid;
+        for (const c of dC) { if (c.time > t) break; lD += ((c.dial == null ? lMid : Math.log10(c.dial)) - lD) * smooth((t - c.time) / 0.7); }
+        const aD = 1 - dialOffAt(t);
+        const kD = 10 ** lD, yD = Math.max(SH * 0.12, Math.min(yR - 60, sy(lD - K_PER_G)));
+        const eV = kD * 8.617333e-5, aE = PAN ? Math.max(ECOL.a, PAN.M) : 1, aMs = PAN ? PAN.M : 1, A = AXIS_TEXT;
+        const W = 92 * A, H = (26 + 15 * aE + 26 * aMs) * A, x0 = Math.max(2, xL - 7 - W), y0 = yD - H / 2, gd = g.append("g").attr("class", "narr-dial").attr("opacity", aD);
+        gd.append("path").attr("d", `M${xL - 0.5},${yD}l-7,-5v10z`).attr("fill", "#ffd54f");
         gd.append("rect").attr("x", x0).attr("y", y0).attr("width", W).attr("height", H).attr("rx", 9 * A).attr("fill", "rgba(8,8,24,0.94)").attr("stroke", "#ffd54f").attr("stroke-width", 1.6);
         const row = (dy, txt, cls, op = 1, fill) => { if (op <= 0.02) return; const tx = gd.append("text").attr("x", x0 + W / 2).attr("y", y0 + dy * A).attr("text-anchor", "middle").attr("class", cls).attr("opacity", op).text(txt); if (fill) tx.style("fill", fill); };
-        row(18, fT2(kC), "narr-dial-big"); row(18 + 14 * aE, fE(eV), "narr-dial-sm", aE, "#ffd9a0");
+        row(18, fT2(kD), "narr-dial-big"); row(18 + 14 * aE, fE(eV), "narr-dial-sm", aE, "#ffd9a0");
         row(18 + 15 * aE + 13 * aMs, `${fE(eV)}/c²`, "narr-dial-sm", aMs, "#ffb38a"); row(18 + 15 * aE + 25 * aMs, fG(eV * 1.782662e-33), "narr-dial-xs", aMs); } }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
@@ -3584,7 +3596,8 @@ export async function startNarration(app) {
     // or to the note before it waits)
     if (BARE) { const taken = [...markY];
       // (panels: on the narrow strip only the particles are named, `p: true`; a note's `strip: true` is for the strip alone)
-      const NARROW = PAN && xRb - xL < 150 * AXIS_TEXT, noteOp = PAN && SCENE.turn?.open ? 1 - PAN.O : 1;
+      const NARROW = PAN && PAN.M > 0.5;   // (the author, 2026-12-11: "Remove 'heart of a supernova' and all temperature references of the chart once we say it's about the particles with mass")
+      const noteOp = PAN && SCENE.turn?.open ? 1 - PAN.O : 1;
       for (const nt of SCENE.tempNotes || []) { const y = sy(Math.log10(nt.k) - K_PER_G);
         if (PAN && (NARROW ? !nt.p : nt.strip) || noteOp <= 0.01) continue;
         if (y < SH * 0.08 || y > yR - 14 || taken.some(q => Math.abs(q - y) < 19 * AXIS_TEXT)) continue; taken.push(y);
@@ -3598,7 +3611,7 @@ export async function startNarration(app) {
       g.append("path").attr("d", `M${X - 2},${y} L${X - 8},${y - 3.5} L${X - 8},${y + 3.5}Z`).attr("fill", "rgba(255,255,255,0.75)");
       g.append("text").attr("x", Math.min(X - 12, SW - 8)).attr("y", y - 6).attr("text-anchor", "end").attr("class", "narr-tnote").text(nt.label);
     }
-    g.select("g.narr-dial").raise();   // (the magnifier over the ticks and names it covers)
+    g.select("g.narr-dial").raise(); g.selectAll("g.narr-axbig-g").raise();   // (the magnifier over the ticks and names it covers)
     if (TURN) {
       // the line itself, upright, and the black hole line flat across its top (the apex, 10³² K): a soft glow each
       const X = sx(-10), yC = sy(-4.81), aC = clamp01((SH * 1.2 - yC) / (SH * 0.5)) * clamp01((yC + SH * 0.6) / (SH * 0.3));

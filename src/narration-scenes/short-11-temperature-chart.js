@@ -80,55 +80,57 @@ export default {
     // (no lines of equal mass and size out of the electron at the turn: they belong to another cut)
     { t: 9999, reveal: "mass" }, { t: 9998, reveal: "size" },
     // ── The water window: one ruler ──
-    { t: 0, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: false, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
-    { at: "Below it freezes", offset: -0.2, field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
-    { at: "above it boils", offset: -0.2, field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
+    { t: 0, dial: 323, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: false, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
+    { at: "Below it freezes", offset: -0.2, dial: 253, field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
+    { at: "above it boils", offset: -0.2, dial: 393, field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
     // (the author, 2026-12-11: "I mean the temperature range, not the water itself": the name sits in the middle of the lit window)
-    { at: "Most of life", offset: -0.2, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
-    { at: "everything in this range", offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
+    { at: "Most of life", offset: -0.2, dial: 310.15, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
+    { at: "everything gives off", offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
     { at: "a kind of light", offset: -0.3, tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "infrared light")] },
-    { at: "Actually, everything", offset: -0.2, tempMarks: [BOIL, FREEZE] },
+    { at: "Actually, everything", offset: -0.2, dial: null, tempMarks: [BOIL, FREEZE] },
     // ── Wavelength: the second ruler, on the right; its panel cuts the chart ──
     { at: "the hotter it is", offset: -0.4, cam: TAT(600, 2.2, FX, HOLD), dur: 2.6, ease: "gentle", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
     { at: "So this is a wavelength", offset: -0.1, glowAxis: true, tempMarks: [BOIL, FREEZE] },
-    { at: "a thousand degrees", offset: -0.9, cam: TAT(1000, 2.2, FX, HOLD), dur: 1.4, field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
+    { at: "a thousand degrees", offset: -0.9, dial: 1273.15, cam: TAT(1000, 2.2, FX, HOLD), dur: 1.4, field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
     { at: "fire shines", offset: -0.2, tempMarks: [M(1273, "1,000 °C", "fire")] },
     // ── Energy: the third ruler, left of the temperatures ──
     { at: "A faster wave carries", offset: -0.2, tempMarks: [M(1273, "1,000 °C", "more energy")] },
     { at: "So this is also an energy", offset: -0.1, energyCol: "energy", cam: TAT(1000, 2.2, FXE, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }], tempMarks: false },
-    { at: "And as that energy", offset: -0.2, cam: TAT(6000, 3, FXE, HOLD), dur: 2.2, ease: "gentle", tempMarks: [M(6273, "6,000 °C", "bonds")] },
+    { at: "And as that energy", offset: -0.2, dial: null, cam: TAT(6000, 3, FXE, HOLD), dur: 2.2, ease: "gentle", tempMarks: [M(6273, "6,000 °C", "bonds")] },
     { at: "bonds break", offset: 0.0, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
-    { at: "Past 6", offset: -0.1, tempMarks: [M(6273, "6,000 °C", "no molecules")] },
+    { at: "Past 6", offset: -0.1, dial: 6273, tempMarks: [M(6273, "6,000 °C", "no molecules")] },
     { at: "there are no molecules", offset: 0.6, field: ["matter", { stage: "atom", since: 0.75 }] },
-    { at: "tens of thousands", offset: -0.3, tempMarks: [M(30000, "30,000 K", "atoms come apart")] },
+    { at: "tens of thousands", offset: -0.3, dial: 30000, tempMarks: [M(30000, "30,000 K", "atoms come apart")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
     { at: "This is plasma", offset: -0.1, tempMarks: [M(30000, "30,000 K", "plasma")] },
     // ── Light becomes matter (the two waves meet on "collide": the scene's own 2.5 s) ──
-    { at: "billion degrees", offset: -1.4, cam: TAT(2e7, 8.5, FXE, HOLD), dur: 3, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
+    // (the author, 2026-12-11: "This is plasma - the animation should last another second": the photons come in a second later)
+    { at: "billion degrees", offset: -0.4, dial: 5.93e9, cam: TAT(2e7, 8.5, FXE, HOLD), dur: 3, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
     { at: "if they collide", offset: -1.9, field: ["pair", { labels: true }] },
-    { at: "they will create", offset: -0.1, tempMarks: [M(5.93e9, "6 billion K", "electron")] },
+    { at: "they will create", offset: -0.1, tempMarks: [M(5.93e9, "", "electron")] },
     { at: "Light becomes matter", offset: -0.1, tempMarks: [M(5.93e9, "6 billion K", "matter")] },
     // ── Mass: eV/c² and grams, two more rulers; the chart is a strip; the electron goes to its place on the line ──
-    { at: "So this is also a mass", offset: -0.1, massCol: true, cam: TAT(2e7, 8.5, FXM, HOLD), dur: 1.2, field: ["chart"], tempMarks: [M(5.93e9, "6 billion K", "electron")] },
+    { at: "So this is also a mass", offset: -0.1, dialOff: true, massCol: true, cam: TAT(2e7, 8.5, FXM, HOLD), dur: 1.2, field: ["chart"], tempMarks: [M(5.93e9, "", "electron")] },
     { at: "in here we have", offset: -0.2, cam: TAT(2.5e11, 5, FXM, HOLD), dur: 3, ease: "gentle", tempMarks: false },
     // ── Size: the sixth ruler, on the right ──
-    { at: "For every particle", offset: -0.1, tempMarks: [M(5.93e9, "6 billion K", "electron")] },
+    { at: "For every particle", offset: -0.1, tempMarks: [M(5.93e9, "", "electron")] },
     { at: "So this is also a size", offset: -0.1, sizeCol: true },
     // ── The proton: its mass up here, its size down there ──
     { at: "The proton, however", offset: -0.3, cam: TAT(6e12, 3.2, FXM, HOLD), dur: 2, ease: "gentle", tempMarks: false },
-    { at: "The mass is up", offset: -0.2, tempMarks: [M(1.09e13, "10 trillion K", "a proton's mass")] },
-    { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "10 trillion K", "a proton's mass"), M(2.7e12, "3 trillion K", "a proton's size")] },
+    { at: "The mass is up", offset: -0.2, tempMarks: [M(1.09e13, "", "a proton's mass")] },
+    { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "", "a proton's mass"), M(2.7e12, "", "a proton's size")] },
     // ── The chart opens: every ruler but mass and size slides away; the proton's two marks meet off the line ──
     { at: "it turns out", offset: -0.2, openChart: true, glowAxis: false, cam: TAT(8e12, 4.2, FXO, HOLD), dur: 2.2, ease: "gentle" },
     { at: "This is where the proton", offset: -0.3, field: ["chart", { t0: 50, proton: true, own: true }], tempMarks: false },
     { at: "here are all the other", offset: -0.4, cam: TAT(1.5e13, 5.5, FXO, HOLD), dur: 2, ease: "gentle", field: ["chart", { t0: 100, proton: true, own: true, nuclei: true }] },
     // (wider, to where whole atoms sit: some 100,000 times bigger than their nuclei, as heavy)
     { at: "since we now have", offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, own: true, nuclei: "done" }] },
-    { at: "Here's hydrogen", offset: -0.3, field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0 }] },
+    // ("here's a water molecule - zoom out so we can see it")
+    { at: "Here's hydrogen", offset: -0.3, cam: TAT(6e12, 14, FXO, HOLD), dur: 2.2, ease: "gentle", field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0 }] },
     // ── The chart turns back upright, and it is the triangle ──
     { at: "Turns out we've", offset: -0.2, field: ["chart", { t0: 400, proton: true, own: true, nuclei: "done", atoms: -9, fade: true }] },
-    { at: "a rotated", offset: -1.0, reveal: "turn", cam: { r: -10.5, m: -23.5, span: 6.5 }, dur: 2.6, ease: "gentle" },
-    { at: "a triangle", offset: -0.8, cam: { r: -7, m: -17, span: 18 }, dur: 3, ease: "gentle" },
+    { at: "This is the real", offset: -0.9, reveal: "turn", cam: { r: -10.5, m: -23.5, span: 6.5 }, dur: 2.6, ease: "gentle" },
+    { at: "a triangle", offset: -0.5, cam: { r: -7, m: -17, span: 18 }, dur: 3, ease: "gentle" },
     { at: "it contains everything", offset: -0.2, cam: { r: 1.9, m: 4.9, span: 26 }, dur: 2.4, ease: "gentle", hl: [{ obj: "Human" }] },
     { at: "planets", offset: -0.2, cam: { r: 6, m: 18, span: 46 }, dur: 2.6, ease: "gentle" },
     { at: "black holes", offset: -0.6, cam: FULL, dur: 3, ease: "gentle" },
