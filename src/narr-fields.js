@@ -33,8 +33,9 @@ function dot(ctx, x, y, r, rgb, a = 1, glow = 0, solid = 0) {   // (solid: 0…1
   const c = `${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0}`;
   if (glow > 0.02) { ctx.fillStyle = `rgba(${c},${0.13 * glow * a})`; ctx.beginPath(); ctx.arc(x, y, r * 2.7, 0, TAU); ctx.fill(); }
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-  if (solid > 0.02) { const k = 0.32 + 0.5 * Math.min(1, glow); ctx.fillStyle = `rgba(${rgb[0] * k | 0},${rgb[1] * k | 0},${rgb[2] * k | 0},${solid * a})`; ctx.fill(); }
-  ctx.fillStyle = `rgba(${c},${(0.26 + 0.3 * Math.min(1, glow)) * a * (1 - solid)})`; ctx.fill();
+  const so = Math.min(1, solid);   // (solid over 1: the disc in its full colour, short-12's fields)
+  if (solid > 0.02) { const k = solid > 1 ? lerp(0.32 + 0.5 * Math.min(1, glow), 0.92, solid - 1) : 0.32 + 0.5 * Math.min(1, glow); ctx.fillStyle = `rgba(${rgb[0] * k | 0},${rgb[1] * k | 0},${rgb[2] * k | 0},${so * a})`; ctx.fill(); }
+  ctx.fillStyle = `rgba(${c},${(0.26 + 0.3 * Math.min(1, glow)) * a * (1 - so)})`; ctx.fill();
   ctx.strokeStyle = `rgba(${c},${0.9 * a})`; ctx.lineWidth = 1.5; ctx.stroke();
 }
 const label = (ctx, text, x, y, rgb, align = "left", a = 1, px = 30) => { ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(text, x, y); };
@@ -363,7 +364,7 @@ function drawLayer(ctx, S, a = 1) {
 }
 function electroweak(t, o, T, env) {
   const u = val(o.u, t, 0), free = (x) => -36 * Math.sin(x * 0.014 - t * 2.3), sway = (x) => 12 * Math.cos(x * 0.014 - t * 2.3);
-  const weak = { pairs: GRID_PAIRS, link: 1 - u, reach: SP, P: layer({ y0: 700, rgb: WEAK, ox: lerp(SP / 2, 5, u), oy: lerp(SP * 0.29, 3, u), glow: 0.5 * u, r: lerp(SP * 0.24, R0, u),
+  const weak = { pairs: GRID_PAIRS, link: 1 - u, reach: SP, P: layer({ y0: 700, rgb: WEAK, ox: lerp(SP / 2, 5, u), oy: lerp(SP * 0.29, 3, u), glow: 0.5 * u, r: o.solid ? R0 : lerp(SP * 0.24, R0, u),
     surf: (x) => lerp(-7 * Math.sin(x * 0.03 - t * 0.5), free(x), u), sway: (x) => u * sway(x) }) };
   return { P: layer({ y0: 700, rgb: EM, surf: free, sway, glow: 0.5 }), pairs: [], link: 0, screen: true,
     over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; drawLayer(ctx, weak, a); ctx.globalCompositeOperation = "source-over";
@@ -379,11 +380,11 @@ function unified(t, o, T, env) {
   const C = { em: EM, weak: WEAK, strong: STRONG, gravity: [255, 171, 64], ...(o.rgb || {}) }, W = [255, 255, 255];
   const w = val(o.w, t, 1), s = val(o.s, t, 0), g = val(o.g, t, 0), one = (w + s + g) / 3, k = lerp(1, 1.5, g);
   const free = (x) => -36 * Math.sin(x * 0.014 * k - T * 2.3 * k) / lerp(1, 1.25, g), sway = (x) => 12 * Math.cos(x * 0.014 * k - T * 2.3 * k);
-  const stiff = (u, n, rgb, show = 1) => ({ pairs: GRID_PAIRS, link: (1 - u) * show, reach: SP, P: layer({ y0: 700, rgb: mix(rgb, W, 0.5 * u * one * one), alpha: show, ox: lerp(SP * [0.5, 0.25, 0.75][n], 4 - 3 * n, u), oy: lerp(SP * [0.29, 0.58, 0.14][n], 3 - 2 * n, u), glow: 0.5 * u, r: lerp(SP * 0.24, R0, u),
+  const stiff = (u, n, rgb, show = 1) => ({ pairs: GRID_PAIRS, link: (1 - u) * show, reach: SP, P: layer({ y0: 700, rgb: mix(rgb, W, 0.5 * u * one * one), alpha: show, ox: lerp(SP * [0.5, 0.25, 0.75][n], 4 - 3 * n, u), oy: lerp(SP * [0.29, 0.58, 0.14][n], 3 - 2 * n, u), glow: 0.5 * u, r: o.solid ? R0 : lerp(SP * 0.24, R0, u),
     surf: (x) => lerp(-7 * Math.sin(x * (0.03 + 0.007 * n) - T * (0.5 - 0.1 * n)), free(x), u), sway: (x) => u * sway(x) }) });
   const L = [stiff(w, 0, C.weak, o.weak === false ? 0 : 1), stiff(s, 1, C.strong, val(o.strong, t, 1)), stiff(g, 2, C.gravity, val(o.grav, t, 0))];
   return { P: layer({ y0: 700, rgb: mix(C.em, W, 0.5 * one * one), surf: free, sway, glow: 0.5 }), pairs: [], link: 0, screen: true,
-    over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; for (const S of L) if (S.P[0].a > 0.01) drawLayer(ctx, S, a); ctx.globalCompositeOperation = "source-over";
+    over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; for (const S of L) if (S.P[0].a > 0.01) { if (o.solid) for (const p of S.P) p.solid = 2; drawLayer(ctx, S, a); } ctx.globalCompositeOperation = "source-over";
       (o.names || []).forEach(([txt, rgb, px = 34, since = 0], n) => label(ctx, txt, midX(env), 420 + n * 50, rgb, "center", a * ease((t - since) / 0.6), px)); } };
 }
 
@@ -406,7 +407,11 @@ function higgs(t, o, T, env) {
     if (D > 0.05 && o.labels) label(ctx, "Higgs boson", midX(env), 520, GOLD, "center", a * D * ease((t - (o.labelAfter ?? 0)) / 0.5)); } };
 }
 
-const SCENES = { water, fish, shape, fire, matter, pair, chart, thick, electroweak, unified, higgs };
+// (a scene's `solid: true`, short-12-forces-melt; the author, 2026-12-11: the fields "are all made of solid circles of
+// the same size that are added as screen blends in the background": every circle a full disc of its colour, the
+// layer screened over what is behind it)
+const solidly = (fn) => (t, o, T, env) => { const S = fn(t, o, T, env); if (o && o.solid) { for (const p of S.P) p.solid = 2; S.screen = true; } return S; };
+const SCENES = { water, fish, shape, fire, matter, pair, chart, thick: solidly(thick), electroweak, unified: solidly(unified), higgs: solidly(higgs) };
 /** One frame of a scene at t seconds of its own time, with every circle at its place (a still: no springs). */
 export function drawField(ctx, w, h, scene, t, o = {}) {
   ctx.save(); ctx.scale(w / 720, w / 720);

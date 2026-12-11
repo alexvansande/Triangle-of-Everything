@@ -26,10 +26,12 @@ const BOIL = M(373.15, "100 °C"), FREEZE = M(273.15, "0 °C");
 const FX = 0.195, HOLD = { glide: false };
 // the forces' colours, as in the Dance of the Forces (the author, in the take: "we need to see the colors from the
 // dance of the forces video … they will all connect together and blend in white")
-const EMC = [79, 195, 247], STRONGC = [255, 224, 102], WEAKC = [201, 167, 255], GRAVC = [255, 171, 64], WHITE = [255, 255, 255];
+// (the author, 2026-12-11: "Make electromagnetic force as cyan, strong force is yellow, weak force is magenta … The
+// Higgs field is light purple": screened together the three make white)
+const EMC = [0, 229, 255], STRONGC = [255, 232, 0], WEAKC = [255, 0, 220], GRAVC = [255, 171, 64], WHITE = [255, 255, 255];
 const RGB = { em: EMC, weak: WEAKC, strong: STRONGC, gravity: GRAVC };
-const EMF = { thick: 0, rgb: EMC };           // the electromagnetic field, running free
-const HG = { rgb: [214, 226, 240] };          // the Higgs field, frozen: ice white
+const EMF = { thick: 0, rgb: EMC, solid: true };           // the electromagnetic field, running free
+const HG = { rgb: [196, 170, 255], solid: true };   // the Higgs field, frozen: light purple
 const HIGGS_K = M(1.86e15, "2 × 10¹⁵ K"), LHC = M(1.6e17, "10¹⁷ K"), GUT = M(1.6e29, "10²⁹ K"), PLANCK = M(1.42e32, "10³² K");
 const EW = [["electromagnetic force", EMC], ["+ weak force", WEAKC]], GU = [["electroweak force", [150, 190, 255]], ["+ strong force", STRONGC]];
 // after the turn: the apex (log r −32.64, log m −4.81) kept at 30% of the frame's width and height while the camera
@@ -72,13 +74,13 @@ export default {
     { at: "It's also the field", offset: -0.2, field: ["thick", { ...EMF, name: "electromagnetic field", push: true }], cam: TAT(3e5, 9, FX, HOLD), dur: 9, ease: "gentle" },
     { at: "Its waves", offset: -0.2, field: ["thick", { ...EMF, name: "electromagnetic field" }] },
     // ── The strong force: thick like honey, the proton three quarks in a dent of it; heat closes the dent ──
-    { at: "The proton is held", offset: -1.2, cam: TAT(1e12, 2.5, FX, HOLD), dur: 3, ease: "gentle", field: ["thick", { thick: 1, rgb: STRONGC, name: "strong force", proton: 1.0 }] },
-    { at: "And if light is water", offset: -0.2, field: ["thick", { thick: 1, rgb: STRONGC, name: "strong force", proton: true, push: true }] },
-    { at: "But heat it", offset: -0.3, cam: TAT(2.5e12, 2.5, FX, HOLD), field: ["thick", { thick: [1, 0.08, 3.6], rgb: STRONGC, proton: true }], tempMarks: [M(2e12, "2 trillion K", "the strong force flows")] },
-    { at: "protons melt", offset: -0.3, field: ["thick", { thick: 0.08, rgb: STRONGC, proton: true }], tempMarks: [M(2e12, "2 trillion K", "protons melt")] },
+    { at: "The proton is held", offset: -1.2, cam: TAT(1e12, 2.5, FX, HOLD), dur: 3, ease: "gentle", field: ["thick", { solid: true, thick: 1, rgb: STRONGC, name: "strong force", proton: 1.0 }] },
+    { at: "And if light is water", offset: -0.2, field: ["thick", { solid: true, thick: 1, rgb: STRONGC, name: "strong force", proton: true, push: true }] },
+    { at: "But heat it", offset: -0.3, cam: TAT(2.5e12, 2.5, FX, HOLD), field: ["thick", { solid: true, thick: [1, 0.08, 3.6], rgb: STRONGC, proton: true }], tempMarks: [M(2e12, "2 trillion K", "the strong force flows")] },
+    { at: "protons melt", offset: -0.3, field: ["thick", { solid: true, thick: 0.08, rgb: STRONGC, proton: true }], tempMarks: [M(2e12, "2 trillion K", "protons melt")] },
     // ── The weak force, then the two as one colour, a little apart ("a single color with a little aberration") ──
-    { at: "The weak force", offset: -0.4, cam: TAT(1e13, 3, FX, HOLD), field: ["unified", { rgb: RGB, w: 0, strong: 0, names: EW }], tempMarks: false },
-    { at: "a thousand times hotter", offset: -0.5, cam: TAT(1.5e15, 3, FX, HOLD), dur: 4.5, ease: "gentle", field: ["unified", { rgb: RGB, w: [0, 1, 3.2], strong: 0, names: [...EW, ["= electroweak force", WHITE, 38, 3.6]] }] },
+    { at: "The weak force", offset: -0.4, cam: TAT(1e13, 3, FX, HOLD), field: ["unified", { solid: true, rgb: RGB, w: 0, strong: 0, names: EW }], tempMarks: false },
+    { at: "a thousand times hotter", offset: -0.5, cam: TAT(1.5e15, 3, FX, HOLD), dur: 4.5, ease: "gentle", field: ["unified", { solid: true, rgb: RGB, w: [0, 1, 3.2], strong: 0, names: [...EW, ["= electroweak force", WHITE, 38, 3.6]] }] },
     { at: "can be now considered", tempMarks: [{ ...HIGGS_K, label: "one force: electroweak" }] },
     // ── The Higgs ──
     { at: "The toughest field", offset: -0.3, field: ["higgs", HG], tempMarks: [{ ...HIGGS_K, label: "the Higgs field" }] },
@@ -92,19 +94,18 @@ export default {
     // ── Only theories: one zoom out, from the Higgs to the ceiling; the marks climb it ──
     { at: "Beyond this", offset: -0.3, cam: TAT(1.2e24, 18.5, FX, HOLD), dur: 3.6, ease: "gentle", field: ["higgs", HG], tempMarks: [{ ...LHC, label: "our experiments end here" }] },
     { at: "only theories", offset: -0.2, tempMarks: [{ ...LHC, label: "from here up: only theories" }] },
-    { at: "And our best theories", offset: -0.2, field: ["unified", { rgb: RGB, w: 1, s: 0, names: GU }], tempMarks: [LHC, { ...GUT, label: "a trillion times hotter" }] },
-    { at: "the strong force will join", offset: -0.3, field: ["unified", { rgb: RGB, w: 1, s: [0, 1, 3], names: [...GU, ["= a grand unified force?", WHITE, 34, 2.4]] }], tempMarks: [LHC, { ...GUT, label: "grand unification?" }] },
+    { at: "And our best theories", offset: -0.2, field: ["unified", { solid: true, rgb: RGB, w: 1, s: 0, names: GU }], tempMarks: [LHC, { ...GUT, label: "a trillion times hotter" }] },
+    { at: "the strong force will join", offset: -0.3, field: ["unified", { solid: true, rgb: RGB, w: 1, s: [0, 1, 3], names: [...GU, ["= a grand unified force?", WHITE, 34, 2.4]] }], tempMarks: [LHC, { ...GUT, label: "grand unification?" }] },
     // ── The ceiling, made of gravity: a push in to where the two lines meet at a right angle ──
-    { at: "And hotter still", offset: -0.3, cam: TAT(1.2e31, 5.5, FX, HOLD), dur: 4.2, ease: "gentle", ceiling: "gravity",
-      field: ["unified", { rgb: RGB, w: 1, s: 1, grav: [0, 1, 2], g: 0, names: [] }], tempMarks: [{ ...PLANCK, label: "the ceiling" }] },
+    // (the author, 2026-12-11: "hit the ceiling → don't show the unified field anymore": the fields fade as the camera goes up)
+    { at: "And hotter still", offset: -0.3, cam: TAT(1.2e31, 5.5, FX, HOLD), dur: 4.2, ease: "gentle", ceiling: "gravity", fieldsOut: true,
+      tempMarks: [{ ...PLANCK, label: "the ceiling" }] },
     { at: "Here, any particle", offset: -0.2, ceiling: "the black hole line", tempMarks: [{ ...PLANCK, label: "any heavier: a black hole" }] },
     { at: "Nothing can go", offset: -0.1, ceiling: "nothing can go beyond it" },
     { at: "This is where quantum", offset: -0.4, cam: TAT(3.5e31, 3.4, FX, HOLD), dur: 3, ease: "gentle", ceiling: "relativity", lineLabel: "quantum mechanics", tempMarks: [{ ...PLANCK, label: "" }] },
     // ── The chart turns back upright, very slowly at first, and the camera starts away from the apex; the fields stay
     //    under it: gravity joins, and all four are one white wave ──
     { at: "Beyond here, we", offset: -0.2, reveal: "turn", cam: APEX(15), dur: 11, ease: "gentle" },
-    { at: "It's possible", offset: -0.2, field: ["unified", { rgb: RGB, w: 1, s: 1, grav: 1, g: [0, 1, 6], names: [] }] },
-    { at: "It has no up", offset: -0.3, fieldsOut: true },
     // ── The apex: the highest energy, the smallest length, the smallest time ──
     { at: "It has no up", offset: 0.9, cam: APEX(26), dur: 8.5, ease: "gentle", hl: [{ obj: "Singularity" }] },
     { at: "probably lasting", offset: -0.2, hl: [{ obj: "Singularity" }, { density: 93.7, label: "the first instant" }] },
