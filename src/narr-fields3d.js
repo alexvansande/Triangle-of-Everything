@@ -123,7 +123,7 @@ function thick(t, o, T, env) {
   const QK = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];
   const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
     const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
-  return { P: plane(T, h, rgb, { fast: t > 1.6 }), X,
+  return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.solid || 0 : 0, q)), X,
     labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }].filter(Boolean) };
 }
 // matter as a pin art board: the molecules pressed up out of the plane, rings of six and the bonds between them
@@ -143,9 +143,9 @@ function unified(t, o, T, env) {
   const C = { em: [0, 229, 255], weak: [255, 0, 220], strong: STRONG, ...(o.rgb || {}) };
   const w = val(o.w, t, 1), s = val(o.s, t, 0), showS = val(o.strong, t, 1), one = (w + s) / 2;
   const free = (x, z) => 2.2 * Math.sin(0.32 * xi(x, z) + 2.3 * T);
-  const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const i = n % GX, j = Math.floor(n / GX), kind = showS > 0.5 ? (i + j * 2) % 3 : (i + j) % 2;
+  const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
-    p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = mix(base, WHITE, 0.85 * u * one * (showS > 0.5 ? one : w)); return p; });
+    p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
   return { P, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
 // the Higgs field: frozen rough; a hard hit leaves a dent that rings for `hold` s, with a gold ball in it
