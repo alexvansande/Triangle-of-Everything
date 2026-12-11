@@ -59,3 +59,47 @@ Imprecise (no change needed):
   edge and the early universe's densities along its sides; "history chart" is the author's own reading of it and
   fair, though the video doesn't show why.
 - "Its size are down here": grammar only; "its size down here" in the cut if the edit allows.
+
+## rec96, "Vida Instituto Médico.m4a" (sent in the chat, 9:01; copied to the iCloud recordings)
+
+Part one of the split's second video, "How the forces melt": from the fish in its water to the frozen Higgs field.
+The author: "Part one of the second video. Too many things here I'll change where I am" (the rest comes from another
+place: expect a different room sound). Words: `rec96.words.json`. The cut: `video/short-12-forces-melt/edl.py`, 29
+clips, 2:04; seven hidden restarts out (CTC check on the source and on the result).
+
+### As cut
+Does a fish know what water is? Maybe not. But it's made of it, it lives on it, it swims on it, its life depends on
+it. And through it exist many of the forces that are fundamental for the fish's life: buoyancy, waves, currents. But
+water also only exists in a temperature range. Freeze it below zero and it crystallizes. Above a hundred and the
+water is gone, and so are all these forces, and so is the fish.
+Our universe is made of many fields, and each one carries a force that acts differently depending on the
+temperature. Light is a wave on the electromagnetic field. That is the field that holds crystals together, that makes
+the bonds that keep molecules together. And its waves, like waves in a perfect fluid, never slow down, they just run
+forever.
+But not every field runs free like that. The proton is held together by a field called the strong force. And if
+light is water, then a strong force is more like honey or molasses. A disturbance in the strong force is not felt
+outside the proton. But heat it to two trillion degrees and now the strong force flows freely. The bond keeping
+protons together melts away and it becomes just a soup of quarks and gluons.
+The weak force is thicker still, its waves barely move at all, but a thousand times hotter and it flows exactly like
+light. In fact, the two forces, the electromagnetic and the weak, can now be considered one: that's the electroweak
+force.
+But the toughest of all those fields is called the Higgs field. It has been frozen like a solid since the first
+instants of the universe. And that frozen field decides how hard it is to get a thing moving or to change the speed
+of something. That's what we call mass. Liquefy it, and nothing weighs anything. It has been frozen in place since
+the first fraction of seconds after the Big Bang.
+
+### The author's question in the take (217 s)
+"Shouldn't I say that photon is a wave in the electromagnetic field, it's light also?" Either: light is the wave, a
+photon is the smallest piece of it.
+
+### Fact check
+Right: everything in the cut. The water window; fields carrying forces; the electromagnetic field holding crystals and
+molecules; the strong force confined to the proton and freeing near 2 trillion K; the weak force a thousand times
+higher; the Higgs field setting inertia ("to change the speed of something").
+Imprecise (no change needed):
+- "Liquefy it, and nothing weighs anything": the Higgs field gives mass to electrons and quarks; most of a proton's
+  mass is the strong force's energy. Above that temperature there are no protons, so it holds where it is said.
+- "If light is water, then a strong force is more like honey": the picture of the series; a field does not have a
+  viscosity. Fine as an image.
+- "Frozen since the first fraction of seconds": about 10⁻¹¹ s after the Big Bang.
+Wrong: nothing.
