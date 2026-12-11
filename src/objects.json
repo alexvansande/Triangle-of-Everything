@@ -153,6 +153,7 @@
   { "name": "Venus",            "logR": 8.78,   "logM": 27.69,  "cat": "planet", "subcat": "terrestrial_planet", "z": 3, "wiki": "Venus" },
   { "name": "Earth",            "logR": 8.80,   "logM": 27.78,  "cat": "planet", "subcat": "terrestrial_planet", "z": 0.5, "wiki": "Earth" },
   { "name": "Kepler-22b",       "logR": 9.1,    "logM": 28.3,   "cat": "planet", "subcat": "exoplanet", "z": 4, "wiki": "Kepler-22b" },
+  { "name": "Super-puff (Kepler-51 d)", "slug": "super-puff", "logR": 9.77, "logM": 28.55, "cat": "planet", "subcat": "exoplanet", "z": 4, "aliases": ["Kepler-51 d", "Kepler-51", "super puff", "cotton candy planet"], "wiki": "Super-puff", "_note": "Kepler-51 d: 9.32 ± 0.18 Earth radii; mass 5.6 ± 1.2 or 6.6 ± 1.0 Earth masses depending on where the unseen fourth planet orbits (Masuda et al. 2024, AJ 168, 294, Table 6), plotted at 6. Density ~0.04 g/cm³. The radius is the transit radius, possibly a haze layer well above the gas." },
 
   { "name": "Uranus",           "logR": 9.41,   "logM": 28.94,  "cat": "planet", "subcat": "gas_giant", "z": 3, "wiki": "Uranus" },
   { "name": "Neptune",          "logR": 9.39,   "logM": 29.01,  "cat": "planet", "subcat": "gas_giant", "z": 3, "wiki": "Neptune" },

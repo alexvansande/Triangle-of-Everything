@@ -1,0 +1,7 @@
+**Super-puffs** are planets as wide as Saturn or Jupiter with only a few times the mass of the Earth. The one plotted here, **Kepler-51 d**, is 9.3 times as wide as the Earth and about 6 times as heavy, which gives it **0.04 g/cm³**: the density of cotton candy, and a seventeenth of [[Saturn]]'s. On the chart it sits straight below Saturn, the same size with one sixteenth of the mass.
+
+Kepler-51 is a young Sun-like star, under a billion years old, with three such planets around it. None of them was weighed directly. They are too light to make their star wobble, so their masses come from the way they pull each other's transits early and late by a few minutes. In 2024 the James Webb telescope caught Kepler-51 d crossing two hours ahead of schedule, which showed a fourth planet nobody had seen. With it in the sums, d is still between 5 and 7 Earth masses, but the innermost planet now has only an upper limit.
+
+Why they are so large is not settled. They may still be hot and swollen from their birth, and shrinking. The size measured may be a layer of haze high above the gas, since their spectra come out flat, with no sign of the gases underneath. For a few others, rings seen at an angle would do it, or heat from tides, as on WASP-107 b. The name comes from Eve Lee and Eugene Chiang, who in 2016 proposed that these planets gathered their gas far from the star and moved inward.
+
+[Super-puff — Wikipedia](https://en.wikipedia.org/wiki/Super-puff)

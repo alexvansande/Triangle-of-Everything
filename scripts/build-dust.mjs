@@ -85,7 +85,8 @@ const curated = JSON.parse(readFileSync(join(ROOT, "src", "objects.json"), "utf8
 const curatedByName = new Map(curated.map((o) => [`${o.cat}:${norm(o.name)}`, o]));
 // Curated names written differently from their catalogue entries
 const ALIAS = { "1ceres": "ceres", "2pallas": "pallas", "4vesta": "vesta", "3juno": "juno",
-  "433eros": "eros", "243ida": "ida", "951gaspra": "gaspra", "101955bennu": "bennu" };
+  "433eros": "eros", "243ida": "ida", "951gaspra": "gaspra", "101955bennu": "bennu",
+  "kepler51d": "superpuffkepler51d" };
 
 const errors = [];
 const report = [];

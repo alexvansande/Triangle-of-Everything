@@ -85,6 +85,7 @@ function labelKind(id, name, logM) {
 // the source's build script so the next dust build leaves them out.
 const DUST_EXCLUDE = [
   ["artefact", "Untitled", "an artwork's title, not a name"],
+  ["exoplanet", "Kepler-51 d", "hand-placed as the Super-puff (objects.json)"],
 ];
 
 let _data = null;          // { names, r, m, src, rank, sources }
