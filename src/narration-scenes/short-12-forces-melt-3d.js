@@ -32,8 +32,8 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // (the author, 2026-12-11: "we can barely see the weak field. Show the weak field first, and then only when it says
   // it flows like the electromagnetic, then we show the electromagnetic": the weak alone, bright on the purple ground,
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")
-  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, solid: 0.5, name: "weak force" }];
-  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, solid: 0.5, name: "weak force" }];
+  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.5, name: "weak force" }];
+  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.5, name: "weak force" }];
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], hitK: LHC_K, hold: 99 }];
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], hit: -9, hold: 99, labels: true, hitK: LHC_K }];
   if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));

@@ -123,7 +123,7 @@ function thick(t, o, T, env) {
   const QK = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];
   const X = pin > 0.01 ? QK.map((c, k) => { const a = k * TAU / 3 + T * 1.1, bx = PC[0] + 1.25 * Math.cos(a), bz = PC[1] + 1.25 * Math.sin(a), fx = PC[0] + (k - 1) * 9 + 2 * Math.sin(T * 0.5 + k * 2), fz = PC[1] + 3 * Math.cos(T * 0.4 + k * 2.1);
     const x = lerp(bx, fx, free), z = lerp(bz, fz, free); return { x, y: lerp(-dent(PC[0], PC[1]) + 1.3 + 0.25 * Math.sin(T * 3 + k), travel(x, z) + 1.5, free), z, s: 1.9 * pin, rgb: c, solid: 1, halo: pin }; }) : [];
-  return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.solid || 0 : 0, q)), X,
+  return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
     labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }].filter(Boolean) };
 }
 // matter as a pin art board: the molecules pressed up out of the plane, rings of six and the bonds between them
