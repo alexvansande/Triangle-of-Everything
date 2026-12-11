@@ -38,7 +38,7 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // (the author, 2026-12-11: "we can barely see the weak field. Show the weak field first, and then only when it says
   // it flows like the electromagnetic, then we show the electromagnetic": the weak alone, bright on the purple ground,
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")
-  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.5, name: "weak force", decay: 2.2 }];
+  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.5, name: "weak force", decay: 2.2, site: 33 }];
   // (the author, 2026-12-11: a dotted line at "the highest energy we have ever reached", and at the ceiling "the limits of the theory")
   if (c.at === "This is the highest energy") n.limit3 = { k: LHC_K, txt: "experimental limit" };
   if (c.at === "This is where quantum") n.limit3 = { k: 1.42e32, txt: "the limit of theory", below: true };
