@@ -150,3 +150,44 @@ script tests pass. Checked on the running chart: one label, on Saturn's column a
 - **Small value fixes** from the table above: Sirius B, Alpha Centauri A, Pallas.
 - The dust build has no cached downloads on this machine, so `npm run build:dust` was not
   run; the next rebuild will drop the Kepler-51 d dot itself through the new alias.
+
+## Second round: promotions and additions (2026-12-11, the author: "Promote these to labels and add them if they're not there yet")
+
+**Promoted** (catalogue dots given a hand-ranked label in `src/dust-famous.json`; their
+positions are the catalogue's, unchanged): GJ 1214 b (sub-Neptune), LHS 1140 b (super-Earth),
+TOI-1853 b (dense Neptune-sized planet), TOI-849 b (bare core of a giant planet),
+HD 209458 b (first transiting planet), KELT-1 b (brown dwarf), TOI-569 b (dense brown dwarf),
+2MASS J0535−0546 A and B (young brown dwarfs), V3903 Sgr A and B (O-type stars).
+
+**Added** to `src/objects.json`, each with a description; the source is in each entry's `_note`:
+
+| Object | Plotted | Source, and where it departs from the dataset |
+|---|---|---|
+| Eris | 1,163 km, 1.638×10²² kg | Sicardy 2011; mass from Holler 2021 less Dysnomia (dataset: 1.60×10²²) |
+| Haumea | 780 km, 3.95×10²¹ kg | Ball of the same volume as the 1,060 × 840 × 515 km ellipsoid; Proudfoot 2024 mass |
+| Makemake | 715 km, 2.69×10²¹ kg | Brown 2013; 2025 moon-orbit mass (dataset: 710 km, 2.5×10²¹ ± 33%) |
+| Comet Tempel 1 | 3.0 km, 4.5×10¹³ kg | Deep Impact (Richardson 2007; dataset: 5.5×10¹³) |
+| Comet Wild 2 | 2.09 km, 2.3×10¹³ kg | Ball of the Stardust shape's volume; mass is volume × an assumed 0.6 g/cm³. The dataset's 1.04 km is half the real size |
+| Shoemaker–Levy 9 | 0.9 km, 1.5×10¹² kg | The parent comet before break-up, from tidal models (Solem 1994); not the string of fragments |
+| Methone | 1.45 km, 3.9×10¹² kg | Thomas & Helfenstein 2020; mass inferred from its fluid-like shape, not measured |
+| Antiope | 40.3 km, 4.6×10¹⁷ kg | One of the two bodies, half the system mass (Bartczak 2014). The dataset plots the pair as one 61 km body |
+| Patroclus | 56.5 km, 8.0×10¹⁷ kg | Patroclus alone, with 56% of the pair's mass (Buie 2015; Brozović 2024) |
+| WASP-17 b | 1.93 R_Jup, 0.512 M_Jup | Bonomo 2017 mass; radius is the middle of 1.87–1.99 |
+| WASP-193 b | 1.464 R_Jup, 0.139 M_Jup | Barkaoui 2024 |
+| PDS 70 b | 2.2 R_Jup, 4 M_Jup | Model fits only (Wang 2020, Müller 2018, later papers): 1.8–2.7 R_Jup, 2–8 M_Jup |
+| LHS 2065 | 0.113 R☉, 0.082 M☉ | Pineda 2021 |
+| VB 10 | 0.118 R☉, 0.088 M☉ | Pineda 2021 |
+| ASAS J180057−2333.8 | 67.6 R☉, 4.875 M☉ | The larger star of the pair (Suchomska 2015) |
+| CSS 41177 A | 0.0222 R☉, 0.378 M☉ | Bours 2014 |
+| HESS J1731−347 | 10.4 km, 0.77 M☉ | Doroshenko 2022; model-dependent and disputed |
+| 4U 1702−429 | 12.4 km, 1.9 M☉ | Nättilä 2017 |
+
+**Left out**: Gonggong (615 km, 1.75×10²¹ kg) falls exactly on Charon, which has a picture, and
+its label was hidden behind it; Charon stays. CSS 41177 B is 0.03 dex from A and is described
+in A's text. Sgr A* and M87* were not moved.
+
+**On the chart**: Eris, LHS 2065 and VB 10 show only when zoomed in past Pluto's and the red
+dwarf's pictures (Eris just above Pluto; LHS 2065 and VB 10 beside TRAPPIST-1). GJ 1214 b sits
+under K2-18 b's picture and TOI-849 b beside Neptune's, so their new labels were not seen in
+the views checked. The second 2MASS and V3903 Sgr labels appear once zoomed in. None of the
+new objects has a picture yet.

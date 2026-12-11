@@ -273,6 +273,10 @@
 {"band": 27, "rank": 8, "source": "exoplanet", "name": "Kepler-78 b", "kind": "lava world"},
 {"band": 27, "rank": 9, "source": "exoplanet", "name": "WASP-107 b", "kind": "puffy planet"},
 {"band": 27, "rank": 10, "source": "exoplanet", "name": "WASP-96 b", "kind": "hot Saturn"},
+{"band": 27, "rank": 11, "source": "exoplanet", "name": "GJ 1214 b", "kind": "sub-Neptune"},
+{"band": 27, "rank": 12, "source": "exoplanet", "name": "LHS 1140 b", "kind": "super-Earth"},
+{"band": 27, "rank": 13, "source": "exoplanet", "name": "TOI-1853 b", "kind": "dense Neptune-sized planet"},
+{"band": 27, "rank": 14, "source": "exoplanet", "name": "TOI-849 b", "kind": "bare core of a giant planet"},
 {"band": 30, "rank": 1, "source": "host", "name": "Barnard's star", "kind": "red dwarf"},
 {"band": 30, "rank": 2, "source": "exoplanet", "name": "KELT-9 b", "kind": "ultra-hot Jupiter"},
 {"band": 30, "rank": 3, "source": "exoplanet", "name": "WASP-12 b", "kind": "hot Jupiter"},
@@ -284,6 +288,11 @@
 {"band": 30, "rank": 9, "source": "debcat", "name": "Kepler-16 B", "kind": "red dwarf"},
 {"band": 30, "rank": 10, "source": "exoplanet", "name": "WASP-18 b", "kind": "hot Jupiter"},
 {"band": 30, "rank": 11, "source": "browndwarf", "name": "TOI-2490 b", "kind": "brown dwarf"},
+{"band": 30, "rank": 12, "source": "exoplanet", "name": "HD 209458 b", "kind": "first transiting planet"},
+{"band": 30, "rank": 13, "source": "exoplanet", "name": "KELT-1 b", "kind": "brown dwarf"},
+{"band": 30, "rank": 14, "source": "browndwarf", "name": "TOI-569 b", "kind": "dense brown dwarf"},
+{"band": 30, "rank": 15, "source": "browndwarf", "name": "2MASS J05352184-0546085 A", "label": "2MASS J0535−0546 A", "kind": "young brown dwarf"},
+{"band": 30, "rank": 16, "source": "browndwarf", "name": "2MASS J05352184-0546085 B", "label": "2MASS J0535−0546 B", "kind": "young brown dwarf"},
 {"band": 36, "rank": 1, "source": "oc", "name": "Melotte 22", "label": "Pleiades", "kind": "star cluster"},
 {"band": 36, "rank": 2, "source": "oc", "name": "Westerlund 2", "kind": "young massive cluster"},
 {"band": 36, "rank": 3, "source": "oc", "name": "Trumpler 16", "kind": "cluster in the Carina Nebula"},
@@ -373,5 +382,7 @@
 {"band": 33, "rank": 17, "source": "oc", "name": "Melotte 111", "label": "Coma Star Cluster", "kind": ""},
 {"band": 33, "rank": 18, "source": "host", "name": "WASP-39", "kind": "Sun-like star"},
 {"band": 33, "rank": 19, "source": "neutronstar", "name": "PSR B1957+20", "label": "Black Widow Pulsar", "kind": ""},
-{"band": 33, "rank": 20, "source": "oc", "name": "Melotte 20", "label": "Alpha Persei Cluster", "kind": ""}
+{"band": 33, "rank": 20, "source": "oc", "name": "Melotte 20", "label": "Alpha Persei Cluster", "kind": ""},
+{"band": 33, "rank": 21, "source": "debcat", "name": "V3903 Sgr A", "kind": "O-type star"},
+{"band": 33, "rank": 22, "source": "debcat", "name": "V3903 Sgr B", "kind": "O-type star"}
 ]
