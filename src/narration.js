@@ -3366,8 +3366,8 @@ export async function startNarration(app) {
     const SW = layer.clientWidth, SH = layer.clientHeight;
     const tO = tempOpacity(t), shift = Math.round(70 * AXIS_TEXT * smooth(tO));   // (room for the longest name, the ruler near the edge: the author, 2026-12-02)
     const ECOL = SCENE.bare ? energyColAt(t) : { a: 0, mass: 0 }, GLOW = SCENE.bare ? glowAxisAt(t) : 1, ECOL_W = Math.round(70 * AXIS_TEXT);
-    const PAN = SCENE.bare?.panels ? { M: massColAt(t), S: sizeColAt(t), O: openChartAt(t) } : null, CW = Math.round(52 * AXIS_TEXT), KEEP = PAN ? 1 - PAN.O : 1;
-    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = PAN ? SW - massAxisX(SW) + Math.round(shift * KEEP + CW * (ECOL.a * KEEP + PAN.M + PAN.M * KEEP)) : SW - massAxisX(SW) + shift + Math.round(ECOL_W * ECOL.a);
+    const PAN = SCENE.bare?.panels ? { M: massColAt(t), S: sizeColAt(t), O: openChartAt(t) } : null, CW = Math.round(52 * AXIS_TEXT), MW = Math.round(66 * AXIS_TEXT), KEEP = PAN ? 1 - PAN.O : 1;
+    const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = PAN ? SW - massAxisX(SW) + Math.round(shift * KEEP + CW * ECOL.a * KEEP + MW * PAN.M) : SW - massAxisX(SW) + shift + Math.round(ECOL_W * ECOL.a);
     if (PAN) gEnergy.append("rect").attr("x", 0).attr("y", 0).attr("width", xL).attr("height", SH).attr("fill", "rgba(0,0,0,0.8)");
     else gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
       .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
@@ -3442,12 +3442,21 @@ export async function startNarration(app) {
           gc.append("line").attr("x1", x).attr("x2", x).attr("y1", SH * 0.1).attr("y2", SH).attr("class", "narr-axis").attr("opacity", 0.6);
           for (const tk of ticks) { if (tk.y < SH * 0.1 || tk.y > yR - 24) continue;
             gc.append("line").attr("x1", x - 5).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick");
-            gc.append("text").attr("x", x - 7).attr("y", tk.y + 3 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit narr-unit-minor").style("fill", fill).style("font-size", `${8 * AXIS_TEXT}px`).text(tk.txt); }
+            gc.append("text").attr("x", x - 7).attr("y", tk.y + 3 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit narr-unit-minor").style("fill", tk.dim ? "rgba(255,255,255,0.55)" : fill).style("font-size", `${(tk.dim ? 7.5 : 8) * AXIS_TEXT}px`).text(tk.txt); }
           gc.append("text").attr("x", x - 5).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").style("font-size", `${7 * AXIS_TEXT}px`).style("letter-spacing", "0.12em").text(title); };
         const eT = (sfx) => { const o2 = []; for (let n = Math.ceil(mLo + EV_PER_G); n <= Math.floor(mHi + EV_PER_G); n++) { const b = 3 * Math.floor(n / 3), u = EVU[b]; if (u) o2.push({ y: sy(n - EV_PER_G), txt: `${10 ** (n - b)} ${u}${sfx}` }); } return o2; };
         const gT = []; for (let n = Math.ceil(mLo); n <= Math.floor(mHi); n++) gT.push({ y: sy(n), txt: `10${SUP(n)} g` });
-        const xE = xL - Math.round(shift * KEEP), xM = xE - Math.round(CW * ECOL.a * KEEP), xG = xM - Math.round(CW * PAN.M);
-        col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, eT("/c²"), "MASS", "#ffb38a"); col(xG, PAN.M * KEEP, gT, "GRAMS", "#ffb38a");
+        // (one mass axis, both units on it; the author, 2026-12-11: "There's no separate grams and mass axis. It's the same
+        // mass axis with both units": eV/c² at its ticks, grams at theirs, a quarter of a decade off, dimmer)
+        const xE = xL - Math.round(shift * KEEP), xM = xE - Math.round(CW * ECOL.a * KEEP);
+        col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, [...eT("/c²"), ...gT.map(q => ({ ...q, dim: true }))], "MASS", "#ffb38a");
+        // a new axis's name, large and upright along it, for a moment as it comes in ("Whenever a new axis appears show
+        // briefly a vertical label with large font over it")
+        const big = (x, at, name) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
+          g.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").attr("opacity", o).text(name); };
+        const cueT = (k, v) => cues.find(c => v === undefined ? c[k] : c[k] === v)?.time;
+        big(xL - shift / 2, 0.4, "TEMPERATURE"); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH"); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY");
+        big(xM - MW / 2, cueT("massCol"), "MASS"); big(SW - SCW / 2, cueT("sizeCol"), "SIZE");
         gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis"); }
       // the energy column: one name a decade, its own thin line, sliding in from the left edge; eV turns to eV/c² and
       // its title to MASS when the voice calls the chart a mass chart
@@ -4609,6 +4618,7 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 .narr-tuner-glow { stroke: #ffd54f; stroke-width: 9; opacity: 0.35; filter: url(#narr-soft); }
 .narr-tnote { fill: rgba(255,255,255,0.8); font-size: calc(11px * var(--narr-axis-text, 1)); font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
 .narr-teq { fill: #ffd54f; font-size: calc(13px * var(--narr-axis-text, 1)); font-weight: 700; font-style: italic; paint-order: stroke; stroke: rgba(0,0,0,0.75); stroke-width: 3px; }
+.narr-axbig { fill: #fff; font-size: calc(21px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.18em; paint-order: stroke; stroke: rgba(0,0,0,0.85); stroke-width: 5px; }
 .narr-axname { fill: rgba(255,255,255,0.6); font-size: calc(9px * var(--narr-axis-text, 1)); font-weight: 800; letter-spacing: 0.2em; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: block;
   src: url("${import.meta.env.BASE_URL}fonts/barlow-condensed-700-latin.woff2") format("woff2"); }

@@ -28,12 +28,13 @@ const val = (v, t, d) => v == null ? d : Array.isArray(v) ? lerp(v[0], v[1], eas
 const WATER = [111, 182, 255], ICE = [200, 228, 255], WARM = [255, 170, 90], GOLD = [255, 214, 102], ANTI = [255, 120, 200],
   EM = [70, 130, 255], WEAK = [255, 200, 40], STRONG = [125, 255, 176], HIGGS = [205, 195, 235], GREY = [130, 135, 150];
 
-function dot(ctx, x, y, r, rgb, a = 1, glow = 0) {
+function dot(ctx, x, y, r, rgb, a = 1, glow = 0, solid = 0) {   // (solid: 0…1, the disc filled, nothing seen through it)
   if (a <= 0.01) return;
   const c = `${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0}`;
   if (glow > 0.02) { ctx.fillStyle = `rgba(${c},${0.13 * glow * a})`; ctx.beginPath(); ctx.arc(x, y, r * 2.7, 0, TAU); ctx.fill(); }
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = `rgba(${c},${(0.26 + 0.3 * Math.min(1, glow)) * a})`; ctx.fill();
+  if (solid > 0.02) { const k = 0.32 + 0.5 * Math.min(1, glow); ctx.fillStyle = `rgba(${rgb[0] * k | 0},${rgb[1] * k | 0},${rgb[2] * k | 0},${solid * a})`; ctx.fill(); }
+  ctx.fillStyle = `rgba(${c},${(0.26 + 0.3 * Math.min(1, glow)) * a * (1 - solid)})`; ctx.fill();
   ctx.strokeStyle = `rgba(${c},${0.9 * a})`; ctx.lineWidth = 1.5; ctx.stroke();
 }
 const label = (ctx, text, x, y, rgb, align = "left", a = 1, px = 30) => { ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(text, x, y); };
@@ -131,11 +132,11 @@ function fire(t) {
     const h = Math.max(mid * heat, flies ? clamp(1 + d / 1.6) : 0), amp = 1 + 8 * h;
     p.x += amp * Math.sin(t * (2 + 10 * h) + h1 * TAU); p.y += amp * Math.cos(t * (1.7 + 10 * h) + h2 * TAU);
     p.rgb = h < 0.5 ? mix(GREY, HOT[2], h / 0.5) : h < 0.85 ? mix(HOT[2], HOT[1], (h - 0.5) / 0.35) : mix(HOT[1], HOT[0], (h - 0.85) / 0.15);
-    p.g = 1.3 * h; p.l = 1 - h; p.a = 0.8;
+    p.g = 1.3 * h; p.l = 1 - h; p.a = 1; p.solid = 1;   // (the author, 2026-12-11: "At the fire scene remove the transparency of the circles")
     if (flies && d > 0) { const up = 600 * (1 - Math.exp(-d / 1.9)) + 42 * d, c = clamp(d / 3.2);   // c: how far it has cooled
       p.x = 360 + (x - 360) * lerp(1, 0.22, ease(d / 1.1)) + 14 * Math.sin(t * 2.1 + h2 * TAU + up * 0.012) * clamp(d) + 34 * c * Math.sin(h1 * TAU + d * 0.7);
       p.y = y - up; p.rgb = c < 0.3 ? mix(HOT[0], HOT[1], c / 0.3) : c < 0.6 ? mix(HOT[1], HOT[2], (c - 0.3) / 0.3) : mix(HOT[2], GREY, (c - 0.6) / 0.3);
-      p.g = 1.5 * (1 - clamp(c / 0.7)); p.r = lerp(R0, R0 * 0.8, c); p.l = 0; p.a = lerp(0.9, 0.55, c); } } }) };
+      p.g = 1.5 * (1 - clamp(c / 0.7)); p.r = lerp(R0, R0 * 0.8, c); p.l = 0; p.a = 1; p.solid = 1; } } }) };
 }
 
 // ---- matter up the thermometer, in four stages (the author, 2026-12-10): molecules (the circles gather into atoms,
@@ -308,7 +309,7 @@ function drawLayer(ctx, S, a = 1) {
   if (S.link > 0.02) for (const [m, n] of S.pairs) { const p = S.P[m], q = S.P[n], al = S.link * Math.min(p.l, q.l) * Math.min(p.a, q.a) * 0.55 * a; if (al < 0.02 || p.gr !== q.gr) continue;
     if (Math.hypot(p.x - q.x, p.y - q.y) > (S.reach || SP) * 1.7) continue;
     ctx.strokeStyle = `rgba(${p.rgb[0] | 0},${p.rgb[1] | 0},${p.rgb[2] | 0},${al})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
-  for (const p of S.P) dot(ctx, p.x, p.y, p.r, p.rgb, p.a * a, p.g);
+  for (const p of S.P) dot(ctx, p.x, p.y, p.r, p.rgb, p.a * a, p.g, p.solid || 0);
 }
 function electroweak(t, o, T, env) {
   const u = val(o.u, t, 0), free = (x) => -36 * Math.sin(x * 0.014 - t * 2.3), sway = (x) => 12 * Math.cos(x * 0.014 - t * 2.3);
@@ -353,11 +354,11 @@ export function createFields() {
   let S = null;
   let ENV = null;
   const DT = 1 / 30, at = (c, t) => SCENES[c.scene](t - c.time + (c.o.t0 || 0), c.o, t, ENV);
-  const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, r: p.r, a: p.a, g: p.g, l: p.l, rgb: [...p.rgb], gr: p.gr }));
+  const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, r: p.r, a: p.a, g: p.g, l: p.l, solid: p.solid || 0, rgb: [...p.rgb], gr: p.gr }));
   function step(T, dt) {
     for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 26) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.8);
       if (p.snap || (p.wrap && Math.hypot(p.x - q.x, p.y - q.y) > 400)) { q.x = p.x; q.y = p.y; q.vx = q.vy = 0; } else { q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
-      const u = Math.min(1, dt * 5); q.r += (p.r - q.r) * u; q.a += (p.a - q.a) * (p.snap ? 1 : u); q.g += (p.g - q.g) * u; q.l += (p.l - q.l) * u; q.gr = p.gr;
+      const u = Math.min(1, dt * 5); q.r += (p.r - q.r) * u; q.a += (p.a - q.a) * (p.snap ? 1 : u); q.g += (p.g - q.g) * u; q.l += (p.l - q.l) * u; q.solid += ((p.solid || 0) - q.solid) * u; q.gr = p.gr;
       for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
   return { draw(ctx, w, h, t, cues, env) { ENV = env;

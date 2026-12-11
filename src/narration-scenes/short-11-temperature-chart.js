@@ -27,7 +27,7 @@ const FX = 0.195, FX2 = 0.357, HOLD = { glide: false };
 const FULL = { r: -2.2, m: -4.8, span: 74 };   // the whole triangle (as the hook's)
 // the line's place in the frame as the panels close in: with the energy column, with mass and grams too, and once
 // the chart has opened (the chart's own edge stays under the line: xL / 432 − 0.032)
-const FXE = 0.315, FXM = 0.556, FXO = 0.153;
+const FXE = 0.315, FXM = 0.468, FXO = 0.186;
 // the ending: the whole triangle with room round it, its three corners pointed at, then the history diagonals
 // (the density of the universe at each age: 3 / (32πG t²) while light ruled it, the measured densities after)
 const OUT = { r: -2.2, m: -4.8, span: 80 };
@@ -83,7 +83,8 @@ export default {
     { t: 0, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: false, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "liquid water" }] },
     { at: "Below it freezes", offset: -0.2, field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
     { at: "above it boils", offset: -0.2, field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
-    { at: "Most of life", offset: -0.2, field: ["water"], tempMarks: [BOIL, { ...FREEZE, label: "most of life" }] },
+    // (the author, 2026-12-11: "I mean the temperature range, not the water itself": the name sits in the middle of the lit window)
+    { at: "Most of life", offset: -0.2, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
     { at: "everything in this range", offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
     { at: "a kind of light", offset: -0.3, tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "infrared light")] },
     { at: "Actually, everything", offset: -0.2, tempMarks: [BOIL, FREEZE] },
