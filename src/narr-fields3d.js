@@ -116,8 +116,11 @@ const QK3 = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];   // the three quar
 // particles to their place. There can be many others so that when we reach the next bit there are other atoms there"):
 // one site every 0.36 of a power of ten, to one side of the axis or the other. What a site holds follows from where it
 // is: a hydrogen atom below 10⁴ K, a proton and a loose electron above (plasma), three loose quarks above 2 × 10¹² K.
-const SITES = Array.from({ length: 36 }, (_, i) => ({ i, k: 2.6 + 0.36 * i, x: XA + (i % 2 ? 6 : 15) + 7 * hash(i, 41) }));
+const SITES = Array.from({ length: 44 }, (_, i) => ({ i, k: 2.6 + 0.36 * i, x: XA + (i % 2 ? 6 : 15) + 7 * hash(i, 41) }));
 const sitesAt = (T) => { const lk = lkAt(T), out = []; for (const q of SITES) { const z = -(q.k - lk) * DEC; if (z > -150 && z < 46) out.push({ ...q, z }); } return out; };
+// the loose quarks of the sites above two trillion degrees (the soup), as extra spheres
+const looseAt = (q, k, T) => [q.x + (k - 1) * 5 + 2 * Math.sin(T * 0.5 + k * 2 + q.i), q.z + 3 * Math.cos(T * 0.4 + k * 2.1 + q.i)];
+const soup = (T, a = 1) => { const X = []; if (a > 0.02) for (const q of sitesAt(T)) if (q.k > 12.4) QK3.forEach((c, k) => { const [x, z] = looseAt(q, k, T); X.push({ x, y: 1.5, z, s: 1.9 * a, rgb: c, solid: 1, halo: a }); }); return X; };
 const focus = (V) => V.reduce((b, q) => !b || Math.abs(q.z + 9) < Math.abs(b.z + 9) ? q : b, null);
 // A hydrogen atom on the electromagnetic field (the author, 2026-12-11: "a 3D model of a hydrogen atom with the proton
 // that we have already built as those little coloured balls, but also an electron flowing around and being held by the
@@ -143,7 +146,7 @@ function atom(t, o, T, env) {
 const PC = [CX + 2, -9];   // the proton's place on the plane
 function thick(t, o, T, env) {
   const th = val(o.thick, t, 1), rgb = o.rgb || STRONG, A = lerp(2.3, 0.22, th ** 0.6), w = lerp(2.3, 0.5, th);
-  const pin = o.decay != null ? 1 : o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold0 = o.decay != null ? 0 : clamp((th - 0.2) / 0.5);
+  const pin = o.decay != null || o.soup ? 1 : o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold0 = o.decay != null || o.soup ? 0 : clamp((th - 0.2) / 0.5);
   // the protons, each three quarks in a dent of the field, at their sites; above two trillion degrees (and when the
   // field melts) the dents close and the quarks come loose
   const V = pin > 0.01 ? sitesAt(T).filter(q => q.k > 9).map(q => { const hold = hold0 * (1 - clamp((q.k - 12.25) / 0.2)); return { ...q, hold, free: ease(1 - hold) }; }) : [], f = focus(V);
@@ -206,19 +209,28 @@ function unified(t, o, T, env) {
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
     // (above two trillion degrees the strong field already flows: until it joins, it keeps its own, quicker rhythm)
     p.y = lerp(kind === 2 ? 1.5 * Math.sin(0.55 * xi(p.x, p.z) + 3.6 * T + 1) : 0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
-  return { P, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
+  return { P, X: o.soup ? soup(T) : undefined, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
-// the Higgs field: frozen rough; a hard hit leaves a dent that rings for `hold` s, with a gold ball in it
+// The Higgs field (the author, 2026-12-11: "fade the other particles and raise columns where each was, to make it like
+// a noisy bar chart or a forest of rocks where the particles used to be. Then the LHC particles come in at an angle
+// like asteroids, destroying and leaving a crater behind"): frozen, it stands in columns where the quarks were (and
+// smaller rocks round them); `fade`: the quarks go as the columns rise. A hit (`hit` s, at `hitK` on the chart): two
+// particles from either side meet there, the columns round it go, a crater with a rim is left and a gold ball in it.
 function higgs(t, o, T, env) {
   const melt = val(o.u, t, 0), th = o.hit ?? 1e9, d = t - th, hold = o.hold ?? 1.3, D = d > 0 ? ease(d / 0.22) * (1 - ease((d - hold) / 1.6)) : 0, HG = o.rgb || HIGGS;
-  // `hitK`: the hit lands on that temperature's line of the chart and its dent stays there as the camera goes on
-  const PC = [CX + 6, o.hitK ? -(Math.log10(o.hitK) - lkAt(T)) * DEC : -9];
-  const rough = (x, z) => /* z: the sphere's own, so the frozen grain travels with it */ 1.5 * (hash(Math.floor(x / 3.4), Math.floor(z / 3.4)) - 0.5) + 0.5 * (hash(Math.floor(x / 1.2) + 40, Math.floor(z / 1.2)) - 0.5);
+  const PC = [CX + 6, o.hitK ? -(Math.log10(o.hitK) - lkAt(T)) * DEC : -9], rise = o.fade ? ease(t / 1.6) : 1, cols = [];
+  for (const q of sitesAt(T)) if (q.k > 12.4) for (let k = 0; k < 3; k++) cols.push([q.x + (k - 1) * 5, q.z, 1.7, 2.6 + 4 * hash(q.i, 50 + k)], [q.x + (hash(q.i, 60 + k) - 0.5) * 17, q.z + (hash(q.i, 70 + k) - 0.5) * 12, 1.15, 1 + 1.9 * hash(q.i, 80 + k)]);
+  const col = (x, z) => { let m = 0; for (const [cx, cz, R, H] of cols) { const dx = x - cx, dz = z - cz; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; m = Math.max(m, H * Math.exp(-(((dx * dx + dz * dz) / (R * R)) ** 3))); } return m; };
+  const rough = (x, z) => 0.5 * (hash(Math.floor(x / 1.2) + 40, Math.floor(z / 1.2)) - 0.5);   // z: the sphere's own, so the grain travels with it
   const h = (x, z, n, zw) => { const r = Math.hypot(x - PC[0], z - PC[1]), k = Math.max(melt, D * gauss(r, 8));
-    return rough(x, zw) * (1 - k) + melt * 2 * Math.sin(0.32 * xi(x, z) + 2.3 * T) + D * (-3.4 * gauss(r, 3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9) * clamp(r / 3)); };
-  const X = []; if (d > -0.5 && d <= 0.05) X.push({ x: PC[0], y: lerp(34, 0.5, ((d + 0.5) / 0.5) ** 2), z: PC[1], s: 1.6, rgb: WHITE });
-  if (D > 0.05) X.push({ x: PC[0], y: -1.6 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
-  return { P: plane(T, h, (x, z) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(HG, GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }), X,
+    return (rough(x, zw) + rise * col(x, z)) * (1 - k) + melt * 2 * Math.sin(0.32 * xi(x, z) + 2.3 * T) + (D <= 0 ? 0 : 1) * D * (-3.6 * gauss(r, 3.2) + 1.4 * gauss(r - 7, 1.3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9 - Math.max(0, d) / 2) * clamp(r / 3)); };
+  const X = o.fade ? soup(T, 1 - ease(t / 1.3)) : [];
+  if (d > -0.8 && d <= 0.03) { const u = -d / 0.8;   // the two come down at a slant, each with a tail
+    for (const sg of [-1, 1]) for (let j = 0; j < 3; j++) { const v = u + 0.05 * j; X.push({ x: PC[0] + sg * 44 * v, y: 0.8 + 20 * v, z: PC[1] - sg * 8 * v, s: 1.7 - 0.45 * j, rgb: WHITE, solid: 1, halo: j ? 0 : 1 }); } }
+  if (d > 0 && d < 1.4) for (let j = 0; j < 10; j++) { const a = TAU * hash(j, 91), v = 9 + 9 * hash(j, 92), e = d;   // what the hit throws out
+    X.push({ x: PC[0] + Math.cos(a) * v * e, y: 0.5 + (13 + 6 * hash(j, 93)) * e - 16 * e * e, z: PC[1] + Math.sin(a) * v * e, s: 0.9 * (1 - e / 1.4), rgb: HG, solid: 0.7 }); }
+  if (D > 0.05) X.push({ x: PC[0], y: -1.8 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
+  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(HG, [80, 215, 105], clamp(y / 6)), GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
@@ -321,7 +333,8 @@ export function createFields3D(look = LOOK) {
     vec3 nn = normalize(normal); float ndv = clamp(abs(dot(nn, normalize(vViewPosition))), 0.0, 1.0); float fr = 1.0 - ndv; vec3 base = diffuseColor.rgb; vec3 lit = gl_FragColor.rgb;
     ${L.glsl}
     // a solid sphere (the quarks, the Higgs boson): a ball of its own light whatever the look
-    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * 0.4, 1.0), vSolid);
+    // (2: matte, with no white highlight, so that a dark colour stays dark: the Higgs field's green)
+    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * (vSolid > 1.5 ? 0.05 : 0.4), 1.0), min(vSolid, 1.0));
     gl_FragColor.a *= fa;`); };
   const geo = new THREE.SphereGeometry(0.5, 24, 16), aSolid = new THREE.InstancedBufferAttribute(new Float32Array(N + EXTRA), 1); geo.setAttribute("aSolid", aSolid);
   const mesh = new THREE.InstancedMesh(geo, mat, N + EXTRA);

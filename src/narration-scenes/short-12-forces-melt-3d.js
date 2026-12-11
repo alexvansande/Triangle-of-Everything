@@ -15,12 +15,15 @@ const K3D = { "like buoyancy": 0.95, "Yet, a fish": 1.55, "And water only exists
   "Here, any particle": 31.5, "Nothing can go": 31.75, "This is where quantum": 31.9, "Beyond here, we": 32.0 };
 const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLabel", "reveal", "hl", "bang", "fieldsOut", "energyFade"];
 
-const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235];
+const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [24, 150, 70];
 const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
   const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
   if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
   if (c.ceiling !== undefined) n.ceil3 = c.ceiling;
   if (c.lineLabel !== undefined) n.line3 = c.lineLabel;
+  // (the author, 2026-12-11: "the Higgs should be a darker green so it's more different than the others"; its columns
+  // rise where the quarks were as they fade)
+  if (c.field?.[0] === "higgs") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, fade: c.at === "The toughest field" }];
   if (c.t === 0) n.k3d = 0.3;   // (the author, 2026-12-11: start colder, "so we can already move forward")
   if (c.at && K3D[c.at] != null && !seen.has(c.at)) { seen.add(c.at); n.k3d = K3D[c.at]; }
   // the fish's spheres gather into a drop of water before they freeze into a cube
@@ -42,16 +45,16 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // (the author, 2026-12-11: a dotted line at "the highest energy we have ever reached", and at the ceiling "the limits of the theory")
   if (c.at === "This is the highest energy") n.limit3 = { k: LHC_K, txt: "experimental limit" };
   if (c.at === "This is where quantum") n.limit3 = { k: 1.42e32, txt: "the limit of theory", below: true };
-  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.5, name: "weak force" }];
-  if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], hitK: LHC_K, hold: 99 }];
-  if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], hit: -9, hold: 99, labels: true, hitK: LHC_K }];
+  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.5, name: "weak force", soup: true }];
+  if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hitK: LHC_K, hold: 99 }];
+  if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hit: -9, hold: 99, labels: true, hitK: LHC_K }];
   if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));
   if (c.reveal === "turn") n.turn3d = true;
   return n; });
 // the flight reaches the apex 8 s into the turn; the bang on its word
 cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });
 // the bang on its word: a flash, a second of white, then the spheres again in one wave from the apex
-cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at: "In fact", offset: -0.2, field: ["unified", { w: 1, strong: 0, rgb: { weak: WEAK3 },
+cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at: "In fact", offset: -0.2, field: ["unified", { w: 1, strong: 0, soup: true, rgb: { weak: WEAK3 },
   names: [["electromagnetic force", [0, 229, 255]], ["+ weak force", WEAK3], ["= electroweak force", [255, 255, 255], 38, 4.2]] }] });
 cues.push({ at: "very big bang", offset: 1.2, bang3d: true, field: ["bang"] });
 
