@@ -110,9 +110,12 @@ Updated 2026-12-08.
   the turn; humans; the three corners pointed at (now, heat death, the beginning); history diagonals. Waiting for
   the author's look. Still wrong in the voice: "energy was proportional to its wavelength" (inversely).
 - **How the forces melt** (`short-12-forces-melt`, the split's second video): recorded again 2026-12-11 (rec98) and
-  cut to 2:52, voice sent. No scene yet: to build from the author's spoken directions in the take (a fish of circles,
-  field colours blending to white, the proton in the honey's dimple, a soft turn into the triangle at the ceiling,
-  the glow at the end; `video/sources/2026-12-11/NOTES.md`). Asked: a phrase on what the weak force does.
+  cut to 2:52, voice sent. Its scene is built from the author's spoken directions in the take
+  (`src/narration-scenes/short-12-forces-melt.js`: a fish of circles, the proton in the strong field's dent, the fields
+  joining in white, a slow turn into the triangle at the ceiling, the app's Big Bang at the end) and a 720p draft sent.
+  To confirm: the fields' colours (the scene uses the Dance of the Forces': strong yellow, weak violet; the take also
+  says "red is the strong, yellow is the weak"). Rough: the last pull-out stops short of the whole triangle.
+  Asked: a phrase on what the weak force does.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.

@@ -244,3 +244,12 @@ Only imprecise:
 - "Nothing can go beyond that" followed by "beyond here gravity joins the other three": the second "beyond here"
   reads against the first. "It's possible that right here gravity joins…" would fit.
 - "Probably lasting for the smallest possible unit of time": theory, and said as "probably". Fine.
+
+### The picture (rec98's scene, made the same day in a second session)
+
+`src/narration-scenes/short-12-forces-melt.js`, keyed to this cut. New in the fields (`src/narr-fields.js`,
+`docs/narration.md`): `fish`, `thick`'s `proton`, `unified`, fields without the ruler, `fieldsOut`, the ceiling's
+labels, the app's Big Bang from a cue (`bang`). Colours: the Dance of the Forces' (electromagnetic blue, strong
+yellow, weak violet, gravity orange), since the take says "we need to see the colors from the dance of the forces
+video" and puts the proton in "a hole made of the yellow field"; it also says "I think red is the strong force,
+yellow is the weak one", so this is to confirm with the author. Caption fix added: "hotter steel" → "hotter still".

@@ -634,6 +634,20 @@ export async function startNarration(app) {
     document.body.classList.toggle("narr-reveal", u > 0.001);
     ch.style.setProperty("--narr-reveal", smooth(u / 0.5).toFixed(3)); ch.style.setProperty("--narr-reveal-text", smooth((u - 0.8) / 0.2).toFixed(3));
   }
+  // ---------- one very big bang (short-12-forces-melt; the author, in the take of 2026-12-11: "we just shine and glow.
+  // Check how we are doing it on the main app"): a cue's `bang: { whiteIn, hold, grow, fade }` (seconds) runs the
+  // app's own Big Bang: the chart goes white, and as the white fades the triangle grows out of its apex, its right
+  // edge the horizon of a universe getting older, until it is today's; things appear as it comes to hold them.
+  const bangCue = cues.find(c => c.bang);
+  let bangOn = false;
+  function applyBang(t) {
+    if (!bangCue || !app.setBigBang) return;
+    const B = bangCue.bang, d = t - bangCue.time, wi = B.whiteIn ?? 0.35, hold = B.hold ?? 0.25, g = d - wi - hold;
+    if (d < 0) { if (bangOn) { app.setBigBang(null); bangOn = false; } return; }
+    bangOn = true;
+    const u = clamp01(g / (B.grow ?? 3)), e = u * u * (3 - 2 * u);
+    app.setBigBang({ white: d < wi ? smooth(d / wi) : 1 - smooth(g / (B.fade ?? 2)), edge: g < 0 ? (d < wi ? null : 0) : e });
+  }
   // ---------- object labels: a cue's `labels: false` hides them from then on ----------
   const labelCues = cues.filter(c => c.labels !== undefined);
   let labelsNow;
@@ -3321,7 +3335,7 @@ export async function startNarration(app) {
   const gReveal = nsvg.append("g").attr("class", "narr-reveal-lines");
   function drawReveal(t) {
     gReveal.selectAll("*").remove();
-    if (!REVEAL || t < REVEAL.mass - 0.05) return;
+    if (!REVEAL || !SCENE.turn.point || t < REVEAL.mass - 0.05) return;   // (no `turn.point`: the chart turns with no lines drawn)
     const out = REVEAL.back != null ? 1 - smooth((t - REVEAL.back) / (REVEAL.dur * 0.6)) : 1; if (out <= 0.01) return;
     const TR = SCENE.turn, P0 = TR.point, W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = turnS();
     const pt = (r, m) => { const x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2; return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
@@ -3351,6 +3365,11 @@ export async function startNarration(app) {
   // from then on; `field: null` hands the frame back to the molecules above
   let fields = null;
   const fieldCues = cues.filter(c => "field" in c).map(c => ({ time: c.time, scene: c.field?.[0], o: c.field?.[1] || {} }));
+  const FIELDS_OUT = cues.find(c => c.fieldsOut)?.time ?? null;
+  // on a turned chart, a cue's `ceiling: "text"` renames the black hole line across the top from then on, and
+  // `lineLabel: "text"` names the upright line under it (short-12-forces-melt: relativity and quantum mechanics meet)
+  const lastCue = (key) => { const cs = cues.filter(c => c[key] !== undefined); return (t) => { let v; for (const c of cs) if (c.time <= t) v = c; return v; }; };
+  const ceilingCueAt = lastCue("ceiling"), lineLabelAt = lastCue("lineLabel");
   function drawEnergy(t) {
     // on a turned chart (the scene's `turn`), heights and the line's place are those of the Compton line's points as
     // turned: the thermometer reads straight up the screen
@@ -3358,20 +3377,25 @@ export async function startNarration(app) {
     const turned = (r, m) => { const W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, x0 = sxFlat(r) - W2, y0 = syFlat(m) - H2,
       a = turnDeg * Math.PI / 180, S = turnS(); return [W2 + S * (x0 * Math.cos(a) - y0 * Math.sin(a)), H2 + S * (x0 * Math.sin(a) + y0 * Math.cos(a))]; };
     const sy = TURN ? (m) => turned(-m - 37.454, m)[1] : syFlat, sx = TURN ? (r) => turned(r, -r - 37.454)[0] : sxFlat;
-    const o = energyOpacity(t) * (1 - smooth(revealAt(t) / 0.35));
-    { const bcv = layer.querySelector("#narr-balls"); if (bcv && o <= 0.01) bcv.hidden = true; }
+    const oE = energyOpacity(t), o = oE * (1 - smooth(revealAt(t) / 0.35));
+    // the circles (`bare.fields`) are not the rulers': they show before the thermometer comes (short-12-forces-melt opens
+    // on a fish in its water, no ruler: the author, 2026-12-11) and stay through the chart's turn back upright, until a
+    // cue's `fieldsOut: true` fades them over 2 s
+    const oF = SCENE.bare?.fields && FIELDS_OUT != null ? oE * (1 - smooth((t - FIELDS_OUT) / 2)) : o;
+    { const bcv = layer.querySelector("#narr-balls"); if (bcv && Math.max(o, oF) <= 0.01) bcv.hidden = true; }
     gEnergy.attr("opacity", o).style("display", o > 0.01 ? null : "none");
-    if (o <= 0.01) return;
+    if (Math.max(o, oF) <= 0.01) return;
     gEnergy.selectAll("*").remove();
     const SW = layer.clientWidth, SH = layer.clientHeight;
     const tO = tempOpacity(t), shift = Math.round(70 * AXIS_TEXT * smooth(tO));   // (room for the longest name, the ruler near the edge: the author, 2026-12-02)
     const ECOL = SCENE.bare ? energyColAt(t) : { a: 0, mass: 0 }, GLOW = SCENE.bare ? glowAxisAt(t) : 1, ECOL_W = Math.round(70 * AXIS_TEXT);
     const PAN = SCENE.bare?.panels ? { M: massColAt(t), S: sizeColAt(t), O: openChartAt(t) } : null, CW = Math.round(52 * AXIS_TEXT), MW = Math.round(66 * AXIS_TEXT), KEEP = PAN ? 1 - PAN.O : 1;
     const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xL = PAN ? SW - massAxisX(SW) + Math.round(shift * KEEP + CW * ECOL.a * KEEP + MW * PAN.M) : SW - massAxisX(SW) + shift + Math.round(ECOL_W * ECOL.a);
-    if (PAN) gEnergy.append("rect").attr("x", 0).attr("y", 0).attr("width", xL).attr("height", SH).attr("fill", "rgba(0,0,0,0.8)");
+    const aR = SCENE.bare ? smooth(tO) : 1;   // (a bare thermometer with no temperatures yet: no ruler at all)
+    if (PAN) gEnergy.append("rect").attr("x", 0).attr("y", 0).attr("width", xL).attr("height", SH).attr("fill", "rgba(0,0,0,0.8)").attr("opacity", aR);
     else gEnergy.append("rect").attr("x", -(xL + 54 * AXIS_TEXT)).attr("y", 0).attr("width", xL + 54 * AXIS_TEXT).attr("height", SH)
-      .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)");
-    gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
+      .attr("transform", "scale(-1,1)").attr("fill", "url(#narr-fade-v)").attr("opacity", aR);
+    gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis").attr("opacity", aR);
     const mppd = Math.abs(sy(1) - sy(0)), iy = (y) => (y - sy(0)) / (sy(1) - sy(0));
     const mA = iy(SH * 0.1), mB = iy(yR - 24), mLo = Math.min(mA, mB), mHi = Math.max(mA, mB);
     const placedY = [], fadeAt = tempStartAt(t), eO = fadeAt == null ? 1 : 1 - smooth((t - fadeAt) / 1.2);
@@ -3394,7 +3418,13 @@ export async function startNarration(app) {
     }
     if (tO < 0.5 && !BARE) gEnergy.append("text").attr("transform", `translate(${xL - 7},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
       .attr("class", "narr-axname").attr("opacity", 1 - 2 * tO).text("ENERGY →");
-    if (tO <= 0.01) return;
+    if (tO <= 0.01) {   // the circles alone, before the thermometer comes
+      const bcv = layer.querySelector("#narr-balls");
+      if (bcv && SCENE.bare?.fields) { const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(SW * dpr), chh = Math.round(SH * dpr);
+        if (bcv.width !== cw || bcv.height !== chh) { bcv.width = cw; bcv.height = chh; }
+        bcv.hidden = !(fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues, { xL: xL * 720 / SW, xR: 720, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) });
+        bcv.style.opacity = oF; }
+      return; }
     // the temperature side: every decade on the left of the line, the marks lit in gold
     const g = gEnergy.append("g").attr("opacity", tO), M = tempMarksAt(t), aM = smooth(M.age / 0.6);
     const markY = M.marks.map(mk => sy(Math.log10(mk.k) - K_PER_G));
@@ -3491,7 +3521,7 @@ export async function startNarration(app) {
       if (!(SCENE.bare.fields && (fields ||= createFields()).draw(bcv.getContext("2d"), cw, chh, t, fieldCues,
           { xL: xL * 720 / SW, xR: xRb * 720 / SW, yK: (K) => sy(Math.log10(K) - K_PER_G) * 720 / SW, pt: (r, m) => turned(r, m).map(v => v * 720 / SW) })))
         (balls ||= createBalls()).draw(bcv.getContext("2d"), cw, chh, dpr, t, kC, ballsAt(t));
-      bcv.style.opacity = tO * o;
+      bcv.style.opacity = SCENE.bare.fields ? oF : tO * o;
       g.append("path").attr("d", `M${xL},${yM}l9,-5v10z`).attr("fill", "#ffd54f"); }
     for (const tk of [...fT.filter(q => q.lit), ...kT, ...fT.filter(q => !q.lit)]) {   // (kelvin is the chart's unit, °F a curiosity: the lit ones, then every kelvin, then °F where there's room; the author, 2026-12-02)
       const y = tk.y;
@@ -3557,7 +3587,9 @@ export async function startNarration(app) {
       if (!BARE) g.insert("line", ":first-child").attr("x1", X).attr("x2", X).attr("y1", Math.max(0, yC)).attr("y2", SH).attr("stroke", "#c9b8ff").attr("stroke-width", 2.5).attr("opacity", 0.5);
       if (yC > -40 && yC < SH + 40) {
         g.append("line").attr("x1", BARE ? xL : X).attr("x2", BARE ? xRb : SW).attr("y1", yC).attr("y2", yC).attr("stroke", "#ff8a80").attr("stroke-width", 3).attr("opacity", 0.8 * aC);
-        if (TURN.ceiling) g.append("text").attr("x", BARE ? (xL + xRb) / 2 : X + (SW - X) * 0.55).attr("y", yC + 24).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", "#ffb4ab").attr("opacity", aC).text(TURN.ceiling);
+        const cc = ceilingCueAt(t), ceil = cc ? cc.ceiling : TURN.ceiling, ll = lineLabelAt(t);
+        if (ceil) g.append("text").attr("x", BARE ? (xL + xRb) / 2 : X + (SW - X) * 0.55).attr("y", yC + 24).attr("text-anchor", "middle").attr("class", "narr-tlabel").style("fill", "#ffb4ab").attr("opacity", aC * (cc ? smooth((t - cc.time) / 0.6) : 1)).text(ceil);
+        if (ll?.lineLabel) g.append("text").attr("x", (BARE ? xL : X) + 14).attr("y", yC + 78).attr("text-anchor", "start").attr("class", "narr-tlabel").style("fill", "#c9b8ff").attr("opacity", aC * smooth((t - ll.time) / 0.6)).text(ll.lineLabel);
       }
       // `turn.window: [k0, k1]`: a band between two temperatures, from the ruler past the line (where water is liquid)
       if (TURN.window) { const y0 = sy(Math.log10(TURN.window[0]) - K_PER_G), y1 = sy(Math.log10(TURN.window[1]) - K_PER_G);
@@ -4181,7 +4213,7 @@ export async function startNarration(app) {
   function renderAt(t) {
     window.__cmbIconTime = t;   // the live universe turns by the take's clock (src/cmb-icons.js)
     curT = t;
-    const co_ = CREDITS ? clamp01((t - speechEnd - 0.15) / 0.5) : 0;    // the end card fades in after the last word
+    const co_ = CREDITS ? clamp01((t - speechEnd - 0.15 - (SCENE.creditsAfter ?? 0)) / 0.5) : 0;    // the end card fades in after the last word (`creditsAfter` s later: the picture finishes first)
     creditsEl.style.opacity = co_;
     creditsEl.style.visibility = co_ > 0 ? "visible" : "hidden";
     const { view, key } = camera(t);
@@ -4196,6 +4228,7 @@ export async function startNarration(app) {
     app.setCamera(view, !arriving);
     lastKey = key; lastPhase = view.phase;
     applyTurn(t);
+    applyBang(t);
     app.bgNoiseTime(t);    // the fractal background, drawn for this t (its clouds evolve by t)
     if (BG_KEYS.length || SCENE.bgStart != null) app.setBgOpacity?.(bgAt(t));
     if (EDGE_KEYS.length || SCENE.edgesStart != null) app.setChartExtrasOpacity?.(edgesAt(t));

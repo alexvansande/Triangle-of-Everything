@@ -240,6 +240,7 @@ import { BIG_BANG_ERAS, TOUR_STEPS } from "./tour-data.js";
 let _bigBangMode = false;
 let _bigBangHubbleLogR = EVENT_HORIZON_LOG_R;
 let _bigBangWhiteOverlay = 0;
+let _narrBang = null;                 // a video's own Big Bang (the narration's setBigBang): the edge last drawn
 let _bigBangObjectOpacity = {};       // slug → target opacity (0–1)
 let _bigBangObjectOverrides = {};     // slug → {logR, logM} position overrides
 let _bigBangFadeBlackHoles = false;
@@ -8916,6 +8917,15 @@ if (_ogShot) {
         if (_labelsEnabled !== on) { _labelsEnabled = on; redraw(); }
       },
       setDots({ size = 1, opacity = 1, radius = null } = {}) { _dotSizeMult = size; _dotOpacityMult = opacity; _dotFixedR = radius; },
+      /** The app's Big Bang for a video, frame by frame (short-12-forces-melt): `white` the white overlay (0 to 1);
+       *  `edge` (0 to 1, null: the chart as it is) how far the triangle's right edge has come from the apex to today's
+       *  horizon, in log size; only things that fit inside that horizon are drawn. null: everything back as it is. */
+      setBigBang(s) {
+        if (!s || s.edge == null) { if (_bigBangMode) window.__debugBigBang.reset(); _narrBang = null; whiteOverlay.attr("opacity", s?.white || 0); return; }
+        const R = PLANCK_LOG_R + (EVENT_HORIZON_LOG_R - PLANCK_LOG_R) * s.edge, key = R.toFixed(2);
+        _bigBangMode = true; _bigBangHubbleLogR = R; _bigBangWhiteOverlay = s.white || 0; whiteOverlay.attr("opacity", _bigBangWhiteOverlay);
+        if (key !== _narrBang) { _narrBang = key; const op = {}; for (const o of OBJECTS) if (o.logR <= R) op[o.slug] = 1; _bigBangObjectOpacity = op; _bigBangObjectOverrides = {}; _bigBangFadeBlackHoles = false; redrawVectors(); }
+      },
       /** The moving dots and their trails drawn into the fractal background, swirled by it
        *  (experimental): a number (their brightness) or { gain, length (css px), swirl }; 0 = off
        *  (videos' default). */
