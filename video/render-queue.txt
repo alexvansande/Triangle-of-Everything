@@ -214,3 +214,7 @@
 # Correction, 21:40 (Hexagon Earth, Fable): diary 3's slot is Wed Dec 16, so it goes between the zoom and short-06b. It
 # pauses itself while a narration render runs; Hexagon's turn runs output/videos/turn-hexagon.cmd, which waits (3 h at
 # most) until diary 3's log says "=== done", and returns at once after that. Delete the .cmd after tonight.
+# 2026-12-11: How the forces melt, the new take (rec98) with its scene: whole. The shared code it adds (the fish, the
+# proton's dent and the unified fields in src/narr-fields.js; fields without rulers, the line labels and the bang in
+# src/narration.js; setBigBang in src/main.js) is new options only: it shows in no other take.
+short-12-forces-melt

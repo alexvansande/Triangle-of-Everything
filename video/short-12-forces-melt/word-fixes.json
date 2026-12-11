@@ -1,0 +1,22 @@
+{"_": "Whisper's mishearings in the cut's words.json, put right after scripts/narration-take.py by scripts/narration-word-fixes.py.",
+ "fixes": [
+  [["heated", "to"], ["heat", "it", "to"]],
+  [["2", "trillion"], ["two", "trillion"]],
+  [["now", "that", "strong"], ["now", "the", "strong"]],
+  [["force,", "and", "if"], ["force.", "And", "if"]],
+  [["water", "the", "strong"], ["water,", "the", "strong"]],
+  [["still,", "its", "waves"], ["still.", "Its", "waves"]],
+  [["all,", "but", "a"], ["all.", "But", "a"]],
+  [["one,", "the", "latter", "weak", "force."], ["one:", "the", "electroweak", "force."]],
+  [["how", "hot", "it"], ["how", "hard", "it"]],
+  [["first", "instance"], ["first", "instants"]],
+  [["hotter", "steel,"], ["hotter", "still,"]],
+  [["On", "hotter", "steel", "we"], ["And", "hotter", "still,", "we"]],
+  [["grand,", "unified"], ["grand", "unified"]],
+  [["Here", "any"], ["Here,", "any"]],
+  [["here", "we", "don't"], ["here,", "we", "don't"]],
+  [["after", "at", "this", "point", "We"], ["after.", "At", "this", "point,", "we"]],
+  [["length", "Probably"], ["length,", "probably"]],
+  [["time", "from", "here", "on", "it"], ["time.", "From", "here", "on,", "it"]],
+  [["thing", "one", "very", "big", "bang"], ["thing:", "one", "very", "big", "bang."]]
+ ]}

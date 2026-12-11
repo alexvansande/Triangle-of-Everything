@@ -717,5 +717,16 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
   electrons loose), `pair`, `chart` (the electron carried to its mark; `proton: true` and `nuclei: true` draw them off
   the line with their two lines at right angles; a later cue of the same scene takes `t0` so the earlier part stays
   done), `thick`, `electroweak`, `higgs`. `field: null` hands the frame back to narr-balls.
+- More field scenes (short-12-forces-melt, 2026-12-11): `fish` (some of the water's circles gather into a fish that
+  swims; `phase: "ice"|"boil"`, `gone` s until it falls apart, `names: [[text, x, y, since]]`); `thick` takes
+  `proton: true | seconds` (three quarks and their gluons in a dent of the thick field, which closes as `thick` falls)
+  and `rgb`; `unified` (`w`, `s`, `g` from 0 to 1: the weak, strong and gravity layers go from stiff to flowing with
+  light's, whitening; `strong`, `grav` show a layer; `rgb: { em, weak, strong, gravity }`; `names`); `higgs` takes `rgb`.
+  The circles show before any ruler does (`energyAxis: true` with no `tempAxis` yet) and through the chart's turn back
+  upright, until a cue's `fieldsOut: true`. On a turned chart a cue's `ceiling: "text"` renames the black hole line
+  and `lineLabel: "text"` names the upright line; `turn.point` is optional (none: no lines drawn at the turn).
+- `bang: { whiteIn, hold, grow, fade }` on a cue runs the app's own Big Bang frame by frame (`app.setBigBang`): the
+  chart goes white, then the triangle grows out of its apex, holding the things that fit inside its horizon. Scene
+  `creditsAfter: s` holds the end card back so the picture can finish (make `credits` that much longer).
 - A take's `video/<take>/word-fixes.json` lists the words Whisper misheard; `scripts/narration-word-fixes.py <take>`
   puts them right in words.json (captions and cue phrases) after `narration-take.py`.

@@ -2210,7 +2210,37 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## How the forces melt (short-12-forces-melt): to record again, tightened to under 3:00 (2026-12-11)
+## How the forces melt (short-12-forces-melt), as cut 2026-12-11 from "One very big bang" (rec98)
+
+2:54 + 5 s of ending and credits. The author recorded the tightened script below again, reworking lines on the way;
+this is what plays now (fact check and what was left out: `video/sources/2026-12-11/NOTES.md`):
+
+> What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet, a fish probably doesn't even know it exists.
+>
+> And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred degrees and that water is gone. And so are all these forces. And so is that fish.
+>
+> Our universe is made of many fields. Each one carries a force that acts differently depending on the temperature. How molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic field. It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect fluid, never slow down and just run forever.
+>
+> But not every field runs free like that. The proton is held together by the strong force. And if light is water, the strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely, protons melt away in the soup of quarks and gluons.
+>
+> The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like light. In fact, the electromagnetic and the weak can be now considered one: the electroweak force.
+>
+> The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass. Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang, except inside the Large Hadron Collider, where for a fraction of a second, we hit it hard enough to leave a small dent. That's the Higgs boson.
+>
+> Beyond this, we have no experiments, only theories. And our best theories predict that maybe a trillion times hotter still, the strong force will join the other two in a grand unified force.
+>
+> And hotter still, we will finally hit the ceiling, made of gravity. Here, any particle that becomes more massive will instantly become a black hole. Nothing can go beyond that.
+>
+> This is where quantum mechanics and relativity meet. Beyond here, we don't even have theories anymore, just poetry.
+>
+> It's possible that beyond here gravity joins the other three forces into one single entity, made of light and space and time, all in one. It has no up nor down nor before nor after. At this point, we have the highest possible energy at the smallest possible length, probably lasting for the smallest possible unit of time. From here on, it can do one thing: one very big bang.
+
+If a line is recorded again: "every force that governs its life, like buoyancy, waves and currents" (the four
+fundamental forces come later, and hydrodynamics is a science); "a narrow temperature range"; and, asked for in the
+take, a phrase for the weak force: "The weak force, the one that turns neutrons into protons and lets the Sun burn,
+is thicker still."
+
+### The script it was read from (2026-12-11, morning)
 
 As cut from rec96 + rec97 it runs 3:26 (the text is in `video/sources/2026-12-11/NOTES.md`). The author will record it
 again; this is the tightened script (about 350 words, 2:40), with their two new lines ("Beyond this we have no

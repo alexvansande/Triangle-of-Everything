@@ -91,6 +91,39 @@ function water(t, o) {
   return { P, pairs: GRID_PAIRS, link: o.bonds ? 0.5 : 0, reach: SP };
 }
 
+// ---- a fish in its water (short-12-forces-melt; the author, in the take of 2026-12-11: "the little circles forming in
+// the shape of a fish"): some of the water's own circles gather into a fish, which swims, wagging its tail; the water
+// gives way round it. `phase: "ice"`: the water is the crystal and the fish is stuck in it; `phase: "boil"`: the water
+// leaves from the top down, the fish sinks with its level, lies on the bottom, and (after `gone` s) goes grey and is gone.
+const FISH = (() => { const sp = 19, inside = (x, y) => (x / 150) ** 2 + (y / 70) ** 2 < 1 || (x < -118 && x > -222 && Math.abs(y) < 8 + (-118 - x) * 0.66) || (Math.abs(x + 5) < 46 && y < -60 && y > -96 + Math.abs(x + 5) * 0.75);
+  const pts = []; for (let j = -8; j <= 8; j++) for (let i = -14; i <= 10; i++) { const x = (i + (j % 2 ? 0.5 : 0)) * sp, y = j * sp * 0.866; if (inside(x, y) && Math.hypot(x - 96, y + 16) > 15) pts.push([x, y]); }
+  // each place takes the nearest circle of the water still free, so the fish is made of the water it is in
+  const home = [400, 900], used = new Uint8Array(N), of = [];
+  for (const [x, y] of pts) { let best = 1e18, k = 0; for (let n = 0; n < N; n++) { if (used[n]) continue; const j = Math.floor(n / COLS), i = n % COLS, d = ((i - 1 + (j % 2) * 0.5) * SP - home[0] - x) ** 2 + (640 + SP * 0.5 + j * SP * 0.866 - home[1] - y) ** 2; if (d < best) { best = d; k = n; } } used[k] = 1; of.push(k); }
+  return { pts, of, home, is: used }; })();
+const FISH_RGB = [255, 160, 84];
+function fish(t, o, T = t) {
+  const ph = o.phase || "water", formed = ph === "water" ? ease((t - (o.form ?? 0)) / 1.8) : 1, gone = ph === "boil" ? ease((t - (o.gone ?? 4.6)) / 1.6) : 0;
+  const level = 0;   // the water's top, going down
+  const swim = ph === "water" ? 1 : 0, cx = FISH.home[0] + swim * 70 * Math.sin(T * 0.45), cy = ph === "boil" ? FISH.home[1] + 60 * ease((t - 1.4) / 2) : FISH.home[1] + swim * 14 * Math.sin(T * 0.8);
+  const lying = 0, wag = swim + (ph === "boil" ? 0.5 + 0.9 * ease((t - 1.6) / 1.2) * (1 - ease((t - (o.gone ?? 4.6) + 1.6) / 1.4)) : 0);   // out of water: it flaps, then is still
+  const base = ph === "ice" ? HONEY.pts.map(([x, y], n) => ({ x: x + 1.1 * Math.sin(t * 3 + hash(n, 1) * TAU), y: y + 1.1 * Math.cos(t * 2.6 + hash(n, 2) * TAU), a: 1, g: 0, l: 1, rgb: ICE, r: R0 * 0.82, gr: 0 }))
+    : layer({ y0: 640, rgb: WATER, surf: swell(T), sway: (x) => 14 * Math.cos(x * 0.012 - T * 1.4), mod: (p, x, y, i, j) => { p.x += 6 * Math.sin(T * 0.9 + hash(i, j) * TAU) + (hash(i + 5, j) - 0.5) * 8; p.y += 6 * Math.cos(T * 1.1 + hash(j, i) * TAU);
+      if (ph === "boil") { const h1 = hash(i, j + 3), h2 = hash(i + 9, j), d = t - 0.3 - (y - 640) / 190 - 0.5 * h1; if (d > 0) { p.x += 30 * Math.sin(T * (1 + h1) + h2 * TAU) * clamp(d); p.y -= d * (150 + 110 * h1); p.a = clamp(1 - d / 1.5); p.g = 0.3; } } } });
+  // the water gives way: out of the fish's body and tail (two ellipses)
+  const push = (p, ex, ey, A, B) => { const dx = p.x - ex, dy = p.y - ey, q = Math.hypot(dx / A, dy / B); if (q < 1) { const k = 1 / Math.max(q, 0.15); p.x = ex + dx * k; p.y = ey + dy * k; } };
+  base.forEach((p, n) => { if (FISH.is[n] || formed < 0.02 || gone > 0.98) return; const f = formed * (1 - gone); push(p, cx, cy, 158 * f, 80 * f); push(p, cx - 172, cy, 56 * f, 66 * f); });
+  FISH.of.forEach((n, k) => { const [x, y] = FISH.pts[k], p = base[n], tail = clamp(-x / 220), w = wag * 26 * tail * tail * Math.sin(T * 5.2 + x * 0.022), flat = lerp(1, 0.55, lying);
+    const fx = cx + x + (ph === "boil" ? gone * 60 * (hash(k, 8) - 0.5) : 0), fy = cy + (y + w) * flat + (ph === "boil" ? gone * gone * 330 * (0.4 + hash(k, 7)) : 0);   // gone: it falls apart
+    p.x = lerp(p.x, fx, formed); p.y = lerp(p.y, fy, formed); p.r = lerp(p.r, 7.4, formed); p.a = (ph === "boil" ? 1 : p.a) * (1 - gone);
+    p.rgb = mix(mix(p.rgb, ph === "ice" ? mix(FISH_RGB, ICE, 0.4) : FISH_RGB, formed), GREY, ph === "boil" ? ease((t - (o.gone ?? 4.6) + 1.2) / 1.2) : 0);
+    p.g = 0.7 * formed * (ph === "ice" ? 0.3 : 1) * (1 - lying); p.l = 0; p.fast = formed > 0.9; });
+  return { P: base, pairs: ph === "ice" ? HONEY.pairs : GRID_PAIRS, link: ph === "ice" ? 1 : 0, reach: ph === "ice" ? 23.1 : SP,
+    over: (ctx, a, Q = base) => { const e = FISH.of.reduce((m, n, k) => { const d = Math.hypot(FISH.pts[k][0] - 96, FISH.pts[k][1] + 16); return d < m[0] ? [d, n, k] : m; }, [1e9, 0, 0]), q = Q[e[1]];   // the eye, carried by the circle next to it
+      const al = a * formed * (1 - gone) * 0.95; if (al > 0.02) { const ex = q.x + 96 - FISH.pts[e[2]][0], ey = q.y - 16 - FISH.pts[e[2]][1] * lerp(1, 0.55, lying); ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); ctx.arc(ex, ey, 7, 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(10,14,30,${al})`; ctx.beginPath(); ctx.arc(ex + 1.5, ey, 3.4, 0, TAU); ctx.fill(); }
+      (o.names || []).forEach(([txt, x, y, since = 0]) => label(ctx, txt, x, y, [190, 222, 255], "center", a * ease((t - since) / 0.5), 30)); } };
+}
+
 // ---- the circles come together into a shape in the middle, and it gives off waves ("we are luminous beings")
 const seg = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, u = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)); return Math.hypot(px - ax - u * vx, py - ay - u * vy); };
 const SHAPES = {
@@ -275,9 +308,26 @@ function thick(t, o, T, env) {
   // horizontally like a sine wave, not outwards/inwards": a field at rest carries a wave travelling sideways, tall and
   // quick when free, barely there when thick; `push: true` is the disturbance, spreading from the middle)
   const A = lerp(34, 4, th ** 0.6), travel = (x) => -A * Math.sin(0.014 * x - lerp(2.3, 0.5, th) * t);
-  const surf = o.push ? (x) => { const d = Math.abs(x - PX); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); } : travel;
+  // `proton: true` (short-12-forces-melt; the author, in the take of 2026-12-11: "quarks and gluons are like little
+  // color balls that sit on a hole made of the field … like honey … together in a little ball and that's what makes
+  // the proton … heat it … the strong force is like liquid, doesn't make that little hole anymore. So all the little
+  // quarks … just melt away"): a dent in the thick field with three quarks in it, joined by gluons; as the field thins
+  // the dent closes and they drift off on its waves. `proton` may be the scene seconds at which it comes.
+  const pin = o.proton == null || o.proton === false ? 0 : o.proton === true ? 1 : ease((t - o.proton) / 0.9), hold = clamp((th - 0.2) / 0.5), dent = (x) => 78 * pin * hold * gauss(x - PX, 62);
+  const rest = o.push ? (x) => { const d = Math.abs(x - PX); return -lerp(58, 40, 1 - th) * Math.sin(kx * d - w * t) * Math.exp(-d / reach) * clamp(d / 20 + 0.6); } : travel;
+  const surf = (x) => rest(x) * (1 - 0.8 * pin * hold * gauss(x - PX, 110)) + dent(x);
+  const QK = [[255, 96, 96], [110, 230, 130], [110, 160, 255]], free = 1 - hold;
+  const quark = (k) => { const a = k * TAU / 3 + T * 0.9, bx = PX + 21 * Math.cos(a), by = 714 + dent(PX) - 34 + 15 * Math.sin(a), fx = PX + (k - 1) * 150 + 40 * Math.sin(T * 0.5 + k * 2), x = lerp(bx, fx, ease(free));
+    return [x, lerp(by, 714 + travel(x) - 24, ease(free))]; };
   return { P: layer({ y0: 700, rgb, surf, sway: o.push ? null : (x) => A * 0.35 * Math.cos(0.014 * x - lerp(2.3, 0.5, th) * t), depth: 8, mod: (p) => { p.g = o.push ? 0.9 * Math.exp(-Math.abs(p.x - PX) / reach) * p.f : 0.35 * (1 - th) * p.f; } }), pairs: GRID_PAIRS, link: th, reach: SP,
-    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a, 36); if (o.quarks && env) meltArrows(ctx, a, t, env); } };
+    over: (ctx, a) => { if (o.name) label(ctx, o.name, midX(env), 560, rgb, "center", a, 36); if (o.quarks && env) meltArrows(ctx, a, t, env);
+      if (pin > 0.01) { const q = [0, 1, 2].map(quark), al = a * pin;
+        ctx.lineCap = "round"; ctx.lineWidth = 3;   // the gluons: springs between the quarks while they are held; loose dots after
+        for (let k = 0; k < 3; k++) { const [x0, y0] = q[k], [x1, y1] = q[(k + 1) % 3], len = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+          if (hold > 0.02) { ctx.strokeStyle = `rgba(255,236,150,${0.9 * al * hold})`; ctx.beginPath(); for (let v = 0; v <= 1.001; v += 0.05) { const s = 5 * Math.sin(v * TAU * 3 + T * 6) * Math.sin(v * Math.PI); ctx[v ? "lineTo" : "moveTo"](lerp(x0, x1, v) + nx * s, lerp(y0, y1, v) + ny * s); } ctx.stroke(); }
+          if (free > 0.02) for (let d = 0; d < 4; d++) { const h1 = hash(k, d + 50), gx = PX + (h1 - 0.5) * 520 + 30 * Math.sin(T * 0.7 + d + k), gy = 714 + travel(gx) - 16 - 26 * hash(k + 3, d); dot(ctx, lerp((x0 + x1) / 2, gx, ease(free)), lerp((y0 + y1) / 2, gy, ease(free)), 4.5, [255, 236, 150], al * free, 1); } }
+        q.forEach(([x, y], k) => dot(ctx, x, y, 15, QK[k], al, 1.1));
+        const py = 714 + dent(PX) - 96; label(ctx, "proton", PX, py, [255, 255, 255], "center", al * hold, 32); label(ctx, "quarks and gluons", PX, 590, [255, 255, 255], "center", al * ease((free - 0.6) / 0.4), 32); } } };
 }
 // the proton comes apart (the author, in the take of 2026-12-10: "show the proton together, and then it flows into
 // quarks and gluons, and we have the arrows … arrows with semicircles. I want them to connect to the things"): the
@@ -317,6 +367,22 @@ function electroweak(t, o, T, env) {
         const mx = midX(env); label(ctx, "electromagnetic force", mx, 462, [120, 165, 255], "center", a, 34); label(ctx, "+ weak force", mx, 512, WEAK, "center", a, 34); label(ctx, "= electroweak", mx, 566, [255, 255, 255], "center", a * ease((u - 0.45) / 0.3), 38); } } };
 }
 
+// ---- every field at once (short-12-forces-melt; the author, in the take of 2026-12-11: "they will all connect
+// together and blend in white"): light's field runs free; the weak (`w`), the strong (`s`) and gravity (`g`) are each
+// a stiff layer of its own colour until its number goes from 0 to 1, when it flows with the others, circle on circle,
+// and the lot whitens. `rgb: { em, weak, strong, gravity }`; `names: [[text, rgb, size, since?], …]` stacked above.
+function unified(t, o, T, env) {
+  const C = { em: EM, weak: WEAK, strong: STRONG, gravity: [255, 171, 64], ...(o.rgb || {}) }, W = [255, 255, 255];
+  const w = val(o.w, t, 1), s = val(o.s, t, 0), g = val(o.g, t, 0), one = (w + s + g) / 3, k = lerp(1, 1.5, g);
+  const free = (x) => -36 * Math.sin(x * 0.014 * k - T * 2.3 * k) / lerp(1, 1.25, g), sway = (x) => 12 * Math.cos(x * 0.014 * k - T * 2.3 * k);
+  const stiff = (u, n, rgb, show = 1) => ({ pairs: GRID_PAIRS, link: (1 - u) * show, reach: SP, P: layer({ y0: 700, rgb: mix(rgb, W, 0.5 * u * one * one), alpha: show, ox: lerp(SP * [0.5, 0.25, 0.75][n], 4 - 3 * n, u), oy: lerp(SP * [0.29, 0.58, 0.14][n], 3 - 2 * n, u), glow: 0.5 * u, r: lerp(SP * 0.24, R0, u),
+    surf: (x) => lerp(-7 * Math.sin(x * (0.03 + 0.007 * n) - T * (0.5 - 0.1 * n)), free(x), u), sway: (x) => u * sway(x) }) });
+  const L = [stiff(w, 0, C.weak, o.weak === false ? 0 : 1), stiff(s, 1, C.strong, val(o.strong, t, 1)), stiff(g, 2, C.gravity, val(o.grav, t, 0))];
+  return { P: layer({ y0: 700, rgb: mix(C.em, W, 0.5 * one * one), surf: free, sway, glow: 0.5 }), pairs: [], link: 0, screen: true,
+    over: (ctx, a) => { ctx.globalCompositeOperation = "screen"; for (const S of L) if (S.P[0].a > 0.01) drawLayer(ctx, S, a); ctx.globalCompositeOperation = "source-over";
+      (o.names || []).forEach(([txt, rgb, px = 34, since = 0], n) => label(ctx, txt, midX(env), 420 + n * 50, rgb, "center", a * ease((t - since) / 0.6), px)); } };
+}
+
 // ---- the Higgs field: frozen stiff; a hard hit (at `hit` s) leaves a dent where, for `hold` s, the circles flow
 const GRAINS = Array.from({ length: 22 }, (_, n) => [hash(n, 41) * 760 - 20, 690 + hash(n, 42) * 620, (hash(n, 43) - 0.5) * 0.7]);
 function higgs(t, o, T, env) {
@@ -325,17 +391,18 @@ function higgs(t, o, T, env) {
   const m = (x, y) => Math.max(melt, D * gauss(Math.hypot(x - 360, y - 730), 150));
   const rough = (x) => 44 * (hash(Math.floor(x / 60), 5) - 0.5) + 16 * (hash(Math.floor(x / 24), 6) - 0.5);
   const surf = (x) => rough(x) * (1 - m(x, 700)) - m(x, 700) * 20 * Math.sin(x * 0.014 - t * 2.3) * melt + D * (130 * gauss(x - 360, 80) - 34 * gauss(Math.abs(x - 360) - 150, 36));
-  const P = layer({ y0: 700, rgb: HIGGS, surf, depth: 7, mod: (p, x, y) => { const k = m(p.x, p.y), r = Math.hypot(p.x - 360, p.y - 730);
+  const HG = o.rgb || HIGGS;   // (`rgb`: short-12-forces-melt, where the weak force has the lavender)
+  const P = layer({ y0: 700, rgb: HG, surf, depth: 7, mod: (p, x, y) => { const k = m(p.x, p.y), r = Math.hypot(p.x - 360, p.y - 730);
     let gr = 0, best = 1e9; GRAINS.forEach(([gx, gy], n) => { const q = Math.hypot(x - gx, y - gy); if (q < best) { best = q; gr = n; } });
     const [gx, gy, ga] = GRAINS[gr], c = Math.cos(ga * (1 - k)), sn = Math.sin(ga * (1 - k)), ox = p.x - gx, oy = p.y - gy;
     p.gr = k > 0.5 ? -1 : gr; p.x = gx + ox * c - oy * sn; p.y = gy + ox * sn + oy * c + (D > 0 ? k * 9 * Math.sin(0.06 * r - 9 * d) : 0);
-    p.l = 1 - k; p.rgb = mix(HIGGS, GOLD, k); p.g = k; } });
+    p.l = 1 - k; p.rgb = mix(HG, GOLD, k); p.g = k; } });
   return { P, pairs: GRID_PAIRS, link: 1, reach: SP, over: (ctx, a) => {
     if (d > -0.5 && d <= 0) { const y = lerp(60, 690, (d + 0.5) / 0.5); for (let k = 0; k < 6; k++) dot(ctx, 360, y - k * 26, 8 - k, [255, 255, 255], (1 - k / 6) * a, 1.5); }
     if (D > 0.05 && o.labels) label(ctx, "Higgs boson", midX(env), 520, GOLD, "center", a * D * ease((t - (o.labelAfter ?? 0)) / 0.5)); } };
 }
 
-const SCENES = { water, shape, fire, matter, pair, chart, thick, electroweak, higgs };
+const SCENES = { water, fish, shape, fire, matter, pair, chart, thick, electroweak, unified, higgs };
 /** One frame of a scene at t seconds of its own time, with every circle at its place (a still: no springs). */
 export function drawField(ctx, w, h, scene, t, o = {}) {
   ctx.save(); ctx.scale(w / 720, w / 720);
