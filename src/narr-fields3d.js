@@ -149,13 +149,15 @@ function higgs(t, o, T, env) {
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
-// after the bang: the spheres fill the corner of the triangle, brighter, and one wave runs out from the apex over them,
-// the universe expanding (the author, 2026-12-11)
-const WEDGE = (() => { const W = []; for (let i = 0; W.length < N; i++) { const r = 2 + i * 1.5, m = Math.max(1, Math.floor(Math.PI / 2 * r / 1.5)); for (let j = 0; j < m && W.length < N; j++) W.push([r, (j + 0.5) / m * Math.PI / 2]); } return W; })();
-const BANG_V = 21, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
-function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, rf = BANG_V * t;
-  return { P: WEDGE.map(([r, a], n) => { const k = r - rf, y = 6 * gauss(k, 4.5) + (k < 0 ? 1.5 * Math.sin(0.45 * k) * Math.exp(k / 26) : 0);
-    return { x: XA + r * Math.sin(a), y, z: zA + r * Math.cos(a), s: k > 9 ? 0 : 1, rgb: mix(BANG_RGB[n % 3], WHITE, 0.25 + 0.75 * gauss(k, 6)), snap: t < 0.4 || k > 9, fast: true }; }) };
+// After the bang the spheres lie on the ground over the corner of the triangle, and one tsunami comes out of the
+// singularity over them: a steep wall with a long back, not a ripple, its front a line of equal density (the author,
+// 2026-12-11). On this ground density is 4k - 2u (k along the axis, u across it), so the front is the line
+// dx + 2 dz = const from the apex, and with density falling as 1/t² its place gives the time: log t = -43 + (dx + 2 dz) / DEC.
+const BANG_N = 72, BANG_SP = 2.0, BANG_V = 21, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]], R5 = Math.sqrt(5);
+function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, sf = BANG_V * t;
+  return { P: Array.from({ length: N }, (_, n) => { const dx = 1 + (n % BANG_N) * BANG_SP, dz = 1 + Math.floor(n / BANG_N) * BANG_SP, d = sf - (dx + 2 * dz) / R5;
+    const h = d > 0 ? 26 * (1 - Math.exp(-d / 1.5)) * Math.exp(-d / 16) : 0, f = 0.3 * h, c = Math.min(1, h / 8);   // the crest leans forward
+    return { x: XA + dx + f / R5, y: h, z: zA + dz + 2 * f / R5, s: 1 + 1.6 * c, solid: c, rgb: mix(BANG_RGB[n % 3], WHITE, 0.2 + 0.6 * c), snap: t < 0.4, fast: true }; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
 const SCENES = { fish, water, thick, matter, unified, higgs, off, bang };
@@ -178,9 +180,16 @@ const LOOK = "plastic";
 // ---- the chart as the ground: its colour by temperature, its grid of sizes and masses (diagonals here), the axis with
 // its ticks, the forbidden zone left of the axis and past the ceiling, the black hole line across; far away it fades
 const SKY = [0.02, 0.026, 0.06];
+// The ground's colours are the app's own background (the author, 2026-12-11: "if not the real background of the app at
+// least its colours underneath the bubbles"): the chart's tiles (public/tiles, level 4: 23 px to a power of ten) that
+// hold the line from 1 K to the ceiling, joined into one picture. TILE: first column and row, columns, rows.
+const TILE = { z: 4, c0: 1, r0: 5, nc: 3, nr: 3, px: 512, sx: 46.1 / 2, sy: 43.5 / 2, rMin: -78.09110629067244, mMax: 132.3287356321839 };
+const BG = document.createElement("canvas"); BG.width = TILE.nc * TILE.px; BG.height = TILE.nr * TILE.px;
+await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promise((done) => { const c = k % TILE.nc, r = Math.floor(k / TILE.nc), im = new Image();
+  im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright;
+  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -188,10 +197,12 @@ const GROUND = {
       return mix(c, vec3(0.56, 0.50, 0.44), smoothstep(30.0, 32.2, k)); }
     void main() { float k = uK - vW.z / ${DEC}.0, u = (vW.x - (${XA}.0)) / ${DEC}.0, d = distance(cameraPosition, vW);
       float n = sin(vW.x * 0.21 + sin(vW.z * 0.13 + k)) * sin(vW.z * 0.17 + sin(vW.x * 0.11));
-      vec3 c = pal(k) * (0.82 + 0.1 * n);
+      float cr = -0.644 - k + u, cm = k - 36.81 + u;   // the chart's own coordinates: log size, log mass
+      vec2 uv = vec2(((cr - (${TILE.rMin})) * ${TILE.sx} - ${TILE.c0 * TILE.px}.0) / ${TILE.nc * TILE.px}.0, 1.0 - ((${TILE.mMax} - cm) * ${TILE.sy} - ${TILE.r0 * TILE.px}.0) / ${TILE.nr * TILE.px}.0);
+      vec3 c = texture2D(uBg, uv).rgb * (0.95 + 0.06 * n);
       c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17;                    // the chart's own grid: masses and sizes
       float inside = step(0.0, u) * step(k, ${KA});
-      c = mix(vec3(0.03, 0.026, 0.05) * (1.0 + 0.5 * n), c, inside);   // the forbidden zone
+      c = mix(c * 0.55, c, inside);   // the forbidden zone
       float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
       float tk = step(-1.5, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * ln(k, 1.4);                 // a tick at each power of ten
       tk += step(-0.8, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * (ln(k - 0.30103, 1.2) + ln(k - 0.69897, 1.2)) * 0.7;
@@ -219,7 +230,8 @@ export function createFields3D(look = LOOK) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-34 + CX, 60, 30); sun.target.position.set(CX, 0, 0); scene.add(sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
-  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 } };
+  const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
+  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uBg: { value: bgTex } };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
@@ -270,10 +282,13 @@ export function createFields3D(look = LOOK) {
     // comes round an eighth of a turn, to look at the apex from inside the triangle
     const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu;
     // after the bang (a second of white) it pulls away from the chart
-    const bt = t - END.bang, post = ease((bt - 2.2) / 1.0), Z = 1 + 2.0 * ease((bt - 2.2) / 6);
+    // (and between the collider and grand unification, twelve powers of ten in a few seconds, it climbs and comes down
+    // again: the author, 2026-12-11, "as if a plane taking off and then landing at the GUT")
+    const hop = Math.sin(Math.PI * clamp((lk - 17.35) / (29.0 - 17.35))) ** 2;
+    const bt = t - END.bang, post = ease((bt - 2.2) / 1.0), Z = (1 + 2.0 * ease((bt - 2.2) / 6)) * (1 + 1.5 * hop);
     cam.position.set(fx + 78 * Z * Math.sin(yaw), (50 + 1.5 * Math.sin(0.07 * t)) * Z, fz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(fx + 10 * (Z - 1), lerp(17, 3, tu), fz + 10 * (Z - 1)));   // at the end the apex comes to the middle of the frame
-    scene.fog.near = 96 * Z; scene.fog.far = 176 * Z * (1 + post); gU.uFar.value = Z * (1 + post); gU.uBright.value = 1 + 0.5 * post;
-    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) + (bt > 0 ? 3 * ease(bt / 0.3) * (1 - 0.6 * post) : 0);
+    scene.fog.near = 96 * Z; scene.fog.far = 176 * Z * (1 + post); gU.uFar.value = Z * (1 + 2 * post); gU.uBright.value = 1 + 0.15 * post;
+    gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - 0.6 * post) + (bt > 0 ? 3 * ease(bt / 0.3) * (1 - 0.93 * post) : 0);
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
@@ -317,7 +332,7 @@ export function createFields3D(look = LOOK) {
           const g2 = ctx.createLinearGradient(0, yB, 0, yB + 160 + 500 * run); g2.addColorStop(0, `rgba(255,255,255,${white})`); g2.addColorStop(0.2, `rgba(255,246,225,${0.6 * white})`); g2.addColorStop(1, "rgba(255,240,210,0)");
           ctx.fillStyle = g2; ctx.fillRect(0, yB, 720, 160 + 500 * run + 2); } }
       // the time that goes with the density the wave has reached (t ∝ r^1.5 at one mass), from the Planck time on
-      const rf = Math.max(0, BANG_V * (bt - (END.wave - END.bang))), e = Math.round(Math.min(-34, -43 + 1.5 * rf / (DEC / Math.SQRT2))), ca = ease((bt - 0.5) / 0.5), dark = white > 0.5;
+      const rf = Math.max(0, BANG_V * (bt - (END.wave - END.bang))), e = Math.round(Math.min(-34, -43 + Math.sqrt(5) * rf / DEC)), ca = ease((bt - 0.5) / 0.5), dark = white > 0.5;
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 8; ctx.strokeStyle = `rgba(0,0,0,${dark ? 0 : 0.6 * ca})`; ctx.fillStyle = dark ? `rgba(20,22,40,${ca})` : `rgba(255,255,255,${ca})`;
       ctx.font = "700 76px Inter, sans-serif"; ctx.strokeText(`10${sup(e)} s`, 360, 300); ctx.fillText(`10${sup(e)} s`, 360, 300);
       ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText("after the Big Bang", 360, 348); ctx.fillText("after the Big Bang", 360, 348); }
