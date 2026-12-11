@@ -126,23 +126,34 @@ function thick(t, o, T, env) {
   return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
     labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, pin > 0.01 && hold > 0.3 && { txt: "proton", at: [PC[0], 3.6, PC[1]], rgb: WHITE, px: 30, a: pin * hold }].filter(Boolean) };
 }
-// matter as a pin art board: the molecules pressed up out of the plane, rings of six and the bonds between them
-const MOLS = [[-9, -14, 0.2], [8, -8, 0.9], [-7, 2, 0.5], [9, 9, 0.1], [-9, 15, 0.7], [1, -20, 0.4]];
+// Matter (the author, 2026-12-11: the molecules' animation "is not smooth. Let's replace it with a lenia-like
+// animation of little gliders moving and colliding with each other"): soft creatures pressed up out of the plane, each
+// an open ring thicker at its front with a core inside, gliding and bouncing off one another. Their paths are stepped
+// once (discs of equal mass in a box), so any time can be asked for.
+const GLIDE = (() => { const K = 10, R = 3.5, X0 = XA + 3, X1 = XA + 42, Z0 = -72, Z1 = 22, DTG = 1 / 30, STEPS = 1500, F = new Float32Array((STEPS + 1) * K * 3);
+  const g = Array.from({ length: K }, (_, k) => { const a = TAU * hash(k, 31); return { x: lerp(X0, X1, ((k % 3) + 0.5) / 3 + 0.1 * (hash(k, 32) - 0.5)), z: lerp(Z0, Z1, (Math.floor(k / 3) + 0.5) / 4), vx: 3.4 * Math.cos(a), vz: 3.4 * Math.sin(a), a }; });
+  for (let i = 0; i <= STEPS; i++) { g.forEach((q, k) => { F[(i * K + k) * 3] = q.x; F[(i * K + k) * 3 + 1] = q.z; F[(i * K + k) * 3 + 2] = q.a; });
+    for (const q of g) { q.x += q.vx * DTG; q.z += q.vz * DTG; if ((q.x < X0 && q.vx < 0) || (q.x > X1 && q.vx > 0)) q.vx = -q.vx; if ((q.z < Z0 && q.vz < 0) || (q.z > Z1 && q.vz > 0)) q.vz = -q.vz; }
+    for (let a = 0; a < K; a++) for (let b = a + 1; b < K; b++) { const p = g[a], q = g[b], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1; if (d > 2 * R) continue;
+      const nx = dx / d, nz = dz / d, rel = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (rel < 0) { p.vx += rel * nx; p.vz += rel * nz; q.vx -= rel * nx; q.vz -= rel * nz; } }
+    for (const q of g) { let d = Math.atan2(q.vz, q.vx) - q.a; d = Math.atan2(Math.sin(d), Math.cos(d)); q.a += d * 0.12; } }   // it turns to its new way, not at once
+  return (t) => { const f = clamp(t / DTG, 0, STEPS - 1), i = Math.floor(f), u = f - i;
+    return Array.from({ length: K }, (_, k) => { const o = (i * K + k) * 3, o2 = o + K * 3; return [lerp(F[o], F[o2], u), lerp(F[o + 1], F[o2 + 1], u), F[o + 2] + Math.atan2(Math.sin(F[o2 + 2] - F[o + 2]), Math.cos(F[o2 + 2] - F[o + 2])) * u]; }); }; })();
 function matter(t, o, T) {
-  const up = ease(t / 1.4), R = 4.3;
+  const up = ease(t / 1.4), G = GLIDE(t);
   const h = (x, z) => { let m = 0;
-    for (const [mx, mz, ph] of MOLS) { const cx = CX + mx + 1.2 * Math.sin(T * 0.3 + ph * 9), cz = mz + 1.2 * Math.cos(T * 0.26 + ph * 7), a0 = ph + 0.15 * Math.sin(T * 0.4 + ph * 5);
-      const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); if (d > R + 3) continue;
-      const a = ((Math.atan2(dz, dx) - a0) % (TAU / 6) + TAU / 6) % (TAU / 6) - TAU / 12, edge = R * Math.cos(TAU / 12) / Math.cos(a);   // a hexagon's outline
-      m = Math.max(m, 0.75 * gauss(d - edge, 0.75), gauss(Math.hypot(d - R, a * R * 1.0 + (a > 0 ? -1 : 1) * R * Math.sin(TAU / 12) * 1), 1.0)); }
-    return 3.4 * m * up; };
-  return { P: plane(T, h, (x, z, y) => mix([46, 74, 130], y > 2.5 ? [255, 255, 255] : [0, 229, 255], y / 2.2), { fast: t > 1.6 }) };
+    for (let k = 0; k < G.length; k++) { const dx = x - G[k][0], dz = z - G[k][1], r = Math.hypot(dx, dz); if (r > 6.5) continue;
+      const ca = Math.cos(G[k][2]), sa = Math.sin(G[k][2]), f = dx * ca + dz * sa, sd = -dx * sa + dz * ca, R0 = 2.5 * (1 + 0.07 * Math.sin(3.1 * t + k * 2.4));
+      m += gauss(r - R0, 0.85) * (0.3 + 0.7 * (0.5 + 0.5 * f / (r + 0.01)) ** 0.8) + 0.6 * gauss(Math.hypot(f - 0.7, sd), 1.05); }
+    return 3.3 * Math.min(1.2, m) * up; };
+  return { P: plane(T, h, (x, z, y) => mix([46, 74, 130], y > 2.5 ? [255, 255, 255] : [0, 229, 255], y / 2.2), { fast: true }) };
 }
 // every field at once: three kinds of sphere in one plane, each kind stiff in its own colour until it joins the wave
 function unified(t, o, T, env) {
   const C = { em: [0, 229, 255], weak: [255, 0, 220], strong: STRONG, ...(o.rgb || {}) };
   const w = val(o.w, t, 1), s = val(o.s, t, 0), showS = val(o.strong, t, 1), one = (w + s) / 2;
-  const free = (x, z) => 2.2 * Math.sin(0.32 * xi(x, z) + 2.3 * T);
+  // `calm: [after, over]` s: the waves die down (the author, 2026-12-11: "slowly calm the waves down as we speak so we can focus on the singularity")
+  const calm = o.calm ? lerp(1, 0.05, ease((t - o.calm[0]) / o.calm[1])) : 1, free = (x, z) => 2.2 * calm * Math.sin(0.32 * xi(x, z) + 2.3 * T);
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
     p.y = lerp(0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
@@ -212,8 +223,11 @@ const GROUND = {
       return mix(c, vec3(0.56, 0.50, 0.44), smoothstep(30.0, 32.2, k)); }
     void main() { float k = uK - vW.z / ${DEC}.0, u = (vW.x - (${XA}.0)) / ${DEC}.0, d = distance(cameraPosition, vW);
       float n = sin(vW.x * 0.21 + sin(vW.z * 0.13 + k)) * sin(vW.z * 0.17 + sin(vW.x * 0.11));
-      float cr = -0.644 - k + u, cm = k - 36.81 + u;   // the chart's own coordinates: log size, log mass
-      vec2 uv = vec2(((cr - (${TILE.rMin})) * ${TILE.sx} - ${TILE.c0 * TILE.px}.0) / ${TILE.nc * TILE.px}.0, 1.0 - ((${TILE.mMax} - cm) * ${TILE.sy} - ${TILE.r0 * TILE.px}.0) / ${TILE.nr * TILE.px}.0);
+      // The background is a painting whose triangle has edges at 45° in its pixels, not exactly on the chart's lines
+      // (the author, 2026-12-11: "the background is not aligned with the axis"), so it is laid by its own edges: its
+      // Compton edge on the axis, its black hole edge on the ceiling. Measured in the joined tiles: the apex at
+      // (543.5, 1443.5) px, 22.4 px along each edge to a power of ten.
+      float dk = ${KA} - k; vec2 px = vec2(543.5 + 22.4 * (u + dk), 1443.5 + 22.4 * (dk - u)), uv = vec2(px.x / ${TILE.nc * TILE.px}.0, 1.0 - px.y / ${TILE.nr * TILE.px}.0);
       vec3 c = texture2D(uBg, uv).rgb * (0.95 + 0.06 * n);
       c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17 * uGrid;                    // the chart's own grid: masses and sizes
       float inside = step(0.0, u) * step(k, ${KA}) * step(u + ${KA} - k, 60.9);   // the third edge: the universe's own size
