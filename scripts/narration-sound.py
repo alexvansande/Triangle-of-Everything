@@ -36,6 +36,32 @@ cues = TL.get("sound") or []
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", voice_path or os.path.join(take_dir, take["audio"]), "-ac", "1", "-ar", str(SR),
                       "-f", "f32le", "-"], capture_output=True, check=True).stdout
 voice = np.frombuffer(raw, np.float32).astype(np.float64)
+
+def deess(x, thr_rel=-25.0, ratio=3.0, maxred=9.0):
+    """A split-band de-esser (a viewer, 2026-12-12: "lots of hissing"; the author: fix it in the videos not out
+    yet): everything above about 5 kHz comes down while an S is louder than the threshold, which sits thr_rel dB
+    under the voice's own level, so it follows each take. Vowels and the pauses are left as they are.
+    NARR_DEESS=0 turns it off."""
+    n, h = 1024, 128; w = np.hanning(n + 1)[:n]
+    pad = np.concatenate([np.zeros(n), x, np.zeros(n)]); idx = np.arange(0, len(pad) - n, h)
+    F = np.fft.rfft(np.lib.stride_tricks.sliding_window_view(pad, n)[idx] * w, axis=1); f = np.fft.rfftfreq(n, 1 / SR)
+    P = np.abs(F) ** 2
+    lv = lambda a, b: 10 * np.log10(P[:, (f >= a) & (f < b)].sum(1) / n + 1e-12)
+    body, sib = lv(150, 3000), lv(5000, 16000)
+    over = np.clip(sib - (np.percentile(body, 95) + thr_rel), 0, None) * (sib > body - 6)   # the highs lead: an S, not a bright vowel
+    red = np.minimum(over * (1 - 1 / ratio), maxred)
+    sm = np.zeros_like(red); a_at, a_re = np.exp(-h / SR / 0.002), np.exp(-h / SR / 0.045); g = 0.0
+    for i, r in enumerate(red):
+        g = a_at * g + (1 - a_at) * r if r > g else a_re * g + (1 - a_re) * r; sm[i] = g
+    F *= 10 ** (-(sm[:, None] * np.clip((f - 4000) / 1500, 0, 1)[None, :]) / 20)   # nothing below 4 kHz, all of it above 5.5 kHz
+    y = np.zeros(len(pad)); ws = np.zeros(len(pad)); fr = np.fft.irfft(F, n, axis=1) * w
+    for k, i in enumerate(idx):
+        y[i:i + n] += fr[k]; ws[i:i + n] += w * w
+    on = sm > 1
+    print(f"  de-esser: on {100 * on.mean():.1f}% of the time, {sm[on].mean() if on.any() else 0:.1f} dB on average, {sm.max():.1f} dB at most")
+    return (y / np.maximum(ws, 1e-9))[n:n + len(x)]
+
+if os.environ.get("NARR_DEESS", "1") != "0": voice = deess(voice)
 N = len(voice); T = N / SR
 # the end credits run on after the last word (player: scene `credits`, 3 s);
 # the mix is that much longer, with the music carrying on under them
