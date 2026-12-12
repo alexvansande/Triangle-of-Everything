@@ -217,4 +217,3 @@
 # 2026-12-11: How the forces melt, the new take (rec98) with its scene: whole. The shared code it adds (the fish, the
 # proton's dent and the unified fields in src/narr-fields.js; fields without rulers, the line labels and the bang in
 # src/narration.js; setBigBang in src/main.js) is new options only: it shows in no other take.
-short-12-forces-melt
