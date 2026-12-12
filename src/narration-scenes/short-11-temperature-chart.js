@@ -84,7 +84,7 @@ export default {
     { at: "Below it freezes", offset: -0.2, dial: 253, field: ["water", { phase: "ice" }], tempMarks: [BOIL, { ...FREEZE, label: "ice" }] },
     { at: "above it boils", offset: -0.2, dial: 393, field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
     // (the author, 2026-12-11: "I mean the temperature range, not the water itself": the name sits in the middle of the lit window)
-    { at: "Most of life", offset: -0.2, dial: 310.15, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
+    { at: ["Most of life", "Most of the life"], offset: -0.2, dial: 310.15, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
     { at: "everything gives off", offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
     { at: "a kind of light", offset: -0.3, tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "infrared light")] },
     { at: "Actually, everything", offset: -0.2, dial: null, tempMarks: [BOIL, FREEZE] },
@@ -98,7 +98,7 @@ export default {
     { at: "So this is also an energy", offset: -0.1, energyCol: "energy", cam: TAT(1000, 2.2, FXE, HOLD), dur: 1.2, field: ["matter", { stage: "mol" }], tempMarks: false },
     { at: "And as that energy", offset: -0.2, dial: null, cam: TAT(6000, 3, FXE, HOLD), dur: 2.2, ease: "gentle", tempMarks: [M(6273, "6,000 °C", "bonds")] },
     { at: "bonds break", offset: 0.0, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
-    { at: "Past 6", offset: -0.1, dial: 6273, tempMarks: [M(6273, "6,000 °C", "no molecules")] },
+    { at: ["Past 6", "Past six"], offset: -0.1, dial: 6273, tempMarks: [M(6273, "6,000 °C", "no molecules")] },
     { at: "there are no molecules", offset: 0.6, field: ["matter", { stage: "atom", since: 0.75 }] },
     { at: "tens of thousands", offset: -0.3, dial: 30000, tempMarks: [M(30000, "30,000 K", "atoms come apart")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
@@ -124,7 +124,7 @@ export default {
     { at: "This is where the proton", offset: -0.3, field: ["chart", { t0: 50, proton: true, own: true }], tempMarks: false },
     { at: "here are all the other", offset: -0.4, cam: TAT(1.5e13, 5.5, FXO, HOLD), dur: 2, ease: "gentle", field: ["chart", { t0: 100, proton: true, own: true, nuclei: true }] },
     // (wider, to where whole atoms sit: some 100,000 times bigger than their nuclei, as heavy)
-    { at: "since we now have", offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, own: true, nuclei: "done" }] },
+    { at: ["since we now have", "since now we have"], offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, own: true, nuclei: "done" }] },
     // ("here's a water molecule - zoom out so we can see it")
     { at: "Here's hydrogen", offset: -0.3, cam: TAT(6e12, 14, FXO, HOLD), dur: 2.2, ease: "gentle", field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0 }] },
     // ── The chart turns back upright, and it is the triangle ──
