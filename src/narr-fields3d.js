@@ -147,8 +147,12 @@ function atom(t, o, T, env) {
     const ex = q.x + lerp(5 * Math.cos(ang), 7 * Math.cos(0.5 * T + q.i), q.free), ez = q.z + lerp(5 * Math.sin(ang), 5 * Math.sin(0.37 * T + 2 * q.i), q.free), ey = h(ex, ez) + 1.1;
     QK3.forEach((c, k) => { const w = k * TAU / 3 + T * 1.1 + q.i; X.push({ x: q.x + 0.8 * Math.cos(w), y: py + 0.15 * Math.sin(T * 3 + k), z: q.z + 0.8 * Math.sin(w), s: 1.1 * a, rgb: c, solid: 1, halo: 0.6 * a }); });
     X.push({ x: ex, y: ey, z: ez, s: 0.9 * a, rgb: [200, 246, 255], solid: 1, halo: a });
-    if (q === f) L.push({ txt: q.free > 0.5 ? "plasma" : "hydrogen atom", at: [q.x, 8, q.z], rgb: WHITE, px: 32, a }, { txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: a * 0.9 },
+    if (q === f) L.push({ txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: a * 0.9 },
       { txt: "proton", at: [q.x, py - 2.6, q.z], rgb: WHITE, px: 22, a: a * 0.9 }); }
+  // what the matter here is: one label, large, floating over the field, not one per atom (the author, 2026-12-11:
+  // "the plasma label appears multiple times and it's very small … a single label that floats")
+  const pl = ease((lkAt(T) - 3.75) / 0.25), fy = 420 + 7 * Math.sin(1.3 * T), fx = midX(env) + 5 * Math.sin(0.8 * T);
+  L.push({ txt: "hydrogen atom", x: fx, y: fy, rgb: WHITE, px: 44, a: a * (1 - pl) }, { txt: "plasma", x: fx, y: fy, rgb: WHITE, px: 44, a: a * pl });
   return { P: plane(T, h, rgb, { fast: t > 1.6 }), X, labels: L.filter(Boolean) };
 }
 // a field: a plane with a wave travelling over it, tall and quick when free, barely there when thick
