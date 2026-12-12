@@ -15,7 +15,7 @@ const K3D = { "like buoyancy": 0.95, "Yet, a fish": 1.55, "And water only exists
   "Here, any particle": 31.5, "Nothing can go": 31.75, "This is where quantum": 31.9, "Beyond here, we": 32.0 };
 const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLabel", "reveal", "hl", "bang", "fieldsOut", "energyFade"];
 
-const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [16, 122, 54];
+const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [22, 165, 76];
 const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
   const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
   if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
@@ -52,6 +52,7 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hit: -9, hold: 99, labels: true, hitK: LHC_K }];
   if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));
   if (c.reveal === "turn") n.turn3d = true;
+  if (c.at === "Nothing can go") n.zoom3d = true;   // the turn and the zoom start here, together (the author, 2026-12-11: "at 2:18")
   return n; });
 // the flight reaches the apex 8 s into the turn; the bang on its word
 cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });

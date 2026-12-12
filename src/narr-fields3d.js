@@ -217,7 +217,7 @@ function unified(t, o, T, env) {
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
     // (above two trillion degrees the strong field already flows: until it joins, it keeps its own, quicker rhythm)
-    p.y = lerp(kind === 2 ? 1.5 * Math.sin(0.55 * xi(p.x, p.z) + 3.6 * T + 1) : 0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
+    p.y = lerp(kind === 2 ? 1.5 * Math.sin(0.55 * xi(p.x, p.z) + 3.6 * T + 1) : 0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind), free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
   return { P, X: o.soup ? soup(T) : undefined, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: TOP - 20 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
 // The Higgs field (the author, 2026-12-11: "fade the other particles and raise columns where each was, to make it like
@@ -239,7 +239,7 @@ function higgs(t, o, T, env) {
   if (d > 0 && d < 1.4) for (let j = 0; j < 10; j++) { const a = TAU * hash(j, 91), v = 9 + 9 * hash(j, 92), e = d;   // what the hit throws out
     X.push({ x: PC[0] + Math.cos(a) * v * e, y: 0.5 + (13 + 6 * hash(j, 93)) * e - 16 * e * e, z: PC[1] + Math.sin(a) * v * e, s: 0.9 * (1 - e / 1.4), rgb: HG, solid: 0.7 }); }
   if (D > 0.05) X.push({ x: PC[0], y: -1.8 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
-  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(HG, [40, 190, 92], clamp(y / 6)), GOLD, Math.max(melt * 0.5, D * gauss(r, 7))); }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
+  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(mix(HG, [90, 235, 130], clamp(y / 6)), [150, 245, 175], melt * 0.6), GOLD, D * gauss(r, 7))   /* melted it stays green, only lighter (the author, 2026-12-11: "why is Higgs yellow when it melts?") */; }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
@@ -248,7 +248,7 @@ const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) :
 // time"): the spheres fill the part of the triangle the universe has reached, behind a front that is a line of equal
 // density, dx + 2 dz = c from the apex. With density falling as 1/t² the front's place is the time,
 // log t = -43 + c / DEC, and c = NOW_C is today. They spread with it: the expansion.
-const NOW_C = 2430, BANG_S = 3.6, cF = (tau) => NOW_C * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
+const NOW_C = 2430, C_END = 900, BANG_S = 5.2, cF = (tau) => C_END * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
 const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
 function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, c = Math.max(4, cF(t)), sp = c / BANG_NX, sz = sp * lerp(1.5, 0.75, clamp(t / 2));
   return { P: Array.from({ length: N }, (_, n) => { let a = ((n % BANG_NX) + 0.5) / BANG_NX, b = (Math.floor(n / BANG_NX) + 0.5) / BANG_NZ; if (a + b > 1) { a = 1 - a; b = 1 - b; }
@@ -343,7 +343,7 @@ export function createFields3D(look = LOOK) {
     ${L.glsl}
     // a solid sphere (the quarks, the Higgs boson): a ball of its own light whatever the look
     // (2: matte, with no white highlight, so that a dark colour stays dark: the Higgs field's green)
-    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * (vSolid > 1.5 ? 0.05 : 0.4), 1.0), min(vSolid, 1.0));
+    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(vSolid > 1.5 ? base * (0.22 + 1.5 * pow(ndv, 1.8)) + vec3(1.0) * pow(ndv, 10.0) * 0.14 : base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * 0.4, 1.0), min(vSolid, 1.0));
     gl_FragColor.a *= fa;`); };
   const geo = new THREE.SphereGeometry(0.5, 24, 16), aSolid = new THREE.InstancedBufferAttribute(new Float32Array(N + EXTRA), 1); geo.setAttribute("aSolid", aSolid);
   const mesh = new THREE.InstancedMesh(geo, mat, N + EXTRA);
@@ -361,7 +361,7 @@ export function createFields3D(look = LOOK) {
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
     const all = env?.cues || [];
     if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
-      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, zoom: (all.find(c => c.zoom3d) || all.find(c => c.turn3d))?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -380,14 +380,15 @@ export function createFields3D(look = LOOK) {
     // the camera: over the middle of the frame, never still. At the end (the author: "we stay in perspective, but we
     // rotate it so that now the forbidden zone is ahead of us … sitting on the graph, looking at the Big Bang") it
     // comes round an eighth of a turn, to look at the apex from inside the triangle
-    const lk = lkAt(t), tu = ease((t - END.turn) / 8), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu, zA = -(KA - lk) * DEC;
+    const lk = lkAt(t), tu = ease((t - END.zoom) / 14), yaw = Math.PI / 4 * tu + 0.045 * Math.sin(0.11 * t), fx = lerp(CX, XA, tu), fz = -(KA - lk) * DEC * tu, zA = -(KA - lk) * DEC;
     // between the collider and grand unification, twelve powers of ten in a few seconds, it climbs and comes down again
     // (the author, 2026-12-11: "as if a plane taking off and then landing at the GUT")
     const Zh = 1 + HOP * hopOf(t), bt = t - END.bang;
     // Through the last lines it closes in on the one sphere that sits on the apex, until that fills the frame; the bang
     // is a flash, and then it pulls away and comes round and up, in BANG_S seconds, to the whole triangle seen from
     // above as the app shows it (the author, 2026-12-11)
-    const zi = clamp((t - (END.bang - 17)) / 17), Zin = Math.exp(Math.log(0.0125) * zi ** 2.6), bs = clamp(bt / BANG_S), bw = bs ** 2.2;
+    const zi = clamp((t - END.zoom) / (END.bang - END.zoom)), Zin = Math.exp(Math.log(0.0125) * zi ** 3.2);   /* the turn and the closing-in start together (the author, 2026-12-11) */
+    const bs = clamp(bt / BANG_S), bw = bs ** 2.2;
     // (the author, later: "as we zoom into the singularity, we are just zooming in one of the balls. It's not a separate
     // ball": the sphere of the field that lies nearest the apex; it takes on light as the camera reaches it)
     let dist, bx = fx, bz = fz, by = lerp(17, 3, tu);
@@ -397,7 +398,7 @@ export function createFields3D(look = LOOK) {
       cam.position.set(bx + 78 * Z * Math.sin(yaw), by * 0 + (50 + 1.5 * Math.sin(0.07 * t)) * Z, bz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(bx + 10 * (Zh - 1), by, bz + 10 * (Zh - 1)));
       ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
       scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
-    } else { const e = ease(bs), yw = Math.PI / 4 - Math.PI / 2 * e, el = lerp(0.571, 1.36, e), tx = XA + 609 * bw, tz = zA + 609 * bw; dist = 2.04 + 7900 * bw;
+    } else { const e = ease(bs), yw = Math.PI / 4, el = lerp(0.571, 0.9, e), BF = C_END / NOW_C, tx = XA + 609 * BF * bw, tz = zA + 609 * BF * bw; dist = 2.04 + 5200 * BF * bw;
       cam.position.set(tx + dist * Math.cos(el) * Math.sin(yw), dist * Math.sin(el), tz + dist * Math.cos(el) * Math.cos(yw)); cam.lookAt(tmp.set(tx, 0.7 * (1 - bs), tz));
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
@@ -452,10 +453,10 @@ export function createFields3D(look = LOOK) {
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
     if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second
       if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, 720, HH); }
-      if (bs > 0.55) { const ea = ease((bs - 0.55) / 0.3), pts = [[0, 0], [60.9 * DEC, 0], [0, 60.9 * DEC]].map(([dx, dz]) => proj(XA + dx, 0, zA + dz));   // the whole triangle's edges
+      if (false && bs > 0.55) { const ea = ease((bs - 0.55) / 0.3), pts = [[0, 0], [60.9 * DEC, 0], [0, 60.9 * DEC]].map(([dx, dz]) => proj(XA + dx, 0, zA + dz));   // the whole triangle's edges
         ctx.strokeStyle = `rgba(255,255,255,${0.75 * ea})`; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); }
       // the time that goes with the density the front has reached, from the Planck time to today
-      const e = -43 + cF(bt) / DEC, yr = Math.round(e - 7.5), ca = ease((bt - 0.1) / 0.3), dark = fl > 0.5;
+      const e = -43 + cF(bt) / C_END * NOW_C / DEC, yr = Math.round(e - 7.5), ca = ease((bt - 0.1) / 0.3), dark = fl > 0.5;
       const big = bs >= 1 ? "13.8 billion years" : e < 7.5 ? `10${sup(Math.round(e))} s` : yr < 6 ? `${(10 ** Math.max(0, yr)).toLocaleString("en-US")} year${yr > 0 ? "s" : ""}` : `${10 ** (yr - (yr < 9 ? 6 : 9))} ${yr < 9 ? "million" : "billion"} years`;
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 8; ctx.strokeStyle = `rgba(0,0,0,${dark ? 0 : 0.6 * ca})`; ctx.fillStyle = dark ? `rgba(20,22,40,${ca})` : `rgba(255,255,255,${ca})`;
       ctx.font = `700 ${e < 7.5 ? 76 : 58}px Inter, sans-serif`; ctx.strokeText(big, 360, 300); ctx.fillText(big, 360, 300);
