@@ -2210,38 +2210,59 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## How the forces melt (short-12-forces-melt): as cut from rec98 (2026-12-11), 2:52
+## From zero to bang / How the forces melt (short-12-forces-melt-3d): as cut from rec99 (2026-12-12), 3:10
 
-What is water to a fish? It's made of it, it lives on it, it breathes it. It's also a carrier for every fundamental
-force that governs its life, like buoyancy, hydrodynamics, or waves and currents. Yet a fish probably doesn't even
-know it exists. And water only exists in a brief temperature range. Freeze it and it crystallizes. Above a hundred
-degrees and that water is gone, and so are all these forces, and so is that fish.
-Our universe is made of many fields. Each one carries a force that acts differently, depending on the temperature.
-How molecules and atoms behave, if they hold like crystals or flow like water, is all set on the electromagnetic
-field. It's also the field that makes light, from the infrared to radio or gamma rays. Its waves, like a perfect
-fluid, never slow down and just run forever.
-But not every field runs free like that. The proton is held together by the strong force. And if light is water, the
-strong force is more like honey. But heat it to two trillion degrees and now the strong force flows freely. Protons
-melt away in the soup of quarks and gluons.
-The weak force is thicker still. Its waves barely move at all. But a thousand times hotter and it flows exactly like
-light. In fact, the electromagnetic and the weak can be now considered one, the electroweak force.
-The toughest field of all is the Higgs field. It decides how hard it is to move something. That's what we call mass.
-Liquefy it and nothing weighs anything anymore. It has been frozen solid since the first instants after the Big Bang,
-except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small
-dent. That's the Higgs boson.
+(The flat take, `short-12-forces-melt`, still plays the cut from rec98, 2:52; this is the one script for the video.
+The fish's forces are shown as three arrows, not said. Over a Short's 3:00 with the end card: about 3:17.)
+
+What is water to a fish? It's made of it, it lives on it, it's also a carrier of every fundamental force that governs
+its life. A fish probably doesn't even know it exists. And water only exists in a brief temperature range. Below zero
+it crystallizes. Above a hundred and that water is gone. So are those forces, and so is that fish.
+Likewise, our universe is made of many fields that carry forces and act differently depending on the temperature.
+The one mostly responsible for what state water is, if it's liquid or solid, how atoms bond to each other, even how
+molecules bond, that's the electromagnetic field. It's also the field that makes light, from the infrared to radio to
+gamma rays. Its waves running forever like a perfect fluid at the speed of light.
+But not every field runs free like that. If electromagnetism is holding atoms together, what's holding the proton
+itself is the strong force. But if light is water, then the strong force is more like honey. But heat it to two
+trillion degrees, and now the strong force flows freely. Protons melt away in a soup of quarks and gluons.
+What decides what a quark even is, is the weak force. Thicker still, its waves barely moving at all, but a thousand
+times hotter and it flows exactly like light. So exactly, in fact, that the electromagnetic and the weak force can now
+be considered one, the electroweak force.
+And the field that decides how hard it is to move anything is the Higgs field. That's what mass is, but it is the
+toughest field of all. Liquefy it and nothing would weigh anything anymore. It has however been frozen solid since the
+first instants after the Big Bang, except inside the Large Hadron Collider, where for a fraction of a second we hit it
+hard enough to leave a small dent. That's the Higgs boson.
 This is the highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories. And our
-best theories predict that maybe a trillion times hotter still, the strong force will join the other two in a grand
-unified force.
-And hotter still we will finally hit the ceiling made of gravity. Here any particle that becomes more massive will
-instantly become a black hole. Nothing can go beyond that. This is where quantum mechanics and relativity meet.
-Beyond here, we don't even have theories anymore, just poetry.
-It's possible that beyond here gravity joins the other three forces into one single entity made of light and space
-and time all in one. It has no up nor down nor before nor after. Probably lasting for the smallest possible unit of
-time. From here on, it can do one thing: one very big bang.
+best theories predict that maybe a trillion times hotter still, the strong force finally joins the other two in one
+grand unified force, and increase the temperature and we will finally hit the ceiling, made of gravity. Here, any
+particle that becomes more massive will instantly become a black hole. Nothing can go beyond that. This is where
+quantum mechanics and relativity meet. Beyond here we don't even have theories anymore, just poetry.
+It is possible that beyond here, gravity joins the other three forces into one singularity, made of light, of space
+and time, all in one. It has no up, nor down, nor before, nor after. The largest amount of energy in the smallest
+possible space, lasting for the smallest possible unit of time. From here on it can only do one thing: one very big
+bang.
 
-Left out for length: "how molecules connect to each other", "At this point we have the highest possible energy, at
-the smallest possible length." Wanted by the author, not yet recorded: a phrase on what the weak force does
-(suggested: "The weak force is what turns protons into neutrons. Without it, the Sun wouldn't burn.").
+Fact check and the spoken notes: `video/sources/2026-12-12/NOTES.md`.
+
+## This is a temperature chart (short-11-temperature-chart): as cut from rec100 (2026-12-12), 2:07
+
+This is a temperature chart. From 0 to 100 degrees Celsius water is liquid. Below it freezes, above it boils. Most of
+the life as we know it lives in this range, and everything gives off heat, which is just a kind of light, but in the
+infrared range. Actually everything made of matter is always giving off light, and the hotter it is, the faster its
+wave. So this is a wavelength chart. At a thousand degrees, the waves are in the frequency your eyes evolved to see.
+That's why fire shines in visible light. A faster wave carries off more energy. So this is also an energy chart. And
+as that energy grows, bonds break. Past six thousand degrees and there are no molecules anymore. At tens of
+thousands, atoms lose their electrons. This is plasma. At 6 billion degrees, the photons of light are so energetic
+that if they collide, they will create an electron and an anti-electron. Light becomes matter, and matter has mass.
+So this is also a mass chart. And in here we have every fundamental particle that has mass. For every particle in
+this chart, its size was proportional to its wavelength. So this is also a size chart. The proton, however, is an
+exception. The mass is up here, and its size is down here. They are separate dimensions. How do we solve that? Well,
+it turns out that this was never a one-dimensional chart. This is where the proton really is, it's off the line, and
+here are all the other nuclei of atoms. And in fact, since now we have mass and size, we can place a lot of other
+things. Here's hydrogen, here's helium, here's a single molecule of water. Turns out we've been looking at this chart
+wrong all this time. This is the real chart. It's a triangle chart and it contains everything: humans, animals,
+planets, stars, galaxies, black holes. It contains the whole universe as it is right now, as it will become in the
+future, and as it was in the beginning of time. Because this is also a history chart.
 
 ## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "From zero to higgs" (rec94)
 

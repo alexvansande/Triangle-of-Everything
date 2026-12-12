@@ -118,6 +118,12 @@ Updated 2026-12-08.
   To confirm: the fields' colours (the scene uses the Dance of the Forces': strong yellow, weak violet; the take also
   says "red is the strong, yellow is the weak"). Rough: the last pull-out stops short of the whole triangle.
   Asked: a phrase on what the weak force does.
+- **2026-12-12, both recorded again.** This is a temperature chart: rec100 cut to 2:07, in place, draft sent. From
+  zero to bang (`short-12-forces-melt-3d`, the 3D take; the flat take keeps rec98): rec99 cut to 3:10, cues anchored
+  to the new wording, the fish's forces as three arrows, draft 19 sent (3:17 with the end card). **Waiting for the
+  author:** which lines come out to fit a Short's 3:00 (about 19 s), and whether "Its waves running forever…" stays
+  (the take says "I think we can take out that last phrase" before re-recording it). The mixer now de-esses every
+  new mix (a viewer's note on The Black Hole Slope); the three videos queued for X carry it, YouTube uploads untouched.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.
