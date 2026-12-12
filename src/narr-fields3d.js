@@ -243,7 +243,7 @@ function higgs(t, o, T, env) {
   if (d > 0 && d < 1.4) for (let j = 0; j < 10; j++) { const a = TAU * hash(j, 91), v = 9 + 9 * hash(j, 92), e = d;   // what the hit throws out
     X.push({ x: PC[0] + Math.cos(a) * v * e, y: 0.5 + (13 + 6 * hash(j, 93)) * e - 16 * e * e, z: PC[1] + Math.sin(a) * v * e, s: 0.9 * (1 - e / 1.4), rgb: HG, solid: 0.7 }); }
   if (D > 0.05) X.push({ x: PC[0], y: -1.8 + 0.4 * Math.sin(9 * d) * Math.exp(-d / 3), z: PC[1], s: 2.4 * D, rgb: GOLD, solid: 1, halo: D });
-  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(mix(HG, [90, 235, 130], clamp(y / 6)), [150, 245, 175], melt * 0.6), GOLD, D * gauss(r, 7))   /* melted it stays green, only lighter (the author, 2026-12-11: "why is Higgs yellow when it melts?") */; }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q)), X, /* a dark colour needs body: the bubble look only shows light ones */
+  return { P: plane(T, h, (x, z, y) => { const r = Math.hypot(x - PC[0], z - PC[1]); return mix(mix(mix(HG, [90, 235, 130], clamp(y / 6)), [150, 245, 175], melt * 0.6), GOLD, D * gauss(r, 7))   /* melted it stays green, only lighter (the author, 2026-12-11: "why is Higgs yellow when it melts?") */; }, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? 2 : 0, q.s *= 0.6, q)), X, /* smaller, so that seen from low they do not run into one another in stripes (the author, 2026-12-12: "still out of focus"); a dark colour needs body: the bubble look only shows light ones */
     labels: D > 0.05 && o.labels ? [{ txt: "Higgs boson", at: [PC[0], 5, PC[1]], rgb: GOLD, px: 34, a: D * ease((t - (o.labelAfter ?? 0)) / 0.5) }] : [] };
 }
 const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) : 360;
@@ -252,6 +252,7 @@ const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) :
 // time"): the spheres fill the part of the triangle the universe has reached, behind a front that is a line of equal
 // density, dx + 2 dz = c from the apex. With density falling as 1/t² the front's place is the time,
 // log t = -43 + c / DEC, and c = NOW_C is today. They spread with it: the expansion.
+const ZMIN = 0.35;   /* how close the camera comes to the apex's sphere: it does not go inside it (the author, 2026-12-12) */
 const NOW_C = 2430, C_END = 900, BANG_S = 5.2, cF = (tau) => C_END * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
 const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
 function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, c = Math.max(4, cF(t)), sp = c / BANG_NX, sz = sp * lerp(1.5, 0.75, clamp(t / 2));
@@ -347,13 +348,13 @@ export function createFields3D(look = LOOK) {
     ${L.glsl}
     // a solid sphere (the quarks, the Higgs boson): a ball of its own light whatever the look
     // (2: matte, with no white highlight, so that a dark colour stays dark: the Higgs field's green)
-    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(vSolid > 1.5 ? base * (0.22 + 1.5 * pow(ndv, 1.8)) + vec3(1.0) * pow(ndv, 10.0) * 0.14 : base * (0.6 + 0.8 * pow(ndv, 1.2)) + vec3(1.0) * pow(ndv, 6.0) * 0.4, 1.0), min(vSolid, 1.0));
+    if (vSolid > 0.0) gl_FragColor = mix(gl_FragColor, vec4(vSolid > 1.5 ? base * (0.5 + 1.0 * pow(ndv, 1.8)) + base * 1.1 * pow(fr, 3.0) + vec3(1.0) * pow(ndv, 10.0) * 0.1 : base * (0.6 + 0.8 * pow(ndv, 1.2)) + base * 0.7 * pow(fr, 3.0) + vec3(1.0) * pow(ndv, 6.0) * 0.4, 1.0), min(vSolid, 1.0));
     gl_FragColor.a *= fa;`); };
   const geo = new THREE.SphereGeometry(0.5, 24, 16), aSolid = new THREE.InstancedBufferAttribute(new Float32Array(N + EXTRA), 1); geo.setAttribute("aSolid", aSolid);
   const mesh = new THREE.InstancedMesh(geo, mat, N + EXTRA);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
   const M = new THREE.Matrix4(), col = new THREE.Color(), V = new THREE.Vector3(), tmp = new THREE.Vector3();
-  let S = null, ENV = null, pathOf = null, END = {};
+  let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {
@@ -365,7 +366,7 @@ export function createFields3D(look = LOOK) {
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
     const all = env?.cues || [];
     if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
-      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, zoom: (all.find(c => c.zoom3d) || all.find(c => c.turn3d))?.time ?? 1e9, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, zoom: (all.find(c => c.zoom3d) || all.find(c => c.turn3d))?.time ?? 1e9, zoomEnd: all.find(c => c.zoomEnd3d)?.time, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -391,18 +392,18 @@ export function createFields3D(look = LOOK) {
     // Through the last lines it closes in on the one sphere that sits on the apex, until that fills the frame; the bang
     // is a flash, and then it pulls away and comes round and up, in BANG_S seconds, to the whole triangle seen from
     // above as the app shows it (the author, 2026-12-11)
-    const zi = clamp((t - END.zoom) / (END.bang - END.zoom)), Zin = Math.exp(Math.log(0.0125) * zi ** 3.2);   /* the turn and the closing-in start together (the author, 2026-12-11) */
+    const zi = clamp((t - END.zoom) / ((END.zoomEnd ?? END.bang) - END.zoom)), Zin = Math.exp(Math.log(ZMIN) * (0.35 * zi + 0.65 * ease(zi)));   /* the turn and the closing-in start together (the author, 2026-12-11) */
     const bs = clamp(bt / BANG_S), bw = bs ** 2.2;
     // (the author, later: "as we zoom into the singularity, we are just zooming in one of the balls. It's not a separate
     // ball": the sphere of the field that lies nearest the apex; it takes on light as the camera reaches it)
-    let dist, bx = fx, bz = fz, by = lerp(17, 3, tu);
+    let dist, bx = fx, bz = fz, by = lerp(17, 3, tu); APEX_S = null;
     if (zi > 0 && bt <= 0) { let best = -1, bd = 1e9; for (let n = 0; n < N; n++) { const q = S.Q[n]; if (q.s < 0.6) continue; const d = Math.hypot(q.x - XA - 0.6, q.z - zA - 0.6); if (d < bd) { bd = d; best = n; } }
-      if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, q.y, e); aSolid.array[best] = 0.9 * ease((zi - 0.45) / 0.45); aSolid.needsUpdate = true; } }
+      if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, q.y, e); const g = ease(zi * 6); aSolid.array[best] = g; aSolid.needsUpdate = true; mesh.setColorAt(best, col.setRGB(lerp(q.rgb[0] / 255, 1, 0.8 * g), lerp(q.rgb[1] / 255, 0.97, 0.8 * g), lerp(q.rgb[2] / 255, 0.86, 0.8 * g), THREE.SRGBColorSpace)); mesh.instanceColor.needsUpdate = true; APEX_S = { x: q.x, y: q.y, z: q.z, s: q.s, a: g }; } }
     if (bt <= 0) { const Z = Zin * Zh; dist = 92.6 * Z;
       cam.position.set(bx + 78 * Z * Math.sin(yaw), by * 0 + (50 + 1.5 * Math.sin(0.07 * t)) * Z, bz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(bx + 10 * (Zh - 1), by, bz + 10 * (Zh - 1)));
       ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
       scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
-    } else { const e = ease(bs), yw = Math.PI / 4, el = lerp(0.571, 0.9, e), BF = C_END / NOW_C, tx = XA + 609 * BF * bw, tz = zA + 609 * BF * bw; dist = 2.04 + 5200 * BF * bw;
+    } else { const e = ease(bs), yw = Math.PI / 4, el = lerp(0.571, 0.9, e), BF = C_END / NOW_C, tx = XA + 609 * BF * bw, tz = zA + 609 * BF * bw; dist = 92.6 * ZMIN + 5200 * BF * bw;
       cam.position.set(tx + dist * Math.cos(el) * Math.sin(yw), dist * Math.sin(el), tz + dist * Math.cos(el) * Math.cos(yw)); cam.lookAt(tmp.set(tx, 0.7 * (1 - bs), tz));
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
@@ -450,6 +451,8 @@ export function createFields3D(look = LOOK) {
     ctx.globalCompositeOperation = "lighter";   // the solid spheres' glow
     for (const x of T.X || []) if (x.halo > 0.02 && x.s > 0.05) { const [hx, hy, hd] = proj(x.x, x.y, x.z), [hx1] = proj(x.x + 1, x.y, x.z), rr = Math.abs(hx1 - hx) * x.s * 1.15; if (hd >= 1) continue;
       const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); const far = bt > 0 ? 1 : clamp((x.z + 130) / 60); g.addColorStop(0, `rgba(${x.rgb},${0.38 * x.halo * u * far})`); /* far ones fade with the field's fog */ g.addColorStop(1, `rgba(${x.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); }
+    if (APEX_S && APEX_S.a > 0.02) { const [hx, hy, hd] = proj(APEX_S.x, APEX_S.y, APEX_S.z), [hx1] = proj(APEX_S.x + 1, APEX_S.y, APEX_S.z), rr = Math.abs(hx1 - hx) * APEX_S.s * 2.6 * (1 + 0.06 * Math.sin(t * 2.2));   /* the apex's sphere glows */
+      if (hd < 1) { const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); g.addColorStop(0, `rgba(255,246,214,${0.75 * APEX_S.a})`); g.addColorStop(0.35, `rgba(255,236,190,${0.3 * APEX_S.a})`); g.addColorStop(1, "rgba(255,236,190,0)"); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); } }
     ctx.globalCompositeOperation = "source-over";
     if (tu > 0.5 && axisA > 0.02) { const [x, y] = proj(XA, 0, zOf(KA)); text("Singularity", x, y - 22, [255, 120, 140], 30, axisA * ease((tu - 0.5) / 0.4)); }
     for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }

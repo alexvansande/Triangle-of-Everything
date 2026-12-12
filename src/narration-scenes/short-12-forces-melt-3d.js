@@ -41,13 +41,13 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // (the author, 2026-12-11: "we can barely see the weak field. Show the weak field first, and then only when it says
   // it flows like the electromagnetic, then we show the electromagnetic": the weak alone, bright on the purple ground,
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")
-  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.5, name: "weak force", decay: 2.2, site: 33 }];
+  if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.12, name: "weak force", decay: 2.2, site: 33 }];
   // (the author, 2026-12-11: a dotted line at "the highest energy we have ever reached", and at the ceiling "the limits of the theory")
   if (c.at === "This is the highest energy") n.limit3 = { k: LHC_K, txt: "experimental limit" };
   // (the author, 2026-12-11: "Add the quark gluon plasma line as a dotted line with a label")
   if (c.at === "But heat it") n.limit3 = { k: 2e12, txt: "quark-gluon plasma" };   // (shown from here, so that we see it ahead and cross it)
   if (c.at === "This is where quantum") n.limit3 = { k: 1.42e32, txt: "the limit of theory", below: true };
-  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.5, name: "weak force", soup: true }];
+  if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.12, name: "weak force", soup: true }];
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hitK: LHC_K, hold: 99 }];
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hit: -9, hold: 99, labels: true, hitK: LHC_K }];
   if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));
@@ -61,7 +61,9 @@ cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offse
 cues.splice(cues.findIndex(c => c.at === "And water only exists") + 1, 0, { at: "And water only exists", offset: 2.1, axis3: true });
 cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at: "In fact", offset: -0.2, field: ["unified", { w: 1, strong: 0, soup: true, rgb: { weak: WEAK3 },
   names: [["electromagnetic force", [0, 229, 255]], ["+ weak force", WEAK3], ["= electroweak force", [255, 255, 255], 38, 4.2]] }] });
-cues.push({ at: "very big bang", offset: 1.2, bang3d: true, field: ["bang"] });
+// the bang, picture and sound, on the word "big" (the author, 2026-12-12); the zoom has arrived by "it can do one thing"
+cues.push({ at: "From here on", offset: 1.0, zoomEnd3d: true });
+cues.push({ at: "very big bang", offset: 0.7, bang3d: true, field: ["bang"] });
 
 export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues,
   // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
@@ -73,5 +75,5 @@ export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, 
     { at: "The proton is held", fx: "whoosh", offset: -1.0 }, { at: "And if light is water", fx: "glug", offset: 0.6 }, { at: "But heat it", fx: "boil", offset: 0.3 },
     { at: "a thousand times hotter", fx: "wave" }, { at: "Liquefy it", fx: "boil" }, { at: "we hit it", fx: "drop", offset: 0.1 },
     { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
-    { at: "very big bang", fx: "boom", offset: 1.2 }, { at: "very big bang", fx: "wave", offset: 1.8 },
+    { at: "very big bang", fx: "boom", offset: 0.7 }, { at: "very big bang", fx: "wave", offset: 1.3 },
   ] };
