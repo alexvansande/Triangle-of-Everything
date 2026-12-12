@@ -28,6 +28,10 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at && K3D[c.at] != null && !seen.has(c.at)) { seen.add(c.at); n.k3d = K3D[c.at]; }
   // the fish's spheres gather into a drop of water before they freeze into a cube
   if (c.at === "And water only exists") n.field = ["fish", { phase: "drop" }];
+  // (the author, in rec99, 2026-12-12: the fish's forces are not named any more: "create some 3D arrows. Like a 3D arrow
+  // moving up is buoyancy. One against the fish, that's hydrodynamics. One to the side of the fish, that's a current.")
+  if (c.at === "like buoyancy") n.field = ["fish", { form: -9, arrows: 0.3 }];
+  if (c.at === "Yet, a fish") n.field = ["fish", { form: -9, arrows: -9 }];
   // (the author, 2026-12-11: "keep the bubbles until the end"; "don't show the united electroweak force until we mention
   // it, before show just the weak"; "have the Higgs boson hit it at exactly the LHC line, and keep it there")
   if (c.fieldsOut) { n.field = ["unified", { solid: true, w: 1, s: 1, names: [], calm: [0, 3] }]; }
@@ -65,7 +69,17 @@ cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at
 cues.push({ at: "From here on", offset: 1.0, zoomEnd3d: true });
 cues.push({ at: "very big bang", offset: 0.7, bang3d: true, field: ["bang"] });
 
-export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues,
+// The new recording (rec99, 2026-12-12) says most lines differently: each cue keeps its name above (the keys of K3D and
+// of the overrides) and is anchored here to the new wording.
+const AT99 = { "like buoyancy": "also a carrier", "Yet, a fish": "a fish probably", "Freeze it": "Below zero", "How molecules and atoms": "The one mostly responsible",
+  "if they hold": "if it's liquid", "or flow like": "how atoms bond", "is all set": "that's electromagnetic", "Its waves": "Its waves running",
+  "The proton is held": "what's holding the proton", "And if light is water": "But if light is water", "The weak force": "What decides what a quark", "In fact": "So exactly",
+  "can be now considered": "can now be considered", "The toughest field": "And the field that decides", "what we call mass": "That's what mass is",
+  "It has been frozen": "It has however been frozen", "the strong force will join": "the strong force finally joins", "And hotter still": "and increase the temperature",
+  "probably lasting": "lasting for the smallest" };
+const at99 = (c) => (AT99[c.at] ? { ...c, at: AT99[c.at] } : c);
+
+export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
   // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
   credits: 7.4, creditsAfter: 6.2,
   sound: [
@@ -76,4 +90,4 @@ export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, 
     { at: "a thousand times hotter", fx: "wave" }, { at: "Liquefy it", fx: "boil" }, { at: "we hit it", fx: "drop", offset: 0.1 },
     { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
     { at: "very big bang", fx: "boom", offset: 0.7 }, { at: "very big bang", fx: "wave", offset: 1.3 },
-  ] };
+  ].map(at99) };

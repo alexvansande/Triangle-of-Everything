@@ -20,8 +20,8 @@ EDL = [
  ("rec99","fish", 73.12, 77.06, {"gap": 0.05}),         # and that water is gone. So are those forces and so is that fish.
  ("rec99","fields", 81.36, 88.96, {}),                  # Likewise, our universe is made of many fields that carry forces and act differently depending on the temperature.
  ("rec99","light", 156.04, 169.48, {}),                 # The one mostly responsible for what state water is, if it's liquid or solid, how atoms bond to each other, even how molecules bond, that's the electromagnetic field.
- ("rec99","light", 170.22, 180.82, {"cut": [(179.14, 180.56)]}),   # It's also the field that makes light, from the infrared to radio to gamma (waves to gamma) rays.
- ("rec99","light", 198.12, 210.66, {"cut": [(199.4, 206.95)]}),                 # Its waves running forever like a perfect fluid at the speed of light.
+ ("rec99","light", 170.22, 180.82, {"cut": [(178.88, 180.54)]}),   # It's also the field that makes light, from the infrared to radio to gamma (waves to gamma) rays.
+ ("rec99","light", 198.12, 210.66, {"s": 198.72, "cut": [(199.4, 206.95)]}),                 # Its waves running forever like a perfect fluid at the speed of light.
  ("rec99","strong", 224.48, 226.82, {}),                # But not every field runs free like that.
  ("rec99","strong", 251.1, 264.74, {"s": 251.55, "cut": [(254.8, 261.72)]}),                 # If electromagnetism is holding atoms together, what's holding the proton itself is the strong force.
  ("rec99","strong", 273.92, 288.28, {}),                # But if light is water, then the strong force is more like honey. But heat it to 2 trillion degrees, and now the strong force flows freely. Protons melt away in a soup of quarks and gluons.

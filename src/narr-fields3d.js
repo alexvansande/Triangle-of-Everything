@@ -102,7 +102,21 @@ function fish(t, o, T) {
     // (the whole body bends as it swims, more towards the tail: the author, 2026-12-11, "all its body curving")
     const [fx, fy, fz] = FISH.pts[k], back = clamp((10 - fx) / 24), wag = (0.5 + 3.4 * back * back) * Math.sin(T * 4.6 + fx * 0.36), [rx, ry, rz] = rotY([fx * FS, fy * FS, (fz + wag) * FS], yaw);
     return { x: lerp(wx, cx + rx, formed), y: lerp(wy, cy + ry, formed), z: lerp(wz, rz, formed), s: lerp(0.42, FS, formed), rgb: mix(WATER, FISH_RGB, formed), fast: formed > 0.95 }; });
-  return { P, labels: (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y: y - 400 + TOP - 20, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) })) };
+  // The forces the water carries, shown and not said (the author, in the recording of 2026-12-12: "a 3D arrow moving up is
+  // buoyancy. One against the fish, that's hydrodynamics. One to the side of the fish, that's a current"): three arrows
+  // made of the same spheres, each coming in with its name
+  const X = [], L = (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y: y - 400 + TOP - 20, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) }));
+  if (o.arrows != null) { const d = [Math.cos(yaw), 0, -Math.sin(yaw)], sd = [Math.sin(yaw), 0, Math.cos(yaw)], up = [0, 1, 0], AR = [255, 226, 150];
+    const arrow = (k, name, from, dir, perp, len, lab) => { const a = ease((t - o.arrows - 1.0 * k) / 0.6); if (a < 0.02) return;
+      const sl = 0.9 * Math.sin(T * 3.2 - k), at = (u, w = 0) => [cx + from[0] + dir[0] * (u + sl) + perp[0] * w, cy + from[1] + dir[1] * (u + sl) + perp[1] * w, from[2] + dir[2] * (u + sl) + perp[2] * w];
+      const put = (q, s) => X.push({ x: q[0], y: q[1], z: q[2], s: s * a, rgb: AR, solid: 1, halo: 0.5 * a });
+      for (let i = 0; i < 7; i++) put(at(len * a * i / 7), 0.8);
+      put(at(len * a), 1.05); for (const w of [-1, 1]) { put(at(len * a - 0.9, 0.8 * w), 0.85); put(at(len * a - 1.8, 1.6 * w), 0.8); }
+      L.push({ txt: name, at: [cx + d[0] * lab[0] + sd[0] * lab[2], cy + lab[1], d[2] * lab[0] + sd[2] * lab[2]], rgb: AR, px: 30, a }); };
+    arrow(0, "buoyancy", [0, 5.6, 0], up, d, 6.5, [0, 15.2, 0]);
+    arrow(1, "hydrodynamics", [d[0] * 13.5, 0, d[2] * 13.5], [-d[0], 0, -d[2]], up, 4.6, [8.5, 4.6, 0]);
+    arrow(2, "current", [sd[0] * 12 - d[0] * 2, -1.5, sd[2] * 12 - d[2] * 2], [-sd[0], 0, -sd[2]], d, 5.5, [4.5, -1.5, 10]); }
+  return { P, X, labels: L };
 }
 function water(t, o, T) {
   // "if they hold": the whole plane held still, not the cube again (the author, 2026-12-11: the second cube "breaks
