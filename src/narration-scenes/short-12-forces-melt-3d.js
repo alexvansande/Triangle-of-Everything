@@ -56,6 +56,8 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
 // the flight reaches the apex 8 s into the turn; the bang on its word
 cues.splice(cues.findIndex(c => c.turn3d) + 1, 0, { at: "Beyond here, we", offset: 8, k3d: 32.152 });
 // the bang on its word: a flash, a second of white, then the spheres again in one wave from the apex
+// the axis only appears when it is named: "in a brief temperature range" (the author, 2026-12-11)
+cues.splice(cues.findIndex(c => c.at === "And water only exists") + 1, 0, { at: "And water only exists", offset: 2.1, axis3: true });
 cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at: "In fact", offset: -0.2, field: ["unified", { w: 1, strong: 0, soup: true, rgb: { weak: WEAK3 },
   names: [["electromagnetic force", [0, 229, 255]], ["+ weak force", WEAK3], ["= electroweak force", [255, 255, 255], 38, 4.2]] }] });
 cues.push({ at: "very big bang", offset: 1.2, bang3d: true, field: ["bang"] });

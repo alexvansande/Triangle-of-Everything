@@ -102,7 +102,7 @@ function fish(t, o, T) {
     // (the whole body bends as it swims, more towards the tail: the author, 2026-12-11, "all its body curving")
     const [fx, fy, fz] = FISH.pts[k], back = clamp((10 - fx) / 24), wag = (0.5 + 3.4 * back * back) * Math.sin(T * 4.6 + fx * 0.36), [rx, ry, rz] = rotY([fx * FS, fy * FS, (fz + wag) * FS], yaw);
     return { x: lerp(wx, cx + rx, formed), y: lerp(wy, cy + ry, formed), z: lerp(wz, rz, formed), s: lerp(0.42, FS, formed), rgb: mix(WATER, FISH_RGB, formed), fast: formed > 0.95 }; });
-  return { P, labels: (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) })) };
+  return { P, labels: (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y: y - 400 + TOP - 20, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) })) };
 }
 function water(t, o, T) {
   // "if they hold": the whole plane held still, not the cube again (the author, 2026-12-11: the second cube "breaks
@@ -111,6 +111,15 @@ function water(t, o, T) {
   if ((o.phase || "water") === "ice") return fish(t, { phase: "ice" }, T);
   return { P: plane(T, swell(T), WATER, { fast: t > 1.6 }) };
 }
+const TOP = 222;   // the main titles' line: at the top of the frame, not the middle (the author, 2026-12-11)
+// The waves are not one clean sine (the author, 2026-12-11: "make the waves a little more chaotic"): `chop` is two
+// more wave trains across the first, about ±1. `rain`: "a pond full of ripples from raindrops", a drop every 0.22 s
+// somewhere on the field, each a ring that widens and dies; about ±1.
+const chop = (x, z, T) => 0.6 * Math.sin(0.23 * (x - 0.8 * z) + 1.7 * T + 2) + 0.45 * Math.sin(0.51 * (0.4 * x + z) - 2.9 * T) + 0.3 * Math.sin(0.9 * x + 0.13 * z + 1.3 * T + 4);
+const DROP_S = 0.22, DROP_LIFE = 3.2;
+function rain(T) { const j1 = Math.floor(T / DROP_S), D = []; for (let j = j1 - Math.ceil(DROP_LIFE / DROP_S); j <= j1; j++) { const age = T - j * DROP_S; if (age < 0 || age > DROP_LIFE) continue;
+    D.push([XA + 4 + 68 * hash(j, 31), 34 - 150 * hash(j, 32), age, (0.6 + 0.8 * hash(j, 33)) * (1 - age / DROP_LIFE) ** 1.5]); }
+  return (x, z) => { let y = 0; for (const [dx, dz, age, a] of D) { const r = Math.hypot(x - dx, z - dz) - 7.5 * age; if (r > 4 || r < -9) continue; y += a * Math.sin(1.5 * r) * Math.exp(-(r * r) / 14); } return y; }; }
 const QK3 = [[255, 70, 70], [80, 220, 110], [80, 130, 255]];   // the three quarks' colours
 // The atoms and particles are stuck to the chart, many of them along it (the author, 2026-12-11: "Stick the atoms and
 // particles to their place. There can be many others so that when we reach the next bit there are other atoms there"):
@@ -129,11 +138,11 @@ const focus = (V) => V.reduce((b, q) => !b || Math.abs(q.z + 9) < Math.abs(b.z +
 // (0…1) flattens the well: the electron wanders off. `push`: light spreading from the atom.
 function atom(t, o, T, env) {
   const a = o.shown ? 1 : ease(t / 1.2), rgb = o.rgb || [0, 229, 255], V = sitesAt(T).map(q => ({ ...q, free: clamp((q.k - 3.85) / 0.4) })), f = focus(V), hot = clamp((lkAt(T) - 3.6) / 0.6);
-  const h = (x, z) => { let y = 0.45 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 1.5 * hot * Math.sin(0.32 * xi(x, z) + 2.3 * T);
+  const h = (x, z) => { let y = 0.45 * Math.sin(0.3 * xi(x, z) + 1.5 * T) + 1.5 * hot * (Math.sin(0.32 * xi(x, z) + 2.3 * T) + 0.5 * chop(x, z, T));
     if (o.push && f) { const d = Math.hypot(x - f.x, z - f.z); y += 1.2 * Math.sin(0.7 * d - 4 * T) * Math.exp(-d / 26) * clamp(d / 5 - 1.2); }
     for (const q of V) if (q.free < 1) y -= 4.8 * a * (1 - q.free) * gauss(Math.hypot(x - q.x, z - q.z), 4.4);
     return y; };
-  const X = [], L = [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }];
+  const X = [], L = [o.name && { txt: o.name, x: midX(env), y: TOP, rgb, px: 36 }];
   for (const q of V) { const py = h(q.x, q.z) + 1.1 + 0.5 * q.free, ang = T * 2.4 + q.i * 1.7;
     const ex = q.x + lerp(5 * Math.cos(ang), 7 * Math.cos(0.5 * T + q.i), q.free), ez = q.z + lerp(5 * Math.sin(ang), 5 * Math.sin(0.37 * T + 2 * q.i), q.free), ey = h(ex, ez) + 1.1;
     QK3.forEach((c, k) => { const w = k * TAU / 3 + T * 1.1 + q.i; X.push({ x: q.x + 0.8 * Math.cos(w), y: py + 0.15 * Math.sin(T * 3 + k), z: q.z + 0.8 * Math.sin(w), s: 1.1 * a, rgb: c, solid: 1, halo: 0.6 * a }); });
@@ -150,7 +159,7 @@ function thick(t, o, T, env) {
   // the protons, each three quarks in a dent of the field, at their sites; above two trillion degrees (and when the
   // field melts) the dents close and the quarks come loose
   const V = pin > 0.01 ? sitesAt(T).filter(q => q.k > 9).map(q => { const hold = hold0 * (1 - clamp((q.k - 12.25) / 0.2)); return { ...q, hold, free: ease(1 - hold) }; }) : [], f = focus(V);
-  const travel = (x, z) => A * Math.sin(0.32 * xi(x, z) + w * T);
+  const travel = (x, z) => A * (Math.sin(0.32 * xi(x, z) + w * T) + 0.5 * chop(x, z, T * w / 2.3));
   const rest = o.push && f ? (x, z) => { const d = Math.hypot(x - f.x, z - f.z); return lerp(3, 2.2, th) * Math.sin(0.6 * d - 3 * t) * Math.exp(-d / lerp(4, 60, (1 - th) ** 2)) * clamp(d / 2 + 0.4); } : travel;
   const dent = (x, z) => { let y = 0; for (const q of V) if (q.hold > 0) y += 4.2 * pin * q.hold * gauss(Math.hypot(x - q.x, z - q.z), 3.1); return y; };
   const h = (x, z) => { let m = 0; for (const q of V) if (q.hold > 0) m = Math.max(m, q.hold * gauss(Math.hypot(x - q.x, z - q.z), 5.5)); return rest(x, z) * (1 - 0.85 * pin * m) - dent(x, z); };
@@ -170,9 +179,9 @@ function thick(t, o, T, env) {
     if (d >= W0) { const e = d - W0, out = 1 - ease((e - 2.2) / 0.8), ex = bx - 5 - 5.5 * e, ey = by + 1.2 * Math.sin(Math.min(e, 1.5)), ez = bz + 1 + 2.5 * e;
       X.push({ x: ex, y: ey, z: ez, s: 1.0 * out, rgb: [0, 229, 255], solid: 1, halo: out }, { x: bx - 5 + 7 * e, y: by + 0.8 * e, z: bz + 1 - 5 * e, s: 0.5 * out, rgb: WHITE, solid: 0.6 });
       DL.push({ txt: "electron", at: [ex, ey + 2, ez], rgb: [0, 229, 255], px: 26, a: out * ease(e / 0.3) }); }
-    if (d > 0) DL.push({ txt: "it turns one particle into another", x: midX(env), y: 606, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); }
+    if (d > 0) DL.push({ txt: "it turns one particle into another", x: midX(env), y: TOP + 46, rgb: WHITE, px: 26, a: ease((d - 0.2) / 0.5) }); }
   return { P: plane(T, h, rgb, { fast: t > 1.6 }).map(q => (q.solid = q.s > 0 ? o.body || 0 : 0, q)), X,
-    labels: [o.name && { txt: o.name, x: midX(env), y: 560, rgb, px: 36 }, f && f.hold > 0.3 && { txt: "proton", at: [f.x, 3.6, f.z], rgb: WHITE, px: 30, a: pin * f.hold }, ...DL].filter(Boolean) };
+    labels: [o.name && { txt: o.name, x: midX(env), y: TOP, rgb, px: 36 }, f && f.hold > 0.3 && { txt: "proton", at: [f.x, 3.6, f.z], rgb: WHITE, px: 30, a: pin * f.hold }, ...DL].filter(Boolean) };
 }
 // Matter (the author, 2026-12-11: the molecules' animation "is not smooth. Let's replace it with a lenia-like
 // animation of little gliders moving and colliding with each other"): soft creatures pressed up out of the plane, each
@@ -204,12 +213,12 @@ function unified(t, o, T, env) {
   const C = { em: [0, 229, 255], weak: [255, 0, 220], strong: STRONG, ...(o.rgb || {}) };
   const w = val(o.w, t, 1), s = val(o.s, t, 0), showS = val(o.strong, t, 1), one = (w + s) / 2;
   // `calm: [after, over]` s: the waves die down (the author, 2026-12-11: "slowly calm the waves down as we speak so we can focus on the singularity")
-  const still = o.calm ? ease((t - o.calm[0]) / o.calm[1]) : 0, calm = 1 - still, free = (x, z) => 2.2 * calm * Math.sin(0.32 * xi(x, z) + 2.3 * T);
+  const still = o.calm ? ease((t - o.calm[0]) / o.calm[1]) : 0, calm = 1 - still, drops = s > 0.02 ? rain(T) : null, free = (x, z) => 2.2 * calm * (lerp(1, 0.25, s) * (Math.sin(0.32 * xi(x, z) + 2.3 * T) + 0.5 * chop(x, z, T)) + (drops ? 1.5 * s * drops(x, z) : 0));
   const P = plane(T, () => 0, WHITE, { fast: t > 1.6 }).map((p, n) => { const kind = Math.floor(hash(n, 21) * (showS > 0.5 ? 3 : 2));   // a mix: a few of each colour, anywhere (the author, 2026-12-11)
     const u = kind === 0 ? 1 : kind === 1 ? w : s, base = kind === 0 ? C.em : kind === 1 ? C.weak : C.strong;
     // (above two trillion degrees the strong field already flows: until it joins, it keeps its own, quicker rhythm)
     p.y = lerp(kind === 2 ? 1.5 * Math.sin(0.55 * xi(p.x, p.z) + 3.6 * T + 1) : 0.18 * Math.sin(0.7 * p.x - 0.5 * T + kind) - 0.5 * kind, free(p.x, p.z), u); p.rgb = still > 0 ? mix(base, GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], still) : base; return p; });   // joined fields stay their own colours, mixed and moving as one: no merging into white
-  return { P, X: o.soup ? soup(T) : undefined, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: 420 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
+  return { P, X: o.soup ? soup(T) : undefined, labels: (o.names || []).map(([txt, rgb, px = 34, since = 0], n) => ({ txt, x: midX(env), y: TOP - 20 + n * 50, rgb, px, a: ease((t - since) / 0.6) })) };
 }
 // The Higgs field (the author, 2026-12-11: "fade the other particles and raise columns where each was, to make it like
 // a noisy bar chart or a forest of rocks where the particles used to be. Then the LHC particles come in at an angle
@@ -223,7 +232,7 @@ function higgs(t, o, T, env) {
   const col = (x, z) => { let m = 0; for (const [cx, cz, R, H] of cols) { const dx = x - cx, dz = z - cz; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; m = Math.max(m, H * Math.exp(-(((dx * dx + dz * dz) / (R * R)) ** 3))); } return m; };
   const rough = (x, z) => 0.5 * (hash(Math.floor(x / 1.2) + 40, Math.floor(z / 1.2)) - 0.5);   // z: the sphere's own, so the grain travels with it
   const h = (x, z, n, zw) => { const r = Math.hypot(x - PC[0], z - PC[1]), k = Math.max(melt, D * gauss(r, 8));
-    return (rough(x, zw) + rise * col(x, z)) * (1 - k) + melt * 2 * Math.sin(0.32 * xi(x, z) + 2.3 * T) + (D <= 0 ? 0 : 1) * D * (-3.6 * gauss(r, 3.2) + 1.4 * gauss(r - 7, 1.3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9 - Math.max(0, d) / 2) * clamp(r / 3)); };
+    return (rough(x, zw) + rise * col(x, z)) * (1 - k) + melt * 2 * (Math.sin(0.32 * xi(x, z) + 2.3 * T) + 0.5 * chop(x, z, T)) + (D <= 0 ? 0 : 1) * D * (-3.6 * gauss(r, 3.2) + 1.4 * gauss(r - 7, 1.3) + 0.9 * Math.sin(0.9 * r - 8 * d) * Math.exp(-r / 9 - Math.max(0, d) / 2) * clamp(r / 3)); };
   const X = o.fade ? soup(T, 1 - ease(t / 1.3)) : [];
   if (d > -0.8 && d <= 0.03) { const u = -d / 0.8;   // the two come down at a slant, each with a tail
     for (const sg of [-1, 1]) for (let j = 0; j < 3; j++) { const v = u + 0.05 * j; X.push({ x: PC[0] + sg * 44 * v, y: 0.8 + 20 * v, z: PC[1] - sg * 8 * v, s: 1.7 - 0.45 * j, rgb: WHITE, solid: 1, halo: j ? 0 : 1 }); } }
@@ -276,7 +285,7 @@ await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promis
   im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid; uniform sampler2D uBg;
+  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -296,7 +305,7 @@ const GROUND = {
       float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
       float tk = step(-1.5, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * ln(k, 1.4);                 // a tick at each power of ten
       tk += step(-0.8, vW.x - (${XA}.0)) * step(vW.x - (${XA}.0), 0.0) * (ln(k - 0.30103, 1.2) + ln(k - 0.69897, 1.2)) * 0.7;
-      c = mix(c, vec3(0.95), clamp(ax + tk * step(k, ${KA}), 0.0, 1.0) * uGrid);
+      c = mix(c, vec3(0.95), clamp(ax + tk * step(k, ${KA}), 0.0, 1.0) * uGrid * uAxis);
       float bh = (1.0 - smoothstep(0.1, 0.3, abs(k - ${KA}) * ${DEC}.0)) * step(-0.02, u);   // the black hole line
       c = mix(c, vec3(1.0, 0.5, 0.48), bh);
       c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
@@ -313,7 +322,7 @@ function kelvin(n, mul) {   // 10^n × mul
 /** `draw(ctx, w, h, t, cues, env)`, as createFields() of narr-fields.js; env.cues are all the take's cues (the flight's
  *  `k3d`, the marks, the ending) and env.scene the take's scene. */
 export function createFields3D(look = LOOK) {
-  const cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const TS = document.createElement("canvas"), cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0x000000, 0);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 9 / 16, 1, 700);
   scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x1a1830, 1.15));
@@ -321,7 +330,7 @@ export function createFields3D(look = LOOK) {
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
-  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uBg: { value: bgTex } };
+  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uAxis: { value: 1 }, uBg: { value: bgTex } };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
@@ -394,9 +403,15 @@ export function createFields3D(look = LOOK) {
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
     }
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
-    gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
+    const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
+    gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
+    // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
+    // a blurred copy laid over the far field and the nearest rows, before anything is written; gone in the pull-out
+    const ts = 1 - ease(bt / 0.4); if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / 720 * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
+      b.globalCompositeOperation = "destination-in"; const g = b.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.24, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.84, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)"); b.fillStyle = g; b.fillRect(0, 0, w, h);
+      ctx.globalAlpha = ts; ctx.drawImage(TS, 0, 0); ctx.globalAlpha = 1; }
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
     const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * 0.5 * HH, V.z]; };
     const text = (txt, x, y, rgb, px, a, align = "center") => { if (a <= 0.02) return; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, px / 5);
@@ -404,7 +419,7 @@ export function createFields3D(look = LOOK) {
     ctx.save(); ctx.scale(w / 720, w / 720);
     // the axis's numbers: flat, floating at their places on it; nearer ones larger
     const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
-    const axisA = 1 - ease((t - END.bang - 0.2) / 0.5), marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
+    const axisA = (1 - ease((t - END.bang - 0.2) / 0.5)) * axIn, marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
     const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && z < 40 && z > -190, far: clamp((z + 190) / 60) * clamp((44 - z) / 8) }; };
     if (axisA > 0.02) {
       for (let n = Math.floor(lk - 1); n <= Math.min(32, Math.ceil(lk + 5)); n++) for (const mul of [1, 2, 5]) { const K = n + Math.log10(mul); if (K > KA) continue;
