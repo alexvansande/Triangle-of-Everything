@@ -124,6 +124,14 @@ Updated 2026-12-08.
   author:** which lines come out to fit a Short's 3:00 (about 19 s), and whether "Its waves running forever…" stays
   (the take says "I think we can take out that last phrase" before re-recording it). The mixer now de-esses every
   new mix (a viewer's note on The Black Hole Slope); the three videos queued for X carry it, YouTube uploads untouched.
+- **Pinned 2026-12-13: From zero to bang and This is a temperature chart.** The author likes the script and draft 20
+  (flat 3D arrows and names for the fish, nine borders with their names lying over the waves), finds the recording
+  "terrible" and will record again: nothing more on either until the new take. Still open then: the length (3:17,
+  over a Short's 3:00) and the "Its waves running forever…" line.
+- **Long video 3, The Triangle of Everything: The Lower Limit** (the author, 2026-12-13: planned from the Shorts,
+  from The Microscopic World to the heat death; the two videos above begin the next part). Plan and one transcript:
+  `video/scripts/long-03-lower-limit-from-shorts.md` (five chapters, 12:31, about 11:25 without the Shorts' intros).
+  **Waiting on the author:** read again or joined from the cuts; whether the wavelengths chapter is in; the date.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.
