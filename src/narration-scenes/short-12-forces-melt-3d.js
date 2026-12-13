@@ -18,7 +18,8 @@ const DROP = ["cam", "dur", "ease", "tempAxis", "tempMarks", "ceiling", "lineLab
 const seen = new Set(), LHC_K = 1.6e17, WEAK3 = [255, 110, 235], HIGGS3 = [22, 165, 76];
 const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks && c.cam)).map(c => {
   const n = Object.fromEntries(Object.entries(c).filter(([k]) => !DROP.includes(k)));
-  if (c.tempMarks !== undefined) n.marks = c.tempMarks || [];
+  // (the borders name the water's states now: the marks keep their temperatures only)
+  if (c.tempMarks !== undefined) n.marks = (c.tempMarks || []).map(m => ["ice", "liquid water", "steam"].includes(m.label) ? { ...m, label: "" } : m);
   if (c.ceiling !== undefined) n.ceil3 = c.ceiling;
   if (c.lineLabel !== undefined) n.line3 = c.lineLabel;
   // (the author, 2026-12-11: "the Higgs should be a darker green so it's more different than the others"; its columns
@@ -47,10 +48,7 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   // stiff, then flowing; the two mixed from "In fact, the electromagnetic and the weak")
   if (c.at === "The weak force") n.field = ["thick", { thick: 1, rgb: WEAK3, body: 0.12, name: "weak force", decay: 2.2, site: 33 }];
   // (the author, 2026-12-11: a dotted line at "the highest energy we have ever reached", and at the ceiling "the limits of the theory")
-  if (c.at === "This is the highest energy") n.limit3 = { k: LHC_K, txt: "experimental limit" };
   // (the author, 2026-12-11: "Add the quark gluon plasma line as a dotted line with a label")
-  if (c.at === "But heat it") n.limit3 = { k: 2e12, txt: "quark-gluon plasma" };   // (shown from here, so that we see it ahead and cross it)
-  if (c.at === "This is where quantum") n.limit3 = { k: 1.42e32, txt: "the limit of theory", below: true };
   if (c.at === "a thousand times hotter") n.field = ["thick", { thick: [1, 0, 2.4], rgb: WEAK3, body: 0.12, name: "weak force", soup: true }];
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hitK: LHC_K, hold: 99 }];
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hit: -9, hold: 99, labels: true, hitK: LHC_K }];
@@ -79,7 +77,15 @@ const AT99 = { "like buoyancy": "also a carrier", "Yet, a fish": "a fish probabl
   "probably lasting": "lasting for the smallest" };
 const at99 = (c) => (AT99[c.at] ? { ...c, at: AT99[c.at] } : c);
 
-export default { ...base, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
+// The borders (the author, 2026-12-12): lines across the chart, each with the name of what lies past it lying flat over
+// the waves; they take the place of the three dotted limits. (Water at one atmosphere; hydrogen ionised by about
+// 10,000 K; the quark-gluon plasma from 2 trillion K; the electroweak crossover at 160 GeV; the collider's 13.6 TeV;
+// grand unification near 10¹⁶ GeV; the ceiling at the Planck temperature as the chart draws it.)
+const borders3 = [{ k: 273.15, txt: "SOLID WATER", near: true, noLine: true }, { k: 273.15, txt: "LIQUID WATER" }, { k: 373.15, txt: "GAS" }, { k: 1e4, txt: "PLASMA" },
+  { k: 2e12, txt: "QUARK GLUON PLASMA" }, { k: 1.86e15, txt: "ELECTROWEAK" }, { k: LHC_K, txt: "LIMITS OF EXPERIMENTS", near: true }, { k: 1.16e29, txt: "GRAND UNIFIED FORCE" },
+  { k: 1.42e32, txt: "LIMITS OF THEORY", near: true, x: -14 + 9 }];
+
+export default { ...base, borders3, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
   // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
   credits: 7.4, creditsAfter: 6.2,
   sound: [

@@ -91,7 +91,7 @@ function fish(t, o, T) {
     return { P: plane(T, h, WATER).map((p, n) => { const h1 = hash(n, 6), h2 = hash(n, 7), d = t - melt - 3.2 * h1;
       if (d > 0) { p.y += d * (3.5 + 3.5 * h2); p.x += 1.6 * Math.sin(T * (1 + h2) + h1 * TAU) * clamp(d); p.z += 1.6 * Math.cos(T * (0.8 + h1) + h2 * TAU) * clamp(d); p.s = lerp(1, 0, (d - 0.8) / 3.2) * (1 + 0.5 * clamp(d)); p.rgb = mix(WATER, SMOKE, d / 1.2); }
       return p; }) }; }
-  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = CX + 1.5 + 3 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
+  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = CX + 0.5 + 2.6 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
   const P = shape(T, (n) => { const [x, y, z] = CLOUD[n], k = FISH.is[n];
     // (the water is stuck to the graph too: it comes past as we go, and the fish swims into it)
     const zc = mod(z + 30 + travel(T) * 1.3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
@@ -105,18 +105,19 @@ function fish(t, o, T) {
   // The forces the water carries, shown and not said (the author, in the recording of 2026-12-12: "a 3D arrow moving up is
   // buoyancy. One against the fish, that's hydrodynamics. One to the side of the fish, that's a current"): three arrows
   // made of the same spheres, each coming in with its name
-  const X = [], L = (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y: y - 400 + TOP - 20, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) }));
-  if (o.arrows != null) { const d = [Math.cos(yaw), 0, -Math.sin(yaw)], sd = [Math.sin(yaw), 0, Math.cos(yaw)], up = [0, 1, 0], AR = [255, 226, 150];
-    const arrow = (k, name, from, dir, perp, len, lab) => { const a = ease((t - o.arrows - 1.0 * k) / 0.6); if (a < 0.02) return;
-      const sl = 0.9 * Math.sin(T * 3.2 - k), at = (u, w = 0) => [cx + from[0] + dir[0] * (u + sl) + perp[0] * w, cy + from[1] + dir[1] * (u + sl) + perp[1] * w, from[2] + dir[2] * (u + sl) + perp[2] * w];
-      const put = (q, s) => X.push({ x: q[0], y: q[1], z: q[2], s: s * a, rgb: AR, solid: 1, halo: 0.5 * a });
-      for (let i = 0; i < 7; i++) put(at(len * a * i / 7), 0.8);
-      put(at(len * a), 1.05); for (const w of [-1, 1]) { put(at(len * a - 0.9, 0.8 * w), 0.85); put(at(len * a - 1.8, 1.6 * w), 0.8); }
-      L.push({ txt: name, at: [cx + d[0] * lab[0] + sd[0] * lab[2], cy + lab[1], d[2] * lab[0] + sd[2] * lab[2]], rgb: AR, px: 30, a }); };
-    arrow(0, "buoyancy", [0, 5.6, 0], up, d, 6.5, [0, 15.2, 0]);
-    arrow(1, "hydrodynamics", [d[0] * 13.5, 0, d[2] * 13.5], [-d[0], 0, -d[2]], up, 4.6, [8.5, 4.6, 0]);
-    arrow(2, "current", [sd[0] * 12 - d[0] * 2, -1.5, sd[2] * 12 - d[2] * 2], [-sd[0], 0, -sd[2]], d, 5.5, [4.5, -1.5, 10]); }
-  return { P, X, labels: L };
+  const X = [], FL = [], L = (o.names || []).map(([txt, x, y, since = 0]) => ({ txt, x, y: y - 400 + TOP - 20, rgb: WHITE, px: 34, a: ease((t - since) / 0.6) }));
+  // (the author, 2026-12-12: "make the arrow of the fish a flat one in 3d space. Currents is constant and doesn't dance
+  // with the fish. Also add a flat but in 3d label with their names"): buoyancy and the water's drag go with the fish,
+  // by its slow turning only; the current keeps its place and its way
+  if (o.arrows != null) { const y0 = 0.5 + 0.3 * Math.sin(T * 0.4), d = [Math.cos(y0), 0, -Math.sin(y0)], sd = [Math.sin(y0), 0, Math.cos(y0)], up = [0, 1, 0], AR = [255, 226, 150], F = [cx, cy, 0];
+    const add = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], neg = (v) => [-v[0], -v[1], -v[2]];
+    const arrow = (k, from, dir, perp, len, sl, name, at, right, upv, align) => { const a = ease((t - o.arrows - 1.0 * k) / 0.6); if (a < 0.02) return;
+      FL.push({ arrow: true, at: add(from, dir, sl), dir, perp, len: len * (0.4 + 0.6 * a), rgb: AR, a }, { txt: name, at, right, up: upv, h: 3.6, sx: 0.8, rgb: AR, a, align }); };
+    const b0 = add(F, up, 5.4); arrow(0, b0, up, d, 6.2, 0.5 * Math.sin(T * 3.2), "BUOYANCY", add(add(b0, up, 3.4), d, 2.2), d, up, 0);
+    // (the drag: at the nose, against it; its name under the fish's front, lying flat)
+    const h0 = add(F, d, 12.6); arrow(1, h0, neg(d), sd, 4.6, 0.4 * Math.sin(T * 3.2 - 1), "HYDRODYNAMICS", add(add(add(F, d, 12.8), sd, 2.5), up, -4.4), d, neg(sd), 1);
+    const c0 = [CX - 5, C0[1] - 1, 15.5]; arrow(2, c0, [0, 0, -1], [1, 0, 0], 6.5, 0, "CURRENT", [CX - 2.8, C0[1] - 1, 12.4], [1, 0, 0], [0, 0, -1], 0); }
+  return { P, X, labels: L, flat: FL };
 }
 function water(t, o, T) {
   // "if they hold": the whole plane held still, not the cube again (the author, 2026-12-11: the second cube "breaks
@@ -302,6 +303,7 @@ const TILE = { z: 4, c0: 1, r0: 3, nc: 4, nr: 6, px: 512, sx: 46.1 / 2, sy: 43.5
 const BG = document.createElement("canvas"); BG.width = TILE.nc * TILE.px; BG.height = TILE.nr * TILE.px;
 await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promise((done) => { const c = k % TILE.nc, r = Math.floor(k / TILE.nc), im = new Image();
   im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
+await document.fonts.load('700 150px "Barlow Condensed"').catch(() => {});
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
@@ -368,6 +370,25 @@ export function createFields3D(look = LOOK) {
   const mesh = new THREE.InstancedMesh(geo, mat, N + EXTRA);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
   const M = new THREE.Matrix4(), col = new THREE.Color(), V = new THREE.Vector3(), tmp = new THREE.Vector3();
+  // ---- flat things in the space (the author, 2026-12-12: flat arrows, and "flat but in 3d" words: "we'll use these 3d
+  // words more now"): each word is a picture on a plane, laid by `right` and `up`; an arrow is a flat shape; a border is
+  // a thin strip across the chart. They are part of the scene, so they come with its perspective and its tilt shift.
+  const flatMat = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false, ...o });
+  const WORDS = new Map(), ARROWS = [], LINES = [], unit = new THREE.PlaneGeometry(1, 1), vR = new THREE.Vector3(), vU = new THREE.Vector3(), vN = new THREE.Vector3();
+  const flatMesh = (geo, m) => { const o = new THREE.Mesh(geo, m); o.matrixAutoUpdate = false; o.frustumCulled = false; o.renderOrder = 3; o.visible = false; scene.add(o); return o; };
+  const lay = (o, at, right, up, w, h, rgb, a) => { vR.set(...right).normalize(); vU.set(...up).normalize(); vN.crossVectors(vR, vU);
+    o.matrix.makeBasis(vR.multiplyScalar(w), vU.multiplyScalar(h), vN).setPosition(at[0], at[1], at[2]); o.matrixWorldNeedsUpdate = true; o.material.opacity = a; o.material.color.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace); o.visible = a > 0.02; };
+  const FPX = 150, WH = 230;
+  function word(txt) { let o = WORDS.get(txt); if (o) return o;
+    const c = document.createElement("canvas"), g = c.getContext("2d"), font = () => { g.font = `700 ${FPX}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.letterSpacing = "0.07em"; g.textBaseline = "alphabetic"; g.textAlign = "left"; }; font();
+    c.width = Math.ceil(g.measureText(txt).width) + 50; c.height = WH; font(); g.lineJoin = "round"; g.lineWidth = 22; g.strokeStyle = "rgba(0,0,0,0.55)"; g.strokeText(txt, 32, 170); g.fillStyle = "#fff"; g.fillText(txt, 32, 170);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+    o = flatMesh(unit, flatMat({ map: tex })); o.asp = c.width / c.height; WORDS.set(txt, o); return o; }
+  // (align: 0 from `at` on, 0.5 centred on it, 1 ending at it; `h` is the plane's height, the capitals 0.46 of it, in its middle)
+  const putWord = (f) => { const o = word(f.txt), w = f.h * o.asp * (f.sx || 1), k = 0.5 - (f.align ?? 0.5); vR.set(...f.right).normalize(); lay(o, [f.at[0] + vR.x * w * k, f.at[1] + vR.y * w * k, f.at[2] + vR.z * w * k], f.right, f.up, w, f.h, f.rgb, f.a); };
+  const arrowGeo = new THREE.ShapeGeometry(new THREE.Shape([[0, -0.075], [0.68, -0.075], [0.68, -0.21], [1, 0], [0.68, 0.21], [0.68, 0.075], [0, 0.075]].map(([x, y]) => new THREE.Vector2(x, y))));
+  const putArrow = (f, n) => { const o = ARROWS[n] || (ARROWS[n] = flatMesh(arrowGeo, flatMat({}))); lay(o, f.at, f.dir, f.perp, f.len, f.len, f.rgb, f.a); };
+  const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
   let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
@@ -425,6 +446,15 @@ export function createFields3D(look = LOOK) {
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
     const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
     gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
+    for (const o of WORDS.values()) o.visible = false; for (const o of ARROWS) o.visible = false; for (const o of LINES) o.visible = false;
+    { const sc = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8); let na = 0; for (const f of T.flat || []) f.arrow ? putArrow({ ...f, a: f.a * sc }, na++) : putWord({ ...f, a: f.a * sc }); }
+    // the borders (the author, 2026-12-12: "flat words laying horizontally as if hovering over the chart above the waves …
+    // to accompany 3d lines that separate things … Crossing these is like crossing a border floating by"): a line across
+    // the chart at its temperature, and past it the name of what is there (`near`: written on this side of the line)
+    { const ba = (1 - ease(zi / 0.4)) * axIn,   /* (gone as the camera closes in on the apex) */ BH = 4.6, BY = 2.7; let nl = 0;
+      if (ba > 0.02) for (const b of env?.scene?.borders3 || []) { const z = -(Math.log10(b.k) - lk) * DEC, zr = z - fz, a = ba * clamp((zr + 185 * Zh) / 60) * clamp((36 - zr) / 14); if (a < 0.02) continue;
+        if (!b.noLine) putLine(nl++, XA, XA + 140, BY, z, 0.2, b.rgb || WHITE, 0.9 * a);
+        putWord({ txt: b.txt, at: [b.x ?? XA + 3.2, BY, z + (b.near ? 1 : -1) * (0.9 + 0.23 * BH)], right: [1, 0, 0], up: [0, 0, -1], h: BH, sx: 0.72, rgb: b.rgb || WHITE, a, align: 0 }); } }
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
@@ -459,7 +489,7 @@ export function createFields3D(look = LOOK) {
         ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,255,255,${0.85 * a})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
         text(q.limit3.txt, 700, y0 + (y1 - y0) * (700 - x0) / (x1 - x0) + (q.limit3.below ? 40 : -14), WHITE, 30, a, "right"); }
       const ce = live("ceil3"), li = live("line3");
-      if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA)); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
+      if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA) - 4); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
       if (li?.line3) { const [x, y, d] = proj(XA, 1, zOf(KA) + 22); if (d < 1) text(li.line3, x + 14, y, [235, 238, 245], 24, axisA * ease((t - li.time) / 0.5), "left"); }
     }
     ctx.globalCompositeOperation = "lighter";   // the solid spheres' glow
