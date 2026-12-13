@@ -133,7 +133,8 @@ Updated 2026-12-08.
   `video/scripts/long-03-lower-limit-from-shorts.md` (five chapters, 12:31, about 11:25 without the Shorts' intros).
   The author, 2026-12-13: joined from the cuts, wavelengths in, out after The Coldest Temperatures. **Draft 1 sent**
   (12:04: the Shorts' intros and end cards out, four suggested lines as captions only, each chapter's music running
-  into the next). **Waiting on the author:** the draft.
+  into the next). The author: "Long videos are horizontal not vertical": **draft 2** is the 16:9 cut
+  `long-03-lower-limit` (`video/cuts/`, the same joins and lines). **Waiting on the author:** draft 2.
 - **The Coldest Temperatures: ready to upload, not uploaded** (2026-12-13). It had no entry in `video/youtube.json`
   and no thumbnail, so nothing ever uploaded it. Both made now (title "The Coldest Temperatures", the scene's blurb,
   the fire as the thumbnail, Tue 2027-01-19 06:00, the Tuesday after Wavelengths). The upload itself was refused by

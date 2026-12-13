@@ -161,6 +161,7 @@ async function cutCues(take, name) {
     scene: (await SCENES[`./narration-scenes/${s.scene}.js`]()).default,
   })));
   const all = [], missing = [], first = parts[0], sound = [];
+  let gated = null, noTemps = null;
   for (const [i, { s, src, scene }] of parts.entries()) {
     SCENE = scene;
     const rc = resolveScene(src.words);
@@ -196,6 +197,19 @@ async function cutCues(take, name) {
     // a piece over the powers-of-ten zoom (5d in long video 2): the zoom's script keys its moves on its own take's
     // clock (Earth at 0, its stops a few seconds after each mark), so it's handed that clock, not the cut's
     if (scene.zoom && all.zoomShift == null) all.zoomShift = s.at - s.from;
+    // a piece whose scene opens on the explorer (`explorer.show`, the wavelengths Short): in a cut of several takes it
+    // fades in just before that piece and out at its end, its spin starting there, not laid over the whole video (The
+    // Lower Limit, 2026-12-13: Earth and the dial sat over every chapter)
+    if (scene.explorer?.show && parts.some(p => p.s.take !== s.take)) {
+      const nx = parts[i + 1]?.s, end = s.at + (s.to - s.from) / (s.speed ?? 1);
+      if (!prev || prev.take !== s.take) {
+        gated = scene.explorer;
+        if (i) all.push({ explorer: { show: +scene.explorer.show, fade: 0.8 }, time: s.at - 0.8 }, { explorer: { spin: scene.explorer.spin ?? 0, dur: 0.01 }, time: s.at - 0.05 });
+      }
+      if (nx && nx.take !== s.take) all.push({ explorer: { show: 0, fade: 1.2 }, time: end });
+    }
+    // and a piece's `chartTemps: false` (the chart's own temperature arrows off) only from where that piece starts
+    if (scene.chartTemps === false && i && noTemps == null) noTemps = s.at;
     // its sound cues inside it too, for a cut whose mix is made whole (narration-sound.mjs: a cut
     // with its own music, words.json "music")
     for (const c of rc.sound || []) if (c.s >= lo && c.s < s.to) sound.push({ ...c, s: Math.max(s.at, move(c.s)), e: move(Math.min(c.e, s.to)) });
@@ -224,6 +238,8 @@ async function cutCues(take, name) {
     const u = [...new Set(parts.flatMap(p => p.scene[k] || []))];
     merged[k] = u.length ? u : undefined;
   }
+  if (gated && parts[0].scene.explorer !== gated) merged.explorer = { ...gated, show: 0, spin: 0 };
+  if (noTemps != null) { merged.chartTemps = undefined; merged.chartTempsFrom = noTemps; }
   if (first.s.from > 0) merged.start = all.find(c => c.cam && c.cam.r != null)?.cam ?? first.scene.start;
   SCENE = merged;
   return all;
@@ -4288,6 +4304,7 @@ export async function startNarration(app) {
     drawPhoto(curT);
     drawCover(curT);
     drawSpectrum(curT);
+    if (SCENE.chartTempsFrom != null) document.body.classList.toggle("narr-no-bands", curT >= SCENE.chartTempsFrom);
     drawZoom(curT);
     drawCaption(curT);
   }

@@ -48,6 +48,31 @@ push, while that chapter's music carries on and the next one's comes in under it
 Known rough edges: the piano track starts again at chapters 1 and 4 (they open at their take's first second); the end
 card credits only the last chapter's music; "the Hubble radius" in the opening.
 
+## Draft 2 (2026-12-13), horizontal: 12:04
+
+The author, 2026-12-13: "Long videos are horizontal not vertical". Draft 1 was the vertical renders joined; draft 2
+is a real 16:9 cut, `video/cuts/long-03-lower-limit.json` (`python3 scripts/narration-cut.py long-03-lower-limit`,
+then `scripts/narration-draft.sh long-03-lower-limit`): the same pieces and joins, each shot laid out for the wide
+frame by the player, each chapter's music carried over the gap into the next by the cut tool. The suggested lines
+are the pieces' `say` (captions only, listed in words.json `said`), over gaps of 3.4, 3.4, 3.8 and 5.4 s (1 s
+before the wavelengths chapter); at each join into the middle of a take the camera glides to the next framing
+(`carry: "glide"`). The wavelengths chapter's Earth and dial now come in only with their chapter, and the
+thermometer chapter's `chartTemps: false` only from its start (`cutCues` in src/narration.js). The end card credits
+both music tracks. `draft-build.py` (draft 1) is kept for the record only.
+
+| At | What |
+|---|---|
+| 0:00 | The opening (The Smallest Anything Can Be's intro, to "how small something can be") |
+| 0:20 | *caption only:* "To get there, we start with us." |
+| 0:24 | 1 · The Microscopic World, whole |
+| 1:58 | *caption only:* "Let's keep going down, below the molecules." |
+| 2:01 | 2 · The Periodic Table from "Here we have the atoms" |
+| 4:47 | *caption only:* "But let's go back down, below the atoms." |
+| 4:50 | 3 · The Smallest Anything Can Be from "Down here, physicists…" to "…its own story to tell" |
+| 6:51 | 4 · What If We Could Extend Our Vision?, whole |
+| 9:45 | *caption only:* "On the chart, all that light lives on one line: the third edge." (over the chart's own line of light, X-rays to radio) |
+| 9:51 | 5 · The Coldest Temperatures from "But there's yet another twist", to the end card |
+
 ## The line through it
 
 One way down: from a human, along the water line, to the cell, the molecule, the atom; then off the matter line onto

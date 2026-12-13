@@ -421,7 +421,9 @@ into that take's render (`scripts/narration-render-insert.py`).
 player plays each piece with its own scene's cues, resolved on its own take's words and moved into
 place, and opens each piece on the camera and highlights its source had there. A long cut asks for
 `"stage": "landscape"`: 16:9, edge to edge, laid out at 960×540 (the app's `video` stage), the
-labels twice the size and the pictures at 70%. Each shot is fitted to a rectangle: the vertical
+labels twice the size and the pictures at 70%. A piece can have its own `gap` before it and a `say` line: words shown
+in the captions over that gap with no voice (a suggested line; words.json lists them in `said`). A piece whose
+scene opens on the explorer (`explorer.show`) brings it in only for its own stretch. Each shot is fitted to a rectangle: the vertical
 video's whole frame (its framing was tuned by hand), grown to take in any named object, arrow end,
 mark or cross outside it, so 16:9 shows the short's shot wider sideways; a cue's
 `frame: [r0, m0, r1, m1]` (log cm, log g) gives a rectangle known to hold what matters, fitted
