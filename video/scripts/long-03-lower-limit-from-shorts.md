@@ -14,11 +14,39 @@ from each take's `words.json`), in the long video's order, in the same form as `
 | 1 · From us down to DNA | `short-06a-living`, The Microscopic World | 1:34 | Tue 2026-12-22 |
 | 2 · The atoms | `short-06b-atoms`, The Periodic Table | 2:56 | Tue 2026-12-29 |
 | 3 · The third edge | `short-06c-compton`, The Smallest Anything Can Be | 2:22 | Tue 2027-01-05 |
-| 4 · Light, all of it | `short-09-wavelengths`, What If We Could Extend Our Vision? | 2:54 | uploaded, no date here |
-| 5 · The thermometer, down to the heat death | `short-08-coldest`, The Coldest Temperatures | 2:45 | not uploaded |
+| 4 · Light, all of it | `short-09-wavelengths`, What If We Could Extend Our Vision? | 2:54 | Tue 2027-01-12 |
+| 5 · The thermometer, down to the heat death | `short-08-coldest`, The Coldest Temperatures | 2:45 | ready for Tue 2027-01-19, not uploaded yet |
 
 Five chapters: 12:31 as the Shorts stand, about 11:25 with the struck passages out (they add up to 1:06). An opening
 and a closing line would bring it back to about 12 minutes. (The Upper Limit is 19:11, long video 1 is 6:11.)
+
+## Draft 1 (2026-12-13), joined from the cuts: 12:04
+
+The author, 2026-12-13: joined, with the wavelengths chapter, out after The Coldest Temperatures; "cut the intros, cut
+the outros, and if there's anything you'd like to suggest on the video, just add it on the captions as if I had said
+it"; the music of one chapter runs into the next.
+
+Built from the five rendered videos (the 1080p renders; The Microscopic World from its 720p copy), with
+`video/plans/long-03-lower-limit/draft-build.py` (its beds are each take's sound without the voice,
+`SOUND_STEMS=1 scripts/narration-sound.py` on a copy of the take):
+
+| At | What |
+|---|---|
+| 0:00 | The opening: the intro of The Smallest Anything Can Be, with its voice (the three limits, "the limit of how small something can be") |
+| 0:21 | *caption only:* "To get there, we start with us." |
+| 0:24 | 1 · The Microscopic World, whole |
+| 1:58 | *caption only:* "Let's keep going down, below the molecules." |
+| 2:01 | 2 · The Periodic Table from "Here we have the atoms" |
+| 4:46 | *caption only:* "But let's go back down, below the atoms." |
+| 4:50 | 3 · The Smallest Anything Can Be from "Down here, physicists…"; it ends on "And light has its own story to tell" ("on the next video" cut) |
+| 6:52 | 4 · What If We Could Extend Our Vision?, whole |
+| 9:45 | *caption only:* "On the chart, all that light lives on one line: the third edge." |
+| 9:51 | 5 · The Coldest Temperatures from "But there's yet another twist", to its end card |
+
+The caption-only lines are the suggestions: each sits on the last picture of the chapter before, held with a slow
+push, while that chapter's music carries on and the next one's comes in under it. All end cards but the last are out.
+Known rough edges: the piano track starts again at chapters 1 and 4 (they open at their take's first second); the end
+card credits only the last chapter's music; "the Hubble radius" in the opening.
 
 ## The line through it
 

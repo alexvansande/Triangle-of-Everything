@@ -131,7 +131,14 @@ Updated 2026-12-08.
 - **Long video 3, The Triangle of Everything: The Lower Limit** (the author, 2026-12-13: planned from the Shorts,
   from The Microscopic World to the heat death; the two videos above begin the next part). Plan and one transcript:
   `video/scripts/long-03-lower-limit-from-shorts.md` (five chapters, 12:31, about 11:25 without the Shorts' intros).
-  **Waiting on the author:** read again or joined from the cuts; whether the wavelengths chapter is in; the date.
+  The author, 2026-12-13: joined from the cuts, wavelengths in, out after The Coldest Temperatures. **Draft 1 sent**
+  (12:04: the Shorts' intros and end cards out, four suggested lines as captions only, each chapter's music running
+  into the next). **Waiting on the author:** the draft.
+- **The Coldest Temperatures: ready to upload, not uploaded** (2026-12-13). It had no entry in `video/youtube.json`
+  and no thumbnail, so nothing ever uploaded it. Both made now (title "The Coldest Temperatures", the scene's blurb,
+  the fire as the thumbnail, Tue 2027-01-19 06:00, the Tuesday after Wavelengths). The upload itself was refused by
+  the session's permissions: **waiting on the author** to allow it or run
+  `~/.config/youtube-upload/venv/bin/python scripts/youtube-publish.py --only short-08-coldest --render-audio --upload`.
 - **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
   to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
   the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.

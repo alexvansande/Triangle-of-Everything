@@ -30,7 +30,7 @@ const MC2 = (rc, mc, span) => [-0.32, 0, 0.32].map((f, i) => ({ arrow: true, sol
   from: { r: rc + 0.36 * span, m: mc + f * span }, to: { r: rc - 0.33 * span, m: mc + f * span }, label: i === 1 ? "E = mc²" : undefined, delay: 0.15 * i }));
 const FLOOR = { r: 28.14, m: -65.59 };   // the Compton line meets the Hubble radius: the triangle's bottom corner
 
-export default {
+const scene = {
   title: "The coldest temperatures",
   blurb: "The chart is also a thermometer: from a billion degrees at the gamma rays, down past the stars, fire, water and us, to the coldest anything in our universe can be.",
   start: { r: -2.2, m: -4.8, span: 84 },
@@ -108,3 +108,6 @@ export default {
     { at: "heat death", tempMarks: [{ k: 1.7e-29, ruler: "10⁻²⁹ K", label: "the heat death" }], drift: 0.03 },
   ],
 };
+// the YouTube thumbnail (scripts/narration-poster.mjs): the fire on its thermometer, "fire is the smoke"
+scene.poster = { at: 93.6, cues: scene.cues };
+export default scene;
