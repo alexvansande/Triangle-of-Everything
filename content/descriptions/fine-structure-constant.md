@@ -1,8 +1,10 @@
 Fine-structure constant: the pure number that sets the strength of electromagnetism, $\alpha \approx 1/137.036$. It has no units, so it is the same in metres, inches or Planck lengths, and no theory yet explains its value.
 
-$$\alpha = \frac{e^2}{4\pi\varepsilon_0\hbar c} \approx \frac{1}{137.036}$$
+$$\alpha = \frac{e^2}{\hbar c} \approx \frac{1}{137.036}$$
 
-Here $e$ is the electron's charge, $c$ the speed of light, $\hbar$ Planck's constant over $\tau$, and $\varepsilon_0$ the electric constant, which sets how strongly charges push on each other through empty space. Since $\hbar = h/\tau$, the same thing is $e^2/2\varepsilon_0 hc$: the chart's label shows it upside down, $2\varepsilon_0 hc/e^2 \approx 137.036$.
+Both halves of that fraction are an energy times a distance. The top, $e^2$, is electricity: put two electrons a distance $r$ apart and the energy of their repulsion is $e^2/r$, so $e^2$ is that energy multiplied by the distance. The bottom, $\hbar c$, is quantum mechanics and relativity: a photon whose wavelength (over $\tau$) is $r$ carries an energy $\hbar c/r$. So $\alpha$ asks one question: at any distance you like, how does the electric energy of two charges compare with the energy of a photon that size? The answer is always the same, 1 to 137, and the chart's label shows it that way up: $\hbar c/e^2 \approx 137.036$.
+
+Written like this, charge is measured by the force it produces, as physicists did before SI. In SI the coulomb is a unit of its own, so Coulomb's law needs a conversion factor, the electric constant $\varepsilon_0$, and the same formula reads $\alpha = e^2/4\pi\varepsilon_0\hbar c$. Nothing changes but the bookkeeping: the number is 1/137.036 in every system of units.
 
 On this chart it is a distance you can measure with a ruler. The [[Electron]] sits on the Compton limit at its own quantum size, the reduced Compton wavelength (386 fm). The [[Hydrogen]] atom it builds sits at the Bohr radius (52.9 pm), exactly $1/\alpha$ times further right:
 
