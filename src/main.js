@@ -1312,10 +1312,58 @@ function drawBoundaries() {
 // Draw: Energy Band Labels & Temperature Arrows
 // =============================================================
 
+// The fine-structure constant, read off the chart: the hydrogen atom (Bohr
+// radius) sits 1/α ≈ 137 times to the right of its electron's reduced Compton
+// wavelength. A dimension line on hydrogen's row, with a drop-line to the electron.
+const ALPHA_INV = 137.036;
+function drawAlphaBracket() {
+  const e = OBJECTS.find(o => o.name === "Electron");
+  const h = OBJECTS.find(o => o.name === "Hydrogen");
+  if (!e || !h || IN_VIDEO) return;               // prototype: the videos stay as they are
+  const x0 = px(e.logR), x1c = px(h.logR), y = py(h.logM), ye = py(e.logM);
+  const len = x1c - x0;
+  if (len < 110 || len > 2400) return;           // only at atomic zoom
+  if (x1c < -50 || x0 > cw + 50 || y < -50 || y > ch + 50) return;
+  const col = "rgba(255,214,120,0.95)", dim = "rgba(255,214,120,0.7)";
+  const fade = Math.min(1, (len - 110) / 50);
+  const g = lEnergyBands.append("g").attr("opacity", fade);
+  const x1 = x1c - Math.min(30, len * 0.12);     // stop short of the atom's picture
+  // drop-line from the electron up to hydrogen's row
+  g.append("line").attr("x1", x0).attr("y1", ye - 14).attr("x2", x0).attr("y2", y)
+    .attr("stroke", dim).attr("stroke-width", 1).attr("stroke-dasharray", "2 4");
+  // the dimension line with a tick at the electron's end and an arrow at the atom
+  g.append("line").attr("x1", x0).attr("y1", y).attr("x2", x1).attr("y2", y)
+    .attr("stroke", col).attr("stroke-width", 1);
+  g.append("line").attr("x1", x0).attr("y1", y - 6).attr("x2", x0).attr("y2", y + 6)
+    .attr("stroke", col).attr("stroke-width", 1);
+  g.append("path").attr("d", `M${x1},${y} L${x1 - 6},${y - 3.2} L${x1 - 6},${y + 3.2}Z`).attr("fill", col);
+  const mid = (x0 + x1) / 2;
+  const label = (txt, dy, size, weight, fill, ls) => {
+    for (const outline of [true, false]) {
+      g.append("text").attr("x", mid).attr("y", y + dy).attr("text-anchor", "middle")
+        .attr("font-family", "Inter, sans-serif").attr("font-weight", weight)
+        .attr("font-size", fscale(size)).attr("letter-spacing", ls)
+        .attr("fill", outline ? "none" : fill)
+        .attr("stroke", outline ? "rgba(6,6,26,0.85)" : "none")
+        .attr("stroke-width", outline ? 3 : 0).attr("stroke-linejoin", "round")
+        .text(txt);
+    }
+  };
+  label("\u00d7 137", -9, 15, 700, col, "1px");
+  if (len > 240) label("1/\u03b1 \u00b7 fine-structure constant", 16, 10, 600, "rgba(255,214,120,0.75)", "0.5px");
+  if (len > 240) {
+    g.append("text").attr("x", x0 + 6).attr("y", (y + ye) / 2).attr("text-anchor", "start")
+      .attr("font-family", "Inter, sans-serif").attr("font-weight", 500).attr("font-style", "italic")
+      .attr("font-size", fscale(9.5)).attr("fill", "rgba(255,214,120,0.8)")
+      .text("the electron\u2019s quantum size");
+  }
+}
+
 function drawEnergyBands() {
   lEnergyBands.selectAll("*").remove();
   const d = vd();
   const ppuY = ch / (d.y1 - d.y0);
+  drawAlphaBracket();
 
   // Sort bands by logM descending (highest energy first)
   const sorted = ENERGY_BANDS.slice().sort((a, b) => b.logM - a.logM);
