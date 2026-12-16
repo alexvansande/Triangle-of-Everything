@@ -1319,7 +1319,7 @@ const ALPHA_INV = 137.036;
 function drawAlphaBracket() {
   const e = OBJECTS.find(o => o.name === "Electron");
   const h = OBJECTS.find(o => o.name === "Hydrogen");
-  if (!e || !h || IN_VIDEO) return;               // prototype: the videos stay as they are
+  if (!e || !h || IN_VIDEO) return;               // the videos stay as they were rendered
   const x0 = px(e.logR), x1c = px(h.logR), y = py(h.logM), ye = py(e.logM);
   const len = x1c - x0;
   if (len < 110 || len > 2400) return;           // only at atomic zoom
@@ -1329,7 +1329,11 @@ function drawAlphaBracket() {
   const g = lEnergyBands.append("g").attr("opacity", fade);
   const x1 = x1c - Math.min(30, len * 0.12);     // stop short of the atom's picture
   // drop-line from the electron up to hydrogen's row
-  g.append("line").attr("x1", x0).attr("y1", ye - 14).attr("x2", x0).attr("y2", y)
+  // (it starts above the Gamma Ray label when that label lies across its path)
+  const gam = OBJECTS.find(o => o.name === "Gamma Ray");
+  const gdx = gam ? x0 - px(gam.logR) : 0;
+  const yStart = gam && gdx > 6 && gdx < 90 ? Math.min(ye - 14, py(gam.logM) - 12) : ye - 14;
+  g.append("line").attr("x1", x0).attr("y1", yStart).attr("x2", x0).attr("y2", y)
     .attr("stroke", dim).attr("stroke-width", 1).attr("stroke-dasharray", "2 4");
   // the dimension line with a tick at the electron's end and an arrow at the atom
   g.append("line").attr("x1", x0).attr("y1", y).attr("x2", x1).attr("y2", y)
@@ -1338,9 +1342,10 @@ function drawAlphaBracket() {
     .attr("stroke", col).attr("stroke-width", 1);
   g.append("path").attr("d", `M${x1},${y} L${x1 - 6},${y - 3.2} L${x1 - 6},${y + 3.2}Z`).attr("fill", col);
   const mid = (x0 + x1) / 2;
+  const open = (ev) => { ev.stopPropagation(); openInfoPanel("fine-structure-constant", "Fine-structure constant"); setSidebarOpen(true); };
   const label = (txt, dy, size, weight, fill, ls) => {
     for (const outline of [true, false]) {
-      g.append("text").attr("x", mid).attr("y", y + dy).attr("text-anchor", "middle")
+      g.append("text").style("cursor", "pointer").on("pointerdown", open).attr("x", mid).attr("y", y + dy).attr("text-anchor", "middle")
         .attr("font-family", "Inter, sans-serif").attr("font-weight", weight)
         .attr("font-size", fscale(size)).attr("letter-spacing", ls)
         .attr("fill", outline ? "none" : fill)
@@ -1352,7 +1357,7 @@ function drawAlphaBracket() {
   label("\u00d7 137", -9, 15, 700, col, "1px");
   if (len > 240) label("1/\u03b1 \u00b7 fine-structure constant", 16, 10, 600, "rgba(255,214,120,0.75)", "0.5px");
   if (len > 240) {
-    g.append("text").attr("x", x0 + 6).attr("y", (y + ye) / 2).attr("text-anchor", "start")
+    g.append("text").attr("x", x0 - 7).attr("y", y + 16).attr("text-anchor", "end")
       .attr("font-family", "Inter, sans-serif").attr("font-weight", 500).attr("font-style", "italic")
       .attr("font-size", fscale(9.5)).attr("fill", "rgba(255,214,120,0.8)")
       .text("the electron\u2019s quantum size");
