@@ -1361,7 +1361,7 @@ function drawAlphaBracket() {
   };
   const wide = len > 215;                          // room for the full lines of text
   label(wide ? "\u03b1 : the fine structure constant" : "\u03b1", -9, wide ? 12 : 14, 700, col);
-  label(wide ? "e\u00b2/4\u03c0\u03b5\u2080\u0127c \u2248 1/137.036" : "1/137", 17, 11, 600, "rgba(255,214,120,0.8)");
+  label(wide ? "4\u03c0\u03b5\u2080\u0127c/e\u00b2 \u2248 137.036" : "\u2248 137", 17, 11, 600, "rgba(255,214,120,0.8)");
 }
 
 function drawEnergyBands() {
