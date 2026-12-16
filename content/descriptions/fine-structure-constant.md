@@ -2,6 +2,8 @@ Fine-structure constant: the pure number that sets the strength of electromagnet
 
 $$\alpha = \frac{e^2}{4\pi\varepsilon_0\hbar c} \approx \frac{1}{137.036}$$
 
+Here $e$ is the electron's charge, $c$ the speed of light, $\hbar$ Planck's constant over $\tau$, and $\varepsilon_0$ the electric constant, which sets how strongly charges push on each other through empty space. Since $\hbar = h/\tau$, the same thing is $e^2/2\varepsilon_0 hc$: the chart's label shows it upside down, $2\varepsilon_0 hc/e^2 \approx 137.036$.
+
 On this chart it is a distance you can measure with a ruler. The [[Electron]] sits on the Compton limit at its own quantum size, the reduced Compton wavelength (386 fm). The [[Hydrogen]] atom it builds sits at the Bohr radius (52.9 pm), exactly $1/\alpha$ times further right:
 
 $$a_0 = \frac{\bar\lambda_e}{\alpha}$$
