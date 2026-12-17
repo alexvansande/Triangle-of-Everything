@@ -24,6 +24,45 @@ starting from the Electron dot.
 | The e² line | — | — | "energy × width = e²": parallel to the Compton limit ("energy × width = ħc"), 2.137 decades inside it. The classical electron radius is where it crosses the electron's row |
 | The Stoney point (a point for e) | Planck apex | √137 ≈ 11.7 times smaller and lighter, on the Schwarzschild line past the apex | Stoney's 1881 units from e, G, c: mass ≈ 1.86 × 10⁻⁹ kg, length ≈ 1.38 × 10⁻³⁶ m. Its exact place on the chart needs the chart's own Planck convention (2G, h/τ); not worked out |
 
+## A line for the Periodic Table video (`short-06b-atoms`), asked for by the author, 2026-12-17
+
+The author's draft: "the hydrogen's mass comes from the protons but the size comes from the electron..
+actually it's 137 times smaller than the electron. Why? We don't know, that particular number has
+haunted physicists for decades and Feynman called it ..."
+
+It would go right after "Here's hydrogen", where the take now says "For any atom, the mass comes almost
+all from its nucleus, but the size comes from its cloud of electrons."
+
+Fact check of the draft:
+
+- **Wrong, backwards:** "it's 137 times smaller than the electron". The atom is 137 times *wider* than
+  the electron (the electron as the chart plots it: its own quantum size, the reduced Compton wavelength).
+- **Imprecise:** "the protons": hydrogen has one proton.
+- **Imprecise:** "for decades": the number dates from Sommerfeld, 1916, so "for a century".
+- **Right:** the mass from the proton, the size from the electron; nobody knows why the number is 137;
+  Feynman's "one of the greatest damn mysteries of physics" (*QED*, 1985).
+
+Suggested wording (about 45 words, 16 to 18 seconds):
+
+> Here's hydrogen. Its mass comes almost all from its proton, but its size comes from its electron.
+> In fact the atom is 137 times wider than the electron itself. Why 137? Nobody knows. That number has
+> haunted physicists for a century. Feynman called it one of the greatest damn mysteries of physics.
+
+A shorter add-on that keeps the existing sentence (about 25 words, 9 to 10 seconds):
+
+> Hydrogen is 137 times wider than its own electron, and nobody knows why 137. Feynman called it one of
+> the greatest damn mysteries of physics.
+
+To settle before recording:
+
+- **Length:** the Short is 2:56, so either version takes it past 3:00 unless something else is trimmed;
+  the long video's chapter 2 has room.
+- **Picture:** the line needs the Electron and Hydrogen in one frame with the α arrow between them. The
+  arrow is switched off in the videos (`IN_VIDEO` in `drawAlphaBracket`); the scene would turn it on for
+  that stretch.
+- **Not yet in `video/scripts/recording-scripts.md`** (its notes index and the take's script), which lives
+  on the `video` branch.
+
 ## Lines that could be said
 
 - "The electron sits on the quantum limit. The atom it builds sits 137 times to the right. That gap
