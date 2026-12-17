@@ -42,8 +42,10 @@ starting from the Electron dot.
 
 ## To check before recording
 
-- The history in the article was written from memory and not checked against sources: the dates,
-  the *Punch* nickname, the length of Wyler's note, Feynman's wording.
+- The history in the article was checked against sources on 2026-12-17 (Eddington's 136 and the
+  *Punch* nickname, the 1931 parody and its formula, Wyler's 1969 note and the 1971 *Physics Today*
+  coverage, Pauli's room 137, Feynman's wording). Not confirmed: Feynman's line against a copy of
+  *QED* itself (sources differ on "mysteries"/"mystery").
 - The left axis's plain numbers are the mass gridlines with a rounded label (the "6" line is
   10^5.75 eV); read energies from the named labels (1 MeV, 1 GeV).
 - This note is not yet linked from the "Notes to bring up when you record next" index in

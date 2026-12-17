@@ -16,13 +16,13 @@ The same step repeats along the width axis. One step of 137 to the left of the e
 
 The name comes from Arnold Sommerfeld (1916): the fine splitting of hydrogen's spectral lines is smaller than the spacing of its energy levels by another factor of $\alpha^2$.
 
-**A magnet for numerology.** A pure number that close to a whole one invites a formula. Arthur Eddington started it in 1929: counting the independent components of a 16 by 16 symmetric matrix, he declared that $1/\alpha$ was exactly 136. When better measurements said 137 he found a reason to add one, and *Punch* renamed him Sir Arthur Adding-One. In 1931 three young physicists, one of them Hans Bethe, slipped a parody past the editors of *Naturwissenschaften*: absolute zero, they wrote, is $-(2/\alpha - 1) = -273$ degrees.
+**A magnet for numerology.** A pure number that close to a whole one invites a formula. Arthur Eddington started it in 1929: counting the independent components of a 16 by 16 symmetric matrix, he declared that $1/\alpha$ was exactly 136. When better measurements said 137 he found a reason to add one, and *Punch* renamed him Sir Arthur Adding-One. In 1931 three young physicists, one of them Hans Bethe, slipped a parody past the editors of *Naturwissenschaften*: absolute zero, they wrote, is $-(2/\alpha - 1) = -273$ degrees. The journal later had to print an apology.
 
-The most seductive attempt came in 1969. Armand Wyler, a Swiss mathematician, published a note of three pages that pulled $\alpha$ out of the volumes of the symmetric spaces behind Maxwell's equations, with nothing in it but $\pi$ and whole numbers:
+The most seductive attempt came in 1969. Armand Wyler, a young mathematician trained in Zürich, published a note of three pages that pulled $\alpha$ out of the volumes of the symmetric spaces behind Maxwell's equations, with nothing in it but $\pi$ and whole numbers:
 
 $$\alpha = \frac{9}{16\pi^3}\left(\frac{\pi}{5!}\right)^{1/4} = \frac{1}{137.03608}$$
 
-It matched the measured value of the day to about a part in a million, and for a couple of years physicists took it seriously. But nobody, Wyler included, could say why those volumes should be multiplied that way, and others showed that mixing a few $\pi$s and small integers lands near almost any number you like. Measurement settled it: today's value, 137.035999, is known to better than a part in a billion, and Wyler's formula misses it by hundreds of times that margin.
+Hardly anyone noticed until *Physics Today* reported it in 1971. It matched the measured value of the day to about a part in a million, and for a while physicists took a serious look. But nobody could say why those volumes should be combined in just that way, and a computer search showed that formulas of this kind, built from a few $\pi$s and small integers, turn up close to almost any number you like. Measurement settled it: today's value, 137.035999, is known to better than a part in a billion, and Wyler's formula misses it by hundreds of times that margin.
 
 It has not stopped anyone. $4\pi^3 + \pi^2 + \pi = 137.0363$ still circulates, and new formulas arrive every year. Wolfgang Pauli, who worried about the number all his life, died in room 137 of a Zürich hospital. Richard Feynman called it "one of the greatest damn mysteries of physics: a magic number that comes to us with no understanding by man."
 
