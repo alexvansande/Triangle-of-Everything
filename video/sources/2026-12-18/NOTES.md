@@ -45,3 +45,91 @@ Imprecise (fine as said):
 Wrong: nothing.
 
 Language: "lives on this range" (in this range); "shines in the visible light".
+
+# From zero to bang, recorded again (rec102)
+
+- **rec102**, `From zero to bang (2026-12-18).m4a`, 6:07 (sent in the chat, copied to the iCloud recordings): read from
+  the sheet's trimmed script. Cut: `video/short-12-forces-melt-3d/edl.py`, 35 clips, **2:40** of voice (rec99 was
+  3:10), so with the picture's 6 s after the last word and the end card it is about 2:54, inside a Short.
+- **The hum.** At 4:00 in the take the author stops: "the current just turned on … there's a hum now, you probably
+  need to remove that". Measured in the pauses: a tone near 40 Hz (38–44 Hz, drifting) and its octave (76–88 Hz),
+  20–25 dB over the room before it; nothing new above 300 Hz. The EDL's `SOURCE_FX` takes it out (a steeper
+  high-pass at 60 Hz and two narrow dips at 76 and 88 Hz, on the whole take so both halves sound alike). Everything
+  from "This is the highest energy" on was recorded with the hum. Not checked by ear.
+- Restarts left out: two runs of the fish line, "and so therefore above a hundred…", "the ones / the one mostly
+  responsible", "and for how", the first "from radio to gamma rays" kept and the second left out, "It's light",
+  three runs of "thicker still", the first "so exactly…", the first "That's what mass is", "Beyond this, we don't have
+  any theories", four starts of "It's possible that…", the first run of "The highest possible energy … one thing.
+  One—". Found by the CTC check and cut: "But not every field runs free / But not every field…", "If electromagnetis
+  / If electromagnetism", "Liquefy it and nothing would / If you could liquefy it", "The highest / The highest energy
+  state".
+- **The weak force's line.** The author tried four wordings and asked in the take whether "what turns one quark into
+  the other" is the same as "what decides what a quark is". Answer: the first is what the weak force does (a down
+  quark becomes an up quark, which is how a neutron becomes a proton); "decides what a quark is" says more than
+  that. The cut keeps "**What can turn one quark into another is the weak force.**" The last try, "What decides which
+  kind of a quark will be is the weak force" (147.4–151.7 s), is also true but misses a word ("it will be").
+
+## What changed in the words (against the rec99 cut)
+
+"And yet a fish probably doesn't even know it exists"; "The force mostly responsible for what state water is, and for
+how atoms and molecules bond, is the electromagnetic field"; "from radio to gamma rays, its waves running forever at
+the speed of light"; "now the strong force also flows freely"; "What can turn one quark into another"; "its waves
+can't reach very far" (was "barely moving at all"); "the two forces, the electromagnetic and the weak force, can now
+be considered one"; "to move anything at all"; "If you could liquefy it"; "a trillion times hotter" (no "maybe", no
+"still"); "Increase the temperature again"; no "Nothing can go beyond that"; "It's possible that at this point" (was
+"beyond here"); "made of light, space and time"; "nor down, or before, or after"; "The highest energy state" (was
+"The largest amount of energy").
+
+## Fact check: rec102
+
+Right: everything the fact check of rec99 marked right (video/sources/2026-12-12/NOTES.md), and the new lines: the
+weak force turning one quark into another; its short reach ("can't reach very far": the W and Z are heavy, so the
+force reaches about a thousandth of a proton's width); a trillion times hotter than the collider for grand
+unification (10¹⁷ K to about 10²⁹ K); the Planck scale as the place where a particle heavier than that is a black
+hole.
+
+Imprecise (fine as said): "the field that decides how hard it is to move anything at all … that's what mass is" and
+"nothing would weigh anything anymore" (true of the fundamental particles; most of a proton's mass is the strong
+force's energy), as in rec99; "The highest energy state in the smallest possible space" (the highest energy one
+particle can have); "one singularity, made of light, space and time" (flagged by "It's possible").
+
+Wrong: nothing.
+
+Language: "we have no experience, only theories" sounds like "experience" in the take ("experiments" in the script;
+the caption says "experiments"); "reached on a lab" (the caption says "in a lab"); "a strong force" (the strong
+force); "it lives on it"; "in the brief temperature range".
+
+# The long video's lines and the 137 line (rec103)
+
+- **rec103**, `Long video and 137 (2026-12-18).m4a`, 5:47. Not cut into anything yet.
+- Recorded and usable: the long video's opening ("You can make a map … the limit of how small something can be. To
+  get there, we start with us." at 6.3–33 s, and a second ending "But to get there, let's start with us."), then
+  "This is a human" with the note to use the original line from The Microscopic World. "Now let's keep going down
+  below the molecules" (51.7 s), "but let's go back down below the atoms" (63.8 s), "to hear it we have to leave the
+  chart for a moment" (79.4 s), "On the chart, all that light lives on one line, the third edge" (89–97 s, with a
+  pause before "the third edge").
+- **The author's notes in the take:** each join needs more context to be read well ("just one phrase becomes weird
+  when you record it"): a second sheet with the sentences before and after each line is
+  `video/scripts/to-record-2026-12-18-joins.md`. **No cliffhanger** for the next video at the end. **A new line**:
+  after the neutron star, go down along the neutron star's density line "to show that everything is connected … you
+  find the neutron and the proton, which weighs the same, and all the other atomic nuclei"; then the 137 line can
+  follow, "connecting the neutron to the periodic table" (the author is not sure of the order).
+- The 137 line, as recorded: "For any atom the mass comes almost all from the nucleus, but the size comes from its
+  cloud of electrons. [Well, not exactly / actually] In hydrogen that cloud is exactly 137 times wider than the
+  electron's own wavelength. Why 137? Nobody knows. It's one of the greatest mysteries of physics." and a second
+  ending "…and nobody knows why that number. Feynman called it one of the greatest mysteries of physics."
+
+## Fact check: rec103
+
+Right: the three limits and their names; Feynman did call the number "one of the greatest damn mysteries of
+physics" (QED, 1985); nobody has derived its value.
+
+Wrong: "that cloud is **exactly** 137 times wider". It is 137.036, and the number is famous for not being a whole
+number (Eddington's "exactly 137" is the classic mistake). Fix: "about 137 times" (on the joins sheet), or cut the
+word "exactly" out of the take if it comes out cleanly.
+
+Imprecise: "the electron's own wavelength" (it is the wavelength divided by 2π, which is where the chart draws the
+electron); "the proton, which weighs the same" (the neutron is 0.14 % heavier: "almost the same"); "follow the
+density of the neutron star all the way down to the quantum line, you find the neutron": the nuclei, the proton and
+the neutron do lie on the neutron star's density line, but the proton and neutron sit a little off the edge (about
+four times wider than their own wavelength, the point This is a temperature chart makes), so "right next to the edge".

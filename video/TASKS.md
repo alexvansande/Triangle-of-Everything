@@ -45,6 +45,16 @@ Updated 2026-12-18.
   restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
   Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the
   earlier try's "basically the same" for Celsius and Kelvin.
+- **From zero to bang, recorded again 2026-12-18** (rec102, sent in the chat): cut to 2:40 (about 2:54 with the end
+  card, inside a Short), restarts out, a hum in the second half of the take filtered (about 40 Hz and its octave), the
+  cues re-anchored, the mix sent, a draft rendered. **Waiting on the author:** the draft; whether the hum is gone to
+  the ear; "What can turn one quark into another" (kept) or the last try's "What decides which kind of a quark will be".
+- **The Lower Limit's lines and the 137 line, recorded 2026-12-18** (rec103): the opening is usable; the author asked
+  for the joins again with context (`video/scripts/to-record-2026-12-18-joins.md`, sent), no cliffhanger at the end,
+  and a new line following the neutron star's density down to the proton and neutron. "Exactly 137" is wrong (137.036):
+  "about 137" on the sheet. **Waiting on the author:** the second recording of the joins; then the cut
+  `long-03-lower-limit` gets the voice in place of the captions. The Wavelengths re-record is dropped (the author,
+  2026-12-18: the version on YouTube is correct).
 - **Recording sheet of 2026-12-18**: `video/scripts/to-record-2026-12-18.md` (This is a temperature chart; From 0 to
   Bang trimmed to about 435 words; The Lower Limit's opening, four joins and closing; the 137 line for The Periodic
   Table in two lengths, with what comes out of the Short for it: palladium, oganesson's "fraction of a second", "And

@@ -1,31 +1,36 @@
 source,beat,out_start,out_end,src_start,src_end,text
-rec99,fish,0.00,2.78,12.78,15.62,What is water to a fish?
-rec99,fish,2.94,10.06,16.03,24.33,"It's made of it, it lives on it, it's also a carry of every every fundamental force that covers that slide."
-rec99,fish,10.27,13.09,53.70,56.52,a fish probably doesn't even know it exists
-rec99,fish,13.32,19.80,63.71,71.51,and water only exists in the brief temperature range below zero it crystallized above a hundred
-rec99,fish,19.85,24.53,73.13,77.81,and that water is gone so are those horses and so is that fish
-rec99,fields,24.87,31.85,82.77,89.75,likewise our universe is made of many fields that carry forces and act differently depending on the temperature
-rec99,light,32.10,44.22,156.47,170.71,the one mostly responsible for what state of water is if it's liquid or solid how atoms bond to each other even how molecules bond that's electromagnetic field
-rec99,light,44.34,49.85,173.94,181.66,it's also the field that makes light from the infrared to radio to gamma waves to gamma rays
-rec99,light,50.13,55.15,198.72,211.30,"it's waves running forever like a perfect fluid at the speed of light,"
-rec99,strong,55.48,58.09,224.42,227.46,But not every field runs free like that.
-rec99,strong,58.34,65.01,251.55,265.62,"If electromagnetism is holding atoms together, what's holding the proton itself is strong force."
-rec99,strong,65.26,79.79,273.85,289.10,"But if light is water, then the strong force is more like honey. But heat it to 2 trillion degrees, and now the strong force flows freely. Protons melt away in a soup of quarks and gluons."
-rec99,weak,80.02,83.50,311.90,315.39,"even is, is the weak force."
-rec99,weak,83.72,91.13,329.72,337.26,thicker still its waves barely moving at all but a thousand times hotter and it flows exactly like light
-rec99,weak,91.39,98.72,341.66,348.99,so exactly in fact that the electromagnetic and the weak force can now be considered one the electro weak force
-rec99,higgs,98.93,104.10,373.85,379.04,anything is the Higgs field.
-rec99,higgs,104.33,107.73,402.91,406.31,"that's what math is, but it is the toughest field of all."
-rec99,higgs,107.96,112.16,407.53,411.73,liquefy it and nothing would weight anything anymore.
-rec99,higgs,112.21,125.02,411.62,424.94,"It has however been frozen solid since the first instance after the Big Bang, except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave the small dent."
-rec99,higgs,125.05,126.91,425.11,427.02,That's the Higgs boson.
-rec99,limit,127.17,142.97,429.61,448.79,"This is the highest energy we have ever reached in a lab. Beyond this we have no experiments, only theories. All our best theories predict that maybe a trillion times hotter still, the strong force finally joins the other two in one grand unified force,"
-rec99,ceiling,143.25,152.89,448.68,461.99,"and increase the temperature and will finally hit the ceiling, made of gravity. Here, any particle that becomes will instantly become a black hole."
-rec99,ceiling,153.19,155.46,463.52,465.85,that.
-rec99,ceiling,155.51,158.45,465.94,469.42,This is where quantum mechanics and relativity meets.
-rec99,ceiling,158.71,162.40,469.94,476.07,"Beyond here we don't even have theories anymore, just poetry."
-rec99,end,162.62,171.98,489.26,502.04,"It is possible that beyond here, gravity joins the other three forces into one singularity, made of light, space and time, all in one."
-rec99,end,172.02,175.33,502.29,505.62,"It has no up, nor down, nor before, nor after."
-rec99,end,175.52,183.16,510.99,518.72,the largest amount of energy in the smallest possible space lasting for the smallest possible unit of time
-rec99,end,183.41,186.25,523.57,526.95,from here on it can only do one thing
-rec99,end,186.38,189.26,527.07,530.01,one very big bang
+rec102,fish,0.00,1.60,11.20,12.80,What is water to a fish?
+rec102,fish,1.94,8.38,13.28,19.72,It's made of it. It lives on it. It's also a carrier of every fundamental force that governs its life.
+rec102,fish,8.74,18.76,26.19,36.93,yet a fish probably doesn't even know it exists and water only exists in the brief temperature range below zero it crystallized above a hundred that water is gone
+rec102,fish,19.14,21.91,41.45,44.22,so are those forces and so is that fish
+rec102,fields,22.39,27.99,45.32,50.92,likewise our universe is made of many fields that carry forces and act differently depending on the temperature
+rec102,em,28.46,32.03,58.08,61.65,the force mostly responsible for what state water is
+rec102,em,32.23,35.51,63.11,66.39,and for how atoms and molecules bond is the electromagnetic field
+rec102,em,35.88,38.80,67.04,69.96,it's also the field that makes light from radio to gamma rays
+rec102,em,39.05,41.29,73.09,75.33,its waves running forever at the speed of light.
+rec102,strong,41.76,43.55,78.68,80.47,But not every field runs free like that.
+rec102,strong,43.92,49.53,82.55,88.20,"If electromagnetism is holding atoms together, what's holding the proton itself is a strong force."
+rec102,strong,49.90,53.13,90.52,93.75,"and if light is water, then the strong force is more like honey."
+rec102,strong,53.50,58.37,94.23,99.10,"But heat it to two trillion degrees, and now the strong force also flows freely."
+rec102,strong,58.74,61.83,99.76,102.85,Protons melt away in a soup of quarks and gluons.
+rec102,weak,62.27,65.14,142.23,145.10,What can turn one quark into another is the weak force.
+rec102,weak,65.51,72.06,176.47,183.17,thicker still its waves can't reach very far but a thousand times hotter and it flows exactly like light
+rec102,weak,72.43,79.14,190.57,197.40,so exactly that the two forces the electromagnetic and the weak force can now be considered one the the electroweak force.
+rec102,higgs,79.63,84.09,198.73,203.19,And the field that decides how hard it is to move anything at all is the Higgs field.
+rec102,higgs,84.46,85.58,205.89,207.01,That's what mass is.
+rec102,higgs,85.95,87.45,207.54,209.04,But it's the toughest field of all.
+rec102,higgs,87.81,90.86,212.40,215.45,"If you could liquefy it, nothing would weigh anything anymore."
+rec102,higgs,91.21,103.06,215.95,227.90,"It has, however, been frozen solid since the first instance after the Big Bang, except inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small dent."
+rec102,higgs,103.42,104.74,228.48,229.80,That's the Higgs boson.
+rec102,lab,105.18,108.31,262.84,265.97,this is the highest energy we have ever reached on a lab
+rec102,lab,108.68,111.68,266.64,269.64,beyond this we have no experience only theories and
+rec102,lab,111.98,119.85,270.16,278.08,our best theories predict that a trillion times hotter the strong force finally joins the other two in one grand unified force
+rec102,gravity,120.34,124.21,278.83,282.70,"increase the temperature again and we finally hit the ceiling, made of gravity."
+rec102,gravity,124.57,128.73,283.30,287.46,"Here, any particle that becomes more massive will instantly become a black hole."
+rec102,gravity,129.09,131.56,288.30,290.77,This is where quantum mechanics and relativity meet.
+rec102,gravity,131.92,135.20,293.93,297.21,"Beyond here, we don't even have theories anymore, just poetry."
+rec102,bang,135.68,144.02,306.61,315.03,"the other three forces into one singularity, made of light, space, and time, all in one."
+rec102,bang,144.39,147.16,315.52,318.29,"It has no up, nor down, or before, or after."
+rec102,bang,147.52,154.16,339.01,345.65,the highest energy state in the smallest possible space lasting for the smallest possible unit of time
+rec102,bang,154.54,157.02,346.33,348.81,from here on it can only do one thing
+rec102,bang,157.39,159.53,349.34,351.60,one very big bang

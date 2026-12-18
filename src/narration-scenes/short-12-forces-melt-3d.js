@@ -67,13 +67,14 @@ cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at
 cues.push({ at: "From here on", offset: 1.0, zoomEnd3d: true });
 cues.push({ at: "very big bang", offset: 0.7, bang3d: true, field: ["bang"] });
 
-// The new recording (rec99, 2026-12-12) says most lines differently: each cue keeps its name above (the keys of K3D and
-// of the overrides) and is anchored here to the new wording.
-const AT99 = { "like buoyancy": "also a carrier", "Yet, a fish": "a fish probably", "Freeze it": "Below zero", "How molecules and atoms": "The one mostly responsible",
-  "if they hold": "if it's liquid", "or flow like": "how atoms bond", "is all set": "that's electromagnetic", "Its waves": "Its waves running",
-  "The proton is held": "what's holding the proton", "And if light is water": "But if light is water", "The weak force": "What decides what a quark", "In fact": "So exactly",
+// The recordings since rec99 (2026-12-12) say most lines differently: each cue keeps its name above (the keys of K3D and
+// of the overrides) and is anchored here to the wording of the take in the video (rec102, 2026-12-18; it has no
+// "Nothing can go beyond that", so the turn and the zoom start on "will instantly become a black hole").
+const AT99 = { "like buoyancy": "also a carrier", "Yet, a fish": "a fish probably", "Freeze it": "Below zero", "How molecules and atoms": "The force mostly responsible",
+  "if they hold": "what state water is", "or flow like": "how atoms and molecules bond", "is all set": "is the electromagnetic field", "Its waves": "Its waves running",
+  "The proton is held": "what's holding the proton", "And if light is water": "if light is water", "The weak force": "What can turn one quark", "In fact": "So exactly",
   "can be now considered": "can now be considered", "The toughest field": "And the field that decides", "what we call mass": "That's what mass is",
-  "It has been frozen": "It has however been frozen", "the strong force will join": "the strong force finally joins", "And hotter still": "and increase the temperature",
+  "It has been frozen": "It has however been frozen", "the strong force will join": "the strong force finally joins", "And hotter still": "Increase the temperature", "Nothing can go": "will instantly become",
   "probably lasting": "lasting for the smallest" };
 const at99 = (c) => (AT99[c.at] ? { ...c, at: AT99[c.at] } : c);
 

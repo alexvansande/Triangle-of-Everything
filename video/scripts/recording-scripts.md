@@ -2210,39 +2210,36 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 - Gamma: "through a cloud around our galaxy" → "from a haze around our galaxy"; "Even our air glows faintly where cosmic rays hit it" is new (Earth's gamma-ray glow, measured by Fermi).
 - Visible: "a small bubble of a few thousand light years around us due to the dust in yellow" → "Along our galaxy… because of the dust" (out of the disk we see much farther: other galaxies).
 
-## From zero to bang / How the forces melt (short-12-forces-melt-3d): as cut from rec99 (2026-12-12), 3:10
+## From zero to bang (short-12-forces-melt-3d): as cut from rec102 (2026-12-18), 2:40
 
-(The flat take, `short-12-forces-melt`, still plays the cut from rec98, 2:52; this is the one script for the video.
-The fish's forces are shown as three arrows, not said. Over a Short's 3:00 with the end card: about 3:17.)
+(The flat take, `short-12-forces-melt`, still plays the cut from rec98; this is the one script for the video. The fish's
+forces are shown as three arrows, not said. With the end card about 2:54, inside a Short.)
 
 What is water to a fish? It's made of it, it lives on it, it's also a carrier of every fundamental force that governs
-its life. A fish probably doesn't even know it exists. And water only exists in a brief temperature range. Below zero
-it crystallizes. Above a hundred and that water is gone. So are those forces, and so is that fish.
-Likewise, our universe is made of many fields that carry forces and act differently depending on the temperature.
-The one mostly responsible for what state water is, if it's liquid or solid, how atoms bond to each other, even how
-molecules bond, that's the electromagnetic field. It's also the field that makes light, from the infrared to radio to
-gamma rays. Its waves running forever like a perfect fluid at the speed of light.
-But not every field runs free like that. If electromagnetism is holding atoms together, what's holding the proton
-itself is the strong force. But if light is water, then the strong force is more like honey. But heat it to two
-trillion degrees, and now the strong force flows freely. Protons melt away in a soup of quarks and gluons.
-What decides what a quark even is, is the weak force. Thicker still, its waves barely moving at all, but a thousand
-times hotter and it flows exactly like light. So exactly, in fact, that the electromagnetic and the weak force can now
-be considered one, the electroweak force.
-And the field that decides how hard it is to move anything is the Higgs field. That's what mass is, but it is the
-toughest field of all. Liquefy it and nothing would weigh anything anymore. It has however been frozen solid since the
-first instants after the Big Bang, except inside the Large Hadron Collider, where for a fraction of a second we hit it
-hard enough to leave a small dent. That's the Higgs boson.
-This is the highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories. And our
-best theories predict that maybe a trillion times hotter still, the strong force finally joins the other two in one
-grand unified force, and increase the temperature and we will finally hit the ceiling, made of gravity. Here, any
-particle that becomes more massive will instantly become a black hole. Nothing can go beyond that. This is where
-quantum mechanics and relativity meet. Beyond here we don't even have theories anymore, just poetry.
-It is possible that beyond here, gravity joins the other three forces into one singularity, made of light, of space
-and time, all in one. It has no up, nor down, nor before, nor after. The largest amount of energy in the smallest
-possible space, lasting for the smallest possible unit of time. From here on it can only do one thing: one very big
-bang.
+its life, and yet a fish probably doesn't even know it exists. And water only exists in the brief temperature range.
+Below zero it crystallizes, above a hundred that water is gone. So are those forces, and so is that fish. Likewise,
+our universe is made of many fields that carry forces and act differently depending on the temperature. The force
+mostly responsible for what state water is and for how atoms and molecules bond is the electromagnetic field. It's
+also the field that makes light from radio to gamma rays, its waves running forever at the speed of light. But not
+every field runs free like that. If electromagnetism is holding atoms together, what's holding the proton itself is a
+strong force. And if light is water then the strong force is more like honey. But heat it to two trillion degrees, and
+now the strong force also flows freely. Protons melt away in a soup of quarks and gluons. What can turn one quark into
+another is the weak force. Thicker still, its waves can't reach very far, but a thousand times hotter and it flows
+exactly like light. So exactly that the two forces, the electromagnetic and the weak force, can now be considered one,
+the electroweak force. And the field that decides how hard it is to move anything at all is the Higgs field. That's
+what mass is. But it's the toughest field of all. If you could liquefy it, nothing would weigh anything anymore. It
+has, however, been frozen solid since the first instants after the Big Bang. Except inside the Large Hadron Collider,
+where for a fraction of a second we hit it hard enough to leave a small dent. That's the Higgs boson. This is the
+highest energy we have ever reached in a lab. Beyond this, we have no experiments, only theories, and our best
+theories predict that a trillion times hotter, the strong force finally joins the other two in one grand unified
+force. Increase the temperature again and we finally hit the ceiling, made of gravity. Here any particle that becomes
+more massive will instantly become a black hole. This is where quantum mechanics and relativity meet. Beyond here, we
+don't even have theories anymore, just poetry. It's possible that, at this point, gravity joins the other three forces
+into one singularity, made of light, space and time all in one. It has no up nor down or before or after, the highest
+energy state in the smallest possible space, lasting for the smallest possible unit of time. From here on, it can only
+do one thing, one very big bang.
 
-Fact check and the spoken notes: `video/sources/2026-12-12/NOTES.md`.
+Fact check, the hum and what changed: `video/sources/2026-12-18/NOTES.md`. (The cut from rec99 is `edl-rec99.py`.)
 
 ## This is a temperature chart (short-11-temperature-chart): as cut from rec101 (2026-12-18), 2:05
 
