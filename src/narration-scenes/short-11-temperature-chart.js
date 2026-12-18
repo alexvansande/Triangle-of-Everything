@@ -147,5 +147,5 @@ const scene = {
   ],
 };
 // the YouTube thumbnail (scripts/narration-poster.mjs): candidates sent to the author, 2026-12-18
-scene.poster = { at: 38.3, cues: scene.cues };
+scene.poster = { at: 59.6, cues: scene.cues };
 export default scene;

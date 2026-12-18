@@ -96,7 +96,10 @@ const borders3 = [{ k: 273.15, txt: "SOLID WATER", near: true, noLine: true }, {
   { k: 2e12, txt: "QUARK GLUON PLASMA" }, { k: 1.86e15, txt: "ELECTROWEAK" }, { k: LHC_K, txt: "LIMITS OF EXPERIMENTS", near: true }, { k: 1.16e29, txt: "GRAND UNIFIED FORCE" },
   { k: 1.42e32, txt: "LIMITS OF THEORY", near: true, x: -14 + 9 }];
 
-export default { ...base, borders3, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
+// (the title is the author's, 2026-12-18; the blurb in the narration's words)
+const scene = { ...base, title: "From zero to Planck, the highest temperature in the universe",
+  blurb: "What is water to a fish? Our universe is made of fields that carry forces, and they act differently depending on the temperature. Heat them and protons melt away in a soup of quarks and gluons, the weak force flows exactly like light, and at the ceiling made of gravity there is only one thing left to do: one very big bang.",
+  borders3, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
   // the picture goes on 6 s after the last word (the wave of spheres lighting up), then the end card
   credits: 7.4, creditsAfter: 6.2,
   sound: [
@@ -108,3 +111,6 @@ export default { ...base, borders3, bare: { ...base.bare, fields: "3d", look: "b
     { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
     { at: "very big bang", fx: "boom", offset: 0.7 }, { at: "very big bang", fx: "wave", offset: 1.3 },
   ].map(at99) };
+// the YouTube thumbnail (scripts/narration-poster.mjs): candidates sent to the author, 2026-12-18
+scene.poster = { at: 155.5, cues: scene.cues };
+export default scene;

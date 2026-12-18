@@ -10,6 +10,13 @@ Updated 2026-12-18.
 
 
 
+
+### 2026-12-18, later: From zero to Planck approved; thumbnails
+- **Tonight's full renders, all approved by the author:** `short-11-temperature-chart`, `short-08-coldest`, `short-12-forces-melt-3d` (in `video/render-queue.txt`).
+- **From zero to Planck** (was "From 0 to Bang"; `short-12-forces-melt-3d`): the author's title "From zero to Planck, the highest temperature in the universe" (in the scene). X text proposed by the author: "Just like a fish can't exist in a temperature above the boiling point of water, so are all the fundamental forces that govern the universe. Past some points everything boils: the atom, the proton, the eletromagnetic force, maybe even gravity." (my notes to the author: "electromagnetic"; in the video the weak force is the one that melts into the electromagnetic one). Thumbnail: `scene.poster` at 155.5 s (the singularity with the three Planck labels) for now; five candidates sent (fish, proton, Higgs boson, singularity, the wave); waiting for the pick.
+- **This is a temperature chart:** thumbnail chosen by the author: the electron and anti-electron (poster at 59.6 s). Title still open.
+- **Neither video has a `video/youtube.json` entry yet** (free Tuesdays: 2027-01-26, 2027-02-02): to add once the titles are settled.
+
 ### 2026-12-18, evening: approvals and what is open
 - **Tonight's full renders (approved by the author):** `short-11-temperature-chart` and `short-08-coldest` (re-render for the new photon colours); both in `video/render-queue.txt`.
 - **This is a temperature chart, to publish:** no `video/youtube.json` entry yet (the next free Tuesday is 2027-01-26). Title open: the author's ideas "The temperature of light" / "THIS IS A TEMPERATURE CHART (But also energy, mass, wavelength etc etc)". Thumbnail: `scene.poster` added, four candidates sent (38.3 s the molecules, 59.6 s the electron and anti-electron, 76.2 s the five rulers, 103.3 s the atoms); waiting for the author's pick. X text proposed by the author: "Did you know that everything made of matter emits light? And that if you increase the temperature on light high enough it will spontaneous become matter (an electron)? We are indeed luminous beings" (my notes to the author: "spontaneously"; it makes an electron and an anti-electron, when two photons collide).
