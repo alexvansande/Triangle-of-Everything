@@ -32,7 +32,7 @@ EDL = [
  ("rec102","weak", 141.66, 144.62, {"s": 142.23, "e": 145.1}),   # What can turn one quark into another is the weak force.
  ("rec102","weak", 175.96, 182.82, {"s": 176.47, "e": 183.17}),  # Thicker still, its waves can't reach very far, but a thousand times hotter and it flows exactly like light. (the fourth try)
  ("rec102","weak", 189.1, 196.88, {"s": 190.57, "e": 197.4}),     # So exactly that the two forces, the electromagnetic and the weak force, can now be considered one, the electroweak force.
- ("rec102","higgs", 198.18, 202.8, {"s": 198.73, "e": 203.19}),  # And the field that decides how hard it is to move anything at all is the Higgs field.
+ ("rec102","higgs", 198.18, 202.8, {"s": 198.73, "e": 203.19, "gap": 1.55}),   # (a second more before it: the author, 2026-12-18)  # And the field that decides how hard it is to move anything at all is the Higgs field.
  ("rec102","higgs", 205.62, 206.58, {"s": 205.89, "e": 207.01}), # That's what mass is. (the second)
  ("rec102","higgs", 207.0, 208.72, {"s": 207.54, "e": 209.04}),  # But it's the toughest field of all.
  ("rec102","higgs", 209.16, 214.76, {"s": 212.4, "e": 215.45}),  # (Liquefy it and nothing would…) If you could liquefy it, nothing would weigh anything anymore.

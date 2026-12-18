@@ -275,10 +275,11 @@ const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
 // fully lit like it was and a bit higher, then the ones next to it, and so on and it creates this wave at 45º of balls
 // lighting up and raising then lowering slowly"): the field as it lay, and a front that leaves the apex along
 // dx + dz; a sphere it reaches lights up and rises, then comes down slowly and keeps a little of the light.
-const BANG_V = 9, BANG_H = 3.4, BANG_LIT = [255, 247, 220];
+const BANG_V = 15, BANG_H = 1.0, BANG_LIT = [255, 247, 220];
 function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC, U = unified(99, { solid: true, w: 1, s: 1, names: [], calm: [0, 3] }, T, env);
   for (const p of U.P) { if (p.s <= 0) continue; const d = Math.max(0, p.x - XA) + Math.max(0, p.z - zA), age = t - 0.2 - d / BANG_V; if (age <= 0) continue;
-    const on = ease(age / 0.35), lit = on * (0.14 + 0.86 * Math.exp(-age / 0.9)); p.y += BANG_H * on * Math.exp(-age / 1.7); p.rgb = mix(p.rgb, BANG_LIT, 0.72 * lit); p.solid = Math.max(p.solid || 0, 0.8 * lit); p.fast = true; }
+    // (up by no more than its own height, quickly, then down slowly, and as bright as it is high: the author, 2026-12-18)
+    const hi = ease(age / 0.3) * Math.exp(-Math.max(0, age - 0.3) / 1.9), lit = 0.1 * ease(age / 0.3) + 0.9 * hi; p.y += BANG_H * p.s * hi; p.rgb = mix(p.rgb, BANG_LIT, 0.45 * lit); p.solid = Math.max(p.solid || 0, 0.5 * lit); /* lit, not white: each keeps its colour */ p.fast = true; }
   return { P: U.P };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
@@ -396,7 +397,7 @@ export function createFields3D(look = LOOK) {
   const putArrow = (f, n) => { const o = ARROWS[n] || (ARROWS[n] = flatMesh(arrowGeo, flatMat({}))); lay(o, f.at, f.dir, f.perp, f.len, f.len, f.rgb, f.a); };
   const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
   let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
-  const ZOUT = 0.8;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
+  const ZOUT = 1.25;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {

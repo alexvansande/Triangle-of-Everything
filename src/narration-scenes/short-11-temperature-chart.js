@@ -31,9 +31,12 @@ const FXE = 0.315, FXM = 0.468, FXO = 0.186;
 // the ending: the whole triangle with room round it, its three corners pointed at, then the history diagonals
 // (the density of the universe at each age: 3 / (32πG t²) while light ruled it, the measured densities after)
 const OUT = { r: -2.2, m: -4.8, span: 80 };
-const NOW = { arrow: true, from: { r: 17, m: 45 }, to: { obj: "Our Universe" }, label: "the universe now" };
-const FUTURE = { arrow: true, from: { r: 17, m: -52 }, to: { obj: "Heat Death" }, label: "its future: heat death" };
-const BEGIN = { arrow: true, from: { r: -21, m: -3 }, to: { r: -32.79, m: -4.66, mark: true }, label: "the beginning" };
+// (the three corners' names large, each written at its arrow's tail, inside the frame: the author, 2026-12-18, "deserves a
+// better bigger label because they're easy to miss")
+const BIGTAG = { arrow: true, solid: true, width: 4, color: "#ffd54f", labelPos: "start", labelSize: 2.1, draw: 0.8 };
+const NOW = { ...BIGTAG, from: { r: 12, m: 41 }, to: { obj: "Our Universe" }, label: "the universe now", labelAnchor: "end", labelDx: -6, labelDy: 18 };
+const FUTURE = { ...BIGTAG, from: { r: 22, m: -34 }, to: { obj: "Heat Death" }, label: "its future", labelAnchor: "end", labelDx: 30 };
+const BEGIN = { ...BIGTAG, from: { r: -24, m: 9 }, to: { r: -32.79, m: -4.66, mark: true }, label: "the beginning", labelAnchor: "start", labelDx: -40 };
 const HISTORY = [{ density: 17.65, label: "a millionth of a second" }, { density: 1.14, label: "3 minutes" }, { density: -29.07, label: "now" }];
 // the chart's own atoms and molecules, left off while the scene places its three (hydrogen, helium, water) by name
 const NEAR = ["Hydrogen", "Helium", "Carbon", "Oxygen", "Iron", "Gold", "Uranium", "Oganesson", "Water (H₂O)", "Glucose", "Fullerene C₆₀", "ATP", "Insulin", "Hemoglobin", "Antibody (IgG)", "Adenine (A)", "Guanine (G)", "Cytosine (C)", "Thymine (T)", "DNA", "Ribosome"];

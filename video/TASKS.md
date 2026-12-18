@@ -8,6 +8,12 @@ Updated 2026-12-18.
 
 
 
+
+### 2026-12-18, second round of notes (drafts 3 sent)
+- Temperature chart: "the universe now / its future / the beginning" large, gold, at their arrows' tails; no dark column under the big axis names.
+- From 0 to Bang: 1.5 s pause before "And the field that decides" (build.py: a clip's "gap" of 1 s or more is left alone by the SILENCE pass); the bang's spheres rise one sphere height, come down slowly, as bright as they are high and keeping their colour; front faster (BANG_V 15), camera further out (ZOUT 1.25).
+- The Coldest Temperatures: the author asked for a re-render with the photon colours of 2026-12-10 (the render of Dec 3 predates them). Draft rendered and sent; the full-resolution render and the upload still wait for the author's word.
+
 ### 2026-12-18, the author's notes on the From 0 to Bang draft (done, draft 2 sent)
 - Voice: "Yet a fish…" (the "and" and its pause out); "bang" whole.
 - Picture: edge names at the apex, the 10³² K mark fades, three Planck labels, the bang as a wave of spheres seen close.

@@ -3260,7 +3260,10 @@ export async function startNarration(app) {
     if (h.label) {
       const atStart = h.labelPos === "start";
       el.append("text").attr("class", "narr-tag").attr("x", atStart ? sxp : (x1 + x2r) / 2).attr("y", (atStart ? syp : (y1 + y2r) / 2) - 10)
-        .attr("text-anchor", "middle").attr("fill", col).attr("opacity", prog).text(h.label.toUpperCase());
+        .attr("text-anchor", h.labelAnchor || "middle").attr("fill", col).attr("opacity", prog).text(h.label.toUpperCase())
+        // (labelSize: times the tag's size, with a dark edge round it; labelAnchor; labelDx / labelDy in px)
+        .attr("dx", h.labelDx || null).attr("dy", h.labelDy || null).style("font-size", h.labelSize ? `calc(11.5px * var(--narr-text, 1) * ${h.labelSize})` : null)
+        .style("paint-order", h.labelSize ? "stroke" : null).style("stroke", h.labelSize ? "rgba(6,6,26,0.9)" : null).style("stroke-width", h.labelSize ? "5px" : null);
     }
   }
 
@@ -3514,7 +3517,7 @@ export async function startNarration(app) {
         const big = (x, at, name, wd) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
           // (on the axis itself: its column darkened under the name for that moment, over the ticks, the notes and the dial)
           const gb = g.append("g").attr("class", "narr-axbig-g").attr("opacity", o), w = (wd ?? CW) - 4;
-          gb.append("rect").attr("x", x - w / 2).attr("y", SH * 0.1).attr("width", w).attr("height", SH * 0.9).attr("fill", "rgba(0,0,0,0.92)");
+          // (no dark column under it any more: the author, 2026-12-18, "you don't need to put a black rectangle also")
           gb.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").text(name); };
         const cueT = (k, v) => cues.find(c => v === undefined ? c[k] : c[k] === v)?.time;
         big(xL - shift / 2, 0.4, "TEMPERATURE", shift); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH", WCW); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY", CW);
