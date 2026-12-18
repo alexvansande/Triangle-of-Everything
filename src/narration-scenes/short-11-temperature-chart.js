@@ -85,12 +85,12 @@ export default {
     { at: "above it boils", offset: -0.2, dial: 393, field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "steam" }, FREEZE] },
     // (the author, 2026-12-11: "I mean the temperature range, not the water itself": the name sits in the middle of the lit window)
     { at: ["Most of life", "Most of the life"], offset: -0.2, dial: 310.15, field: ["water"], tempMarks: [BOIL, FREEZE, M(320, "", "life as we know it")] },
-    { at: "everything gives off", offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
+    { at: ["everything gives off", "gives off heat"], offset: -0.3, field: ["shape", { shape: "square" }], tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "gives off heat")] },
     { at: "a kind of light", offset: -0.3, tempMarks: [BOIL, FREEZE, M(310.15, "37 °C", "infrared light")] },
     { at: "Actually, everything", offset: -0.2, dial: null, tempMarks: [BOIL, FREEZE] },
     // ── Wavelength: the second ruler, on the right; its panel cuts the chart ──
     { at: "the hotter it is", offset: -0.4, cam: TAT(600, 2.2, FX, HOLD), dur: 2.6, ease: "gentle", field: ["water", { phase: "boil" }], tempMarks: [{ ...BOIL, label: "hotter: a faster wave" }, FREEZE] },
-    { at: "So this is a wavelength", offset: -0.1, glowAxis: true, tempMarks: [BOIL, FREEZE] },
+    { at: ["So this is a wavelength", "this is also a wavelength"], offset: -0.1, glowAxis: true, tempMarks: [BOIL, FREEZE] },
     { at: "a thousand degrees", offset: -0.9, dial: 1273.15, cam: TAT(1000, 2.2, FX, HOLD), dur: 1.4, field: ["fire"], tempMarks: [M(1273, "1,000 °C", "visible light")] },
     { at: "fire shines", offset: -0.2, tempMarks: [M(1273, "1,000 °C", "fire")] },
     // ── Energy: the third ruler, left of the temperatures ──
@@ -100,7 +100,7 @@ export default {
     { at: "bonds break", offset: 0.0, field: ["matter", { stage: "atoms" }], tempMarks: [M(6273, "6,000 °C", "bonds break")] },
     { at: ["Past 6", "Past six"], offset: -0.1, dial: 6273, tempMarks: [M(6273, "6,000 °C", "no molecules")] },
     { at: "there are no molecules", offset: 0.6, field: ["matter", { stage: "atom", since: 0.75 }] },
-    { at: "tens of thousands", offset: -0.3, dial: 30000, tempMarks: [M(30000, "30,000 K", "atoms come apart")] },
+    { at: ["tens of thousands", "Celsius and Kelvin"], offset: -1.2, dial: 10000, tempMarks: [M(10000, "10,000 K", "atoms come apart")] },
     { at: "lose their electrons", offset: -0.1, field: ["matter", { stage: "plasma" }] },
     { at: "This is plasma", offset: -0.1, tempMarks: [M(30000, "30,000 K", "plasma")] },
     // ── Light becomes matter (the two waves meet on "collide": the scene's own 2.5 s) ──
@@ -117,7 +117,7 @@ export default {
     { at: "So this is also a size", offset: -0.1, sizeCol: true },
     // ── The proton: its mass up here, its size down there ──
     { at: "The proton, however", offset: -0.3, cam: TAT(6e12, 3.2, FXM, HOLD), dur: 2, ease: "gentle", tempMarks: false },
-    { at: "The mass is up", offset: -0.2, tempMarks: [M(1.09e13, "", "a proton's mass")] },
+    { at: ["The mass is up", "Its mass is up"], offset: -0.2, tempMarks: [M(1.09e13, "", "a proton's mass")] },
     { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "", "a proton's mass"), M(2.7e12, "", "a proton's size")] },
     // ── The chart opens: every ruler but mass and size slides away; the proton's two marks meet off the line ──
     { at: "it turns out", offset: -0.2, openChart: true, glowAxis: false, cam: TAT(8e12, 4.2, FXO, HOLD), dur: 2.2, ease: "gentle" },

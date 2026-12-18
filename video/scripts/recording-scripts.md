@@ -2244,25 +2244,27 @@ bang.
 
 Fact check and the spoken notes: `video/sources/2026-12-12/NOTES.md`.
 
-## This is a temperature chart (short-11-temperature-chart): as cut from rec100 (2026-12-12), 2:07
+## This is a temperature chart (short-11-temperature-chart): as cut from rec101 (2026-12-18), 2:05
 
-This is a temperature chart. From 0 to 100 degrees Celsius water is liquid. Below it freezes, above it boils. Most of
-the life as we know it lives in this range, and everything gives off heat, which is just a kind of light, but in the
-infrared range. Actually everything made of matter is always giving off light, and the hotter it is, the faster its
-wave. So this is a wavelength chart. At a thousand degrees, the waves are in the frequency your eyes evolved to see.
-That's why fire shines in visible light. A faster wave carries off more energy. So this is also an energy chart. And
-as that energy grows, bonds break. Past six thousand degrees and there are no molecules anymore. At tens of
-thousands, atoms lose their electrons. This is plasma. At 6 billion degrees, the photons of light are so energetic
-that if they collide, they will create an electron and an anti-electron. Light becomes matter, and matter has mass.
-So this is also a mass chart. And in here we have every fundamental particle that has mass. For every particle in
-this chart, its size was proportional to its wavelength. So this is also a size chart. The proton, however, is an
-exception. The mass is up here, and its size is down here. They are separate dimensions. How do we solve that? Well,
-it turns out that this was never a one-dimensional chart. This is where the proton really is, it's off the line, and
-here are all the other nuclei of atoms. And in fact, since now we have mass and size, we can place a lot of other
-things. Here's hydrogen, here's helium, here's a single molecule of water. Turns out we've been looking at this chart
-wrong all this time. This is the real chart. It's a triangle chart and it contains everything: humans, animals,
-planets, stars, galaxies, black holes. It contains the whole universe as it is right now, as it will become in the
-future, and as it was in the beginning of time. Because this is also a history chart.
+This is a temperature chart. From 0 to 100 degrees Celsius, water is liquid. Below it freezes, above it boils. Most of
+the life as we know it lives on this range, and everything in this range gives off heat, which is just a kind of light
+but on the infrared wavelength. Actually, everything made of matter is always giving off light, and the hotter it is,
+the faster its wave. So, this is also a wavelength chart. At a thousand degrees, the waves reach the frequency your
+eyes evolved to see. That's why fire shines in the visible light. A faster wave carries off more energy. So this is
+also an energy chart. And as that energy grows, bonds break. Past 6,000 degrees, there are no molecules anymore. At
+10,000 degrees, Celsius and Kelvin are the same. Atoms lose their electrons. This is plasma. At 6 billion degrees, the
+photons of light are so energetic that if they collide they will create an electron and an anti-electron. Light
+becomes matter and matter has mass. So this is also a mass chart, and in here we have every fundamental particle that
+has mass. For every particle in this chart, its size is proportional to its wavelength, so this is also a size chart.
+The proton, however, is an exception. Its mass is up here and its size is down here. They are separate dimensions. How
+do we solve that? Well, it turns out that this was never a one-dimensional chart. This is where the proton really is.
+It's off the line and here are all the other nuclei of atoms. And in fact since now we have mass and size we can place
+a lot of other things. Here's hydrogen, here's helium, here's a single molecule of water. Turns out we've been looking
+at this chart wrong all this time. This is the real chart. It's a triangle chart and it contains everything. Humans,
+animals, planets, stars, galaxies, black holes. It contains the whole universe as it is right now, as it will become
+in the future, and as it was in the beginning of time. Because this is also a history chart.
+
+Fact check and what changed: `video/sources/2026-12-18/NOTES.md`. (The cut from rec100, 2026-12-12, is `edl-rec100.py`.)
 
 ## Up to the Higgs boson (short-10-thermometer), as cut 2026-12-10 from "From zero to higgs" (rec94)
 

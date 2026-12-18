@@ -41,6 +41,10 @@ Updated 2026-12-18.
 
 ## Waiting on the author
 
+- **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
+  restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
+  Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the
+  earlier try's "basically the same" for Celsius and Kelvin.
 - **Recording sheet of 2026-12-18**: `video/scripts/to-record-2026-12-18.md` (This is a temperature chart; From 0 to
   Bang trimmed to about 435 words; The Lower Limit's opening, four joins and closing; the 137 line for The Periodic
   Table in two lengths, with what comes out of the Short for it: palladium, oganesson's "fraction of a second", "And
