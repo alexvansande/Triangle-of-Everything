@@ -104,7 +104,7 @@ def main(name):
     gap = cut.get("gap", 0.6)
     lead = cut.get("lead", 0.0)      # s of silence before the first piece (a Short's visual opener: the axes, the author, 2026-11-05)
     pieces, words, segments, at = [], [], [], lead
-    said, gaps_before = [], {}
+    said, gaps_before, gap_voice = [], {}, {}
     unchecked = []   # takes the CTC restart check hasn't been run on (it caught all but one in long video 2, the author, 2026-11-23)
     for n, s in enumerate(cut["segments"]):
         src = json.load(open(os.path.join(NARR, s["take"], "words.json")))
@@ -123,10 +123,17 @@ def main(name):
             # no voice (a suggested line, written "as if I had said it": the author, 2026-12-13); words.json lists them
             # in "said", so they are known not to be in the recording
             g = s.get("gap", gap)
+            # `voice`: the `say` line as recorded (a file under the repo, already treated): it plays in the gap, 0.7 s in,
+            # the gap grown to hold it, its words timed over it; it is then not listed in "said" (the author, 2026-12-18)
+            vo = s.get("voice") and os.path.join(ROOT, s["voice"])
+            if vo:
+                vd = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", vo],
+                                          capture_output=True, text=True).stdout)
+                g = max(g, vd + 1.6); gap_voice[len(pieces)] = vo
             if s.get("say"):
-                sw = s["say"].split(); t0, t1 = at + 0.3, at + g - 0.5
+                sw = s["say"].split(); t0, t1 = (at + 0.7, at + 0.7 + vd + 0.02) if vo else (at + 0.3, at + g - 0.5)
                 words += [[w, round(t0 + (t1 - t0) * q / len(sw), 3), round(t0 + (t1 - t0) * (q + 1) / len(sw) - 0.02, 3)] for q, w in enumerate(sw)]
-                said.append({"at": round(at, 3), "text": s["say"]})
+                if not vo: said.append({"at": round(at, 3), "text": s["say"]})
             gaps_before[len(pieces)] = g
             at += g
         # a piece's own `speed` (atempo, voice and mix): a take recorded at a different pace from the others, played at
@@ -179,7 +186,11 @@ def main(name):
                 if rm and kind == "audio": room(p, rm)
                 if k and t > segments[k - 1]["at"] + pieces[k - 1][5] + 0.001:   # a gap before it
                     g = os.path.join(tmp, f"{k}-gap.wav")
-                    ffmpeg("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{gaps_before.get(k, gap):.3f}", g)
+                    if k in gap_voice:
+                        ffmpeg("-i", gap_voice[k], "-af", "aresample=48000,aformat=channel_layouts=stereo,adelay=700:all=1,apad",
+                               "-t", f"{gaps_before.get(k, gap):.3f}", g)
+                    else:
+                        ffmpeg("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{gaps_before.get(k, gap):.3f}", g)
                     parts.append(g)
                 parts.append(p)
             lst = os.path.join(tmp, "list.txt")

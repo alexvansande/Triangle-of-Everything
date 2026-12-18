@@ -4,12 +4,45 @@
   "stage": "landscape",
   "gap": 3.4,
   "segments": [
-    { "take": "short-06c-compton", "to": "how small something can be" },
-    { "take": "short-06a-living", "say": "To get there, we start with us." },
-    { "take": "short-06b-atoms", "from": "Here we have the atoms", "carry": "glide", "say": "Let's keep going down, below the molecules." },
-    { "take": "short-06c-compton", "from": "Down here, physicists", "to": "has its own story to tell", "carry": "glide", "gap": 3.8, "say": "But let's go back down, below the atoms." },
-    { "take": "short-09-wavelengths", "gap": 1.0 },
-    { "take": "short-08-coldest", "from": "But there's yet another twist", "carry": "glide", "gap": 5.4, "say": "On the chart, all that light lives on one line: the third edge." }
+    {
+      "take": "short-06c-compton",
+      "to": "how small something can be"
+    },
+    {
+      "take": "short-06a-living",
+      "say": "To get there, we start with us.",
+      "voice": "video/cuts/long-03-lower-limit-joins/start.m4a"
+    },
+    {
+      "take": "short-06b-atoms",
+      "from": "Here we have the atoms",
+      "carry": "glide",
+      "say": "Now let's keep going down, below the molecules.",
+      "voice": "video/cuts/long-03-lower-limit-joins/molecules.m4a"
+    },
+    {
+      "take": "short-06c-compton",
+      "from": "Down here, physicists",
+      "to": "has its own story to tell",
+      "carry": "glide",
+      "gap": 3.8,
+      "say": "But let's go back down, below the atoms.",
+      "voice": "video/cuts/long-03-lower-limit-joins/atoms.m4a"
+    },
+    {
+      "take": "short-09-wavelengths",
+      "gap": 4.4,
+      "say": "To hear it, we have to leave the chart for a moment.",
+      "voice": "video/cuts/long-03-lower-limit-joins/hear.m4a"
+    },
+    {
+      "take": "short-08-coldest",
+      "from": "But there's yet another twist",
+      "carry": "glide",
+      "gap": 5.4,
+      "say": "On the chart, all that light lives on one line, the third edge.",
+      "voice": "video/cuts/long-03-lower-limit-joins/edge.m4a"
+    }
   ],
-  "_note": "Long video 3 (the author, 2026-12-13: joined from the Shorts' cuts, intros and outros out, each chapter's music running into the next; horizontal). The `say` lines are suggestions shown only in the captions, not recorded."
+  "_note": "Long video 3 (the author, 2026-12-13: joined from the Shorts' cuts, intros and outros out, each chapter's music running into the next; horizontal). The joins' `say` lines are spoken since 2026-12-18: the author's recording rec103, each `voice` clip cut from it (video/cuts/long-03-lower-limit-joins/)."
 }
