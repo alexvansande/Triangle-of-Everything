@@ -751,6 +751,8 @@ const lEnergyBands = lContent.append("g").attr("class", "energy-bands");
 const lDarkMatter = lContent.append("g");
 const lArrows     = lContent.append("g").style("mix-blend-mode", "screen");
 const lConnDots   = lContent.append("g").style("pointer-events", "none").style("mix-blend-mode", "screen");
+// The fine-structure bracket: above the connection lines, whose wide hover paths would swallow its clicks
+const lAlpha      = lContent.append("g");
 const lRegLabel   = lContent.append("g");
 // Pictures' cast shadows: under the dust, dots, labels and pictures alike
 const lShadows    = lContent.append("g").style("pointer-events", "none").attr("class", "icon-shadows");
@@ -1313,10 +1315,61 @@ function drawBoundaries() {
 // Draw: Energy Band Labels & Temperature Arrows
 // =============================================================
 
+// The fine-structure constant, read off the chart: the hydrogen atom (Bohr
+// radius) sits 1/α ≈ 137 times to the right of its electron's reduced Compton
+// wavelength. Dotted lines rise from the electron and drop from hydrogen; a
+// double arrow joins them halfway (the author's layout, 2026-12-16).
+function drawAlphaBracket() {
+  lAlpha.selectAll("*").remove();
+  const e = OBJECTS.find(o => o.name === "Electron");
+  const h = OBJECTS.find(o => o.name === "Hydrogen");
+  if (!e || !h || IN_VIDEO) return;               // the videos stay as they were rendered
+  const x0 = px(e.logR), x1 = px(h.logR), yh = py(h.logM), ye = py(e.logM);
+  const len = x1 - x0;
+  if (len < 110 || len > 2400) return;            // only at atomic zoom
+  const y = (yh + ye) / 2;
+  if (x1 < -50 || x0 > cw + 50 || yh > ch + 50 || ye < -50) return;
+  const col = "rgba(255,214,120,0.95)", dim = "rgba(255,214,120,0.7)";
+  const g = lAlpha.append("g").attr("opacity", Math.min(1, (len - 110) / 50));
+  const dotted = (x, ya, yb) => g.append("line").attr("x1", x).attr("y1", ya).attr("x2", x).attr("y2", yb)
+    .attr("stroke", dim).attr("stroke-width", 1).attr("stroke-dasharray", "2 4");
+  // up from the electron (starting above the Gamma Ray label when that label lies across the path)
+  const gam = OBJECTS.find(o => o.name === "Gamma Ray");
+  const gdx = gam ? x0 - px(gam.logR) : 0;
+  const yStart = gam && gdx > 6 && gdx < 90 ? Math.min(ye - 14, py(gam.logM) - 12) : ye - 14;
+  dotted(x0, yStart, y - 7);
+  // down from hydrogen, clear of the atom's picture
+  dotted(x1, yh + Math.min(34, (ye - yh) * 0.12), y + 7);
+  // the double arrow
+  g.append("line").attr("x1", x0 + 5).attr("y1", y).attr("x2", x1 - 5).attr("y2", y)
+    .attr("stroke", col).attr("stroke-width", 1);
+  g.append("path").attr("fill", col)
+    .attr("d", `M${x0},${y} l7,-3.4 v6.8Z M${x1},${y} l-7,-3.4 v6.8Z`);
+  const mid = (x0 + x1) / 2;
+  // pointerdown, like the periodic-table label: the layer is redrawn on mouse down, so a click never lands
+  const open = (ev) => { ev.stopPropagation(); openInfoPanel("fine-structure-constant", "Fine-structure constant"); setSidebarOpen(true); };
+  const label = (txt, dy, size, weight, fill) => {
+    for (const outline of [true, false]) {
+      g.append("text").style("cursor", "pointer").on("pointerdown", open)
+        .attr("x", mid).attr("y", y + dy).attr("text-anchor", "middle")
+        .attr("font-family", "Inter, sans-serif").attr("font-weight", weight)
+        .attr("font-size", fscale(size)).attr("letter-spacing", "0.5px")
+        .attr("fill", outline ? "none" : fill)
+        .attr("stroke", outline ? "rgba(6,6,26,0.85)" : "none")
+        .attr("stroke-width", outline ? 3 : 0).attr("stroke-linejoin", "round")
+        .text(txt);
+    }
+  };
+  const wide = len > 215;                          // room for the full lines of text
+  label(wide ? "\u03b1 : the fine structure constant" : "\u03b1", -9, wide ? 12 : 14, 700, col);
+  label(wide ? "\u0127c/e\u00b2 \u2248 137.036" : "\u2248 137", 17, 11, 600, "rgba(255,214,120,0.8)");
+}
+
 function drawEnergyBands() {
   lEnergyBands.selectAll("*").remove();
   const d = vd();
   const ppuY = ch / (d.y1 - d.y0);
+  drawAlphaBracket();
 
   // Sort bands by logM descending (highest energy first)
   const sorted = ENERGY_BANDS.slice().sort((a, b) => b.logM - a.logM);
@@ -7383,7 +7436,7 @@ window.__debugBigBang = {
 // a stylesheet rule, because a bare-tag selector would tax every per-frame
 // rebuild in the app itself.
 function posterHideText() {
-  [lAxesWrap, lEnergyBands, lWaterPhase, lRegLabel, lObjExtras, lLabels]
+  [lAxesWrap, lEnergyBands, lAlpha, lWaterPhase, lRegLabel, lObjExtras, lLabels]
     .forEach(l => l.attr("display", "none"));
   document.querySelectorAll("#chart svg text").forEach(t => { t.style.display = "none"; });
 }
