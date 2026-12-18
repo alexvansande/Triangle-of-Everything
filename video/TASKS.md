@@ -11,6 +11,12 @@ Updated 2026-12-18.
 
 
 
+### 2026-12-18, night: The Lower Limit, the author's notes on draft 3 → draft 4
+- **In:** the re-recorded opening (take `long-03-opening`, "cosmic event horizon"); the 137 line after "its cloud of electrons" ("exactly" cut out); the neutron-star line (down the neutron-density line to the neutron, the proton and four nuclei) before "But let's go back down, below the atoms"; the "third edge" line whole (my first cut had dropped "one line": it was the take's restart).
+- **Picture:** "log of mass / log of size" placed for the horizontal frame; the elements' circles half the size and the helium-lithium shots closer; the fire fitted to the frame's height (flame and smoke in view); the wavelengths' ending: the ball of all the light splits into seven in a row, each then goes to its wavelength on the Compton line as the chart comes back (`src/narration-scenes/long-03-lower-limit.js`, the explorer's `split7`).
+- **To record, with full context** (the author: "give me the full context … I want to think about the transition"): `video/scripts/to-record-2026-12-19-lower-limit-transitions.md`, every join with the passages round it, and the place for "the 137 again" where the line of ordinary matter lands next to the electron (nothing recorded there yet).
+- Not checked by ear. The periodic-table shots where everything must stay in frame are no closer than before (only the circles are smaller).
+
 ### 2026-12-18, evening: From zero to Planck scheduled
 - **From zero to Planck:** thumbnail approved by the author (the Higgs boson frame, yellow arrow, "Where mass itself melts"; `video/thumbnails/short-12-forces-melt-3d.jpg`, drawn by hand over the 104 s frame: don't re-run narration-poster.mjs on it). In `video/youtube.json` for **Tue 2027-02-02 06:00** (my choice of date, after the temperature chart on 2027-01-26; the author asked only to "schedule that video"). To do after tonight's full render: upload (the upload command was refused by the permission check on 2026-12-13: the author has to allow it), set the thumbnail twice, add the X queue entry once the text is agreed.
 - **The Lower Limit draft 3** sent (12:10, 0 warnings).

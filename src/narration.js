@@ -206,7 +206,7 @@ async function cutCues(take, name) {
         gated = scene.explorer;
         if (i) all.push({ explorer: { show: +scene.explorer.show, fade: 0.8 }, time: s.at - 0.8 }, { explorer: { spin: scene.explorer.spin ?? 0, dur: 0.01 }, time: s.at - 0.05 });
       }
-      if (nx && nx.take !== s.take) all.push({ explorer: { show: 0, fade: 1.2 }, time: end });
+      if (nx && nx.take !== s.take) all.push({ explorer: { show: 0, fade: 1.2 }, time: end, specOut: true });
     }
     // and a piece's `chartTemps: false` (the chart's own temperature arrows off) only from where that piece starts
     if (scene.chartTemps === false && i && noTemps == null) noTemps = s.at;
@@ -217,6 +217,8 @@ async function cutCues(take, name) {
   // the cut's own scene (src/narration-scenes/<cut>.js, if any): cues on the cut's own words,
   // on top of its pieces' (short-02b-planets introduces the axes and the line)
   const own = SCENES[`./narration-scenes/${name}.js`] && (await SCENES[`./narration-scenes/${name}.js`]()).default;
+  // (`keepExplorer: true`: the cut's own cues fade the explorer out themselves, after its piece's end)
+  if (own?.keepExplorer) for (let i = all.length - 1; i >= 0; i--) if (all[i].specOut) all.splice(i, 1);
   if (own?.cues) {
     SCENE = own;
     // (after the state carried into a piece at its first instant, so they take over from it)
@@ -405,7 +407,9 @@ export async function startNarration(app) {
     // the classic figure's shots: its own framing, the map's camera with it (the narration's lines and
     // labels are drawn on the map's camera: on another one they missed the figure's edges)
     if (!v || c.time < classicEnd) return v && { ...v, span: v.span / WIDE * CLASSIC_WIDE };
-    const sp = v.span / WIDE, Hp = sp * 16 / 9, pad = 0.12 * sp, known = c.frame || c.cam.frame;
+    // (`wideZoom`: the vertical frame's box that much smaller before the named things are fitted in: a closer shot
+    // where the horizontal frame has the room, the author, 2026-12-18, "zoom in more, we have space")
+    const sp = v.span / WIDE * (c.wideZoom ?? 1), Hp = sp * 16 / 9, pad = 0.12 * sp, known = c.frame || c.cam.frame;
     let [r0, m0, r1, m1] = known || [v.r - sp / 2, v.m - Hp / 2, v.r + sp / 2, v.m + Hp / 2];
     const until = camCues.find(q => q.time > c.time + 0.01)?.time ?? Infinity;
     for (const q of cues) {
@@ -3092,7 +3096,10 @@ export async function startNarration(app) {
     });
   }
   function drawText(el, h, age) {
-    const [X, Y] = h.screen ? onScreen(h.at[0], h.at[1]) : [sx(h.at[0]), sy(h.at[1])];
+    // (`atWide`: its place on the horizontal frame, where the vertical one's falls under the captions or mid-frame:
+    // the author, 2026-12-18, "clearly made in a position for a vertical video")
+    const at = WIDE !== 1 && h.atWide ? h.atWide : h.at;
+    const [X, Y] = h.screen ? onScreen(at[0], at[1]) : [sx(at[0]), sy(at[1])];
     const t = el.append("text").attr("class", "narr-tag narr-hub").attr("x", X).attr("y", Y)
       .attr("text-anchor", "middle").attr("fill", h.color || "#ffe9a3").attr("opacity", h.instant ? 1 : smooth(age / 0.6));
     if (h.rotate) t.attr("transform", `rotate(${h.rotate},${X},${Y})`);   // degrees (-90: reads upwards)
@@ -4223,6 +4230,13 @@ export async function startNarration(app) {
   function drawSpectrum(t) {
     if (!specFrame) return;
     const { show, line, st } = specFrame(t);
+    // the split seven colours' places on the chart (the explorer's `split7to`): each band's middle on the Compton
+    // line, log M = −37.45 − log R, in the frame's −1…1 (the author, 2026-12-18: "you put them on the Compton
+    // wavelength, and then we keep going on the line")
+    if (st.split7to > 0) {
+      const SW = layer.clientWidth, SH = layer.clientHeight;
+      st.split7at = [1.6, 0, -2.6, -4.28, -5.2, -7.5, -10.2].map(r => [2 * sx(r) / SW - 1, 1 - 2 * sy(-37.45 - r) / SH]);
+    }
     if (SCENE.tuner) drawTuner(t, show * line, st); else drawSpecLine(t, show * line, st);   // follows the chart's camera, so every frame
     if (t === specLastT) return;
     specEl.style.opacity = show;

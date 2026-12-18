@@ -5,8 +5,7 @@
   "gap": 3.4,
   "segments": [
     {
-      "take": "short-06c-compton",
-      "to": "how small something can be"
+      "take": "long-03-opening"
     },
     {
       "take": "short-06a-living",
@@ -16,9 +15,18 @@
     {
       "take": "short-06b-atoms",
       "from": "Here we have the atoms",
+      "to": "cloud of electrons",
       "carry": "glide",
       "say": "Now let's keep going down, below the molecules.",
       "voice": "video/cuts/long-03-lower-limit-joins/molecules.m4a"
+    },
+    {
+      "take": "short-06b-atoms",
+      "from": "Add a second proton",
+      "gap": 1.0,
+      "say": "In hydrogen, that cloud is 137 times wider than the electron's own wavelength. Why 137? Nobody knows. It's one of the greatest mysteries of physics.",
+      "voice": "video/cuts/long-03-lower-limit-joins/c137.m4a",
+      "carry": "glide"
     },
     {
       "take": "short-06c-compton",
@@ -26,8 +34,8 @@
       "to": "has its own story to tell",
       "carry": "glide",
       "gap": 3.8,
-      "say": "But let's go back down, below the atoms.",
-      "voice": "video/cuts/long-03-lower-limit-joins/atoms.m4a"
+      "say": "And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei. But let's go back down, below the atoms.",
+      "voice": "video/cuts/long-03-lower-limit-joins/neutron-atoms.m4a"
     },
     {
       "take": "short-09-wavelengths",
@@ -44,5 +52,5 @@
       "voice": "video/cuts/long-03-lower-limit-joins/edge.m4a"
     }
   ],
-  "_note": "Long video 3 (the author, 2026-12-13: joined from the Shorts' cuts, intros and outros out, each chapter's music running into the next; horizontal). The joins' `say` lines are spoken since 2026-12-18: the author's recording rec103, each `voice` clip cut from it (video/cuts/long-03-lower-limit-joins/)."
+  "_note": "Long video 3 (the author, 2026-12-13: joined from the Shorts' cuts, intros and outros out, each chapter's music running into the next; horizontal). Since 2026-12-18 the opening is the author's new recording (take long-03-opening, rec103 9.9-29.6 s) and the joins, the 137 line and the neutron-star line are spoken: `voice` clips cut from rec103 (video/cuts/long-03-lower-limit-joins/, each with its words' times). The picture over those lines: src/narration-scenes/long-03-lower-limit.js."
 }

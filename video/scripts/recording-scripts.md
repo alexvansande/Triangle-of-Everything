@@ -2385,3 +2385,6 @@ The two passages alone (the author, 2026-12-10: "will record it like this in the
   "It fills all of space, and it froze in the first instants of the universe. That frozen field decides how hard it is
   to get a thing moving, and this is what we call mass."
 
+## The Lower Limit (long video 3): transitions
+
+Every join with the passages before and after it, as the video stands, to rewrite or re-record whole: `video/scripts/to-record-2026-12-19-lower-limit-transitions.md` (2026-12-18).

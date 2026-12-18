@@ -77,7 +77,9 @@ export function makeElements({ cues, d3, sx, sy, size, root, defs, layer }) {
     const { w: W, h: H } = size();
     const CX = W / 2, CY = H * 0.46;
     const LC = W * 0.96 / 32, S = W * 0.96 / 18;
-    return { W, H, CX, CY, LC, S, RC: Math.max(7, W * 0.021) };
+    // (on the horizontal frame the circles on the chart are half the size: twice as wide a frame made them a clump,
+    // the author, 2026-12-18, "make them half as big")
+    return { W, H, CX, CY, LC, S, RC: Math.max(7, W * 0.021) * (layer?.classList.contains("narr-wide") ? 0.5 : 1) };
   }
   // each layout's place for an element: [x, y, radius]
   function at(e, s, G) {

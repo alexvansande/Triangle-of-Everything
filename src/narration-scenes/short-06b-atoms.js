@@ -24,6 +24,8 @@ const NS_AT = [[6.1, 33.62], [6.1, 33.45]];
 const NS = (i, delay = 0, label = false, instant = false, size = 64) => ({ pic: "neutron-star", at: NS_AT[i], size, label, delay, instant });
 const TRACK = (r, span = 2.4) => ({ r, m: +(3 * r + 1.4).toFixed(2), span });
 
+const TIGHT = ["here we have the atoms", "you get helium", "actually smaller", "you get lithium", "start a new shell", "keeps happening", "periodic intervals", "regular intervals"];
+
 export default {
   ...B,
   title: "Tiny Worlds, part 2",
@@ -101,5 +103,6 @@ export default {
     { at: "we do know that", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
     { at: "way up here", cam: { obj: "PSR J0740+6620", span: 6 }, dur: 2.5, hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 1.2, false, false, 84), chain: "ns-end" }] },
     { at: "neutron star", hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 0, "a neutron star", false, 84), chain: "ns-end" }] },
-  ],
+  // (on the horizontal frame the atoms' shots come closer: the author, 2026-12-18, "zoom in more, we have space")
+  ].map(c => c.cam && typeof c.at === "string" && TIGHT.includes(c.at.toLowerCase()) ? { ...c, wideZoom: 0.72 } : c),
 };

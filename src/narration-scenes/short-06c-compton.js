@@ -55,7 +55,7 @@ export default {
     { at: "three limits", hl: [{ line: "triangle" }] },
     { ...cue("first is the black hole line"), at: "the black hole line" },
     { ...cue("there's a limit"), at: "more massive" },
-    { ...cue("the second is the hubble radius"), at: "the hubble radius" },
+    { ...cue("the second is the hubble radius"), at: ["the hubble radius", "the cosmic event horizon"] },
     cue("nothing can be bigger"),
     { ...cue("the third side"), at: "the third edge" },
     // ── Down to the Compton line ──

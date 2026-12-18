@@ -174,7 +174,7 @@ function bracket(ctx, x, y0, y1, label, color, a, W) {
   const t = W * 0.012;
   ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, W * 0.003);
   ctx.beginPath(); ctx.moveTo(x - t, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x - t, y1); ctx.stroke();
-  ctx.font = `600 ${Math.round(W * 0.036)}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+  ctx.font = `600 ${Math.round(W * 0.036 * TS)}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle"; ctx.fillStyle = color;
   ctx.fillText(label, x + W * 0.02, (y0 + y1) / 2);
   ctx.globalAlpha = 1;
 }
@@ -197,7 +197,7 @@ function legend(ctx, W, H, a) {
       ctx.fillStyle = `rgb(${mix(SMOKE, glowColor(T), k)})`; ctx.fillRect(x + w / 2 + 1, yA, w / 2 - 1, yB - yA + 0.5);
     }
   }
-  const fs = Math.round(W * 0.03);
+  const fs = Math.round(W * 0.03 * TS);
   ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle"; ctx.fillStyle = "#e8e8ec";
   for (const c of [1200, 1000, 800, 600, 300, 20]) {
     const y = yOf(fromC(c));
@@ -219,7 +219,7 @@ function glowColor(T) {
 }
 const BROWN = [122, 78, 44], SMOKE = [128, 128, 132], WHITE = [235, 235, 235];
 
-let cache = null, spriteC = null;
+let cache = null, spriteC = null, TS = 1;
 function sprite() {
   if (spriteC) return spriteC;
   const n = 64, c = document.createElement("canvas"); c.width = c.height = n;
@@ -229,14 +229,19 @@ function sprite() {
   return (spriteC = c);
 }
 
-export function drawFire(ctx, W, H, o, t, dpr = 1) {
+export function drawFire(ctx, W0, H, o, t, dpr = 1) {
+  // (a frame wider than tall: the vertical frame's picture at the frame's height, in the middle. Drawn across a
+  // horizontal frame the wood filled it and the flame was above the top: the author, 2026-12-18, "the candle is
+  // completely cut out of the video … reduce the candle size so we can see the fire")
+  const W = W0 > H ? H * 9 / 16 : W0, OX = (W0 - W) / 2;
+  TS = W0 > H ? 1.5 : 1;   // (its words a size up: the picture is a third of the frame there)
   const A = H / W, age = Math.max(0, t - o.start), seed = o.seed ?? 7;
   if (!cache || cache.seed !== seed || cache.A !== A || cache.S.t > age + 1e-6 || cache.heatAt !== o.heatAt) cache = { seed, A, heatAt: o.heatAt, S: init(seed, A) };
   const S = cache.S;
   while (S.t + DT <= age) step(S, o);
   const col = o.colorAt != null ? Math.min(1, Math.max(0, (age - o.colorAt) / 1.6)) : 0;
   const X = (x) => x * W, Y = (y) => H - y * W, rad = P.r * W;
-  ctx.save();
+  ctx.save(); ctx.translate(OX, 0);
   // the wood
   for (const p of S.wood) {
     if (!p.bound) continue;

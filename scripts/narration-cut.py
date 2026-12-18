@@ -118,7 +118,9 @@ def main(name):
         end_of_take = j == len(ws) - 1
         b = (src["duration"] + (src.get("credits") or 3)) if end_of_take and n == len(cut["segments"]) - 1 \
             else (src["duration"] if end_of_take else min(ws[j][2] + 0.45, (ws[j][2] + ws[j + 1][1]) / 2))
-        if n and s["take"] != cut["segments"][n - 1]["take"]:
+        # (a piece with a `voice` gets its gap after a piece of the same take too: a line recorded later, said in the
+        # middle of a chapter, the author, 2026-12-18)
+        if n and (s["take"] != cut["segments"][n - 1]["take"] or s.get("voice")):
             # a piece's own `gap` (s) in place of the cut's, and `say`: a line shown in the captions over that gap, with
             # no voice (a suggested line, written "as if I had said it": the author, 2026-12-13); words.json lists them
             # in "said", so they are known not to be in the recording
@@ -132,7 +134,10 @@ def main(name):
                 g = max(g, vd + 1.6); gap_voice[len(pieces)] = vo
             if s.get("say"):
                 sw = s["say"].split(); t0, t1 = (at + 0.7, at + 0.7 + vd + 0.02) if vo else (at + 0.3, at + g - 0.5)
-                words += [[w, round(t0 + (t1 - t0) * q / len(sw), 3), round(t0 + (t1 - t0) * (q + 1) / len(sw) - 0.02, 3)] for q, w in enumerate(sw)]
+                # (the clip's own word times, `<voice minus .m4a>.words.json`, when it has as many words as the line)
+                wt = vo and os.path.exists(vo[:-4] + ".words.json") and json.load(open(vo[:-4] + ".words.json"))
+                if wt and len(wt) == len(sw): words += [[w, round(t0 + x[1], 3), round(t0 + x[2], 3)] for w, x in zip(sw, wt)]
+                else: words += [[w, round(t0 + (t1 - t0) * q / len(sw), 3), round(t0 + (t1 - t0) * (q + 1) / len(sw) - 0.02, 3)] for q, w in enumerate(sw)]
                 if not vo: said.append({"at": round(at, 3), "text": s["say"]})
             gaps_before[len(pieces)] = g
             at += g
@@ -202,7 +207,7 @@ def main(name):
             for k in range(1, len(pieces)) if kind == "mix" and not cut.get("music") else []:
                 take, src, a, b, t, ln, sp, rm = pieces[k - 1]
                 end = t + ln
-                if pieces[k][4] <= end + 0.001: continue                       # no gap: same take
+                if pieces[k][4] <= end + 0.001: continue                       # no gap: the same take going on
                 track = backing(take, src.get("scene", take))
                 if not track: continue
                 L = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", track],

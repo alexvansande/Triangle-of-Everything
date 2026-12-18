@@ -1,0 +1,44 @@
+// =============================================================
+// Scene: long-03-lower-limit — the picture over the lines the author recorded for the long video on 2026-12-18
+// (rec103), which sit in the gaps between the Shorts' pieces (video/cuts/long-03-lower-limit.json; the pieces keep
+// their own scenes). Keyed to the cut's own words.
+//   · the 137 line, after "the size comes from its cloud of electrons": hydrogen and the electron in one frame, the
+//     arrow between the electron's wavelength and the atom's size;
+//   · the neutron-star line, after "it's called a neutron star": down the neutron-density line, in one move, to the
+//     third edge, where the neutron, the proton and the other nuclei sit on it;
+//   · the wavelengths' ending and "On the chart, all that light lives on one line": the seven colours apart, then
+//     each at its wavelength on the line.
+// =============================================================
+// Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
+
+const COMPTON = { line: "compton" };
+const RHO_N = { density: 14.36, label: "neutron density" };
+const H = { obj: "Hydrogen", label: "hydrogen", place: "right" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "left" };
+// (hydrogen's Bohr radius over the electron's reduced Compton wavelength is 1/α = 137.036)
+const TIMES = { arrow: true, solid: true, width: 4, color: "#ffd54f", from: { r: -10.413, m: -25.4 }, to: { r: -8.276, m: -25.4 }, label: "137 times wider", draw: 0.8 };
+// nuclei at 1.2 fm × A^(1/3): helium-4, carbon-12, iron-56, uranium-238
+const NUCLEI = [[-12.72, -23.18, "helium"], [-12.56, -22.70, "carbon"], [-12.34, -22.03, "iron"], [-12.13, -21.40, "uranium"]]
+  .map(([r, m, label], i) => ({ mark: [r, m], label, place: "right", color: "#ffd54f", delay: 0.25 * i }));
+const NP = [{ obj: "Neutron", label: "neutron", place: "left" }];
+const PR = { obj: "Proton", label: "proton", place: "right" };
+
+export default {
+  keepExplorer: true,   // the explorer stays up past the wavelengths' end: this scene fades it out, on the chart
+  cues: [
+    { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.4, m: -25.6, span: 3.4 }, camWide: { r: -9.35, m: -25.9, span: 10 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
+    { at: "137 times wider", offset: -0.2, hl: [H, EL, TIMES] },
+    { at: "everything is connected", offset: -0.5, hl: [RHO_N, { obj: "PSR J0740+6620", label: "neutron star" }] },
+    { at: "if we follow down", cam: { r: -12.5, m: -22.9, span: 1.6 }, camWide: { r: -12.4, m: -22.95, span: 7 }, dur: 5.4, ease: "gentle", drift: 0.02 },
+    { at: "you find the neutron", offset: -0.2, hl: [RHO_N, COMPTON, ...NP] },
+    { at: "and the proton", offset: -0.1, hl: [RHO_N, COMPTON, ...NP, PR] },
+    { at: "all the other atomic nuclei", offset: -0.3, hl: [RHO_N, COMPTON, ...NP, PR, ...NUCLEI] },
+    // ── the wavelengths' ending: the ball of all the light comes apart into its seven colours, side by side (the
+    // author, 2026-12-18: "separate them in the seven"), which then go to their wavelengths on the third edge as the
+    // chart comes back under them, and the next chapter goes on down that line ──
+    { at: "We might never know", offset: 0.4, explorer: { guides: 0, lyNames: 0, dur: 1 } },
+    { at: "We might never know", offset: 0.8, explorer: { split7: 1, ease: "inOut", dur: 5 } },
+    { at: "On the chart, all that light", offset: -0.6, cam: { r: -4.3, m: -33.15, span: 12 }, camWide: { r: -4.3, m: -33.6, span: 30 }, dur: 0.1, drift: 0, clear: true, hl: [COMPTON] },
+    { at: "On the chart, all that light", offset: -0.2, explorer: { split7to: 1, ease: "inOut", dur: 2.6 } },
+    { at: "On the chart, all that light", offset: 2.2, explorer: { show: 0, fade: 1.6 } },
+  ],
+};
