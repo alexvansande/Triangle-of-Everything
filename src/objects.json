@@ -11,7 +11,7 @@
   { "name": "Meson",            "logR": -12.83, "logM": -24.62, "cat": "particle", "subcat": "quark", "z": 4, "wiki": "Meson" },
   { "name": "Down",             "logR": -11.37, "logM": -26.08, "cat": "particle", "subcat": "quark", "z": 3 },
   { "name": "Up",               "logR": -11.04, "logM": -26.41, "cat": "particle", "subcat": "quark", "z": 3 },
-  { "name": "Electron",         "logR": -10.41, "logM": -27.04, "cat": "particle", "subcat": "lepton", "z": 1 },
+  { "name": "Electron",         "logR": -10.413, "logM": -27.04, "cat": "particle", "subcat": "lepton", "z": 1 },
   { "name": "Gamma Ray",        "logR": -10.793,  "logM": -26.66, "cat": "particle", "subcat": "boson", "photon": true, "z": 3, "wiki": "Gamma_ray" },
   { "name": "X-ray",            "logR": -8.793,   "logM": -28.66, "cat": "particle", "subcat": "boson", "photon": true, "z": 3, "wiki": "X-ray" },
   { "name": "Ultraviolet",      "logR": -5.793,   "logM": -31.66, "cat": "particle", "subcat": "boson", "photon": true, "z": 4, "wiki": "Ultraviolet" },
@@ -36,7 +36,7 @@
   { "name": "Proton",           "logR": -13.06, "logM": -23.78, "cat": "composite", "subcat": "nucleon", "z": 1 },
   { "name": "Neutron",          "logR": -13.06, "logM": -23.77, "cat": "composite", "subcat": "nucleon", "z": 2 },
 
-  { "name": "Hydrogen",         "logR": -8.28,  "logM": -23.78, "cat": "atomic", "subcat": "atom", "z": 2, "wiki": "Hydrogen" },
+  { "name": "Hydrogen",         "logR": -8.276, "logM": -23.78, "cat": "atomic", "subcat": "atom", "z": 2, "wiki": "Hydrogen" },
   { "name": "Helium",           "logR": -8.52,  "logM": -23.18, "cat": "atomic", "subcat": "atom", "z": 4, "wiki": "Helium" },
   { "name": "Carbon",           "logR": -8.19,  "logM": -22.70, "cat": "atomic", "subcat": "atom", "z": 3, "wiki": "Carbon" },
   { "name": "Oxygen",           "logR": -8.34,  "logM": -22.58, "cat": "atomic", "subcat": "atom", "z": 4, "wiki": "Oxygen" },

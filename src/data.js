@@ -419,7 +419,7 @@ export const CONNECTION_PATHS = [
     points: [
       { logR: -13.95, logM: -23.50 },  // Tau
       { logR: -12.72, logM: -24.73 },  // Muon
-      { logR: -10.41, logM: -27.04 },  // Electron
+      { logR: -10.413, logM: -27.04 },  // Electron
     ],
     zoomRange: [3, 800],
     neighborhood: { x: [-18, -8], y: [-29, -19] },
@@ -478,7 +478,7 @@ export const CONNECTION_PATHS = [
     description: "A proton captures an electron to form a hydrogen atom",
     points: [
       { logR: -13.06, logM: -23.78 },  // Proton
-      { logR: -8.28,  logM: -23.78 },  // Hydrogen
+      { logR: -8.276, logM: -23.78 },  // Hydrogen
     ],
     zoomRange: [4, 800],
     neighborhood: { x: [-16, -6], y: [-27, -21] },
@@ -497,8 +497,8 @@ export const CONNECTION_PATHS = [
     family: "combines",
     description: "An electron binds to a proton to form hydrogen",
     points: [
-      { logR: -10.41, logM: -27.04 },  // Electron
-      { logR: -8.28,  logM: -23.78 },  // Hydrogen
+      { logR: -10.413, logM: -27.04 },  // Electron
+      { logR: -8.276, logM: -23.78 },  // Hydrogen
     ],
     // a gentle arc, not the S-curve, which swung far out (the author, 2026-12-01: "why is the electron cloud
     // connection so curved?")
