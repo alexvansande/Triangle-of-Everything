@@ -9,6 +9,14 @@ Updated 2026-12-18.
 
 
 
+
+### 2026-12-18, evening: approvals and what is open
+- **Tonight's full renders (approved by the author):** `short-11-temperature-chart` and `short-08-coldest` (re-render for the new photon colours); both in `video/render-queue.txt`.
+- **This is a temperature chart, to publish:** no `video/youtube.json` entry yet (the next free Tuesday is 2027-01-26). Title open: the author's ideas "The temperature of light" / "THIS IS A TEMPERATURE CHART (But also energy, mass, wavelength etc etc)". Thumbnail: `scene.poster` added, four candidates sent (38.3 s the molecules, 59.6 s the electron and anti-electron, 76.2 s the five rulers, 103.3 s the atoms); waiting for the author's pick. X text proposed by the author: "Did you know that everything made of matter emits light? And that if you increase the temperature on light high enough it will spontaneous become matter (an electron)? We are indeed luminous beings" (my notes to the author: "spontaneously"; it makes an electron and an anti-electron, when two photons collide).
+- **The Coldest Temperatures:** thumbnail exists (`video/thumbnails/short-08-coldest.jpg`, the fire); no X text and no X queue entry yet; YouTube Tue 2027-01-19 06:00, not uploaded (the upload was refused by the permission check on 2026-12-13; the author said "Not yet" then).
+- **From 0 to Bang, draft 4:** the bang's spheres in a wedge that fills the frame, front 16 units/s, the camera backing off with it to ZOUT 2.5 (the author: "we actually lose the wave on the view and we actually see the end of the balls on the bottom").
+- **The Lower Limit:** the joins recorded in rec103 are not in the cut yet (asked by the author 2026-12-18); clips prepared; next.
+
 ### 2026-12-18, second round of notes (drafts 3 sent)
 - Temperature chart: "the universe now / its future / the beginning" large, gold, at their arrows' tails; no dark column under the big axis names.
 - From 0 to Bang: 1.5 s pause before "And the field that decides" (build.py: a clip's "gap" of 1 s or more is left alone by the SILENCE pass); the bang's spheres rise one sphere height, come down slowly, as bright as they are high and keeping their colour; front faster (BANG_V 15), camera further out (ZOUT 1.25).

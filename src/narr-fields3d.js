@@ -269,18 +269,25 @@ const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) :
 // log t = -43 + c / DEC, and c = NOW_C is today. They spread with it: the expansion.
 const ZMIN = 0.35;   /* how close the camera comes to the apex's sphere: it does not go inside it (the author, 2026-12-12) */
 const NOW_C = 2430, C_END = 900, BANG_S = 5.2, cF = (tau) => C_END * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
-const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
 // (the author, 2026-12-18: "I don't like the expanding cloud. Let's zoom in more and show less: the full white screen
 // shows for a fraction of a second then we are back at the zoomed version but now the balls next to the singularity are
 // fully lit like it was and a bit higher, then the ones next to it, and so on and it creates this wave at 45º of balls
 // lighting up and raising then lowering slowly"): the field as it lay, and a front that leaves the apex along
 // dx + dz; a sphere it reaches lights up and rises, then comes down slowly and keeps a little of the light.
-const BANG_V = 15, BANG_H = 1.0, BANG_LIT = [255, 247, 220];
-function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC, U = unified(99, { solid: true, w: 1, s: 1, names: [], calm: [0, 3] }, T, env);
-  for (const p of U.P) { if (p.s <= 0) continue; const d = Math.max(0, p.x - XA) + Math.max(0, p.z - zA), age = t - 0.2 - d / BANG_V; if (age <= 0) continue;
+const BANG_V = 16, BANG_H = 1.0, BANG_LIT = [255, 247, 220];
+// (its own lattice from the apex, BANG_NX wide and as deep: the field's rows reach only 32 units this side of the ceiling,
+// and backing off the camera saw where they end; laid during the flash. The author, 2026-12-18: "we actually see the
+// end of the balls on the bottom")
+// The lattice is a wedge along the diagonal from the apex (u along it, v across), as wide as the frame sees, so the
+// spheres reach the bottom of the frame however far the camera backs off.
+const BANG_UV = (() => { const L = []; for (let k = 0; L.length < N; k++) { const u = 0.6 + k * SP * 0.866, W = Math.min(u, 0.6 * u + 14);
+  for (let v = -W + (k % 2 ? SP / 2 : 0); v <= W && L.length < N; v += SP) L.push([u, v]); } return L; })();
+function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC;
+  return { P: BANG_UV.map(([u, v], n) => { const p = { x: XA + 0.4 + (u + v) * Math.SQRT1_2, y: 0, z: zA + 0.4 + (u - v) * Math.SQRT1_2, s: 1, rgb: GROUND_RGB[Math.floor(hash(n, 22) * GROUND_RGB.length)], snap: t < 0.3, fast: true };
+    const age = t - 0.2 - u * Math.SQRT2 / BANG_V; if (age <= 0) return p;
     // (up by no more than its own height, quickly, then down slowly, and as bright as it is high: the author, 2026-12-18)
-    const hi = ease(age / 0.3) * Math.exp(-Math.max(0, age - 0.3) / 1.9), lit = 0.1 * ease(age / 0.3) + 0.9 * hi; p.y += BANG_H * p.s * hi; p.rgb = mix(p.rgb, BANG_LIT, 0.45 * lit); p.solid = Math.max(p.solid || 0, 0.5 * lit); /* lit, not white: each keeps its colour */ p.fast = true; }
-  return { P: U.P };
+    const hi = ease(age / 0.3) * Math.exp(-Math.max(0, age - 0.3) / 1.9), lit = 0.1 * ease(age / 0.3) + 0.9 * hi;
+    p.y = BANG_H * hi; p.rgb = mix(p.rgb, BANG_LIT, 0.45 * lit); p.solid = 0.5 * lit; /* lit, not white: each keeps its colour */ return p; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
 const SCENES = { fish, water, thick, matter, atom, unified, higgs, off, bang };
@@ -397,7 +404,7 @@ export function createFields3D(look = LOOK) {
   const putArrow = (f, n) => { const o = ARROWS[n] || (ARROWS[n] = flatMesh(arrowGeo, flatMat({}))); lay(o, f.at, f.dir, f.perp, f.len, f.len, f.rgb, f.a); };
   const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
   let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
-  const ZOUT = 1.25;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
+  const ZOUT = 2.5;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {
@@ -442,10 +449,10 @@ export function createFields3D(look = LOOK) {
     let dist, bx = fx, bz = fz, by = lerp(17, 3, tu); APEX_S = null;
     if (zi > 0) { let best = -1, bd = 1e9; for (let n = 0; n < N; n++) { const q = S.Q[n]; if (q.s < 0.6) continue; const d = Math.hypot(q.x - XA - 0.6, q.z - zA - 0.6); if (d < bd) { bd = d; best = n; } }
       if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, bt > 0 ? 0 : q.y, e); const g = ease(zi * 6); if (bt <= 0) { aSolid.array[best] = g; aSolid.needsUpdate = true; mesh.setColorAt(best, col.setRGB(lerp(q.rgb[0] / 255, 1, 0.8 * g), lerp(q.rgb[1] / 255, 0.97, 0.8 * g), lerp(q.rgb[2] / 255, 0.86, 0.8 * g), THREE.SRGBColorSpace)); mesh.instanceColor.needsUpdate = true; APEX_S = { x: q.x, y: q.y, z: q.z, s: q.s, a: g }; } } }
-    if (true) { const Z = (bt > 0 ? ZMIN * Math.exp(Math.log(ZOUT / ZMIN) * ease(bt / 6.5)) : Zin) * Zh; dist = 92.6 * Z;
+    if (true) { const Z = (bt > 0 ? Math.min(ZOUT, ZMIN + 0.0246 * BANG_V * bt * ease(bt / 0.8)) /* backing off in step with the front, which stays in the frame (the author, 2026-12-18: "we actually lose the wave on the view") */ : Zin) * Zh; dist = 92.6 * Z;
       cam.position.set(bx + 78 * Z * Math.sin(yaw), by * 0 + (50 + 1.5 * Math.sin(0.07 * t)) * Z, bz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(bx + 10 * (Zh - 1), by, bz + 10 * (Zh - 1)));
       ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
-      scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
+      const fz2 = Zh * Math.max(1, Z / Zh);   /* (the fog backs off with the camera after the bang) */ scene.fog.near = 96 * fz2; scene.fog.far = 176 * fz2; gU.uFar.value = Zh; gU.uGrid.value = 1;
     } else { const e = ease(bs), yw = Math.PI / 4, el = lerp(0.571, 0.9, e), BF = C_END / NOW_C, tx = XA + 609 * BF * bw, tz = zA + 609 * BF * bw; dist = 92.6 * ZMIN + 5200 * BF * bw;
       cam.position.set(tx + dist * Math.cos(el) * Math.sin(yw), dist * Math.sin(el), tz + dist * Math.cos(el) * Math.cos(yw)); cam.lookAt(tmp.set(tx, 0.7 * (1 - bs), tz));
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));

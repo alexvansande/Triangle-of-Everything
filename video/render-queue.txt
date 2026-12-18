@@ -217,3 +217,7 @@
 # 2026-12-11: How the forces melt, the new take (rec98) with its scene: whole. The shared code it adds (the fish, the
 # proton's dent and the unified fields in src/narr-fields.js; fields without rulers, the line labels and the bang in
 # src/narration.js; setBigBang in src/main.js) is new options only: it shows in no other take.
+# 2026-12-18 (the author: "This is a temp chart is approved to be queued for a full render tonight"): the take of rec101, whole.
+short-11-temperature-chart
+# 2026-12-18 (the author: "Coldest temperature is approved to be re-rendered tonight"): whole, for the photon icons in the wavelength colours of 2026-12-10 (its render of Dec 3 predates them).
+short-08-coldest

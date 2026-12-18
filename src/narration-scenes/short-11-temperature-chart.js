@@ -42,7 +42,7 @@ const HISTORY = [{ density: 17.65, label: "a millionth of a second" }, { density
 const NEAR = ["Hydrogen", "Helium", "Carbon", "Oxygen", "Iron", "Gold", "Uranium", "Oganesson", "Water (H₂O)", "Glucose", "Fullerene C₆₀", "ATP", "Insulin", "Hemoglobin", "Antibody (IgG)", "Adenine (A)", "Guanine (G)", "Cytosine (C)", "Thymine (T)", "DNA", "Ribosome"];
 const BLUE = { thick: 0, rgb: [111, 182, 255] };   // the electromagnetic field, running free
 
-export default {
+const scene = {
   title: "This is a temperature chart",
   blurb: "A temperature chart that is also a wavelength chart, an energy chart and a mass chart, until the proton doesn't fit on the line.",
   // (opens on a little more than 0 to 100 °C: over the window alone a log scale reads as an even one, 273 to 373 K is
@@ -146,3 +146,6 @@ export default {
     { at: "because this is also", offset: -0.2, hl: [NOW, FUTURE, BEGIN, ...HISTORY] },
   ],
 };
+// the YouTube thumbnail (scripts/narration-poster.mjs): candidates sent to the author, 2026-12-18
+scene.poster = { at: 38.3, cues: scene.cues };
+export default scene;
