@@ -111,6 +111,7 @@ const scene = { ...base, title: "From zero to Planck, the highest temperature in
     { at: "And our best theories", fx: "whoosh", offset: -0.5 }, { at: "And hotter still", fx: "wind" },
     { at: "very big bang", fx: "boom", offset: 0.7 }, { at: "very big bang", fx: "wave", offset: 1.3 },
   ].map(at99) };
-// the YouTube thumbnail (scripts/narration-poster.mjs): candidates sent to the author, 2026-12-18
-scene.poster = { at: 155.5, cues: scene.cues };
+// the YouTube thumbnail: the frame at 104 s, then drawn over by hand (the author, 2026-12-18: a yellow arrow at the Higgs
+// boson, its label bigger, "Where mass itself melts" on top). scripts/narration-poster.mjs would overwrite it with the bare frame.
+scene.poster = { at: 104, cues: scene.cues };
 export default scene;

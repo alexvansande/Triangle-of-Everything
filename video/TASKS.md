@@ -11,6 +11,10 @@ Updated 2026-12-18.
 
 
 
+### 2026-12-18, evening: From zero to Planck scheduled
+- **From zero to Planck:** thumbnail approved by the author (the Higgs boson frame, yellow arrow, "Where mass itself melts"; `video/thumbnails/short-12-forces-melt-3d.jpg`, drawn by hand over the 104 s frame: don't re-run narration-poster.mjs on it). In `video/youtube.json` for **Tue 2027-02-02 06:00** (my choice of date, after the temperature chart on 2027-01-26; the author asked only to "schedule that video"). To do after tonight's full render: upload (the upload command was refused by the permission check on 2026-12-13: the author has to allow it), set the thumbnail twice, add the X queue entry once the text is agreed.
+- **The Lower Limit draft 3** sent (12:10, 0 warnings).
+
 ### 2026-12-18, later: From zero to Planck approved; thumbnails
 - **Tonight's full renders, all approved by the author:** `short-11-temperature-chart`, `short-08-coldest`, `short-12-forces-melt-3d` (in `video/render-queue.txt`).
 - **From zero to Planck** (was "From 0 to Bang"; `short-12-forces-melt-3d`): the author's title "From zero to Planck, the highest temperature in the universe" (in the scene). X text proposed by the author: "Just like a fish can't exist in a temperature above the boiling point of water, so are all the fundamental forces that govern the universe. Past some points everything boils: the atom, the proton, the eletromagnetic force, maybe even gravity." (my notes to the author: "electromagnetic"; in the video the weak force is the one that melts into the electromagnetic one). Thumbnail: `scene.poster` at 155.5 s (the singularity with the three Planck labels) for now; five candidates sent (fish, proton, Higgs boson, singularity, the wave); waiting for the pick.
