@@ -35,6 +35,8 @@ const NOW = { arrow: true, from: { r: 17, m: 45 }, to: { obj: "Our Universe" }, 
 const FUTURE = { arrow: true, from: { r: 17, m: -52 }, to: { obj: "Heat Death" }, label: "its future: heat death" };
 const BEGIN = { arrow: true, from: { r: -21, m: -3 }, to: { r: -32.79, m: -4.66, mark: true }, label: "the beginning" };
 const HISTORY = [{ density: 17.65, label: "a millionth of a second" }, { density: 1.14, label: "3 minutes" }, { density: -29.07, label: "now" }];
+// the chart's own atoms and molecules, left off while the scene places its three (hydrogen, helium, water) by name
+const NEAR = ["Hydrogen", "Helium", "Carbon", "Oxygen", "Iron", "Gold", "Uranium", "Oganesson", "Water (H₂O)", "Glucose", "Fullerene C₆₀", "ATP", "Insulin", "Hemoglobin", "Antibody (IgG)", "Adenine (A)", "Guanine (G)", "Cytosine (C)", "Thymine (T)", "DNA", "Ribosome"];
 const BLUE = { thick: 0, rgb: [111, 182, 255] };   // the electromagnetic field, running free
 
 export default {
@@ -105,7 +107,7 @@ export default {
     { at: "This is plasma", offset: -0.1, tempMarks: [M(30000, "30,000 K", "plasma")] },
     // ── Light becomes matter (the two waves meet on "collide": the scene's own 2.5 s) ──
     // (the author, 2026-12-11: "This is plasma - the animation should last another second": the photons come in a second later)
-    { at: "billion degrees", offset: -0.4, dial: 5.93e9, cam: TAT(2e7, 8.5, FXE, HOLD), dur: 3, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
+    { at: "billion degrees", offset: -0.4, glowExact: true, dial: 5.93e9, cam: TAT(2e7, 8.5, FXE, HOLD), dur: 3, ease: "gentle", field: ["pair", { t0: -6 }], tempMarks: [M(5.93e9, "6 billion K", "gamma rays")] },
     { at: "if they collide", offset: -1.9, field: ["pair", { labels: true }] },
     { at: "they will create", offset: -0.1, tempMarks: [M(5.93e9, "", "electron")] },
     { at: "Light becomes matter", offset: -0.1, tempMarks: [M(5.93e9, "6 billion K", "matter")] },
@@ -120,16 +122,16 @@ export default {
     { at: ["The mass is up", "Its mass is up"], offset: -0.2, tempMarks: [M(1.09e13, "", "a proton's mass")] },
     { at: "its size", offset: -0.3, tempMarks: [M(1.09e13, "", "a proton's mass"), M(2.7e12, "", "a proton's size")] },
     // ── The chart opens: every ruler but mass and size slides away; the proton's two marks meet off the line ──
-    { at: "it turns out", offset: -0.2, openChart: true, glowAxis: false, cam: TAT(8e12, 4.2, FXO, HOLD), dur: 2.2, ease: "gentle" },
+    { at: "it turns out", offset: -0.2, hideObjects: NEAR, openChart: true, glowAxis: false, cam: TAT(8e12, 4.2, FXO, HOLD), dur: 2.2, ease: "gentle" },
     { at: "This is where the proton", offset: -0.3, field: ["chart", { t0: 50, proton: true, own: true }], tempMarks: false },
     { at: "here are all the other", offset: -0.4, cam: TAT(1.5e13, 5.5, FXO, HOLD), dur: 2, ease: "gentle", field: ["chart", { t0: 100, proton: true, own: true, nuclei: true }] },
     // (wider, to where whole atoms sit: some 100,000 times bigger than their nuclei, as heavy)
     { at: ["since we now have", "since now we have"], offset: -0.2, cam: TAT(6e12, 11, FXO, HOLD), dur: 3, ease: "gentle", field: ["chart", { t0: 200, proton: true, own: true, nuclei: "done" }] },
     // ("here's a water molecule - zoom out so we can see it")
-    { at: "Here's hydrogen", offset: -0.3, cam: TAT(6e12, 14, FXO, HOLD), dur: 2.2, ease: "gentle", field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0 }] },
+    { at: "Here's hydrogen", offset: -0.3, cam: TAT(6e12, 14, FXO, HOLD), dur: 2.2, ease: "gentle", field: ["chart", { t0: 300, proton: true, own: true, nuclei: "done", atoms: 0, atomAt: [0.3, 1.2, 2.4] }] },
     // ── The chart turns back upright, and it is the triangle ──
     { at: "Turns out we've", offset: -0.2, field: ["chart", { t0: 400, proton: true, own: true, nuclei: "done", atoms: -9, fade: true }] },
-    { at: "This is the real", offset: -0.9, reveal: "turn", cam: { r: -10.5, m: -23.5, span: 6.5 }, dur: 2.6, ease: "gentle" },
+    { at: "This is the real", offset: -0.9, hideObjects: [], reveal: "turn", cam: { r: -10.5, m: -23.5, span: 6.5 }, dur: 2.6, ease: "gentle" },
     { at: "a triangle", offset: -0.5, cam: { r: -7, m: -17, span: 18 }, dur: 3, ease: "gentle" },
     { at: "it contains everything", offset: -0.2, cam: { r: 1.9, m: 4.9, span: 26 }, dur: 2.4, ease: "gentle", hl: [{ obj: "Human" }] },
     { at: "planets", offset: -0.2, cam: { r: 6, m: 18, span: 46 }, dur: 2.6, ease: "gentle" },

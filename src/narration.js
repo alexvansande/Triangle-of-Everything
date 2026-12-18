@@ -3344,7 +3344,7 @@ export async function startNarration(app) {
   // ("this was never a one-dimensional chart … it pushes all the bunch of axes out, we only remain with the mass" and
   // the size): every column but mass and size slides away and the chart opens.
   const flagAt = (key, dur = 1.1) => { const cs = cues.filter(c => c[key] !== undefined); return (t) => { let v = 0; for (const c of cs) { if (c.time > t) break; v += ((c[key] ? 1 : 0) - v) * smooth((t - c.time) / dur); } return v; }; };
-  const massColAt = flagAt("massCol"), sizeColAt = flagAt("sizeCol"), openChartAt = flagAt("openChart", 2.2), dialOffAt = flagAt("dialOff", 0.8);
+  const glowExactAt = flagAt("glowExact", 3), massColAt = flagAt("massCol"), sizeColAt = flagAt("sizeCol"), openChartAt = flagAt("openChart", 2.2), dialOffAt = flagAt("dialOff", 0.8);
   const fCues = cues.filter(c => c.fTicks !== undefined);
   const fTicksAt = (t) => { let c = null, first = null; for (const q of fCues) if (q.time <= t) { c = q; if (q.fTicks && !first) first = q; } return c?.fTicks ? { age: t - first.time, lit: c.fTicks.lit, litAge: t - c.time } : null; };
   const tempMarkCues = cues.filter(c => c.tempMarks !== undefined);
@@ -3514,7 +3514,7 @@ export async function startNarration(app) {
         const big = (x, at, name, wd) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
           // (on the axis itself: its column darkened under the name for that moment, over the ticks, the notes and the dial)
           const gb = g.append("g").attr("class", "narr-axbig-g").attr("opacity", o), w = (wd ?? CW) - 4;
-          gb.append("rect").attr("x", x - w / 2).attr("y", SH * 0.1).attr("width", w).attr("height", SH * 0.9).attr("fill", "rgba(0,0,0,0.82)");
+          gb.append("rect").attr("x", x - w / 2).attr("y", SH * 0.1).attr("width", w).attr("height", SH * 0.9).attr("fill", "rgba(0,0,0,0.92)");
           gb.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").text(name); };
         const cueT = (k, v) => cues.find(c => v === undefined ? c[k] : c[k] === v)?.time;
         big(xL - shift / 2, 0.4, "TEMPERATURE", shift); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH", WCW); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY", CW);
@@ -3656,7 +3656,12 @@ export async function startNarration(app) {
       const gAll = g;
       if (TURN.glow !== false && GLOW > 0.01) {
         // (the ruler slides in from the right edge, and out again, by the cues' `glowAxis`)
-        const xR = PAN ? xRb : massAxisX(SW) - Math.round(22 * AXIS_TEXT), g = gAll.append("g").attr("opacity", PAN ? GLOW * KEEP : GLOW).attr("transform", PAN ? null : `translate(${(1 - GLOW) * (SW - xR + 70 * AXIS_TEXT)},0)`), mOfL = (logL) => Math.log10(0.2898) - logL - K_PER_G;
+        const xR = PAN ? xRb : massAxisX(SW) - Math.round(22 * AXIS_TEXT), g = gAll.append("g").attr("opacity", PAN ? GLOW * KEEP : GLOW).attr("transform", PAN ? null : `translate(${(1 - GLOW) * (SW - xR + 70 * AXIS_TEXT)},0)`), 
+          // (a cue's `glowExact: true` slides the ruler, over 3 s, from Wien's peak to the wavelength of a quantum that carries
+          // kT, over 2π: ħc/kT = 0.229 cm·K / T, a quarter shorter, which is the size the chart gives a particle of that
+          // energy, so the wavelength and size rulers read the same; the author, 2026-12-18: "why isn't the size and
+          // wavelength chart aligned? 1 fm in size is lower than the 1 fm in wavelength")
+          mOfL = (logL) => Math.log10(0.2898) + (Math.log10(0.22899) - Math.log10(0.2898)) * glowExactAt(t) - logL - K_PER_G;
         g.append("line").attr("x1", xR).attr("x2", xR).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
         const BANDS = [["radio", 9, 1.5, "#ff6b5e"], ["microwaves", 1.5, -1, "#ffa24f"], ["infrared", -1, -4.155, "#e0564a"], ["visible light", -4.155, -4.4, "#ffffff"],
           ["ultraviolet", -4.4, -6, "#b48cff"], ["X-rays", -6, -9, "#6fb6ff"], ["gamma rays", -9, -13.5, "#7dffb0"]];
@@ -3691,6 +3696,9 @@ export async function startNarration(app) {
     const hy = SH * 0.075;
     g.append("text").attr("x", xL - (PAN ? 5 : 8)).attr("y", hy).attr("text-anchor", "end").attr("class", "narr-axname").attr("opacity", KEEP).style("font-size", PAN ? `${7 * AXIS_TEXT}px` : null).style("letter-spacing", PAN ? "0.06em" : null).text("TEMPERATURE");
     if (!BARE) g.append("text").attr("x", xL + 8).attr("y", hy).attr("text-anchor", "start").attr("class", "narr-axname").attr("opacity", eO).text("ENERGY");
+    // a new axis's big name goes over everything on that axis: its ticks, the other rulers drawn after it and the dial
+    // (the author, 2026-12-18: "big titles like WAVELENGTH that are over the axis should be above the axis")
+    g.selectAll("g.narr-axbig-g").each(function () { g.node().appendChild(this); });
     if (!BARE) g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
   }
   // the rulers' big names (`rulerName: "energy"|"temperature"|false`): energy to the right of its numbers, temperature

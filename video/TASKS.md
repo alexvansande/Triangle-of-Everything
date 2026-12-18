@@ -6,6 +6,13 @@ get asked about; items that don't need the author just get done.
 
 Updated 2026-12-18.
 
+
+### 2026-12-18, the author's notes on the temperature chart draft (done, draft 2 sent)
+- Big axis names (WAVELENGTH, ENERGY, MASS, SIZE) now drawn over everything on their axis (ticks and the dial were on top of them).
+- "electron" / "anti-electron" inside the strip between the panels: one left of its circles, one under its hole (the hole sinks less, clear of the captions).
+- Wavelength vs size ruler: the wavelength ruler was Wien's peak (0.29 cm·K / T), the size ruler ħc/kT (0.229 cm·K / T), 0.10 decade apart. From "billion degrees" the wavelength ruler slides (3 s) onto ħc/kT, so both read the same. Before that (visible light, glowing things) it stays Wien's peak, where it is right.
+- "Here's hydrogen, here's helium, here's a single molecule of water": the app's own atoms and molecules left off there (hideObjects), no lines to the rulers, each of the three a white dot with its name on its word.
+
 ## In progress
 
 - **The Coldest Temperatures** (`short-08-coldest`, the fire video). **Approved 2026-12-02 night**; full render done

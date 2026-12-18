@@ -255,14 +255,16 @@ const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math
 function pair(t, o) {
   const tc = 2.5, v = 150, d = Math.max(0, t - tc), y0 = 740;
   const A = d ? 50 * (1 - ease(d / 3)) : 118, x1 = PX - v * (tc - t), x2 = PX + v * (tc - t);
-  const up = 190 * ease(d / 2.4), R = 56 * ease(d / 0.45), hx = PX, hy = y0 + 80 + 200 * ease(d / 2.4), spout = d ? 120 * (1 - ease(d / 0.7)) : 0;
+  const up = 190 * ease(d / 2.4), R = 56 * ease(d / 0.45), hx = PX, hy = y0 + 80 + 60 * ease(d / 2.4), spout = d ? 120 * (1 - ease(d / 0.7)) : 0;
   const surf = (x) => -A * (gauss(x - x1, 30) + gauss(x - x2, 30)) - spout * gauss(x - PX, 40) - 7 * Math.sin(x * 0.02 - t * 1.6);
   const P = layer({ y0, rgb: WATER, surf, depth: 7, mod: (p) => { const dx = p.x - hx, dy = p.y - hy, r = Math.hypot(dx, dy) || 1;
     if (R > 1 && r < R + 14) { const k = (R + 14) / r; p.x = hx + dx * k; p.y = hy + dy * k; p.rgb = mix(WATER, ANTI, 0.75 * clamp((R + 14 - r) / 30 + 0.5)); p.g = 0.7; } } });
   if (d) { const cx = PX, cy = y0 - 130 - up, u = ease(d / 1.6), rgb = mix(WATER, GOLD, u), pinch = ease(d / 0.45);
     DROP.forEach((n, k) => { const ring = k === 0 ? 0 : k < 7 ? 1 : 2, m = ring === 1 ? 6 : 12, a = ring ? (k - (ring === 1 ? 1 : 7)) * TAU / m + ring * 0.26 + t * 0.5 : 0, q = P[n];
       q.x = lerp(q.x, cx + Math.cos(a) * ring * 20, pinch); q.y = lerp(q.y, cy + Math.sin(a) * ring * 20, pinch); q.r = 8; q.rgb = rgb; q.g = 0.4 + u; }); }
-  return { P, pairs: [], link: 0, over: (ctx, a) => { const u = ease(d / 1.6); if (o.labels && u > 0.6) { label(ctx, "electron", PX + 74, y0 - 122 - up, GOLD, "left", a); label(ctx, "anti-electron", hx, hy + 112, ANTI, "center", a); } } };
+  return { P, pairs: [], link: 0, over: (ctx, a) => { const u = ease(d / 1.6); if (o.labels && u > 0.6) { // (the names inside the strip between the panels, one left of its circles, one under its hole, the hole clear of the captions: the
+      // author, 2026-12-18, "electron and antielectron labels are cut")
+      label(ctx, "electron", PX - 66, y0 - 122 - up, GOLD, "right", a); label(ctx, "anti-electron", hx + 40, hy + 100, ANTI, "right", a); } } };
 }
 
 // ---- the electron goes to its place on the chart (the author, 2026-12-10: "make a circle around the electron made of
@@ -293,6 +295,12 @@ function chart(t, o, T, env) {
     const tp = t - (o.t0 || 0);
     [...NUCLEI, ...(o.atoms != null ? ATOMS : [])].forEach(([name, r, m, lx = 20, ly = 10, la = "left"], n) => { if (n && !o.nuclei) return; const age = n >= NUCLEI.length ? t - o.atoms - (n - NUCLEI.length) * 1.1 : n ? (o.nuclei === true ? tp : 99) - (n - 1) * 0.7 : o.nuclei ? 99 : tp; if (age <= 0) return;
       const onM = env.pt(-m - 37.454, m), at = env.pt(r, m), onR = env.pt(r, -r - 37.454), dx = env.xL - onM[0];   // (the chart's line, brought onto the ruler)
+      // (a whole atom is only a dot with its name, appearing where it is: no lines to the rulers, which crossed everything
+      // five decades away; `atomAt: [s, s, s]` when each appears. The author, 2026-12-18: "quite confusing")
+      if (n >= NUCLEI.length) { const k = n - NUCLEI.length, ag = o.atomAt ? t - (o.t0 || 0) - o.atomAt[k] : age; if (ag <= 0) return; const pt = env.pt(r, m), dx0 = env.xL - env.pt(-m - 37.454, m)[0], aa = al * ease(ag / 0.5), X0 = pt[0] + dx0, Y0 = pt[1];
+        ctx.strokeStyle = `rgba(255,255,255,${0.9 * aa * (1 - ease((ag - 0.3) / 1.2))})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X0, Y0, 10 + 34 * ease(ag / 1.2), 0, TAU); ctx.stroke();
+        const [la2, lx2, ly2] = [["right", -18, 8], ["right", 4, -22], ["left", -8, -22]][k] || ["left", 18, 8];   // the three sit close: one name to the left, two above, apart
+        dot(ctx, X0, Y0, 10, [255, 255, 255], aa, 1.4); clabel(ctx, name, X0 + lx2, Y0 + ly2, [255, 255, 255], la2, aa, 21); return; }
       const out = ease(age / 1.1), back = ease((age - 1.1) / 0.9), X = lerp(onM[0], at[0], out) + dx, Y = lerp(onM[1], at[1], out), rgb = n ? [190, 200, 255] : [255, 170, 120], col = `${rgb}`;
       ctx.lineCap = "round"; ctx.lineWidth = n ? 2 : 3;
       ctx.strokeStyle = `rgba(${col},${0.85 * al})`; ctx.beginPath(); ctx.moveTo(onM[0] + dx, onM[1]); ctx.lineTo(X, Y); ctx.stroke();
