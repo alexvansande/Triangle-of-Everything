@@ -732,3 +732,5 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
   `creditsAfter: s` holds the end card back so the picture can finish (make `credits` that much longer).
 - A take's `video/<take>/word-fixes.json` lists the words Whisper misheard; `scripts/narration-word-fixes.py <take>`
   puts them right in words.json (captions and cue phrases) after `narration-take.py`.
+
+- 3D fields (src/narr-fields3d.js), the apex: a cue's `edge3: { left, right, top }` (a text or [text, rgb, px, distance]) writes names along the two edges that meet at the apex and over it, in the frame, turned to lie along each edge; `marksOut3: true` fades the axis marks; the `bang` field is the settled field with a front of spheres lighting up and rising from the apex (BANG_V, BANG_H), the camera backing off to ZOUT.

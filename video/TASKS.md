@@ -7,6 +7,12 @@ get asked about; items that don't need the author just get done.
 Updated 2026-12-18.
 
 
+
+### 2026-12-18, the author's notes on the From 0 to Bang draft (done, draft 2 sent)
+- Voice: "Yet a fish…" (the "and" and its pause out); "bang" whole.
+- Picture: edge names at the apex, the 10³² K mark fades, three Planck labels, the bang as a wave of spheres seen close.
+- Open: does the author want a plasma line? (the script has none; only the PLASMA border on the chart)
+
 ### 2026-12-18, the author's notes on the temperature chart draft (done, draft 2 sent)
 - Big axis names (WAVELENGTH, ENERGY, MASS, SIZE) now drawn over everything on their axis (ticks and the dial were on top of them).
 - "electron" / "anti-electron" inside the strip between the panels: one left of its circles, one under its hole (the hole sinks less, clear of the captions).

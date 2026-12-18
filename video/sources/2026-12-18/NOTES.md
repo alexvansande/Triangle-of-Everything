@@ -133,3 +133,15 @@ electron); "the proton, which weighs the same" (the neutron is 0.14 % heavier: "
 density of the neutron star all the way down to the quantum line, you find the neutron": the nuclei, the proton and
 the neutron do lie on the neutron star's density line, but the proton and neutron sit a little off the edge (about
 four times wider than their own wavelength, the point This is a temperature chart makes), so "right next to the edge".
+
+## From zero to bang, the author's notes on the draft (2026-12-18, afternoon)
+- "and... yet a fish": the "and" (26.21-26.43) and the pause after it are out; the clip starts on "Yet" (s 26.83).
+- "one very big ban.": "bang" runs 351.40-351.80 in the take and the clip ended at 351.6; it now ends at 352.25.
+- Plasma: this script never had a plasma line (it is in "This is a temperature chart"); the chart here only shows the
+  PLASMA border at 10,000 K as the camera flies over it. Asked the author whether a line is wanted.
+- Picture: "quantum mechanics" and "relativity" written along the two edges that meet at the apex; the 10³² K mark
+  fades at "It's possible"; "1 Planck energy" (along the temperature axis), "1 Planck length" (along the size axis),
+  "1 Planck time" (over the apex), each on its words; the bang is a flash, then the same close view with a front of
+  spheres lighting up and rising along dx + dz from the apex, coming down slowly, the camera backing off a little
+  (ZOUT 0.8). The expanding cloud, the pull-out to the whole triangle and the counting clock are gone.
+- Not run again: the CTC restart check (only two clip edges moved).

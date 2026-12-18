@@ -270,10 +270,16 @@ const midX = (env) => env ? (env.xL + (env.xR ?? 720)) / 2 + (env.xR ? 0 : 10) :
 const ZMIN = 0.35;   /* how close the camera comes to the apex's sphere: it does not go inside it (the author, 2026-12-12) */
 const NOW_C = 2430, C_END = 900, BANG_S = 5.2, cF = (tau) => C_END * clamp(tau / BANG_S) ** 2.2, BANG_RGB = [[190, 245, 255], [255, 190, 245], [255, 244, 170]];
 const BANG_NX = Math.round(Math.sqrt(2 * N)), BANG_NZ = N / BANG_NX;
-function bang(t, o, T) { const zA = -(KA - lkAt(T)) * DEC, c = Math.max(4, cF(t)), sp = c / BANG_NX, sz = sp * lerp(1.5, 0.75, clamp(t / 2));
-  return { P: Array.from({ length: N }, (_, n) => { let a = ((n % BANG_NX) + 0.5) / BANG_NX, b = (Math.floor(n / BANG_NX) + 0.5) / BANG_NZ; if (a + b > 1) { a = 1 - a; b = 1 - b; }
-    const q = 1 - a - b, wall = Math.exp(-q / 0.04) * (1 - Math.exp(-q / 0.006)), sw = 0.5 + 0.5 * Math.sin(TAU * 7 * q - 6 * t);   // the front's wall, the swells behind it
-    return { x: XA + a * c, y: c * (0.05 * wall + 0.008 * sw * (1 - Math.exp(-q / 0.08))), z: zA + b * c / 2, s: sz, solid: 0.75, rgb: mix(BANG_RGB[n % 3], WHITE, clamp(0.15 + wall + 0.45 * sw * sw)), snap: true }; }) };
+// (the author, 2026-12-18: "I don't like the expanding cloud. Let's zoom in more and show less: the full white screen
+// shows for a fraction of a second then we are back at the zoomed version but now the balls next to the singularity are
+// fully lit like it was and a bit higher, then the ones next to it, and so on and it creates this wave at 45º of balls
+// lighting up and raising then lowering slowly"): the field as it lay, and a front that leaves the apex along
+// dx + dz; a sphere it reaches lights up and rises, then comes down slowly and keeps a little of the light.
+const BANG_V = 9, BANG_H = 3.4, BANG_LIT = [255, 247, 220];
+function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC, U = unified(99, { solid: true, w: 1, s: 1, names: [], calm: [0, 3] }, T, env);
+  for (const p of U.P) { if (p.s <= 0) continue; const d = Math.max(0, p.x - XA) + Math.max(0, p.z - zA), age = t - 0.2 - d / BANG_V; if (age <= 0) continue;
+    const on = ease(age / 0.35), lit = on * (0.14 + 0.86 * Math.exp(-age / 0.9)); p.y += BANG_H * on * Math.exp(-age / 1.7); p.rgb = mix(p.rgb, BANG_LIT, 0.72 * lit); p.solid = Math.max(p.solid || 0, 0.8 * lit); p.fast = true; }
+  return { P: U.P };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
 const SCENES = { fish, water, thick, matter, atom, unified, higgs, off, bang };
@@ -390,6 +396,7 @@ export function createFields3D(look = LOOK) {
   const putArrow = (f, n) => { const o = ARROWS[n] || (ARROWS[n] = flatMesh(arrowGeo, flatMat({}))); lay(o, f.at, f.dir, f.perp, f.len, f.len, f.rgb, f.a); };
   const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
   let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
+  const ZOUT = 0.8;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
   const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
   function step(T, dt) {
@@ -432,9 +439,9 @@ export function createFields3D(look = LOOK) {
     // (the author, later: "as we zoom into the singularity, we are just zooming in one of the balls. It's not a separate
     // ball": the sphere of the field that lies nearest the apex; it takes on light as the camera reaches it)
     let dist, bx = fx, bz = fz, by = lerp(17, 3, tu); APEX_S = null;
-    if (zi > 0 && bt <= 0) { let best = -1, bd = 1e9; for (let n = 0; n < N; n++) { const q = S.Q[n]; if (q.s < 0.6) continue; const d = Math.hypot(q.x - XA - 0.6, q.z - zA - 0.6); if (d < bd) { bd = d; best = n; } }
-      if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, q.y, e); const g = ease(zi * 6); aSolid.array[best] = g; aSolid.needsUpdate = true; mesh.setColorAt(best, col.setRGB(lerp(q.rgb[0] / 255, 1, 0.8 * g), lerp(q.rgb[1] / 255, 0.97, 0.8 * g), lerp(q.rgb[2] / 255, 0.86, 0.8 * g), THREE.SRGBColorSpace)); mesh.instanceColor.needsUpdate = true; APEX_S = { x: q.x, y: q.y, z: q.z, s: q.s, a: g }; } }
-    if (bt <= 0) { const Z = Zin * Zh; dist = 92.6 * Z;
+    if (zi > 0) { let best = -1, bd = 1e9; for (let n = 0; n < N; n++) { const q = S.Q[n]; if (q.s < 0.6) continue; const d = Math.hypot(q.x - XA - 0.6, q.z - zA - 0.6); if (d < bd) { bd = d; best = n; } }
+      if (best >= 0) { const q = S.Q[best], e = ease(zi * 2.5); bx = lerp(fx, q.x, e); bz = lerp(fz, q.z, e); by = lerp(by, bt > 0 ? 0 : q.y, e); const g = ease(zi * 6); if (bt <= 0) { aSolid.array[best] = g; aSolid.needsUpdate = true; mesh.setColorAt(best, col.setRGB(lerp(q.rgb[0] / 255, 1, 0.8 * g), lerp(q.rgb[1] / 255, 0.97, 0.8 * g), lerp(q.rgb[2] / 255, 0.86, 0.8 * g), THREE.SRGBColorSpace)); mesh.instanceColor.needsUpdate = true; APEX_S = { x: q.x, y: q.y, z: q.z, s: q.s, a: g }; } } }
+    if (true) { const Z = (bt > 0 ? ZMIN * Math.exp(Math.log(ZOUT / ZMIN) * ease(bt / 6.5)) : Zin) * Zh; dist = 92.6 * Z;
       cam.position.set(bx + 78 * Z * Math.sin(yaw), by * 0 + (50 + 1.5 * Math.sin(0.07 * t)) * Z, bz + 78 * Z * Math.cos(yaw)); cam.lookAt(tmp.set(bx + 10 * (Zh - 1), by, bz + 10 * (Zh - 1)));
       ground.position.set(0, -0.8, -150); ground.scale.setScalar(1);
       scene.fog.near = 96 * Zh; scene.fog.far = 176 * Zh; gU.uFar.value = Zh; gU.uGrid.value = 1;
@@ -459,7 +466,7 @@ export function createFields3D(look = LOOK) {
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
     // a blurred copy laid over the far field and the nearest rows, before anything is written; gone in the pull-out
-    const ts = 1 - ease(bt / 0.4); if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / 720 * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
+    const ts = 1; if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / 720 * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
       b.globalCompositeOperation = "destination-in"; const g = b.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.24, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.84, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)"); b.fillStyle = g; b.fillRect(0, 0, w, h);
       ctx.globalAlpha = ts; ctx.drawImage(TS, 0, 0); ctx.globalAlpha = 1; }
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
@@ -471,6 +478,7 @@ export function createFields3D(look = LOOK) {
     const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
     const axisA = (1 - ease((t - END.bang - 0.2) / 0.5)) * axIn, marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
     const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && z < 40 && z > -190, far: clamp((z + 190) / 60) * clamp((44 - z) / 8) }; };
+    const moT = all.find(q => q.marksOut3)?.time ?? 1e9, marksOut = 1 - ease((t - moT) / 0.9);   /* `marksOut3`: the marks fade (the author, 2026-12-18: "fade out the 10³² K since it's not showing any information") */
     if (axisA > 0.02) {
       for (let n = Math.floor(lk - 1); n <= Math.min(32, Math.ceil(lk + 5)); n++) for (const mul of [1, 2, 5]) { const K = n + Math.log10(mul); if (K > KA) continue;
         const sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.16)) continue;
@@ -480,7 +488,7 @@ export function createFields3D(look = LOOK) {
       for (const nt of env?.scene?.tempNotes || []) { const K = Math.log10(nt.k), sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.3)) continue;
         const px = clamp(sp.px * 1.2, 0, 19); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85;
         ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.2, 0, TAU); ctx.fill(); text(nt.label, sp.x + px * 0.6, sp.y + px * 0.35, [225, 230, 240], px, a, "left"); }
-      for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5);
+      for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5) * marksOut;
         ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
         if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
       // the limits: a dashed line across the chart at the collider's reach and at the ceiling (the author, 2026-12-11)
@@ -499,6 +507,18 @@ export function createFields3D(look = LOOK) {
       if (hd < 1) { const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); g.addColorStop(0, `rgba(255,246,214,${0.75 * APEX_S.a})`); g.addColorStop(0.35, `rgba(255,236,190,${0.3 * APEX_S.a})`); g.addColorStop(1, "rgba(255,236,190,0)"); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); } }
     ctx.globalCompositeOperation = "source-over";
     if (tu > 0.5 && axisA > 0.02) { const [x, y] = proj(XA, 0, zOf(KA)); text("Singularity", x, y - 22, [255, 120, 140], 30, axisA * ease((tu - 0.5) / 0.4)); }
+    // names along the two edges that meet at the apex, and over it (cues' `edge3: { left, right, top }`, each a text or
+    // [text, rgb, px]; a later one on the same side takes the earlier one's place): written in the frame, turned to lie
+    // along the edge as the camera sees it, on its outer side, at a fixed distance from the apex whatever the zoom (the
+    // author, 2026-12-18: "add these labels to the two axis that meet on the planck point"; "1 planck length, 1 planck
+    // energy, 1 planck time aligned with their respective charts")
+    { const ed = all.filter(q => q.edge3 && q.time <= t).sort((a, b) => a.time - b.time), [ax, ay] = proj(XA, 0, zOf(KA)), D = { left: proj(XA, 0, zOf(KA) + 6), right: proj(XA + 6, 0, zOf(KA)) };
+      for (const side of ["left", "right", "top"]) { const list = ed.filter(q => q.edge3[side]);
+        list.forEach((q, i) => { const nx = list[i + 1], a = axisA * ease((t - q.time) / 0.5) * (nx ? 1 - ease((t - nx.time + 0.4) / 0.4) : 1); if (a < 0.02) return; const [txt, rgb = WHITE, px = 27, far = 165] = [].concat(q.edge3[side]);
+          if (side === "top") { text(txt, ax, ay - 62, rgb, px, a); return; }
+          const o2 = D[side === "left" ? "right" : "left"], dx = D[side][0] - ax, dy = D[side][1] - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, sg = (-uy * (o2[0] - ax) + ux * (o2[1] - ay)) > 0 ? -1 : 1;
+          let ang = Math.atan2(uy, ux); if (Math.abs(ang) > Math.PI / 2) ang += Math.PI;
+          ctx.save(); ctx.translate(ax + ux * far - uy * sg * px * 0.95, ay + uy * far + ux * sg * px * 0.95); ctx.rotate(ang); text(txt, 0, px * 0.35, rgb, px, a); ctx.restore(); }); } }
     for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
@@ -507,12 +527,12 @@ export function createFields3D(look = LOOK) {
       if (false && bs > 0.55) { const ea = ease((bs - 0.55) / 0.3), pts = [[0, 0], [60.9 * DEC, 0], [0, 60.9 * DEC]].map(([dx, dz]) => proj(XA + dx, 0, zA + dz));   // the whole triangle's edges
         ctx.strokeStyle = `rgba(255,255,255,${0.75 * ea})`; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); }
       // the time that goes with the density the front has reached, from the Planck time to today
-      const e = -43 + cF(bt) / C_END * NOW_C / DEC, yr = Math.round(e - 7.5), ca = ease((bt - 0.1) / 0.3), dark = fl > 0.5;
+      if (false) { const e = -43 + cF(bt) / C_END * NOW_C / DEC, yr = Math.round(e - 7.5), ca = ease((bt - 0.1) / 0.3), dark = fl > 0.5;
       const big = bs >= 1 ? "13.8 billion years" : e < 7.5 ? `10${sup(Math.round(e))} s` : yr < 6 ? `${(10 ** Math.max(0, yr)).toLocaleString("en-US")} year${yr > 0 ? "s" : ""}` : `${10 ** (yr - (yr < 9 ? 6 : 9))} ${yr < 9 ? "million" : "billion"} years`;
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 8; ctx.strokeStyle = `rgba(0,0,0,${dark ? 0 : 0.6 * ca})`; ctx.fillStyle = dark ? `rgba(20,22,40,${ca})` : `rgba(255,255,255,${ca})`;
       ctx.font = `700 ${e < 7.5 ? 76 : 58}px Inter, sans-serif`; ctx.strokeText(big, 360, 300); ctx.fillText(big, 360, 300);
       const small = bs >= 1 ? "after the Big Bang: now" : "after the Big Bang";
-      ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText(small, 360, 348); ctx.fillText(small, 360, 348); }
+      ctx.font = "600 28px Inter, sans-serif"; ctx.lineWidth = 5; ctx.strokeText(small, 360, 348); ctx.fillText(small, 360, 348); } }
     ctx.restore(); return true;
   } };
 }

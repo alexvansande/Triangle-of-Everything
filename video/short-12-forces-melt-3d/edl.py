@@ -17,7 +17,7 @@ SILENCE = {}
 EDL = [
  ("rec102","fish", 10.8, 12.3, {"s": 11.2, "e": 12.8}),          # What is water to a fish?
  ("rec102","fish", 12.98, 19.38, {"s": 13.28, "e": 19.72}),      # It's made of it. It lives on it. It's also a carrier of every fundamental force that governs its life.
- ("rec102","fish", 26.2, 36.52, {"s": 26.19, "e": 36.93}),       # And yet a fish probably doesn't even know it exists. And water only exists in a brief temperature range. Below zero it crystallizes. Above a hundred, that water is gone. (the third try of the fish line)
+ ("rec102","fish", 26.2, 36.52, {"s": 26.83, "e": 36.93}),       # (and … ) Yet a fish: the author, 2026-12-18, "remove the and"; was: And yet a fish probably doesn't even know it exists. And water only exists in a brief temperature range. Below zero it crystallizes. Above a hundred, that water is gone. (the third try of the fish line)
  ("rec102","fish", 40.92, 43.68, {"s": 41.45, "e": 44.22}),      # So are those forces, and so is that fish.
  ("rec102","fields", 43.96, 50.4, {"s": 45.32, "e": 50.92}),     # Likewise, our universe is made of many fields that carry forces and act differently depending on the temperature.
  ("rec102","em", 56.4, 61.02, {"s": 58.08, "e": 61.65}),         # The force mostly responsible for what state water is (the third try)
@@ -49,5 +49,5 @@ EDL = [
  ("rec102","bang", 314.96, 317.72, {"s": 315.52, "e": 318.29}),     # It has no up, nor down, or before, or after.
  ("rec102","bang", 337.84, 345.3, {"s": 339.01, "e": 345.65}),      # (The highest…) The highest energy state in the smallest possible space, lasting for the smallest possible unit of time. (the second try)
  ("rec102","bang", 345.52, 348.32, {"s": 346.33, "e": 348.81}),     # From here on it can only do one thing:
- ("rec102","bang", 348.62, 350.74, {"s": 349.34, "e": 351.6}),      # one very big bang.
+ ("rec102","bang", 348.62, 350.74, {"s": 349.34, "e": 352.25}),   # ("bang" runs 351.40-351.80: it was cut at 351.6)      # one very big bang.
 ]

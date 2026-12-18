@@ -2216,7 +2216,7 @@ The sky part in three colours (X-rays as red, the Galaxy as green, "blue dots") 
 forces are shown as three arrows, not said. With the end card about 2:54, inside a Short.)
 
 What is water to a fish? It's made of it, it lives on it, it's also a carrier of every fundamental force that governs
-its life, and yet a fish probably doesn't even know it exists. And water only exists in the brief temperature range.
+its life, Yet a fish probably doesn't even know it exists. And water only exists in the brief temperature range.
 Below zero it crystallizes, above a hundred that water is gone. So are those forces, and so is that fish. Likewise,
 our universe is made of many fields that carry forces and act differently depending on the temperature. The force
 mostly responsible for what state water is and for how atoms and molecules bond is the electromagnetic field. It's

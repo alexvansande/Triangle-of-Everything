@@ -53,6 +53,8 @@ const cues = base.cues.filter(c => !c.bang && !(c.hl && !c.field && !c.tempMarks
   if (c.at === "we hit it") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hitK: LHC_K, hold: 99 }];
   if (c.at === "Beyond this") n.field = ["higgs", { ...c.field[1], rgb: HIGGS3, hit: -9, hold: 99, labels: true, hitK: LHC_K }];
   if (["except inside", "That's the Higgs boson"].includes(c.at)) n.marks = n.marks.map(m => ({ ...m, k: LHC_K, ruler: "10¹⁷ K" }));
+  // (the author, 2026-12-18: the two names along the two edges that meet at the apex, not floating beside them)
+  if (c.at === "This is where quantum") { n.ceil3 = ""; n.line3 = ""; n.edge3 = { left: ["quantum mechanics", [235, 238, 245], 30, 225], right: ["relativity", [255, 150, 145], 30, 160] }; }
   if (c.reveal === "turn") n.turn3d = true;
   if (c.at === "Nothing can go") n.zoom3d = true;   // the turn and the zoom start here, together (the author, 2026-12-11: "at 2:18")
   return n; });
@@ -64,6 +66,14 @@ cues.splice(cues.findIndex(c => c.at === "And water only exists") + 1, 0, { at: 
 cues.splice(cues.findIndex(c => c.at === "a thousand times hotter") + 1, 0, { at: "In fact", offset: -0.2, field: ["unified", { w: 1, strong: 0, soup: true, rgb: { weak: WEAK3 },
   names: [["electromagnetic force", [0, 229, 255]], ["+ weak force", WEAK3], ["= electroweak force", [255, 255, 255], 38, 4.2]] }] });
 // the bang, picture and sound, on the word "big" (the author, 2026-12-12); the zoom has arrived by "it can do one thing"
+// the 10³² K mark goes when it has nothing more to say; the three Planck units, each on its words, along its own axis
+// (energy up the temperature axis, length along the size axis, time over the apex): the author, 2026-12-18
+// (phrases are looked for in the list's order, each from the one before: these go in at their places)
+const before = (name, cue) => { const i = cues.findIndex(c => c.at === name); i < 0 ? cues.push(cue) : cues.splice(i, 0, cue); };
+before("probably lasting", { at: "It's possible", offset: 0.3, marksOut3: true });
+before("probably lasting", { at: "the highest energy state", offset: -0.1, edge3: { left: ["1 Planck energy", [255, 214, 102], 30, 190] } });
+before("probably lasting", { at: "smallest possible space", offset: -0.3, edge3: { right: ["1 Planck length", [159, 232, 200], 30, 190] } });
+cues.push({ at: "lasting for the smallest", offset: 0.2, edge3: { top: ["1 Planck time", [255, 255, 255], 30] } });
 cues.push({ at: "From here on", offset: 1.0, zoomEnd3d: true });
 cues.push({ at: "very big bang", offset: 0.7, bang3d: true, field: ["bang"] });
 
@@ -87,7 +97,7 @@ const borders3 = [{ k: 273.15, txt: "SOLID WATER", near: true, noLine: true }, {
   { k: 1.42e32, txt: "LIMITS OF THEORY", near: true, x: -14 + 9 }];
 
 export default { ...base, borders3, bare: { ...base.bare, fields: "3d", look: "bubble" }, turn: { ...base.turn, line: undefined }, cues: cues.map(at99),
-  // the picture goes on 6 s after the last word (the wave, the camera pulling away), then the end card: 2:59.8 in all
+  // the picture goes on 6 s after the last word (the wave of spheres lighting up), then the end card
   credits: 7.4, creditsAfter: 6.2,
   sound: [
     { at: "What is water", fx: "swish", offset: 0.2 }, { at: "it lives on it", fx: "bubble" }, { at: "like buoyancy", fx: "swish" }, { at: "Yet, a fish", fx: "glug" },
