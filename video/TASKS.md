@@ -11,6 +11,13 @@ Updated 2026-12-18.
 
 
 
+### 2026-12-18, late: The Lower Limit, the author's notes on draft 4 → draft 5
+- **Silences at 0:24, 2:00, 5:00:** the mix was joined from the chapters' own mixes and the music stopped at each recorded join. Now one track (Relaxing Piano Music, most chapters' own) under the whole video, mixed whole.
+- **"Let's keep go.. keep going down" and the 137 line:** both clips had the take's false start in them ("Now let's keep go—", "Why one—"). Re-cut from the complete takes (rec103 53.48–56.12; 251.66–253.19 + 256.54–260.9 + 262.24–266.95). "Exactly" is still cut out of the 137 line (137.036): ask the author if they'd rather keep it.
+- **Periodic table:** up the periods the camera climbs and closes in on the heavy elements (was backing off to hold them all); the stand-outs (palladium, lanthanides, radioactive ones) framed closer.
+- **Log ball** 40% bigger on the horizontal frame. **The join into the thermometer:** the seven balls land on the chart's own seven pictures of light, at their size (grown 3×), then the chart takes over.
+- **Thermometer:** 1 billion °F now shows (closer shot); the picture of each kind of light grows as it is named (gamma rays, X-rays, visible, infrared, microwaves); the "microwaves" label that lay on "the whole universe" is gone on the horizontal frame (the chart's own label names it); "E = kT" moved off the top tick; "blue stars" and "the Sun's surface" no longer on each other.
+
 ### 2026-12-18, night: The Lower Limit, the author's notes on draft 3 → draft 4
 - **In:** the re-recorded opening (take `long-03-opening`, "cosmic event horizon"); the 137 line after "its cloud of electrons" ("exactly" cut out); the neutron-star line (down the neutron-density line to the neutron, the proton and four nuclei) before "But let's go back down, below the atoms"; the "third edge" line whole (my first cut had dropped "one line": it was the take's restart).
 - **Picture:** "log of mass / log of size" placed for the horizontal frame; the elements' circles half the size and the helium-lithium shots closer; the fire fitted to the frame's height (flame and smoke in view); the wavelengths' ending: the ball of all the light splits into seven in a row, each then goes to its wavelength on the Compton line as the chart comes back (`src/narration-scenes/long-03-lower-limit.js`, the explorer's `split7`).

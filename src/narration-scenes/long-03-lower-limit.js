@@ -22,11 +22,17 @@ const NUCLEI = [[-12.72, -23.18, "helium"], [-12.56, -22.70, "carbon"], [-12.34,
 const NP = [{ obj: "Neutron", label: "neutron", place: "left" }];
 const PR = { obj: "Proton", label: "proton", place: "right" };
 
+// the chart's own seven kinds of light, grown, for the split balls to land on (narration.js, drawSpectrum); BALL: the
+// explorer's whole ball's width at the wavelengths' end, as a share of the frame's height
+const LIGHTS = ["Gamma Ray", "X-ray", "Ultraviolet", "Visible Light", "Infrared", "Microwave", "FM Radio"].map(obj => ({ obj, label: false, grow: 3, instant: true }));
+const BALL = 0.62;
 export default {
   keepExplorer: true,   // the explorer stays up past the wavelengths' end: this scene fades it out, on the chart
   cues: [
     { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.4, m: -25.6, span: 3.4 }, camWide: { r: -9.35, m: -25.9, span: 10 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
     { at: "137 times wider", offset: -0.2, hl: [H, EL, TIMES] },
+    // up the periods, between the pieces' own two shots (short-06b-atoms.js CLIMB): the camera keeps climbing and closing in
+    { at: "until a new shell", offset: -0.6, cam: { r: -7.95, m: -22.2, span: 2.5, glide: true }, camWide: { r: -7.98, m: -22.12, span: 1.5, glide: true }, dur: 3.2 },
     { at: "everything is connected", offset: -0.5, hl: [RHO_N, { obj: "PSR J0740+6620", label: "neutron star" }] },
     { at: "if we follow down", cam: { r: -12.5, m: -22.9, span: 1.6 }, camWide: { r: -12.4, m: -22.95, span: 7 }, dur: 5.4, ease: "gentle", drift: 0.02 },
     { at: "you find the neutron", offset: -0.2, hl: [RHO_N, COMPTON, ...NP] },
@@ -35,9 +41,10 @@ export default {
     // ── the wavelengths' ending: the ball of all the light comes apart into its seven colours, side by side (the
     // author, 2026-12-18: "separate them in the seven"), which then go to their wavelengths on the third edge as the
     // chart comes back under them, and the next chapter goes on down that line ──
+    { at: "We might never know", offset: 0, explorer: { split7k: 0.3, split7ball: BALL, dur: 0.05 } },
     { at: "We might never know", offset: 0.4, explorer: { guides: 0, lyNames: 0, dur: 1 } },
     { at: "We might never know", offset: 0.8, explorer: { split7: 1, ease: "inOut", dur: 5 } },
-    { at: "On the chart, all that light", offset: -0.6, cam: { r: -4.3, m: -33.15, span: 12 }, camWide: { r: -4.3, m: -33.6, span: 30 }, dur: 0.1, drift: 0, clear: true, hl: [COMPTON] },
+    { at: "On the chart, all that light", offset: -0.6, cam: { r: -4.3, m: -33.15, span: 12 }, camWide: { r: -4.3, m: -33.6, span: 30 }, dur: 0.1, drift: 0, clear: true, hl: [COMPTON, ...LIGHTS] },
     { at: "On the chart, all that light", offset: -0.2, explorer: { split7to: 1, ease: "inOut", dur: 2.6 } },
     { at: "On the chart, all that light", offset: 2.2, explorer: { show: 0, fade: 1.6 } },
   ],

@@ -149,3 +149,8 @@ four times wider than their own wavelength, the point This is a temperature char
 ## rec103 cut into The Lower Limit (2026-12-18, night)
 - Opening: 9.94-29.56 s as take `long-03-opening` (the first "You can" at 6.3 s is a false start). The 137 line: 251.66-253.2 + 256.53-260.24 + 260.98-266.82 ("exactly" said twice, 253.4 and 255.8-256.5, both out: the number is 137.036). The neutron line: 157.22-162.52 + 171.94-173.64 + 197.78-201.22 + 206.44-208.02 (the restarts between left out). "On the chart, all that light lives on one line, the third edge": 92.95-97.08; the try at 89.2 s stops at "one" and was the one first cut in, which is why "line" was missing.
 - Fact check of what went in: the 137 line is right without "exactly"; "the electron's own wavelength" is the reduced one (as the chart draws it); "the proton, which weighs the same": 0.14 % lighter, imprecise but fine; the neutron, the proton and the nuclei do sit on the neutron-star density line (10^14.4 to 10^14.8 g/cm3).
+
+### Corrected 2026-12-18, late (the author heard a stutter and a repeat in draft 4)
+- "Now let's keep going down, below the molecules": 52.19–53.09 is a false start ("Now let's keep go—"); the take is 53.55–56.03. Clip: 53.48–56.12.
+- The 137 line: "Why one—" at 261.0–261.75 is a false start; "Why 137?" is 262.31–263.53. Clip: 251.66–253.19 ("In hydrogen, that cloud is") + 256.54–260.9 ("137 times wider than the electron's own wavelength", "exactly" at 256.18–256.52 left out) + 262.24–266.95.
+- Found by transcribing each voiced stretch on its own: Whisper on the whole passage had smoothed both restarts away. Do this for every clip cut from a raw take.

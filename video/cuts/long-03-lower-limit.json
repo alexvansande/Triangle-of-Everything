@@ -3,6 +3,11 @@
   "blurb": "From a human down the line to cells, molecules and atoms, then onto the third edge, where a thing is as small as its own wavelength: particles, light, and the thermometer down to the coldest anything can be.",
   "stage": "landscape",
   "gap": 3.4,
+  "music": [
+    {
+      "track": "Relaxing Piano Music"
+    }
+  ],
   "segments": [
     {
       "take": "long-03-opening"

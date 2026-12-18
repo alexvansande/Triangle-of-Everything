@@ -500,7 +500,8 @@ export async function startNarration(app) {
   hlCues.forEach((c, i) => {
     if (!c.hl) return;
     const t1 = Math.min(hlCues[i + 1]?.time ?? Infinity, c.time + (c.hold ?? 14));
-    c.hl.forEach((h, j) => highlights.push({ ...h, t0: c.time + (h.delay || 0), t1, id: `${i}-${j}` }));
+    // (a highlight's `wide: { … }`: its fields on the horizontal frame, over its own)
+    c.hl.forEach((h, j) => highlights.push({ ...h, ...(WIDE !== 1 ? h.wide : null), t0: c.time + (h.delay || 0), t1, id: `${i}-${j}` }));
   });
   // An object named while the camera is still on its way there is highlighted from the
   // moment it's well inside the frame (the middle 80%), not before.
@@ -3709,7 +3710,8 @@ export async function startNarration(app) {
     // a new axis's big name goes over everything on that axis: its ticks, the other rulers drawn after it and the dial
     // (the author, 2026-12-18: "big titles like WAVELENGTH that are over the axis should be above the axis")
     g.selectAll("g.narr-axbig-g").each(function () { g.node().appendChild(this); });
-    if (!BARE) g.append("text").attr("x", xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", "middle").attr("class", "narr-teq").text("E = kT");
+    // (on the horizontal frame beside the ruler, on the chart's side: centred on it, it lay over the top tick's number)
+    if (!BARE) g.append("text").attr("x", WIDE !== 1 ? xL + 10 : xL).attr("y", hy + 22 * AXIS_TEXT).attr("text-anchor", WIDE !== 1 ? "start" : "middle").attr("class", "narr-teq").text("E = kT");
   }
   // the rulers' big names (`rulerName: "energy"|"temperature"|false`): energy to the right of its numbers, temperature
   // to the left of its own (the author, 2026-12-02: the axis band's name sat on top of the numbers)
@@ -3935,6 +3937,9 @@ export async function startNarration(app) {
         if (init.ezoom != null) st.orbit = (st.orbit ?? 0) + a;
         else if ((st.view ?? "inside") === "cloud") st.spinA = (st.spinA ?? 0) + a; else st.gmst = (st.gmst ?? 0) + a;
       }
+      // `wideBall` (0.4: 40% bigger): the Cloud's ball that much bigger on the horizontal frame, which has the room
+      // (the author, 2026-12-18: "the log balls can be bigger we have space")
+      if (WIDE !== 1 && st.wideBall && st.ezoom != null) { st.ezoom /= 1 + st.wideBall; if (st.trail) st.trail.ezoom /= 1 + st.wideBall; }
       if (st.pr != null) st.chans = [[st.pr, st.hr], [st.pg, st.hg], [st.pb, st.hb]];
       return { show: smooth(at("show", t)), line: clamp01(at("line", t)), st };
     };
@@ -4234,8 +4239,18 @@ export async function startNarration(app) {
     // line, log M = −37.45 − log R, in the frame's −1…1 (the author, 2026-12-18: "you put them on the Compton
     // wavelength, and then we keep going on the line")
     if (st.split7to > 0) {
-      const SW = layer.clientWidth, SH = layer.clientHeight;
-      st.split7at = [1.6, 0, -2.6, -4.28, -5.2, -7.5, -10.2].map(r => [2 * sx(r) / SW - 1, 1 - 2 * sy(-37.45 - r) / SH]);
+      // (on the chart's own pictures of the seven kinds of light, at their size as drawn, a cue's `grow` included: the
+      // author, 2026-12-18, "the balls aren't even on the same place or size"; `split7ball`: the whole ball's width as
+      // a share of the frame's height, which the size is worked out from)
+      const SW = layer.clientWidth, SH = layer.clientHeight, lr = layer.getBoundingClientRect(), scl = lr.width / SW;
+      let R = 0;
+      st.split7at = ["FM Radio", "Microwave", "Infrared", "Visible Light", "Ultraviolet", "X-ray", "Gamma Ray"].map(n => {
+        const o = objByName.get(n), b = app.iconRect?.(n);
+        if (b) R = Math.max(R, Math.max(b.w, b.h) / scl / 2);
+        const x = b ? (b.x + b.w / 2 - lr.x) / scl : sx(o.logR), y = b ? (b.y + b.h / 2 - lr.y) / scl : sy(o.logM);
+        return [2 * x / SW - 1, 1 - 2 * y / SH];
+      });
+      if (st.split7ball && R) st.split7k2 = 2 * R / (st.split7ball * SH);
     }
     if (SCENE.tuner) drawTuner(t, show * line, st); else drawSpecLine(t, show * line, st);   // follows the chart's camera, so every frame
     if (t === specLastT) return;
