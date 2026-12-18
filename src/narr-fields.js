@@ -290,7 +290,7 @@ function chart(t, o, T, env) {
     q.x = cx + Math.cos(a) * ring * sp; q.y = cy + Math.sin(a) * ring * sp; q.r = lerp(8, 1.6, u); q.rgb = GOLD; q.g = 1.2; q.a = 1 - gone; q.fast = u > 0.85; });
   return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { al *= 1 - gone; const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
     ctx.strokeStyle = `rgba(${GOLD},${0.9 * ra})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
-    if (u < 0.5) label(ctx, "electron", q.x + R + 14, q.y + 10, GOLD, "left", ra * (1 - u * 2));
+    if (u < 0.5) label(ctx, "electron", q.x + 20, q.y - R - 16, GOLD, "center", ra * (1 - u * 2));   // (over it: beside it either panel cut it)
     if (!env || !o.proton) return;
     const tp = t - (o.t0 || 0);
     [...NUCLEI, ...(o.atoms != null ? ATOMS : [])].forEach(([name, r, m, lx = 20, ly = 10, la = "left"], n) => { if (n && !o.nuclei) return; const age = n >= NUCLEI.length ? t - o.atoms - (n - NUCLEI.length) * 1.1 : n ? (o.nuclei === true ? tp : 99) - (n - 1) * 0.7 : o.nuclei ? 99 : tp; if (age <= 0) return;
