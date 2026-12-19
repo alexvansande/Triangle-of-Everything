@@ -48,6 +48,11 @@ import {
   PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
+// ?spin (docs/black-hole-spin.md): the spin band, and with it the triangle's bottom vertex at the standard Planck
+// length × Planck mass, where the maximum-spin limit meets the Compton line: the Singularity, the painted background
+// and the lit triangle all move there (the author, 2026-12-19). Without it the apex is the chart's own 2G one.
+const SPIN_MOCK = new URLSearchParams(location.search).has("spin");
+const APEX_LOG_R = SPIN_MOCK ? PLANCK_TRUE_LOG_R : PLANCK_LOG_R, APEX_LOG_M = SPIN_MOCK ? PLANCK_TRUE_LOG_M : PLANCK_LOG_M;
 import objectsData from "./objects.json";
 import { applyBulkObjects } from "./bulk-density.js";
 import {
@@ -229,6 +234,7 @@ function nameToSlug(name) {
 }
 
 const OBJECTS = applyBulkObjects(objectsData).map(o => ({ ...o, slug: o.slug || nameToSlug(o.name) }));
+if (SPIN_MOCK) { const o = OBJECTS.find(o => o.name === "Singularity"); if (o) { o.logR = APEX_LOG_R; o.logM = APEX_LOG_M; } }
 const CURATED_SLUGS = new Set(OBJECTS.map(o => o.slug)); // dust never shows a curated object's picture
 let tileMeta = null;
 
@@ -927,8 +933,8 @@ function drawTriangleOverlay() {
 
   // The Triangle of Everything: Schwarzschild + Compton + the cosmic event horizon
   const hLogR = getEdgeLogR();
-  const planckX = px(PLANCK_LOG_R),  planckY = py(PLANCK_LOG_M);
-  const schwX   = px(hLogR),  schwY  = py(schwarzschildM(hLogR));
+  const planckX = px(APEX_LOG_R),  planckY = py(APEX_LOG_M);
+  const schwX   = px(hLogR),  schwY  = py(schwarzschildM(hLogR) + (SPIN_MOCK ? Math.log10(2) : 0));   // ?spin: out to the maximum-spin limit
   const compX   = px(hLogR),  compY  = py(comptonM(hLogR));
 
   // Viewport rectangle with triangular hole (even-odd fill)
@@ -1316,7 +1322,6 @@ function drawBoundaries() {
 // (GM/c²)(1 + √(1 − a²)), down to GM/c² (half) at maximum spin. Drawn here: that limit, the band between it and the
 // black hole line (cut by the Compton line and the chart's right edge), eleven black holes with measured spin at their
 // own horizon radius, and the standard Planck point, which is where the limit meets the Compton line.
-const SPIN_MOCK = new URLSearchParams(location.search).has("spin");
 const SPIN_BH = [["A0620-00", 6.6, 0.12], ["LMC X-3", 7, 0.25], ["GRO J1655-40", 6.3, 0.7], ["GW150914", 62, 0.67], ["GW190521", 142, 0.72],
   ["GRS 1915+105", 12.4, 0.98], ["Cygnus X-1", 21, 0.998], ["NGC 1365", 2e6, 0.84], ["Sgr A*", 4.3e6, 0.9], ["MCG-6-30-15", 3e6, 0.98], ["M87*", 6.5e9, 0.9]];
 function drawSpinBand(hLogR) {
@@ -1329,12 +1334,9 @@ function drawSpinBand(hLogR) {
   lBound.append("line").attr("x1", D[0]).attr("y1", D[1]).attr("x2", C[0]).attr("y2", C[1])
     .attr("stroke", "#ffffff").attr("stroke-width", 1.2).attr("stroke-dasharray", "6 4").attr("opacity", 0.9);
   const wide = Math.abs(px(0) - px(HALF));
-  // the standard Planck point (l_P, m_P): where the maximum-spin line meets the Compton line, √2 from the chart's apex on each axis
-  { const x = px(PLANCK_LOG_R - HALF / 2), y = py(PLANCK_LOG_M + HALF / 2);
-    lBound.append("circle").attr("cx", x).attr("cy", y).attr("r", 3.5).attr("fill", "#7fe7ff").attr("stroke", "#1a1030");
-    if (wide > 40) for (const o of [true, false]) lBound.append("text").attr("x", x - 9).attr("y", y - 7).attr("text-anchor", "end")
-      .attr("font-family", "Inter, sans-serif").attr("font-size", 11).attr("font-weight", 600)
-      .attr("fill", o ? "none" : "#bff3ff").attr("stroke", o ? "rgba(6,6,26,0.85)" : "none").attr("stroke-width", o ? 3 : 0).text("standard Planck length × Planck mass"); }
+  // the Compton edge goes on up from the chart's own apex to the new vertex, the standard Planck point (the Singularity sits there)
+  lBound.append("line").attr("x1", A[0]).attr("y1", A[1]).attr("x2", D[0]).attr("y2", D[1])
+    .attr("stroke", "white").attr("stroke-width", 1.5).attr("opacity", 0.7);
   for (const [name, suns, a] of SPIN_BH) {
     const logM = Math.log10(suns * 1.989e33), x = px(schwarzschildR(logM) + Math.log10((1 + Math.sqrt(1 - a * a)) / 2)), y = py(logM);
     lBound.append("circle").attr("cx", x).attr("cy", y).attr("r", 3.2).attr("fill", "#ffd54f").attr("stroke", "#1a1030").attr("stroke-width", 1);
@@ -6191,7 +6193,7 @@ function bgNoiseView() {
   _bgNoiseSurface?.attr("width", cw).attr("height", ch);
   return {
     left: _bgNoiseBehind ? margin.left : 0, top: _bgNoiseBehind ? margin.top : 0, w: cw, h: ch,
-    cx: 2114 + (logR - PLANCK_LOG_R) * ppu, cy: 5960 - (logM - PLANCK_LOG_M) * ppu,
+    cx: 2114 + (logR - APEX_LOG_R) * ppu, cy: 5960 - (logM - APEX_LOG_M) * ppu,
     zx: Math.abs(xS(1) - xS(0)) / ppu, zy: Math.abs(yS(0) - yS(1)) / ppu,
   };
 }
@@ -6331,9 +6333,9 @@ function drawTiles() {
   // Pixel position measured from the source image's triangle vertex.
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
   const imgLogRmax = imgLogRmin + imgDataW;
-  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
   const imgLogMmin = imgLogMmax - imgDataH;
 
   const screenPPU = Math.abs(px(1) - px(0));
@@ -6426,8 +6428,8 @@ function drawBaseTiles() {
 
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
-  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
 
   const dppX = imgDataW / base.w;
   const dppY = imgDataH / base.h;
@@ -7088,8 +7090,8 @@ function preloadTilesForTransform(targetTransform) {
 
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
-  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
 
   // Compute target scales
   const tXS = targetTransform.rescaleX(xBase);

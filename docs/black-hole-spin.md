@@ -27,8 +27,11 @@ maximum, why don't we just push the line a little bit forward"; 2026-12-19: "tha
 ## What the branch draws (`?spin`)
 
 Off by default. With `?spin` in the address: the maximum-spin limit (dashed), the band between it and the black hole
-line, cut by the Compton line at the bottom and by the chart's right edge at the top, eleven black holes at their own
-horizon radius, and the standard Planck point. Pictures: `docs/figures/spin-band-*.jpg`; the earlier flat figure:
+line, cut by the Compton line at the bottom and by the chart's right edge at the top, and eleven black holes at their
+own horizon radius. The triangle's bottom vertex moves to the standard Planck length × Planck mass, where the limit
+meets the Compton line (the author, 2026-12-19): the Singularity sits there, the painted background and its fractal
+layer are anchored there (shifted 0.15 of a decade along the Compton line), and the lit triangle reaches out to the
+limit. The chart's own 2G apex, the black hole line and the Planck-unit grids stay where they were. Pictures: `docs/figures/spin-band-*.jpg`; the earlier flat figure:
 `docs/figures/black-hole-spin-vs-line.png`.
 
 ## Before it goes on by default
@@ -55,4 +58,7 @@ horizon radius, and the standard Planck point. Pictures: `docs/figures/spin-band
   Its name, its colour, and whether the chart's own black holes (drawn on the no-spin line) move into it.
 - **The dots as objects.** Now plain circles with a label when zoomed in; they are not chart objects (no panel, no search).
 - **Lower limits** (the ">" spins) are drawn as points.
-- Not run in a browser on this branch: the code was checked on the working checkout it was written in, then moved here.
+- **The apex.** With the vertex moved, the Planck-unit grids (anchored on the 2G apex) no longer start at the Singularity.
+  Whether they follow, and whether the 2G convention goes, is undecided.
+- Checked in a browser by applying this branch's change to the working checkout (the patch applies cleanly), not by
+  running the branch itself.
