@@ -36,3 +36,18 @@ on a different corner of the triangle.
   different kinds of black holes" and not only spin.
 - Whether the chart's edge moves to the band's far edge (the apex becomes the textbook Planck point; the 2G convention
   and the universe's fit on the line go). The author has not decided.
+
+## Decided 2026-12-19 (the author)
+
+- **The edge moves to the maximum-spin limit**, with a dotted no-spin (Schwarzschild) line inside it; no red band; black
+  holes are dots at their own horizon, by published spin (130 with sources) or a value in the range expected for their
+  kind. Done on the PR (alexvansande/Triangle-of-Everything#23, branch `spin-band`), not yet in `main`. This settles the
+  first and last open items above.
+- **A later video corrects the earlier ones:** "actually not all black holes are exactly on this line, there's a real
+  range", how that connects to the Planck length, and to the 137 constant.
+- **Closing beat for it:** the most angular momentum a black hole can carry is GM²/c; at the Planck mass that is exactly
+  ħ, so the corner is the black hole whose largest possible spin is one quantum. Its maximum charge is the Planck
+  charge, e/√α, about 11.7 electron charges: the 137 again. General relativity only, untested there: say "theory".
+- "The universe as a black hole" stays on the no-spin line (the author: "a weak link, and it still connects to the black
+  hole with no spin").
+- When the PR merges, every later render has the new edge and apex; videos already published keep the old one.
