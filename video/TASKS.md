@@ -14,8 +14,8 @@ Updated 2026-12-19.
 ### 2026-12-19, later: The Lower Limit approved for tonight's render
 - **Approved** (the author: "The video is approved to the be rendered tonight"), with "1/α = 137.0359…" on the bracket (the author: "Change the number to 137.0359... on the text"). In `video/render-queue.txt`.
 - **YouTube entry added** (`video/youtube.json`): "The Triangle of Everything: The Lower Limit", Tue 2027-01-26 06:00, the date kept for it. Title and blurb are proposals: **waiting on the author**.
-- **Thumbnail proposed** (`video/thumbnails/long-03-lower-limit-wide.jpg`, the Upper and Outer Limit's style; scene `posterWide`, title laid on by `video/thumbnails/src/long-03-lower-limit-title.py`): **waiting on the author**.
-- **X post:** none in the queue yet; a text proposed in the chat (a link post, as the other long videos): **waiting on the author**. Upload after the render needs the author to allow the upload command.
+- **Thumbnail approved** by the author, 2026-12-19 ("Thumb and text approved"): `video/thumbnails/long-03-lower-limit-wide.jpg` (the Upper and Outer Limit's style; scene `posterWide`, title laid on by `video/thumbnails/src/long-03-lower-limit-title.py`: don't re-run narration-poster over it without laying the title on again).
+- **X text approved** by the author, 2026-12-19: in the queue for 2027-01-26 as a link post, held (`approved: false`) only because the link doesn't exist yet. **After the upload:** add the youtu.be link and the id to the entry and set `approved: true`. The upload after tonight's render needs the author to allow the upload command.
 
 ### 2026-12-19: The Lower Limit, the author's notes on draft 5 → draft 6
 - **"Use the longer 137 quote that mentions Feynman":** the 137 line is now rec103's second take, "In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics." (clip `c137-feynman.m4a`; "exactly" cut out again, two false starts of "Feynman called it" left out).
