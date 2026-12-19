@@ -22,7 +22,7 @@ const GUIDES = [
   { arrow: true, dots: true, width: 2, color: GOLD, from: { r: -8.276, m: -23.78 }, to: { r: -8.276, m: MID }, padStart: 30, padEnd: 9, draw: 0.9 },
 ];
 const TIMES = { arrow: true, solid: true, both: true, width: 3, color: GOLD, from: { r: -10.413, m: MID }, to: { r: -8.276, m: MID }, padStart: 2, padEnd: 2,
-  label: "137.036 times wider", labelSize: 1.5, sub: "1/α = 137.035999177…", delay: 0.7, draw: 0.9 };
+  label: "137 times wider", labelSize: 1.5, sub: "1/α ≈ 137.036", delay: 0.7, draw: 0.9 };
 // nuclei at 1.2 fm × A^(1/3): helium-4, carbon-12, iron-56, uranium-238
 const NUCLEI = [[-12.72, -23.18, "helium"], [-12.56, -22.70, "carbon"], [-12.34, -22.03, "iron"], [-12.13, -21.40, "uranium"]]
   .map(([r, m, label], i) => ({ mark: [r, m], label, place: "right", color: "#ffd54f", delay: 0.25 * i }));
