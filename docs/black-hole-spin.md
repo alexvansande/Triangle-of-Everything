@@ -36,8 +36,9 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
   Limit". It meets the Compton line at exactly the standard Planck length and Planck mass, so `PLANCK_LOG_R/M` are the
   textbook values now and the old "2G" convention is gone: the Singularity, the Planck guides, the Planck grids and the
   painted background all sit on that vertex. The "Planck (textbook)" grid choice is the same thing and left the menu.
-- **The no-spin line**: dotted, 0.30 of a decade inside the edge, r = 2GM/c², labelled "No spin · Schwarzschild radius"
-  when the gap is wide enough to read. `schwarzschildR/M` still mean this line. Our Universe stays on it (a Hubble sphere
+- **The no-spin line**: 0.30 of a decade inside the edge, r = 2GM/c², labelled "Schwarzschild radius (no spin)" when
+  the gap is wide enough to read. It, the Hubble radius and the de Sitter radius share one style, the de Sitter line's
+  (thin, short dashes, small monospace label; the author, 2026-12-19). `schwarzschildR/M` still mean this line. Our Universe stays on it (a Hubble sphere
   at the critical density has r = 2GM/c²), and so do the Big Bang era lines and the primordial black hole window.
 - **Black holes are dots** at their own horizon, (GM/c²)(1 + √(1 − a²)) (`spinHorizonR`), like any other catalogue dot.
   The rug-plot ticks are gone. `src/bh-spin.js` gives each one its spin: the published value where there is one, else a
@@ -59,7 +60,7 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
 
 ## Still open
 
-- **Names.** "Black Hole Limit" and "No spin · Schwarzschild radius" are placeholders for the author to settle.
+- **Names.** "Black Hole Limit" and "Schwarzschild radius (no spin)" are placeholders for the author to settle.
 - **The assumed ranges** are a reading of the sources, not published numbers. The active-galaxy sample is biased to high
   spin (Reynolds 2021: not "fully representative"), which is why the supermassive range reaches down to 0.4.
 - **Lower limits** (33 of the 130) are drawn at the limit value.

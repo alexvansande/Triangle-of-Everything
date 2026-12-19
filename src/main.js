@@ -1201,7 +1201,7 @@ function drawBoundaries() {
       const open = (e) => { e.stopPropagation(); openInfoPanel("hubble-radius", "Hubble Radius"); setSidebarOpen(true); };
       lBound.append("line")
         .attr("x1", hSeg.x1).attr("y1", hSeg.y1).attr("x2", hSeg.x2).attr("y2", hSeg.y2)
-        .attr("stroke", "rgba(255,255,255,0.3)").attr("stroke-width", 0.8).attr("stroke-dasharray", "6 4")
+        .attr("stroke", "rgba(255,255,255,0.3)").attr("stroke-width", 0.8).attr("stroke-dasharray", "3 3")   // one style for the three inner lines: de Sitter's
         .style("cursor", "pointer").on("click", open);
       // Label — on the inside, when the gap to the edge is wide enough to read which line is which
       if (gap > 18) {
@@ -1310,22 +1310,26 @@ function drawBoundaries() {
 }
 
 // The no-spin line (docs/black-hole-spin.md). The chart's edge is the horizon of a black hole at maximum spin, GM/c².
-// A black hole that does not spin is twice as wide, 2GM/c², the Schwarzschild radius: this dotted line, 0.3 of a
+// A black hole that does not spin is twice as wide, 2GM/c², the Schwarzschild radius: this dashed line, 0.3 of a
 // decade inside the edge, from the Compton line to the cosmic edge. Black holes lie between the two, by their spin.
 function drawNoSpinLine(hLogR) {
   const x1 = px(NOSPIN_APEX_LOG_R), y1 = py(NOSPIN_APEX_LOG_M), x2 = px(hLogR), y2 = py(schwarzschildM(hLogR));
+  // the style of the de Sitter and Hubble lines (the author, 2026-12-19: one style for the three)
   lBound.append("line").attr("class", "nospin-line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2)
-    .attr("stroke", "#ffffff").attr("stroke-width", 1.2).attr("stroke-linecap", "round").attr("stroke-dasharray", "0.1 5").attr("opacity", 0.75);
+    .attr("stroke", "rgba(255,255,255,0.3)").attr("stroke-width", 0.8).attr("stroke-dasharray", "3 3");
   // named once the gap to the edge is wide enough to read which line is which
   const gap = Math.abs(px(0) - px(Math.log10(2))) * Math.SQRT1_2;
   const seg = gap > 26 ? clampLineToChart(x1, y1, x2, y2) : null;
   if (!seg || Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) < 260) return;
   const ang = screenAngle(1), rad = ang * Math.PI / 180;
   const mx = (seg.x1 + seg.x2) / 2 + Math.sin(rad) * -9, my = (seg.y1 + seg.y2) / 2 + Math.cos(rad) * 9;   // just inside the line
-  lBound.append("text").attr("class", "nospin-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
-    .attr("font-family", "Inter, sans-serif").attr("font-size", fscale(9)).attr("font-weight", 600).attr("letter-spacing", "1px")
-    .attr("fill", "#ffffff").attr("opacity", 0.55).attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none")
-    .text("NO SPIN · SCHWARZSCHILD RADIUS");
+  for (const outline of [true, false]) {
+    const t = lBound.append("text").attr("class", "nospin-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
+      .attr("font-family", "var(--font-mono, monospace)").attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
+      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("Schwarzschild radius (no spin)");
+    if (outline) t.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
+    else t.attr("fill", "rgba(255,255,255,0.4)");
+  }
 }
 
 // =============================================================
