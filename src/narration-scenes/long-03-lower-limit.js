@@ -22,7 +22,7 @@ const GUIDES = [
   { arrow: true, dots: true, width: 2, color: GOLD, from: { r: -8.276, m: -23.78 }, to: { r: -8.276, m: MID }, padStart: 30, padEnd: 9, draw: 0.9 },
 ];
 const TIMES = { arrow: true, solid: true, both: true, width: 3, color: GOLD, from: { r: -10.413, m: MID }, to: { r: -8.276, m: MID }, padStart: 2, padEnd: 2,
-  label: "137 times wider", labelSize: 1.5, sub: "1/α ≈ 137.036", delay: 0.7, draw: 0.9 };
+  label: "137 times wider", labelSize: 1.5, sub: "1/α = 137.0359…", delay: 0.7, draw: 0.9 };
 // nuclei at 1.2 fm × A^(1/3): helium-4, carbon-12, iron-56, uranium-238
 const NUCLEI = [[-12.72, -23.18, "helium"], [-12.56, -22.70, "carbon"], [-12.34, -22.03, "iron"], [-12.13, -21.40, "uranium"]]
   .map(([r, m, label], i) => ({ mark: [r, m], label, place: "right", color: "#ffd54f", delay: 0.25 * i }));
@@ -33,7 +33,17 @@ const PR = { obj: "Proton", label: "proton", place: "right" };
 // explorer's whole ball's width at the wavelengths' end, as a share of the frame's height
 const LIGHTS = ["Gamma Ray", "X-ray", "Ultraviolet", "Visible Light", "Infrared", "Microwave", "FM Radio"].map(obj => ({ obj, label: false, grow: 3, instant: true }));
 const BALL = 0.62;
+const T = (text, at, size, color) => ({ text, at, size, ...(color ? { color } : {}), instant: true });
 export default {
+  // the thumbnail, in the Upper and Outer Limit's style (their titles are laid over the still afterwards)
+  posterWide: { at: 3, set: { iconSize: 34 }, cues: [{ t: 0, cam: { r: -9.0, m: -24.3, span: 16 }, dur: 0.1, drift: 0, bg: { to: 1, dur: 0.01 }, hl: [
+    { line: "compton", label: "nothing can be smaller than this", size: 11, labelAt: [-12.5, -24.3], labelOffset: -14, instant: true },
+    T("atoms", [-7.1, -22.9], 9, "#e0e0e0"),
+    T("atomic nuclei", [-11.2, -22.4], 9, "#ffd54f"),
+    { obj: "Hydrogen", label: false, grow: 2, instant: true },
+    T("electron", [-9.6, -27.0], 9, "#6fe3ff"),
+    T("light", [-8.2, -28.0], 9, "#ffd54f"),
+  ] }] },
   keepExplorer: true,   // the explorer stays up past the wavelengths' end: this scene fades it out, on the chart
   cues: [
     { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.4, m: -25.6, span: 3.4 }, camWide: { r: -9.35, m: -25.9, span: 10 }, dur: 2.6, drift: 0.03, hl: [H, EL] },

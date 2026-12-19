@@ -193,6 +193,13 @@
       "publishAt": "2027-01-19T06:00:00-03:00"
     },
     {
+      "take": "long-03-lower-limit",
+      "title": "The Triangle of Everything: The Lower Limit",
+      "blurb": "The Triangle of Everything is a map of every single thing, sorted by mass and size, and it has a lower limit: how small something can be. Starting from a human, we go down the line through cells, molecules and atoms, up the periodic table to the neutron star, and onto the quantum line, where a particle is as small as its own wavelength. Then light: what we would see if we could extend our vision, and why that same line is also a thermometer, from a billion degrees at the gamma rays down to the coldest anything in our universe can be.",
+      "music": "Relaxing Piano Music",
+      "publishAt": "2027-01-26T06:00:00-03:00"
+    },
+    {
       "take": "short-11-temperature-chart",
       "title": "This is a temperature chart (and energy, wavelength, mass, etc)",
       "blurb": "From 0 to 100 degrees Celsius, water is liquid. Everything made of matter gives off light, and the hotter it is, the faster its wave, so this is also a wavelength chart, an energy chart and a mass chart. Then the proton doesn't fit on the line, and the chart turns out to be a triangle that contains everything.",
