@@ -10,11 +10,12 @@
 
 import S from "./short-06b-atoms.js";
 
-const H = { obj: "Hydrogen", label: "hydrogen", place: "right" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "left" };
+// labels above and below their dots: on the vertical frame the long video's left/right ran off the edges
+const H = { obj: "Hydrogen", label: "hydrogen", place: "below" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "above" };
 // (hydrogen's Bohr radius over the electron's reduced Compton wavelength is 1/α = 137.036)
 const TIMES = { arrow: true, solid: true, width: 4, color: "#ffd54f", from: { r: -10.413, m: -25.4 }, to: { r: -8.276, m: -25.4 }, label: "137 times wider", draw: 0.8 };
 const C137 = [
-  { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.4, m: -25.6, span: 3.4 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
+  { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.35, m: -25.4, span: 4.4 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
   { at: "137 times wider", offset: -0.2, hl: [H, EL, TIMES] },
 ];
 const PALLADIUM = ["atoms do stand out", "is palladium", "almost as compact"];
