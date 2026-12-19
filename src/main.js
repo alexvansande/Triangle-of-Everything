@@ -1318,7 +1318,8 @@ function drawBoundaries() {
 // decade inside the edge, from the Compton line to the cosmic edge. Black holes lie between the two, by their spin.
 function drawNoSpinLine(hLogR) {
   const x1 = px(NOSPIN_APEX_LOG_R), y1 = py(NOSPIN_APEX_LOG_M), x2 = px(hLogR), y2 = py(schwarzschildM(hLogR));
-  // the style of the de Sitter and Hubble lines (the author, 2026-12-19: one style for the three)
+  // the style of the de Sitter and Hubble lines (the author, 2026-12-19: one style for the three); the name in the
+  // reference lines' lettering too (italic capitals, not the monospace it first had)
   lBound.append("line").attr("class", "nospin-line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2)
     .attr("stroke", "rgba(255,255,255,0.3)").attr("stroke-width", 0.8).attr("stroke-dasharray", "3 3");
   // named once the gap to the edge is wide enough to read which line is which
@@ -1329,8 +1330,8 @@ function drawNoSpinLine(hLogR) {
   const mx = (seg.x1 + seg.x2) / 2 + Math.sin(rad) * -9, my = (seg.y1 + seg.y2) / 2 + Math.cos(rad) * 9;   // just inside the line
   for (const outline of [true, false]) {
     const t = lBound.append("text").attr("class", "nospin-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
-      .attr("font-family", "var(--font-mono, monospace)").attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
-      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("Schwarzschild radius (no spin)");
+      .attr("font-family", "Inter, sans-serif").attr("font-size", fscale(8)).attr("font-style", "italic").attr("letter-spacing", "1px")
+      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("SCHWARZSCHILD RADIUS (NO SPIN)");
     if (outline) t.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
     else t.attr("fill", "rgba(255,255,255,0.4)");
   }
@@ -1353,8 +1354,8 @@ function drawWavelengthLine() {
   const mx = (seg.x1 + seg.x2) / 2 + Math.sin(rad) * 7, my = (seg.y1 + seg.y2) / 2 - Math.cos(rad) * 7;   // just inside the line
   for (const outline of [true, false]) {
     const t = lBound.append("text").attr("class", "wavelength-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle")
-      .attr("font-family", "var(--font-mono, monospace)").attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
-      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("wavelength");
+      .attr("font-family", "Inter, sans-serif").attr("font-size", fscale(8)).attr("font-style", "italic").attr("letter-spacing", "1px")
+      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("WAVELENGTH");
     if (outline) t.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
     else t.attr("fill", "rgba(255,255,255,0.4)");
   }
@@ -4696,14 +4697,9 @@ function openSidebar(obj) {
       sbImage.appendChild(explore);
     }
   } else {
-    sbImage.innerHTML = `
-      <svg viewBox="0 0 48 48" width="48" height="48" opacity="0.15">
-        <rect x="4" y="8" width="40" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
-        <circle cx="16" cy="20" r="4" fill="currentColor"/>
-        <polyline points="4,36 16,26 24,32 32,22 44,34" fill="none" stroke="currentColor" stroke-width="2"/>
-      </svg>
-      <span>Image coming soon</span>`;
+    sbImage.innerHTML = "";   // no picture: no box at all (the author, 2026-12-19: no "image coming soon")
   }
+  sbImage.classList.toggle("sb-image-none", !sbImage.firstChild);
 
   const photon = isPhoton(obj);
   const c = catKey;
