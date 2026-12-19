@@ -1133,9 +1133,9 @@ body:not(.sidebar-open) #sidebar-expand { display: flex; }
 
 /* ---------- SVG text classes ---------- */
 
-/* Pure grid numbers: white, Helvetica Neue Light. */
+/* Pure grid numbers: white, Inter Light (one family on the chart, font audit 2026-12-19). */
 .axis-label {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10px;
+  font-family: 'Inter', sans-serif; font-size: 10px;
   font-weight: 300;
   fill: rgba(255,255,255,0.88);
 }
@@ -1224,11 +1224,11 @@ body:not(.sidebar-open) #sidebar-expand { display: flex; }
 body.is-mobile .axis-resize-handle { display: none; }
 .axis-title {
   font-family: 'Inter', sans-serif; font-weight: 600; font-size: 11px;
-  fill: var(--red-accent); text-transform: uppercase; letter-spacing: 2px;
+  fill: var(--red-accent); text-transform: uppercase; letter-spacing: 1px;
 }
 .axis-subtitle {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; font-size: 9px;
-  fill: rgba(255,100,100,0.4); letter-spacing: 1px;
+  font-family: 'Inter', sans-serif; font-weight: 300; font-size: 9px;
+  fill: rgba(255,100,100,0.4);
 }
 
 /* ==========================================================

@@ -422,7 +422,7 @@ const BOTTOM_MARGIN_MAX = 200;
 // measured width of the widest label in each column. A column's default
 // width is what that layout needs, so bigger type widens the column rather
 // than overflowing it; a column dragged narrower shrinks its type to fit.
-const AXIS_FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+const AXIS_FONT = "Inter, sans-serif";   // one family on the chart (font audit, 2026-12-19)
 const AXIS_TYPE = { num: 15, minor: 10.5, ref: 12.5, title: 12, sub: 10 };
 // Top and bottom keep their designed geometry, scaled with the type.
 const AXIS_TB_SCALE = { top: 1.25, bottom: 1.15 };
@@ -1210,8 +1210,8 @@ function drawBoundaries() {
         for (const outline of [true, false]) {
           const label = lBound.append("text")
             .attr("x", hubblePx - 5).attr("y", labelY).attr("text-anchor", "end")
-            .attr("font-family", "var(--font-mono, monospace)")
-            .attr("font-size", fscale(9)).attr("letter-spacing", "0.5px").text("Hubble radius");
+            .attr("font-family", "Inter, sans-serif").attr("font-style", "italic")
+            .attr("font-size", fscale(8)).attr("letter-spacing", "1px").text("HUBBLE RADIUS");
           if (outline) label.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
           else label.attr("fill", "rgba(255,255,255,0.4)").style("cursor", "pointer").on("click", open);
         }
@@ -1245,20 +1245,20 @@ function drawBoundaries() {
           // Outline
           lBound.append("text")
             .attr("x", deSitterPx + 5).attr("y", labelY)
-            .attr("font-family", "var(--font-mono, monospace)")
-            .attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
+            .attr("font-family", "Inter, sans-serif").attr("font-style", "italic")
+            .attr("font-size", fscale(8)).attr("letter-spacing", "1px")
             .attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)")
             .attr("stroke-width", 2.5).attr("stroke-linejoin", "round")
-            .text("de Sitter R\u221E");
+            .text("DE SITTER R\u221E");
           // Visible text
           lBound.append("text")
             .attr("x", deSitterPx + 5).attr("y", labelY)
-            .attr("font-family", "var(--font-mono, monospace)")
-            .attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
+            .attr("font-family", "Inter, sans-serif").attr("font-style", "italic")
+            .attr("font-size", fscale(8)).attr("letter-spacing", "1px")
             .attr("fill", "rgba(255,255,255,0.4)")
             .style("cursor", "pointer")
             .on("click", (e) => { e.stopPropagation(); openInfoPanel("de-sitter-radius", "De Sitter Radius"); setSidebarOpen(true); })
-            .text("de Sitter R\u221E");
+            .text("DE SITTER R\u221E");
         }
       }
     }
@@ -1403,7 +1403,7 @@ function drawAlphaBracket() {
       g.append("text").style("cursor", "pointer").on("pointerdown", open)
         .attr("x", mid).attr("y", y + dy).attr("text-anchor", "middle")
         .attr("font-family", "Inter, sans-serif").attr("font-weight", weight)
-        .attr("font-size", fscale(size)).attr("letter-spacing", "0.5px")
+        .attr("font-size", fscale(size))
         .attr("fill", outline ? "none" : fill)
         .attr("stroke", outline ? "rgba(6,6,26,0.85)" : "none")
         .attr("stroke-width", outline ? 3 : 0).attr("stroke-linejoin", "round")
@@ -1412,7 +1412,7 @@ function drawAlphaBracket() {
   };
   const wide = len > 215;                          // room for the full lines of text
   label(wide ? "\u03b1 : the fine structure constant" : "\u03b1", -9, wide ? 12 : 14, 700, col);
-  label(wide ? "\u0127c/e\u00b2 \u2248 137.036" : "\u2248 137", 17, 11, 600, "rgba(255,214,120,0.8)");
+  label(wide ? "\u0127c/e\u00b2 \u2248 137.036" : "\u2248 137", 17, 11, 700, "rgba(255,214,120,0.8)");
 }
 
 function drawEnergyBands() {
@@ -1852,9 +1852,9 @@ function drawDarkMatterRegions() {
       .attr("x", wx).attr("y", wy)
       .attr("text-anchor", "middle")
       .attr("font-family", "Inter, sans-serif")
-      .attr("font-size", fscale(7)).attr("font-weight", 500)
+      .attr("font-size", fscale(7)).attr("font-weight", 600)
       .attr("fill", "rgba(255,255,255,0.55)")
-      .attr("letter-spacing", "1.5px")
+      .attr("letter-spacing", "1px")
       .style("cursor", "pointer")
       .text("WIMP")
       .on("click", (e) => {
@@ -1873,9 +1873,9 @@ function drawDarkMatterRegions() {
       .attr("x", mx).attr("y", my)
       .attr("text-anchor", "middle")
       .attr("font-family", "Inter, sans-serif")
-      .attr("font-size", fscale(7)).attr("font-weight", 500)
+      .attr("font-size", fscale(7)).attr("font-weight", 600)
       .attr("fill", "rgba(255,255,255,0.55)")
-      .attr("letter-spacing", "1.5px")
+      .attr("letter-spacing", "1px")
       .style("cursor", "pointer")
       .text("MACHO")
       .on("click", (e) => {
@@ -1941,7 +1941,7 @@ function drawPbhWindow() {
   const lx = mx + outward[0] * 12, ly = my + outward[1] * 12;
   const t = g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle")
     .attr("fill", col).attr("transform", `rotate(${ang},${lx},${ly})`).text(PBH_WINDOW.label.toUpperCase());
-  font(t, 9, 700);
+  font(t, 9, 600);
 }
 
 /** Gluons: the stretch of the Compton line where a gluon exists on its own (GLUON_RANGE). Not a category's range
@@ -5016,7 +5016,7 @@ function drawAxes() {
       .attr("class", "axis-label")
       .attr("x", tx).attr("y", ty)
       .attr("text-anchor", "start")
-      .attr("font-family", "'Helvetica Neue', Helvetica, Arial, sans-serif")
+      .attr("font-family", AXIS_FONT)
       .style("font-size", fs(10 * tS)).attr("font-weight", 700)
       .attr("fill", "rgba(255,255,255,0.55)")
       .attr("transform", `rotate(${densityAngle},${tx},${ty})`)
