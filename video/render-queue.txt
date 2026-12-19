@@ -221,4 +221,3 @@
 short-11-temperature-chart
 # 2026-12-18 (the author: "Coldest temperature is approved to be re-rendered tonight"): whole, for the photon icons in the wavelength colours of 2026-12-10 (its render of Dec 3 predates them).
 # 2026-12-18 (the author: "From zero to Planck is approved for render tonight"): the 3D take of rec102, whole.
-short-12-forces-melt-3d
