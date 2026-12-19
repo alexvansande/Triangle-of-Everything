@@ -11,7 +11,7 @@
 import S from "./short-06b-atoms.js";
 
 // labels above and below their dots: on the vertical frame the long video's left/right ran off the edges
-const H = { obj: "Hydrogen", label: "hydrogen", place: "below" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "above" };
+const H = { obj: "Hydrogen", label: "hydrogen", place: "below" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "below" };
 // (hydrogen's Bohr radius over the electron's reduced Compton wavelength is 1/α = 137.036)
 const TIMES = { arrow: true, solid: true, width: 4, color: "#ffd54f", from: { r: -10.413, m: -25.4 }, to: { r: -8.276, m: -25.4 }, label: "137 times wider", draw: 0.8 };
 const C137 = [
