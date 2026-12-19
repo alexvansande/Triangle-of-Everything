@@ -220,3 +220,7 @@
 # 2026-12-18 (the author: "This is a temp chart is approved to be queued for a full render tonight"): the take of rec101, whole.
 # 2026-12-18 (the author: "Coldest temperature is approved to be re-rendered tonight"): whole, for the photon icons in the wavelength colours of 2026-12-10 (its render of Dec 3 predates them).
 # 2026-12-18 (the author: "From zero to Planck is approved for render tonight"): the 3D take of rec102, whole.
+# 2026-12-19 (the author): "Periodic table video is approved to be rendered tonight and then replace the scheduled videos":
+# The Periodic Table with the 137 line (take short-06b-atoms-137, palladium out, the website's 137 bracket). After the render
+# it replaces the scheduled upload F19Tu9LWj-w (Tue Dec 29 06:00) and the 29 Dec X post's video.
+short-06b-atoms-137
