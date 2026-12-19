@@ -54,7 +54,7 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
 - **Our Universe and the Hubble Sphere** (the author, 2026-12-19: "it's honest"). Our Universe, at the cosmic event
   horizon, sits at its critical-density mass, logM 56.15: 0.12 of a decade above the no-spin line, under the edge (under
   the old edge that was forbidden, so it had been put on the line). A new object, Hubble Sphere, is at the Hubble radius
-  at logM 55.97, exactly where the dashed Hubble line meets the no-spin line. It is a dot: no picture yet.
+  at logM 55.97, exactly where the dashed Hubble line meets the no-spin line. It is a dot with a label, no picture, lowest priority (`z` 5) and `minK` 80: it appears only once the corner is zoomed in far enough for its label to clear Our Universe (the author, 2026-12-19).
 - **The timeline** (the row of era arrows) moved up from logM 56 to the triangle's new top corner, 56.33.
 
 ## Still open

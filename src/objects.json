@@ -214,7 +214,7 @@
   { "name": "Eridanus Supervoid","logR": 26.67, "logM": 50.99,  "cat": "largescale", "z": 5, "wiki": "CMB_cold_spot" },
   { "name": "KBC Void",         "logR": 26.98,  "logM": 51.86,  "cat": "largescale", "z": 5, "wiki": "KBC_Void" },
   { "name": "Our Universe", "logR": 28.20, "logM": 56.15, "cat": "largescale", "z": 0.5, "wiki": "Cosmological_horizon" },
-  { "name": "Hubble Sphere", "logR": 28.14, "logM": 55.97, "cat": "largescale", "z": 3, "wiki": "Hubble_volume" },
+  { "name": "Hubble Sphere", "logR": 28.14, "logM": 55.97, "cat": "largescale", "z": 5, "minK": 80, "wiki": "Hubble_volume" },
   { "name": "Observable Universe", "logR": 28.64, "logM": 57.48, "cat": "largescale", "z": 2, "outside": true, "wiki": "Observable_universe" },
 
   { "name": "Protostar",        "logR": 14.50,  "logM": 34.50,  "cat": "star", "z": 3, "wiki": "Protostar" },
