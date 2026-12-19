@@ -1308,6 +1308,40 @@ function drawBoundaries() {
       .attr("transform", `rotate(${ang},${midSx},${midSy - 5})`)
       .text(rl.label.toUpperCase());
   });
+  if (SPIN_MOCK) drawSpinBand(hLogR);
+}
+
+// The spin band (?spin; off by default until the values are checked, see docs/black-hole-spin.md). The chart's black hole
+// line is the horizon of a hole that doesn't spin, 2GM/c². Every real one spins, and its horizon is smaller:
+// (GM/c²)(1 + √(1 − a²)), down to GM/c² (half) at maximum spin. Drawn here: that limit, the band between it and the
+// black hole line (cut by the Compton line and the chart's right edge), eleven black holes with measured spin at their
+// own horizon radius, and the standard Planck point, which is where the limit meets the Compton line.
+const SPIN_MOCK = new URLSearchParams(location.search).has("spin");
+const SPIN_BH = [["A0620-00", 6.6, 0.12], ["LMC X-3", 7, 0.25], ["GRO J1655-40", 6.3, 0.7], ["GW150914", 62, 0.67], ["GW190521", 142, 0.72],
+  ["GRS 1915+105", 12.4, 0.98], ["Cygnus X-1", 21, 0.998], ["NGC 1365", 2e6, 0.84], ["Sgr A*", 4.3e6, 0.9], ["MCG-6-30-15", 3e6, 0.98], ["M87*", 6.5e9, 0.9]];
+function drawSpinBand(hLogR) {
+  // The band between the two lines, cut by the chart's other two edges: along the Compton line at the bottom, from the
+  // chart's apex up to the standard Planck point (where the maximum-spin line meets it), and along the right edge at the top
+  const HALF = Math.log10(2), m1 = schwarzschildM(hLogR);
+  const A = [px(PLANCK_LOG_R), py(PLANCK_LOG_M)], B = [px(hLogR), py(m1)];
+  const C = [px(hLogR), py(m1 + HALF)], D = [px(PLANCK_LOG_R - HALF / 2), py(PLANCK_LOG_M + HALF / 2)];
+  lBound.append("path").attr("d", `M${A} L${B} L${C} L${D} Z`).attr("fill", "rgba(255,120,110,0.28)");
+  lBound.append("line").attr("x1", D[0]).attr("y1", D[1]).attr("x2", C[0]).attr("y2", C[1])
+    .attr("stroke", "#ffffff").attr("stroke-width", 1.2).attr("stroke-dasharray", "6 4").attr("opacity", 0.9);
+  const wide = Math.abs(px(0) - px(HALF));
+  // the standard Planck point (l_P, m_P): where the maximum-spin line meets the Compton line, √2 from the chart's apex on each axis
+  { const x = px(PLANCK_LOG_R - HALF / 2), y = py(PLANCK_LOG_M + HALF / 2);
+    lBound.append("circle").attr("cx", x).attr("cy", y).attr("r", 3.5).attr("fill", "#7fe7ff").attr("stroke", "#1a1030");
+    if (wide > 40) for (const o of [true, false]) lBound.append("text").attr("x", x - 9).attr("y", y - 7).attr("text-anchor", "end")
+      .attr("font-family", "Inter, sans-serif").attr("font-size", 11).attr("font-weight", 600)
+      .attr("fill", o ? "none" : "#bff3ff").attr("stroke", o ? "rgba(6,6,26,0.85)" : "none").attr("stroke-width", o ? 3 : 0).text("standard Planck length × Planck mass"); }
+  for (const [name, suns, a] of SPIN_BH) {
+    const logM = Math.log10(suns * 1.989e33), x = px(schwarzschildR(logM) + Math.log10((1 + Math.sqrt(1 - a * a)) / 2)), y = py(logM);
+    lBound.append("circle").attr("cx", x).attr("cy", y).attr("r", 3.2).attr("fill", "#ffd54f").attr("stroke", "#1a1030").attr("stroke-width", 1);
+    if (wide > 40) for (const o of [true, false]) lBound.append("text").attr("x", x - 8).attr("y", y - 6).attr("text-anchor", "end")
+      .attr("font-family", "Inter, sans-serif").attr("font-size", 11).attr("font-weight", 600)
+      .attr("fill", o ? "none" : "#ffe9a3").attr("stroke", o ? "rgba(6,6,26,0.85)" : "none").attr("stroke-width", o ? 3 : 0).text(`${name}, spin ${a}`);
+  }
 }
 
 // =============================================================
