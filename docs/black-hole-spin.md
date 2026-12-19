@@ -83,8 +83,9 @@ where the universe's density line stops falling. It is clipped at the cosmic edg
 ## Neutrino masses as a range (2026-12-19)
 
 The three neutrinos sat at 0.7, 7 and 70 eV (old upper limits). They are now a band on the Compton line from 0.0086 to
-0.12 eV (`NEUTRINO_RANGE` in `src/data.js`, drawn like the primordial black hole window, from zoom 6), with a dashed
-tail down to 0.001 eV for the lightest one, whose mass is unknown. The tail passes the point where the density of the
+0.12 eV (`NEUTRINO_RANGE` in `src/data.js`), drawn in the gluon range's style from the `video` branch (a dot stretched
+into a line beside the Compton line, round at the heavy end), fading out by 0.001 eV for the lightest one, whose mass
+is unknown. The gluon range itself is not in main yet; when `video` is merged the two should share one function. The fading end passes the point where the density of the
 universe and the dark energy line land. The three icons keep their names (electron, muon, tau) and sit inside the
 band, evenly spaced: those kinds have no mass of their own, so the places are not measured values. Two video scenes
 (`short-03-stars`, `long-02-middle`) frame "Neutrino (e)" by name and would follow it in a new render.

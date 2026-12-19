@@ -1942,45 +1942,37 @@ function drawPbhWindow() {
   font(t, 9, 700);
 }
 
-/** Neutrino masses: a stretch of the Compton line (NEUTRINO_RANGE) instead of three points, with a dashed tail
- *  below it for the lightest one, whose mass is unknown. Drawn like the primordial black hole window. */
+/** Neutrino masses: a range on the Compton line (NEUTRINO_RANGE), in the gluon range's style from the video branch
+ *  (the author, 2026-12-10: an object's dot stretched into a line, one rounded cap, the other fading out, just
+ *  beside the line). Round at the heavy end, where the limit is known; full strength down to the lightest mass that
+ *  is measured, then fading: the lightest neutrino's mass is unknown. Named like an object. */
 function drawNeutrinoRange() {
-  if (currentK < 6) return;                            // two decades of a 120-decade edge: nothing to see from afar
-  const [m0, m1] = NEUTRINO_RANGE.logM;
-  const col = "#7fe3ee";
-  const at = (m) => [px(comptonR(m)), py(m)];
-  const [ax, ay] = at(m0), [bx, by] = at(m1), [tx, ty] = at(NEUTRINO_RANGE.tailLogM);
-  const d = Math.hypot(bx - ax, by - ay) || 1;
-  const along = [(bx - ax) / d, (by - ay) / d];        // up the line, toward heavier
-  const inward = [-along[1], along[0]];                // into the triangle
-  const outward = [-inward[0], -inward[1]];
-  const ppd = Math.abs(px(1) - px(0));
-  const w = Math.max(6, Math.min(18, ppd * 0.35));
+  if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
+  const [mSolid, mTop] = NEUTRINO_RANGE.logM, mEnd = NEUTRINO_RANGE.tailLogM;
+  const col = CATEGORIES.particle.color, R = 2.8;      // the object dots' colour and radius
+  const ang = screenAngle(-1);                         // the Compton line on screen
+  const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];
+  const outward = [-down[1], down[0]];                 // beyond the line, where nothing can be
+  const d = R + 4.5;
+  const at = (m) => { const x = px(comptonR(m)), y = py(m); return [x + outward[0] * d, y + outward[1] * d]; };
+  const [ax, ay] = at(mTop), [bx, by] = at(mEnd);
+  if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
   const g = lDarkMatter.append("g").attr("class", "neutrino-range").style("pointer-events", "none");
-  g.append("polygon")
-    .attr("points", [[ax, ay], [bx, by], [bx + inward[0] * w, by + inward[1] * w], [ax + inward[0] * w, ay + inward[1] * w]].map(p => p.join(",")).join(" "))
-    .attr("fill", col).attr("opacity", 0.22);
-  g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
-    .attr("stroke", col).attr("stroke-width", 2.5).attr("stroke-linecap", "round");
-  const tw = w / 2;                                    // the tail runs beside the edge line, which would hide it
-  g.append("line").attr("x1", ax + inward[0] * tw).attr("y1", ay + inward[1] * tw)
-    .attr("x2", tx + inward[0] * tw).attr("y2", ty + inward[1] * tw)
-    .attr("stroke", col).attr("stroke-width", 2).attr("stroke-dasharray", "3 5").attr("opacity", 0.8);
-  if (d < 120) return;
-  const ang = Math.atan2(ay - by, ax - bx) * 180 / Math.PI;   // reads left to right, down the line
-  const font = (el, size, weight) => el.attr("font-family", "Inter, sans-serif")
-    .attr("font-size", fscale(size)).attr("font-weight", weight).attr("letter-spacing", "1px").attr("fill", col)
-    .attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.7)").attr("stroke-width", 2.5)
-    .attr("stroke-linejoin", "round");
-  const put = (x, y, anchor, text, size, weight) => {
-    const lx = x + outward[0] * 14, ly = y + outward[1] * 14;
-    font(g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", anchor).attr("dominant-baseline", "middle")
-      .attr("transform", `rotate(${ang},${lx},${ly})`).text(text.toUpperCase()), size, weight);
-  };
-  put((ax + bx) / 2, (ay + by) / 2, "middle", NEUTRINO_RANGE.label, 9, 700);
-  if (d < 420) return;
-  put(bx, by, "end", NEUTRINO_RANGE.upper, 8, 600);
-  put((ax + tx) / 2, (ay + ty) / 2, "middle", NEUTRINO_RANGE.lower, 8, 600);
+  const f = (mTop - mSolid) / (mTop - mEnd);
+  const grad = g.append("defs").append("linearGradient").attr("id", "neutrino-range-fade").attr("gradientUnits", "userSpaceOnUse")
+    .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
+  [[0, 1], [f, 1], [1, 0]].forEach(([t, a]) => grad.append("stop").attr("offset", t).attr("stop-color", col).attr("stop-opacity", a));
+  const stroke = (w, o) => g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
+    .attr("stroke", "url(#neutrino-range-fade)").attr("stroke-width", w).attr("stroke-linecap", "round").attr("opacity", o);
+  stroke(12, 0.1);        // the dots' glow
+  stroke(R * 2, 0.85);    // the dot itself, stretched
+  if (currentK < 2) return;
+  const ppd = Math.abs(px(1) - px(0));
+  const [x, y] = at(mTop - Math.min(0.5, 14 / ppd));
+  g.append("text").attr("x", x - 9).attr("y", y + 3.5).attr("text-anchor", "end")
+    .attr("font-family", "Inter, sans-serif").attr("font-weight", 600).attr("letter-spacing", "0.5px")
+    .attr("font-size", fscale(10)).attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.85)")
+    .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).text(NEUTRINO_RANGE.label);
 }
 
 // =============================================================
