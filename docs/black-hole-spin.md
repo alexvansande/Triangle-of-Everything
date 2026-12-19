@@ -51,6 +51,10 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
   28 have a spin but no mass in the sources read, so they are not drawn.
 - **The four chart objects**: Sgr A* and M87* at spin 0.9 (both poorly constrained: published ranges 0 to 0.96 and
   −0.94 to 0.95), Ton 618 and the generic Stellar BH at 0.7 (no measurement; an assumed, typical value).
+- **Our Universe and the Hubble Sphere** (the author, 2026-12-19: "it's honest"). Our Universe, at the cosmic event
+  horizon, sits at its critical-density mass, logM 56.15: 0.12 of a decade above the no-spin line, under the edge (under
+  the old edge that was forbidden, so it had been put on the line). A new object, Hubble Sphere, is at the Hubble radius
+  at logM 55.97, exactly where the dashed Hubble line meets the no-spin line. It is a dot: no picture yet.
 - **The timeline** (the row of era arrows) moved up from logM 56 to the triangle's new top corner, 56.33.
 
 ## Still open

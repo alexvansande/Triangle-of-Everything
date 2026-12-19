@@ -72,8 +72,8 @@ export const PLANCK_TRUE_LOG_R = 0.5 * Math.log10(hbar * G / (c * c * c)); // �
 export const PLANCK_TRUE_LOG_M = 0.5 * Math.log10(hbar * c / G);           // ≈ -4.66
 
 // Cosmic event horizon — the rightmost vertical boundary, the "size of the universe" (the author,
-// 2026-11-08; it was the Hubble radius). The object "Our Universe" sits where it meets the
-// Schwarzschild line.
+// 2026-11-08; it was the Hubble radius). The object "Our Universe" sits on it at its
+// critical-density mass, 0.12 of a decade above the Schwarzschild line; the "Hubble Sphere" is exactly on that line.
 export const EVENT_HORIZON_LOG_R = 28.20; // log₁₀(1.57 × 10²⁸ cm), 16.6 billion light-years
 // Hubble radius — a dashed line a little inside the edge, seen at close range
 export const HUBBLE_LOG_R = 28.14;   // log₁₀(1.37 × 10²⁸ cm)
