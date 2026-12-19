@@ -281,12 +281,24 @@ const CAT = {
 const UNIVERSE_DENSITY_B = schwarzschildM(HUBBLE_LOG_R) - 3 * HUBBLE_LOG_R;          // logM = 3 logR + this
 export const UNIVERSE_DENSITY_COMPTON_LOG_R = (COMPTON_C - UNIVERSE_DENSITY_B) / 4;    // ≈ -2.25
 
+// Dark energy alone (about 70% of that density): the 3:1 line through the de Sitter point, where the de Sitter radius
+// meets the no-spin line. The universe's density line has slid down the chart since the Big Bang and stops here:
+// matter thins out, dark energy does not. Almost on top of the line above, so drawn only from zoom 30.
+const DARK_ENERGY_B = schwarzschildM(DE_SITTER_LOG_R) - 3 * DE_SITTER_LOG_R;
+export const DARK_ENERGY_COMPTON_LOG_R = (COMPTON_C - DARK_ENERGY_B) / 4;                // ≈ -2.21
+
 export const REFERENCE_LINES = [
   {
     label: "Density of the universe",
     points: [{ logR: UNIVERSE_DENSITY_COMPTON_LOG_R, logM: comptonM(UNIVERSE_DENSITY_COMPTON_LOG_R) },
       { logR: EVENT_HORIZON_LOG_R, logM: 3 * EVENT_HORIZON_LOG_R + UNIVERSE_DENSITY_B }],
     color: "rgba(255,255,255,0.3)", width: 0.8, dash: "3 3",   // the style of the other inner lines
+  },
+  {
+    label: "Dark energy",
+    points: [{ logR: DARK_ENERGY_COMPTON_LOG_R, logM: comptonM(DARK_ENERGY_COMPTON_LOG_R) },
+      { logR: DE_SITTER_LOG_R, logM: schwarzschildM(DE_SITTER_LOG_R) }],
+    color: "rgba(255,255,255,0.3)", width: 0.8, dash: "3 3", minK: 30, labelBelow: true,
   },
   {
     label: "Main Sequence",

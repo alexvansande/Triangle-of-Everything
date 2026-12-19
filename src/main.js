@@ -1267,6 +1267,7 @@ function drawBoundaries() {
   const d = vd();
   REFERENCE_LINES.forEach(rl => {
     if (rl.width <= 0) return;
+    if (rl.minK && currentK < rl.minK) return;   // a line too close to another to tell apart from afar
     const p0 = rl.points[0], p1 = rl.points[1];
 
     // Clip line segment to the viewport (handles diagonal lines that cross without
@@ -1297,13 +1298,14 @@ function drawBoundaries() {
     const midSy = (clipped.y1 + clipped.y2) / 2;
     const ang = Math.atan2(clipped.y2 - clipped.y1, clipped.x2 - clipped.x1) * 180 / Math.PI;
 
+    const labelDy = rl.labelBelow ? 12 : -5;   // below the line where another line runs just above it
     lBound.append("text")
-      .attr("x", midSx).attr("y", midSy - 5)
+      .attr("x", midSx).attr("y", midSy + labelDy)
       .attr("text-anchor", "middle")
       .attr("font-family", "Inter, sans-serif").attr("font-size", fscale(8))
       .attr("fill", rl.color.replace(/[\d.]+\)$/, "0.4)"))
       .attr("font-style", "italic").attr("letter-spacing", "1px")
-      .attr("transform", `rotate(${ang},${midSx},${midSy - 5})`)
+      .attr("transform", `rotate(${ang},${midSx},${midSy + labelDy})`)
       .text(rl.label.toUpperCase());
   });
   drawNoSpinLine(hLogR);

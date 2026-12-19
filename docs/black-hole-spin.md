@@ -74,6 +74,12 @@ same sum carried to the end, 122 decades more. Defined in `REFERENCE_LINES` (`sr
 
 ![The line reaching the Compton limit](figures/universe-density-compton.jpg)
 
+A second line, "Dark energy", runs just under it from zoom 30 on (from afar the two are one line): dark energy alone,
+about 70% of today's density, the 3:1 line through the point where the de Sitter radius meets the no-spin line. It is
+where the universe's density line stops falling. It is clipped at the cosmic edge, 0.02 decades short of that point.
+
+![The two lines at the Compton limit](figures/dark-energy-compton.jpg)
+
 ## Still open
 
 - **Names.** "Black Hole Limit" and "Schwarzschild radius (no spin)" are placeholders for the author to settle.
