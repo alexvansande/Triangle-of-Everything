@@ -1294,6 +1294,13 @@
     const group7 = (b) => /^radio|^hi21/.test(b.id) ? 0 : /^p\d/.test(b.id) ? 1 : /^(a\d|w\d|k|j)$/.test(b.id) ? 2
       : /^(rp|g|bp)$/.test(b.id) ? 3 : b.id === "uv" ? 4 : /^x/.test(b.id) ? 5 : /^gamma/.test(b.id) ? 6 : -1;
     let seven = 0, tune7 = 0, leak7 = 1, rest7 = 1, bright7 = 1;
+    // A video's split of the seven colours (the author, 2026-12-18: "separate them in the seven … render all of the
+    // different lights with a screen blend mode"): the Cloud drawn once per group, each alone in its colour, the seven
+    // adding up; at `split7` 0 they lie on each other (the same picture as all seven together), at 1 they stand in a
+    // row, `split7dx` of the frame's half-width apart, each `split7k` of the size. `split7to` (0–1) then moves each to
+    // its own place `split7at[g]` ([x, y] in the frame, −1…1, y up: its wavelength on the chart's line), at `split7k2`
+    // of the size. No Earth and no rings while split.
+    let split7 = 0, split7dx = 0.25, split7k = 0.4, split7to = 0, split7at = null, split7k2 = 0.16;
     const sel7 = (g) => g < 0 ? 0 : rest7 + (1 - rest7) * (leak7 > 0.01 ? Math.exp(-((g - tune7) ** 2) / (2 * leak7 * leak7)) : +(Math.abs(g - tune7) < 0.5));
     // the sky's band weights for channel j: the three channels' (with their gains), blended into the seven colours'
     // (each group shares its colour among its bands, as a channel spread over a region does)
@@ -1881,7 +1888,7 @@
         const lu = +unit.value, rOf = (L) => (L - lu) / (10.66 - lu);
         const centre = rmode !== 1 ? null : lu < L_EARTH ? 0 : lu < L_SUN ? 1 : null;
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
-        if (centre !== null) {
+        if (centre !== null && !(split7 > 0.001 && seven > 0.5)) {
           const rO = rOf(centre === 0 ? L_EARTH : L_SUN);
           drawCentre(centre, VP, w, h, rO, rO * h * view.zoom / 3.2 / Math.tan(20 * Math.PI / 180), spinA);
         }
@@ -1892,7 +1899,28 @@
         const tr = videoTrail && vcam ? videoTrail : null;
         const n = !tr ? 1 : Math.max(1, Math.min(64, Math.ceil(Math.abs(Math.log(vcam.ezoom / tr.ezoom)) * 1500 + Math.abs(+unit.value - tr.unit) * 300)));
         const vSize = DOT * Math.min(6 * dpr, Math.max(1.5, 2.2 * dpr * Math.sqrt(view.zoom)));
-        if (n === 1) { gl.drawArrays(gl.POINTS, 0, CLOUD_N); drawVeil(VP, small / (DOT * DOT), vSize); }
+        if (n === 1 && split7 > 0.001 && seven > 0.5) {
+          const keep7 = [tune7, leak7, rest7], e = split7 * split7 * (3 - 2 * split7);
+          for (let g = 0; g < 7; g++) {
+            tune7 = g; leak7 = 0; rest7 = 0;
+            const U7 = common(cloud);
+            const row = [((3 - g) * split7dx + 0.08) * e, 0],   /* gamma rays at the left, as on the chart's line; clear of the dial */ to = split7at?.[g] ?? row, q = split7to;
+            const dx = row[0] + (to[0] - row[0]) * q, dy = row[1] + (to[1] - row[1]) * q;
+            const k = (1 + (split7k - 1) * e) * (1 + (split7k2 / split7k - 1) * q);
+            // (the picture scaled about the frame's middle and moved, in clip space)
+            const M = new Float32Array(VP);
+            for (let c = 0; c < 4; c++) { M[c * 4] = VP[c * 4] * k + dx * VP[c * 4 + 3]; M[c * 4 + 1] = VP[c * 4 + 1] * k + dy * VP[c * 4 + 3]; }
+            gl.uniformMatrix4fv(U7("viewProj"), false, M);
+            gl.uniform1f(U7("size"), DOT * videoDot * Math.min(6 * dpr, Math.max(1.5, 2.2 * dpr * Math.sqrt(view.zoom))) * Math.max(0.55, Math.sqrt(k)));
+            // (smaller, the same dots crowd: dimmer, so each keeps its colour instead of burning white)
+            gl.uniform1f(U7("dotGain"), videoBoost * small / (DOT * DOT) * Math.min(1, (k / 0.4) ** 2));
+            gl.drawArrays(gl.POINTS, 0, CLOUD_N);
+          }
+          gl.uniform1f(U("dotGain"), videoBoost * small / (DOT * DOT));
+          [tune7, leak7, rest7] = keep7;
+          common(cloud); gl.uniformMatrix4fv(U("viewProj"), false, VP);
+        }
+        else if (n === 1) { gl.drawArrays(gl.POINTS, 0, CLOUD_N); drawVeil(VP, small / (DOT * DOT), vSize); }
         else {
           const keepV = view, keepU = +unit.value, keepZ = vcam.ezoom;
           gl.uniform1f(U("dotGain"), videoBoost * small / (DOT * DOT) / n);
@@ -1926,7 +1954,8 @@
           gl.disable(gl.BLEND);
         }
         // circles and discs are guides, not light: drawn after the tone map
-        if (shownA >= 1) drawRings(VP, w, h, centre);
+        if (shownA >= 1 && !(split7 > 0.001 && seven > 0.5)) drawRings(VP, w, h, centre);
+        else if (split7 > 0.001) ringLabels.hidden = ringText.hidden = true;
         if (!ontop) drawMarks(VP, w, h);   // (a video's arrows on the log chart: MARKS with `cloud`)
         return;
       }
@@ -2054,6 +2083,10 @@
       if (st.leak7 != null) leak7 = Math.max(0, st.leak7);
       if (st.rest7 != null) rest7 = Math.max(0, Math.min(1, st.rest7));
       if (st.bright7 != null) bright7 = Math.max(0, st.bright7);
+      if (st.split7 != null) split7 = Math.max(0, Math.min(1, st.split7));
+      if (st.split7to != null) split7to = Math.max(0, Math.min(1, st.split7to));
+      if (st.split7at !== undefined) split7at = st.split7at;
+      for (const k of ["split7dx", "split7k", "split7k2"]) if (st[k] != null) { if (k === "split7dx") split7dx = st[k]; else if (k === "split7k") split7k = st[k]; else split7k2 = st[k]; }
       if (st.contrast != null) contrast.value = st.contrast;
       if (st.bright != null) brightLog = st.bright === "log";
       if (st.lift != null) lift.value = st.lift;

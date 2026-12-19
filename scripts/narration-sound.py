@@ -36,6 +36,32 @@ cues = TL.get("sound") or []
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", voice_path or os.path.join(take_dir, take["audio"]), "-ac", "1", "-ar", str(SR),
                       "-f", "f32le", "-"], capture_output=True, check=True).stdout
 voice = np.frombuffer(raw, np.float32).astype(np.float64)
+
+def deess(x, thr_rel=-25.0, ratio=3.0, maxred=9.0):
+    """A split-band de-esser (a viewer, 2026-12-12: "lots of hissing"; the author: fix it in the videos not out
+    yet): everything above about 5 kHz comes down while an S is louder than the threshold, which sits thr_rel dB
+    under the voice's own level, so it follows each take. Vowels and the pauses are left as they are.
+    NARR_DEESS=0 turns it off."""
+    n, h = 1024, 128; w = np.hanning(n + 1)[:n]
+    pad = np.concatenate([np.zeros(n), x, np.zeros(n)]); idx = np.arange(0, len(pad) - n, h)
+    F = np.fft.rfft(np.lib.stride_tricks.sliding_window_view(pad, n)[idx] * w, axis=1); f = np.fft.rfftfreq(n, 1 / SR)
+    P = np.abs(F) ** 2
+    lv = lambda a, b: 10 * np.log10(P[:, (f >= a) & (f < b)].sum(1) / n + 1e-12)
+    body, sib = lv(150, 3000), lv(5000, 16000)
+    over = np.clip(sib - (np.percentile(body, 95) + thr_rel), 0, None) * (sib > body - 6)   # the highs lead: an S, not a bright vowel
+    red = np.minimum(over * (1 - 1 / ratio), maxred)
+    sm = np.zeros_like(red); a_at, a_re = np.exp(-h / SR / 0.002), np.exp(-h / SR / 0.045); g = 0.0
+    for i, r in enumerate(red):
+        g = a_at * g + (1 - a_at) * r if r > g else a_re * g + (1 - a_re) * r; sm[i] = g
+    F *= 10 ** (-(sm[:, None] * np.clip((f - 4000) / 1500, 0, 1)[None, :]) / 20)   # nothing below 4 kHz, all of it above 5.5 kHz
+    y = np.zeros(len(pad)); ws = np.zeros(len(pad)); fr = np.fft.irfft(F, n, axis=1) * w
+    for k, i in enumerate(idx):
+        y[i:i + n] += fr[k]; ws[i:i + n] += w * w
+    on = sm > 1
+    print(f"  de-esser: on {100 * on.mean():.1f}% of the time, {sm[on].mean() if on.any() else 0:.1f} dB on average, {sm.max():.1f} dB at most")
+    return (y / np.maximum(ws, 1e-9))[n:n + len(x)]
+
+if os.environ.get("NARR_DEESS", "1") != "0": voice = deess(voice)
 N = len(voice); T = N / SR
 # the end credits run on after the last word (player: scene `credits`, 3 s);
 # the mix is that much longer, with the music carrying on under them
@@ -224,7 +250,33 @@ def fx_whoosh():          # a soft womp and air sweeping past: the universe open
     st = np.stack([x * np.cos(p), x * np.sin(p)])
     return st / np.abs(st).max() * db(-21)
 
-FX = {"whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
+# water and its changes (short-12-forces-melt-3d; the author, 2026-12-11: "Add more sounds for water, fluids, boiling")
+def fx_swish():           # water moving past: a soft wash and two bloops under it
+    n = I(1.7); x = fft_filter(rng.standard_normal(n), lo=300, hi=1500); out = x / np.abs(x).max() * env(n, 0.5, 0.9) * db(-29)
+    for j, tt in enumerate((0.35, 0.8)):
+        b = blip(300 + 90 * j, 520 + 90 * j, 0.09, db(-27)); a = I(tt); out[a:a + len(b)] += b
+    return out
+
+def fx_wave():            # a slow swell passing
+    n = I(2.8); x = fft_filter(rng.standard_normal(n), lo=140, hi=900)
+    return x / np.abs(x).max() * env(n, 1.1, 1.5) * db(-27)
+
+def fx_boil():            # a rolling boil: many small bubbles, steam under them
+    n = I(3.0); out = np.zeros(n)
+    for j in range(46):
+        f = rng.uniform(260, 900); b = blip(f, f * rng.uniform(1.5, 2.4), rng.uniform(0.035, 0.07), db(-28) * rng.uniform(0.5, 1)); a = I(rng.uniform(0, 2.8) ** 0.85)
+        out[a:a + len(b)] += b[: n - a]
+    st = fft_filter(rng.standard_normal(n), lo=2200, hi=7000)
+    return (out + st / np.abs(st).max() * db(-36)) * env(n, 0.5, 0.8, hold=1.6)
+
+def fx_crack():           # ice taking hold: a few sharp ticks and a high ping
+    n = I(1.3); out = np.zeros(n)
+    for tt in (0.0, 0.07, 0.19, 0.24, 0.41, 0.62, 0.66, 0.93):
+        k = I(0.012); c = fft_filter(rng.standard_normal(k * 4), lo=2500)[:k] * np.linspace(1, 0, k) ** 2; a = I(tt); out[a:a + k] += c / (np.abs(c).max() + 1e-9) * db(-24) * rng.uniform(0.5, 1)
+    b = blip(2600, 1900, 0.09, db(-30)); out[I(0.2):I(0.2) + len(b)] += b
+    return out
+
+FX = {"swish": (fx_swish, 0.2), "wave": (fx_wave, 0.15), "boil": (fx_boil, 0.25), "crack": (fx_crack, 0.3), "whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
       "drops": (fx_drops, 0.35), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
       "static": (lambda: static(1.4), 0.1)}
 
@@ -448,7 +500,7 @@ def lufs(x):
 # ---------- backing track: a real piece of music under the whole take ----------
 # Kevin MacLeod's tracks (incompetech.com, CC BY 4.0; video/music/CREDITS.md,
 # fetched by video/music/fetch.sh). The scene names one: backing: "Dreamer" or
-# { track, offset (s into the track), delay (s into the take before it starts), gain (dB) }. It sits about 9 LU under the
+# { track, offset (s into the track), delay (s into the take before it starts), gain (dB), loop }. It sits about 9 LU under the
 # voice on its own (about 19 dB under it while it talks, ducked 8 dB), fades in over 2 s and
 # out over the last 3, and steps aside for cue music (out 2 s before, back after;
 # after a "cut", a few seconds later).
@@ -503,6 +555,13 @@ if bk:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(off), "-i", path, "-t", str(TC + 1), "-ac", "2", "-ar", str(SR),
                           "-f", "f32le", "-"], capture_output=True, check=True).stdout
     trk = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2).T
+    # `loop: true`: a track shorter than the take starts again where it ends, the two crossed over 3 s (Space X-plorers,
+    # 1:42, under the 2:17 of short-11-temperature-chart; the author chose it, 2026-12-11)
+    if bk.get("loop") and trk.shape[1] < M - int(dly * SR):
+        xf = 3 * SR; ramp = np.linspace(0, 1, xf); one = trk; out = one.copy()
+        while out.shape[1] < M:
+            out[:, -xf:] = out[:, -xf:] * np.sqrt(1 - ramp) + one[:, :xf] * np.sqrt(ramp); out = np.concatenate([out, one[:, xf:]], axis=1)
+        trk = out
     trk = np.pad(trk, ((0, 0), (int(dly * SR), 0)))                     # a late start: a track whose own ending should land on the credits
     trk = np.pad(trk, ((0, 0), (0, max(0, M - trk.shape[1]))))[:, :M]
     k = np.arange(M) / SR

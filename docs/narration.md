@@ -421,7 +421,9 @@ into that take's render (`scripts/narration-render-insert.py`).
 player plays each piece with its own scene's cues, resolved on its own take's words and moved into
 place, and opens each piece on the camera and highlights its source had there. A long cut asks for
 `"stage": "landscape"`: 16:9, edge to edge, laid out at 960×540 (the app's `video` stage), the
-labels twice the size and the pictures at 70%. Each shot is fitted to a rectangle: the vertical
+labels twice the size and the pictures at 70%. A piece can have its own `gap` before it and a `say` line: words shown
+in the captions over that gap with no voice (a suggested line; words.json lists them in `said`). With `voice` (a recorded clip's path in the repo) the line is spoken: the clip plays 0.7 s into the gap, the gap grows to hold it, and it is not listed in `said`. A piece with a `voice` gets its gap after a piece of the same take too (a line said in the middle of a chapter), and `<clip>.words.json` beside the clip ([word, start, end], as many words as the line) gives the captions and the cues the clip's real word times. The picture over such lines is the cut's own scene (`src/narration-scenes/<cut>.js`, cues on the cut's words); its `keepExplorer: true` leaves the spectrum explorer up past its piece's end, for the scene to fade out itself. On the horizontal frame: a text mark's `atWide` is its place there, a camera cue's `wideZoom` (under 1) a closer shot, the elements' circles are half the size and the fire is the vertical frame's picture in the middle. The explorer's `split7` (0-1) draws the seven colours apart in a row and `split7to` (0-1) moves each onto the chart's own picture of that kind of light (Gamma Ray … FM Radio), at that picture's size as drawn (`split7ball`: the whole ball's width as a share of the frame's height). A highlight's `wide: { … }` holds fields for the horizontal frame only (`wide: { grow: 3 }`: the named kind of light's picture grown on the thermometer); the explorer's `wideBall` (0.4) makes the Cloud's ball that much bigger there. A long cut plays one track under the whole video (the cut's `music`), mixed whole by `narration-sound.mjs`: joined from the pieces' own mixes, the music stopped at every recorded join (the author, 2026-12-18). A piece whose
+scene opens on the explorer (`explorer.show`) brings it in only for its own stretch. Each shot is fitted to a rectangle: the vertical
 video's whole frame (its framing was tuned by hand), grown to take in any named object, arrow end,
 mark or cross outside it, so 16:9 shows the short's shot wider sideways; a cue's
 `frame: [r0, m0, r1, m1]` (log cm, log g) gives a rectangle known to hold what matters, fitted
@@ -704,4 +706,40 @@ keep them rare). Each names a phrase like a cue does:
 bed: true         a quiet rhythmic music bed under the whole take, shaped by
                  where the camera is: small scales quick and high, galaxies
                  slow and low; dense things minor (off by default for now)
-``` `bare: { balls: true, wave: false }` swaps the wave for a simulated box of water at the mid-frame temperature (src/narr-balls.js): its balls melt, boil and come apart as the thermometer climbs, and its photons are the wave. `labels: false` leaves the marks' labels out. On a turned chart, cues with `reveal: "mass" | "size" | "turn" | "back"` draw the lines of equal mass and equal size out of `turn.point` ({ r, m }, named by `turn.pointName`), turn the chart back upright over `turn.revealDur` s with its own drawing fading in, and turn it again on "back".
+``` `bare: { balls: true, wave: false }` swaps the wave for a simulated box of water at the mid-frame temperature (src/narr-balls.js): its balls melt, boil and come apart as the thermometer climbs, and its photons are the wave. `labels: false` leaves the marks' labels out. `bare.panels: true` (short-11-temperature-chart) stands every ruler on a dark panel (black, 80%) at the frame's side, each new one cutting the chart narrower: left of the temperatures `energyCol`, then mass in eV/c² and grams (cues' `massCol: true`); right, the wavelengths (`glowAxis`) and sizes (`sizeCol: true`); `openChart: true` slides all but mass and size away. The camera's `fx` follows the line: xL / 432 − 0.032. `turn.fit: true` lets the turned chart's scale follow its angle (cos a + H/W · sin a), so it ends upright at its own size with the chart's usual label sizes; `turn.open: true` shows the chart's own dots, pictures and lines from the `openChart` cue on, turned with it, its objects' names kept upright, so the turn back is only a turn. On a bare thermometer with circles the reading at mid-frame shows in a small box on the line (temperature large, energy and mass under it; on panels each once its axis is in); `bare.dial: false` keeps the old little triangle. `tempNotes` with `p: true` are the particles, the only names on a narrow strip; `strip: true` ones show on the strip alone. On a turned chart, cues with `reveal: "mass" | "size" | "turn" | "back"` draw the lines of equal mass and equal size out of `turn.point` ({ r, m }, named by `turn.pointName`), turn the chart back upright over `turn.revealDur` s with its own drawing fading in, and turn it again on "back".
+- On a bare thermometer the other scales come when the voice names them (the author, 2026-12-10), each sliding in
+  from its side: a cue's `glowAxis: true|false` brings the right ruler (wavelength) in or sends it out (`glowExact: true` slides its scale over 3 s from Wien's peak, 0.29 cm·K / T, to ħc/kT, 0.229 cm·K / T, the size the chart gives that energy, so it reads the same as the size ruler beside it; the `chart` field's `atomAt: [s, s, s]` times its three atoms, drawn as plain named dots) (it is there
+  from the start if no cue names it); `energyCol: "energy"|"mass"|false` slides a column of decades in left of the
+  temperatures (1 eV, 10 eV … one name a decade), and `"mass"` turns its eV to eV/c² and its title to MASS. The ruler
+  moves right by the column's width (70 px of the 432), so cameras from then on stand the line at fx 0.357, not 0.195.
+- `bare: { fields: true }` and a cue's `field: [scene, options]` (src/narr-fields.js): one set of 870 circles, pulled
+  by springs to wherever the scene of the moment puts them. Scenes: `water` (`phase: "ice"|"boil"`), `shape`, `fire`
+  (the matter's own circles shake, glow, fly up and cool to grey smoke), `matter` (`stage: "mol"|"atoms"|"atom"|"plasma"`:
+  atoms with letters held by blue lines, the lines breaking, the atom with its electrons on yellow strings, the
+  electrons loose), `pair`, `chart` (the electron carried to its mark; `proton: true` and `nuclei: true` draw them off
+  the line with their two lines at right angles; a later cue of the same scene takes `t0` so the earlier part stays
+  done), `thick`, `electroweak`, `higgs`. `field: null` hands the frame back to narr-balls.
+- More field scenes (short-12-forces-melt, 2026-12-11): `fish` (some of the water's circles gather into a fish that
+  swims; `phase: "ice"|"boil"`, `gone` s until it falls apart, `names: [[text, x, y, since]]`); `thick` takes
+  `proton: true | seconds` (three quarks and their gluons in a dent of the thick field, which closes as `thick` falls)
+  and `rgb`; `unified` (`w`, `s`, `g` from 0 to 1: the weak, strong and gravity layers go from stiff to flowing with
+  light's, whitening; `strong`, `grav` show a layer; `rgb: { em, weak, strong, gravity }`; `names`); `higgs` takes `rgb`.
+  The circles show before any ruler does (`energyAxis: true` with no `tempAxis` yet) and through the chart's turn back
+  upright, until a cue's `fieldsOut: true`. On a turned chart a cue's `ceiling: "text"` renames the black hole line
+  and `lineLabel: "text"` names the upright line; `turn.point` is optional (none: no lines drawn at the turn).
+- `bang: { whiteIn, hold, grow, fade }` on a cue runs the app's own Big Bang frame by frame (`app.setBigBang`): the
+  chart goes white, then the triangle grows out of its apex, holding the things that fit inside its horizon. Scene
+  `creditsAfter: s` holds the end card back so the picture can finish (make `credits` that much longer).
+- A take's `video/<take>/word-fixes.json` lists the words Whisper misheard; `scripts/narration-word-fixes.py <take>`
+  puts them right in words.json (captions and cue phrases) after `narration-take.py`.
+
+- 3D fields (src/narr-fields3d.js), the apex: a cue's `edge3: { left, right, top }` (a text or [text, rgb, px, distance]) writes names along the two edges that meet at the apex and over it, in the frame, turned to lie along each edge; `marksOut3: true` fades the axis marks; the `bang` field is the settled field with a front of spheres lighting up and rising from the apex (BANG_V, BANG_H), the camera backing off to ZOUT.
+
+### To black and back; the fine-structure bracket (2026-12-19)
+
+- `{ at, black: true, fade: 1.3 }` and later `{ at, black: false, fade: 1.5 }`: the whole picture (chart, drawings, the
+  explorer) to black and back, under the captions only. For a change of scene that would otherwise cross-fade two
+  pictures (The Lower Limit, chart → explorer: the explorer is switched on whole under the black before it lifts).
+- An arrow highlight takes `dots: true` (a fine dotted guide, no head, not marching), `padStart` (like `padEnd`),
+  `sub` (a second line under the label, as written) and `raw: true` (the label not in capitals). The Lower Limit's
+  137 line is drawn with them as the chart's own bracket: guides from the two compared values, a double arrow between.

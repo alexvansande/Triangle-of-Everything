@@ -4,7 +4,74 @@ Kept by the Triangle video session (the author, 2026-12-02: "keep a document wit
 projects"). One entry per project: where it stands, the next step, and who it waits on. Items waiting on the author
 get asked about; items that don't need the author just get done.
 
-Updated 2026-12-08.
+Updated 2026-12-19.
+
+
+
+
+
+
+### 2026-12-19: spinning black holes (an idea for a later video)
+- The thread of 2026-12-11 picked up again: the band between the black hole line (no spin) and the maximum-spin limit, shown on the chart to the author, who found it "more interesting". Chart side: draft PR https://github.com/alexvansande/Triangle-of-Everything/pull/23 (off by default, `?spin`). Video side: `video/plans/spinning-black-holes.md`, nothing scheduled or recorded. **Decided the same day:** the edge moves to the maximum-spin limit, a dotted no-spin line inside it, black holes as dots by spin (130 published spins with sources); done on the PR, not in `main`. A later video corrects the earlier ones (not all black holes are on the line; the Planck length; 137). **Open:** the two line names; descriptions and tour texts that still describe the old edge; when to merge (every later render gets the new edge).
+
+### 2026-12-19, later: The Lower Limit approved for tonight's render
+- **Approved** (the author: "The video is approved to the be rendered tonight"), with "1/α = 137.0359…" on the bracket (the author: "Change the number to 137.0359... on the text"). In `video/render-queue.txt`.
+- **YouTube entry added** (`video/youtube.json`): "The Triangle of Everything: The Lower Limit", Tue 2027-01-26 06:00, the date kept for it. Title and blurb are proposals: **waiting on the author**.
+- **Thumbnail approved** by the author, 2026-12-19 ("Thumb and text approved"): `video/thumbnails/long-03-lower-limit-wide.jpg` (the Upper and Outer Limit's style; scene `posterWide`, title laid on by `video/thumbnails/src/long-03-lower-limit-title.py`: don't re-run narration-poster over it without laying the title on again).
+- **X text approved** by the author, 2026-12-19: in the queue for 2027-01-26 as a link post, held (`approved: false`) only because the link doesn't exist yet. **After the upload:** add the youtu.be link and the id to the entry and set `approved: true`. The upload after tonight's render needs the author to allow the upload command.
+
+### 2026-12-19: The Lower Limit, the author's notes on draft 5 → draft 6
+- **"Use the longer 137 quote that mentions Feynman":** the 137 line is now rec103's second take, "In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics." (clip `c137-feynman.m4a`; "exactly" cut out again, two false starts of "Feynman called it" left out).
+- **"Use the visualisation on the chart" for it:** the chart's own fine-structure bracket (src/main.js `drawAlphaBracket`: dotted guides from the electron and from hydrogen, a double arrow between them), redrawn in the scene at the videos' size (`dots`, `padStart`, `sub` on an arrow highlight). The Periodic Table Short with the 137 line (`short-06b-atoms-137`, another session's) still draws the plain arrow.
+- **"Remove the line 'let's go down towards the atoms'":** taken to be "But let's go back down, below the atoms." after the neutron line (the only join that says it; "Now let's keep going down, below the molecules. Here we have the atoms" stays). Clip `neutron.m4a` ends on "all the other atomic nuclei." **To confirm with the author.**
+- **"We have to leave the chart for a moment: crossfade to black between these scenes":** a new cue, `black: true | false` (with `fade`), takes the whole picture to black under the captions; the chart goes to black over the line, the explorer comes up out of it.
+
+### 2026-12-18, late: The Lower Limit, the author's notes on draft 4 → draft 5
+- **Silences at 0:24, 2:00, 5:00:** the mix was joined from the chapters' own mixes and the music stopped at each recorded join. Now one track (Relaxing Piano Music, most chapters' own) under the whole video, mixed whole.
+- **"Let's keep go.. keep going down" and the 137 line:** both clips had the take's false start in them ("Now let's keep go—", "Why one—"). Re-cut from the complete takes (rec103 53.48–56.12; 251.66–253.19 + 256.54–260.9 + 262.24–266.95). "Exactly" is still cut out of the 137 line (137.036): ask the author if they'd rather keep it.
+- **Periodic table:** up the periods the camera climbs and closes in on the heavy elements (was backing off to hold them all); the stand-outs (palladium, lanthanides, radioactive ones) framed closer.
+- **Log ball** 40% bigger on the horizontal frame. **The join into the thermometer:** the seven balls land on the chart's own seven pictures of light, at their size (grown 3×), then the chart takes over.
+- **Thermometer:** 1 billion °F now shows (closer shot); the picture of each kind of light grows as it is named (gamma rays, X-rays, visible, infrared, microwaves); the "microwaves" label that lay on "the whole universe" is gone on the horizontal frame (the chart's own label names it); "E = kT" moved off the top tick; "blue stars" and "the Sun's surface" no longer on each other.
+
+### 2026-12-18, night: The Lower Limit, the author's notes on draft 3 → draft 4
+- **In:** the re-recorded opening (take `long-03-opening`, "cosmic event horizon"); the 137 line after "its cloud of electrons" ("exactly" cut out); the neutron-star line (down the neutron-density line to the neutron, the proton and four nuclei) before "But let's go back down, below the atoms"; the "third edge" line whole (my first cut had dropped "one line": it was the take's restart).
+- **Picture:** "log of mass / log of size" placed for the horizontal frame; the elements' circles half the size and the helium-lithium shots closer; the fire fitted to the frame's height (flame and smoke in view); the wavelengths' ending: the ball of all the light splits into seven in a row, each then goes to its wavelength on the Compton line as the chart comes back (`src/narration-scenes/long-03-lower-limit.js`, the explorer's `split7`).
+- **To record, with full context** (the author: "give me the full context … I want to think about the transition"): `video/scripts/to-record-2026-12-19-lower-limit-transitions.md`, every join with the passages round it, and the place for "the 137 again" where the line of ordinary matter lands next to the electron (nothing recorded there yet).
+- Not checked by ear. The periodic-table shots where everything must stay in frame are no closer than before (only the circles are smaller).
+
+### 2026-12-18, evening: From zero to Planck scheduled
+- **From zero to Planck:** thumbnail approved by the author (the Higgs boson frame, yellow arrow, "Where mass itself melts"; `video/thumbnails/short-12-forces-melt-3d.jpg`, drawn by hand over the 104 s frame: don't re-run narration-poster.mjs on it). In `video/youtube.json` for **Tue 2027-02-02 06:00** (my choice of date, after the temperature chart on 2027-01-26; the author asked only to "schedule that video"). To do after tonight's full render: upload (the upload command was refused by the permission check on 2026-12-13: the author has to allow it), set the thumbnail twice, add the X queue entry once the text is agreed.
+- **The Lower Limit draft 3** sent (12:10, 0 warnings).
+
+### 2026-12-18, later: From zero to Planck approved; thumbnails
+- **Tonight's full renders, all approved by the author:** `short-11-temperature-chart`, `short-08-coldest`, `short-12-forces-melt-3d` (in `video/render-queue.txt`).
+- **From zero to Planck** (was "From 0 to Bang"; `short-12-forces-melt-3d`): the author's title "From zero to Planck, the highest temperature in the universe" (in the scene). X text proposed by the author: "Just like a fish can't exist in a temperature above the boiling point of water, so are all the fundamental forces that govern the universe. Past some points everything boils: the atom, the proton, the eletromagnetic force, maybe even gravity." (my notes to the author: "electromagnetic"; in the video the weak force is the one that melts into the electromagnetic one). Thumbnail: `scene.poster` at 155.5 s (the singularity with the three Planck labels) for now; five candidates sent (fish, proton, Higgs boson, singularity, the wave); waiting for the pick.
+- **This is a temperature chart:** thumbnail chosen by the author: the electron and anti-electron (poster at 59.6 s). Title still open.
+- **Neither video has a `video/youtube.json` entry yet** (free Tuesdays: 2027-01-26, 2027-02-02): to add once the titles are settled.
+
+### 2026-12-18, evening: approvals and what is open
+- **Tonight's full renders (approved by the author):** `short-11-temperature-chart` and `short-08-coldest` (re-render for the new photon colours); both in `video/render-queue.txt`.
+- **This is a temperature chart, to publish:** no `video/youtube.json` entry yet (the next free Tuesday is 2027-01-26). Title open: the author's ideas "The temperature of light" / "THIS IS A TEMPERATURE CHART (But also energy, mass, wavelength etc etc)". Thumbnail: `scene.poster` added, four candidates sent (38.3 s the molecules, 59.6 s the electron and anti-electron, 76.2 s the five rulers, 103.3 s the atoms); waiting for the author's pick. X text proposed by the author: "Did you know that everything made of matter emits light? And that if you increase the temperature on light high enough it will spontaneous become matter (an electron)? We are indeed luminous beings" (my notes to the author: "spontaneously"; it makes an electron and an anti-electron, when two photons collide).
+- **The Coldest Temperatures:** thumbnail exists (`video/thumbnails/short-08-coldest.jpg`, the fire); no X text and no X queue entry yet; YouTube Tue 2027-01-19 06:00, not uploaded (the upload was refused by the permission check on 2026-12-13; the author said "Not yet" then).
+- **From 0 to Bang, draft 4:** the bang's spheres in a wedge that fills the frame, front 16 units/s, the camera backing off with it to ZOUT 2.5 (the author: "we actually lose the wave on the view and we actually see the end of the balls on the bottom").
+- **The Lower Limit, draft 3:** the five joins the author recorded in rec103 are spoken now ("To get there, we start with us.", "Now let's keep going down, below the molecules.", "But let's go back down, below the atoms.", "To hear it, we have to leave the chart for a moment." before the wavelengths chapter, "On the chart, all that light lives on one line, the third edge."): `voice` clips in `video/cuts/long-03-lower-limit-joins/`, played in the gaps by `scripts/narration-cut.py`. Not in yet, waiting for the second recording (the joins sheet): the new opening (its picture is keyed to the old opening's words), the neutron-star line, the 137 line ("about 137", not "exactly"), the ending without cliffhanger. Not heard by me: whether the last clip says "On the chart" (Whisper hears "On the short").
+- **The Coldest Temperatures' title** (the author, 2026-12-18): "What's the coldest possible temperature in our universe? (it's not zero)", with the fire thumbnail; in `video/youtube.json`.
+
+### 2026-12-18, second round of notes (drafts 3 sent)
+- Temperature chart: "the universe now / its future / the beginning" large, gold, at their arrows' tails; no dark column under the big axis names.
+- From 0 to Bang: 1.5 s pause before "And the field that decides" (build.py: a clip's "gap" of 1 s or more is left alone by the SILENCE pass); the bang's spheres rise one sphere height, come down slowly, as bright as they are high and keeping their colour; front faster (BANG_V 15), camera further out (ZOUT 1.25).
+- The Coldest Temperatures: the author asked for a re-render with the photon colours of 2026-12-10 (the render of Dec 3 predates them). Draft rendered and sent; the full-resolution render and the upload still wait for the author's word.
+
+### 2026-12-18, the author's notes on the From 0 to Bang draft (done, draft 2 sent)
+- Voice: "Yet a fish…" (the "and" and its pause out); "bang" whole.
+- Picture: edge names at the apex, the 10³² K mark fades, three Planck labels, the bang as a wave of spheres seen close.
+- Open: does the author want a plasma line? (the script has none; only the PLASMA border on the chart)
+
+### 2026-12-18, the author's notes on the temperature chart draft (done, draft 2 sent)
+- Big axis names (WAVELENGTH, ENERGY, MASS, SIZE) now drawn over everything on their axis (ticks and the dial were on top of them).
+- "electron" / "anti-electron" inside the strip between the panels: one left of its circles, one under its hole (the hole sinks less, clear of the captions).
+- Wavelength vs size ruler: the wavelength ruler was Wien's peak (0.29 cm·K / T), the size ruler ħc/kT (0.229 cm·K / T), 0.10 decade apart. From "billion degrees" the wavelength ruler slides (3 s) onto ħc/kT, so both read the same. Before that (visible light, glowing things) it stays Wien's peak, where it is right.
+- "Here's hydrogen, here's helium, here's a single molecule of water": the app's own atoms and molecules left off there (hideObjects), no lines to the rulers, each of the three a white dot with its name on its word.
 
 ## In progress
 
@@ -40,6 +107,27 @@ Updated 2026-12-08.
   Draft 10 (2026-12-04, 09:00; draft 9 at 08:46 was dark just past the shell): the flight out through the layers (dust, disc, afterglow streak past, kept bright), Earth's air glowing in gamma rays; take-four script updated (gamma line, radio as warmth, optional dog line). Take four (rec85, 2026-12-04) cut: 2:56 of voice, the Dawkins opening, the blue question at the end; two wrong lines left out (see video/sources/2026-12-04/NOTES.md). Draft 11 from it; its audio sent alone first. Draft 12: the sky view a little wider so the blue-dot marks (3C 273, 4C +21.35) clear the dial (they hadn't shown since draft 8 or before). **Waiting on the author:** draft 13 has "Famous biologist" back; draft 14 adds the veil (fake dots crossing the camera on the way out: red, white, green); draft 15 (14:42) has the whole flight in about 2 s (blurred clip approved: "Much better") and the Milky Way's name under its disc; draft 16 (16:21) has each Cloud dot at one band's distance (the fake gamma-ray shell between 1,000 ly and a million ly gone; the far shell now fainter, can be brightened); editable transcript with suggestions: https://claude.ai/artifact/15zWzsoJ84sjxgZbuza5jX; take five (rec87, 2026-12-04 16:40) cut, 2:54 of voice; draft 17 (17:12) from it; draft 18 (17:45) opens on "Color is just a label…" with the bats and dogs, no Dawkins (2:53); draft 19 (18:26): one "an" in "we could see an X-ray glow"; suggested an optional line on the far shell's red and green patches ("In red, it's the glow of countless black holes. The green patches are the few that point their jets right at us.", ~5 s); draft 20 (18:46): the cosmic X-ray background spread from 4 to 21 Gly, a volume; draft 21 (19:06): a slow zoom out on the low frequencies, in on the high ones; queued for the full render the night of 2026-12-04; draft 22 (19:25): "stars" (2:10) and "but we do know" (2:50) joins fixed; draft 23 (21:22): opens close on Earth turning fast, slowing and pulling back to the old framing by "We are stretching the rainbow". **Approved 2026-12-04**; full render 23:13 (after Hexagon's diary 02), **uploaded 2026-12-05: https://youtu.be/FSoNtlTr4vw, public Tue 2027-01-12 06:00**, "What If We Could Extend Our Vision?", thumbnail (frame at 24 s) set twice; 2026-12-05: new thumbnail ("What would real X-ray vision look like?", set twice); draft 25 (07:33): the log part from 1.6 m after the flight, Earth's glow and auroras coloured by the dial, the universe turned so Earth's north faces us. 2026-12-05: the ultraviolet band filled from TD-1 (31,215 hot stars); the author: "we'll have to re-render the whole movie … it's so much better now": high is ultraviolet red, X-rays green, gamma rays blue (the UV ×8 in the log part, Earth's at ×4); low is radio red, microwaves green, infrared blue. Draft 26 from that; the words now name some wrong colours: suggested re-wordings in bold in `video/scripts/wavelengths-take6-2026-12-05.md`. **Waiting on the author:** a re-record (or keep take five's words), then the full render and a re-upload over FSoNtlTr4vw for Jan 12. 2026-12-06: the 408 MHz glow now spread along the line of sight (it sat on one hull just outside the 21 cm hydrogen's, a false double hull in the radio); the log part's radio changes a little, no draft made of it yet.
 
 ## Waiting on the author
+
+- **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
+  restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
+  Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the
+  earlier try's "basically the same" for Celsius and Kelvin.
+- **From zero to bang, recorded again 2026-12-18** (rec102, sent in the chat): cut to 2:40 (about 2:54 with the end
+  card, inside a Short), restarts out, a hum in the second half of the take filtered (about 40 Hz and its octave), the
+  cues re-anchored, the mix sent, a draft rendered. **Waiting on the author:** the draft; whether the hum is gone to
+  the ear; "What can turn one quark into another" (kept) or the last try's "What decides which kind of a quark will be".
+- **The Lower Limit's lines and the 137 line, recorded 2026-12-18** (rec103): the opening is usable; the author asked
+  for the joins again with context (`video/scripts/to-record-2026-12-18-joins.md`, sent), no cliffhanger at the end,
+  and a new line following the neutron star's density down to the proton and neutron. "Exactly 137" is wrong (137.036):
+  "about 137" on the sheet. **Waiting on the author:** the second recording of the joins; then the cut
+  `long-03-lower-limit` gets the voice in place of the captions. The Wavelengths re-record is dropped (the author,
+  2026-12-18: the version on YouTube is correct).
+- **Recording sheet of 2026-12-18**: `video/scripts/to-record-2026-12-18.md` (This is a temperature chart; From 0 to
+  Bang trimmed to about 435 words; The Lower Limit's opening, four joins and closing; the 137 line for The Periodic
+  Table in two lengths, with what comes out of the Short for it: palladium, oganesson's "fraction of a second", "And
+  that keeps happening"; Wavelengths with the new colours, optional; one Hexagon diary line). The Hexagon diary
+  recording "sent while travelling" was not found. On main (f959172a): electron and hydrogen positions with three
+  decimals, so the fine-structure arrow's ends are 137 times apart.
 
 (nothing else)
 
@@ -103,10 +191,67 @@ Updated 2026-12-08.
   `~/.config/x-publish/`) is signed in as @avsa with posting and media permission (2026-12-08; the app's callback is
   `http://127.0.0.1:8721/callback`). Nothing posted yet: each post needs an agreed text and the author's go-ahead.
   **For the author:** rotate the Client Secret and Consumer Key after the first post (they passed through the chat).
-- **Up the thermometer, take two** (the author's spoken plan, 2026-12-10): script written,
-  `video/scripts/thermometer-take2-2026-12-10.md` (water to the Higgs in one video, the plan's numbers corrected, the
+- **This is a temperature chart** (`short-11-temperature-chart`, the split's first video): rec95 cut to 2:14. Second
+  draft after the author's notes of 2026-12-11: rulers on dark panels (black 80%) that cut the chart with each "also
+  a … chart" (temperature, wavelength, energy, mass in eV/c² and grams, size); the chart opens at "never a
+  one-dimensional chart" (only mass and size stay); proton, nuclei, hydrogen, helium, a water molecule off the line;
+  the turn; humans; the three corners pointed at (now, heat death, the beginning); history diagonals. Draft 7 (2026-12-11): voice re-cut (life "in this range", "its size was proportional to its wavelength", "rotated chart"
+  out; 2:10); a magnifier dial on the line that goes to what is mentioned; one mass axis; big axis names; only
+  particles named after "mass chart"; the chart's own axes back after the turn; Space X-plorers. Waiting for the
+  author's look.
+- **How the forces melt** (`short-12-forces-melt`, the split's second video): recorded again 2026-12-11 (rec98) and
+  cut to 2:52, voice sent. Its scene is built from the author's spoken directions in the take
+  (`src/narration-scenes/short-12-forces-melt.js`: a fish of circles, the proton in the strong field's dent, the fields
+  joining in white, a slow turn into the triangle at the ceiling, the app's Big Bang at the end) and a 720p draft sent.
+  To confirm: the fields' colours (the scene uses the Dance of the Forces': strong yellow, weak violet; the take also
+  says "red is the strong, yellow is the weak"). Rough: the last pull-out stops short of the whole triangle.
+  Asked: a phrase on what the weak force does.
+- **2026-12-12, both recorded again.** This is a temperature chart: rec100 cut to 2:07, in place, draft sent. From
+  zero to bang (`short-12-forces-melt-3d`, the 3D take; the flat take keeps rec98): rec99 cut to 3:10, cues anchored
+  to the new wording, the fish's forces as three arrows, draft 19 sent (3:17 with the end card). **Waiting for the
+  author:** which lines come out to fit a Short's 3:00 (about 19 s), and whether "Its waves running forever…" stays
+  (the take says "I think we can take out that last phrase" before re-recording it). The mixer now de-esses every
+  new mix (a viewer's note on The Black Hole Slope); the three videos queued for X carry it, YouTube uploads untouched.
+- **Pinned 2026-12-13: From zero to bang and This is a temperature chart.** The author likes the script and draft 20
+  (flat 3D arrows and names for the fish, nine borders with their names lying over the waves), finds the recording
+  "terrible" and will record again: nothing more on either until the new take. Still open then: the length (3:17,
+  over a Short's 3:00) and the "Its waves running forever…" line.
+- **Long video 3, The Triangle of Everything: The Lower Limit** (the author, 2026-12-13: planned from the Shorts,
+  from The Microscopic World to the heat death; the two videos above begin the next part). Plan and one transcript:
+  `video/scripts/long-03-lower-limit-from-shorts.md` (five chapters, 12:31, about 11:25 without the Shorts' intros).
+  The author, 2026-12-13: joined from the cuts, wavelengths in, out after The Coldest Temperatures. **Draft 1 sent**
+  (12:04: the Shorts' intros and end cards out, four suggested lines as captions only, each chapter's music running
+  into the next). The author: "Long videos are horizontal not vertical": **draft 2** is the 16:9 cut
+  `long-03-lower-limit` (`video/cuts/`, the same joins and lines). **Waiting on the author:** draft 2.
+- **The Coldest Temperatures: ready to upload, not uploaded** (2026-12-13). It had no entry in `video/youtube.json`
+  and no thumbnail, so nothing ever uploaded it. Both made now (title "The Coldest Temperatures", the scene's blurb,
+  the fire as the thumbnail, Tue 2027-01-19 06:00, the Tuesday after Wavelengths). The upload itself was refused by
+  the session's permissions: **waiting on the author** to allow it or run
+  `~/.config/youtube-upload/venv/bin/python scripts/youtube-publish.py --only short-08-coldest --render-audio --upload`.
+- **Up to the Higgs boson** (`short-10-thermometer`): rec94 ("From zero to higgs.aifc"), restarts out, now cut to 2:55
+  to fit a Short (13 lines out: the proton off the line, life, "many kinds of fields", bonds, fire's second line;
+  the 3:40 cut is `edl-rec94-full.py`). Circles go to their nearest place between water, ice and the square.
+  The author's other plan, two videos (the chart's four rulers; the forces, up to the Planck temperature): scripts in
+  `video/plans/thermometer-two-videos.md`. **The author chose the split (2026-12-10)**: A ends with the proton breaking
+  the one-line chart, which opens, turns 45° and becomes the triangle (second script and storyboard in that file); B
+  is the waves and forces. Waiting for the author: their edits to the scripts, then a recording of each. To build for
+  A meanwhile: rulers that stay and narrow the window, grams beside eV/c², the two-marks proton, the 45° turn.
+- **Up the thermometer, new script** (the author's three spoken plans, 2026-12-10): the current one is
+  `video/scripts/thermometer-take4-2026-12-10.md` (fields: free, thick, frozen; ends on the Higgs dent), waiting for the
+  recording. Storyboard `video/plans/thermometer-storyboard.md`, first pictures in `src/narr-fields.js` (seen in
+  `tools/thermo-storyboard.html`, not wired into the scene; weak spots listed in the storyboard). Before it:
+  `video/scripts/thermometer-take3-2026-12-10.md` (four times "this is also a … chart", ends on the Higgs, no turn;
+  take2 is the earlier version) (water to the Higgs in one video, the plan's numbers corrected, the
   pictures listed). **Waiting for:** the author's recording. Then: the new ball scenes (liquid with a surface wave,
   crystal, boiling top, blue force arrows, boat, nucleus, quarks).
+- **Gluon range on the chart** (the author, 2026-12-10: "add the gluon range. It starts as a line and it goes up until
+  one reasonable point and we just fade it … soft gluon or hard gluon label"). `GLUON_RANGE` in `src/data.js`,
+  `drawGluonRange` in `src/main.js`: drawn as an object's dot stretched into a line (the author, 2026-12-10: "same
+  thickness as every other dot … one rounded cap … the other fades out … a little above or below the line"; before
+  that a band, then a dashed line), in the particles' colour, just beside the Compton line, from where protons melt
+  (155 MeV) up, full to 5 GeV, faded out by 1 TeV; named like an object, "Soft gluons" / "Hard gluons" zoomed in;
+  a click opens `content/descriptions/gluon.md`
+  (my text, for the author to edit). Not drawn in videos. On `video` only, **not deployed**.
 - **Photon icons in the video's seven colours** (the author, 2026-12-10: "update the site's icons for the wavelengths
   based on the wavelength video, the seven rainbow pieces (with a bit of leak)"). All fourteen photon icons redrawn by
   `scripts/spectrum-icons.mjs` (the take's own explorer at 134 s, each band's colour in focus, leak 0.55; the seven
@@ -123,6 +268,11 @@ Updated 2026-12-08.
   `x-publish.py queue --run` (launchd `com.triangle.x-queue`, daily 8:30) posts the entry, then the reply under it. A
   post whose text already has the link gets none; a video not public yet gets its reply on a later run. Done for the
   Dec 9 Super-Jupiter post. Open: the hexagon coastline entry (Dec 16) has no YouTube id yet.
+- **X: the author's own scheduled posts get the reply too** (the author, 2026-12-10: "write a script to add the
+  YouTube link"). A queue entry with `find` (how the text starts) posts nothing: once X has sent the post, the run finds
+  it among the account's latest posts and replies "Also on YouTube: …". Entries: Dec 17 (Is Our Universe a Black
+  Hole?), Dec 18 (The Furthest Light), Dec 29 (The Periodic Table). The launchd agent now runs at 8:30 and 10:30, the
+  second run for posts X sends after 8:30.
 - **X: no weekend posts** (the author, 2026-12-09). The queue never posts an entry dated a Saturday or Sunday (it lists
   it as "weekend"). Moved: dark matter Dec 12 → Mon 14, Largest Structures Dec 13 → Tue 15, the zoom Dec 19 → Mon 21.
   2026-12-10, the author: Dance of the Forces to the next day and the rest pushed forward, one post a day: hexagon

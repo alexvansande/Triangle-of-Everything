@@ -24,6 +24,16 @@ const NS_AT = [[6.1, 33.62], [6.1, 33.45]];
 const NS = (i, delay = 0, label = false, instant = false, size = 64) => ({ pic: "neutron-star", at: NS_AT[i], size, label, delay, instant });
 const TRACK = (r, span = 2.4) => ({ r, m: +(3 * r + 1.4).toFixed(2), span });
 
+// the horizontal frame (the long video): closer shots, the circles there being half the size (`wideZoom`), and up the
+// periods the camera climbs towards the heavy elements and closes in on them, instead of backing off to hold them all
+// ("we are zooming out when we should be zooming in towards the heaviest elements so they have more space": the author,
+// 2026-12-18)
+const TIGHT = { "here we have the atoms": 0.72, "you get helium": 0.72, "actually smaller": 0.72, "you get lithium": 0.72, "start a new shell": 0.72,
+  "atoms do stand out": 0.6, "is palladium": 0.7, "the lanthanides": 0.7, "every element is radioactive": 0.75 };
+const CLIMB = { "keeps happening": { r: -8.0, m: -22.74, span: 1.9, glide: true }, "periodic intervals": { r: -7.95, m: -21.56, span: 1.15, glide: true },
+  "atoms do stand out": { r: -7.95, m: -21.62, span: 1.3 }, "is palladium": { r: -7.92, m: -21.73, span: 0.9, glide: true },
+  "the lanthanides": { r: -7.9, m: -21.66, span: 0.9, glide: true }, "every element is radioactive": { r: -7.88, m: -21.42, span: 0.7, glide: true } };
+
 export default {
   ...B,
   title: "Tiny Worlds, part 2",
@@ -101,5 +111,7 @@ export default {
     { at: "we do know that", elements: false, cam: { r: 0, m: 6, span: 40 }, dur: 5, clear: true, hl: [] },
     { at: "way up here", cam: { obj: "PSR J0740+6620", span: 6 }, dur: 2.5, hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 1.2, false, false, 84), chain: "ns-end" }] },
     { at: "neutron star", hl: [{ obj: "PSR J0740+6620", label: false }, { ...NS(0, 0, "a neutron star", false, 84), chain: "ns-end" }] },
-  ],
+  // (on the horizontal frame the atoms' shots come closer: the author, 2026-12-18, "zoom in more, we have space")
+  ].map(c => !c.cam || typeof c.at !== "string" ? c : CLIMB[c.at.toLowerCase()] ? { ...c, camWide: CLIMB[c.at.toLowerCase()] }
+    : TIGHT[c.at.toLowerCase()] ? { ...c, wideZoom: TIGHT[c.at.toLowerCase()] } : c),
 };

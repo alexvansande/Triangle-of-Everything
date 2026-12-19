@@ -165,6 +165,8 @@ const scene = {
     { at: ZOOM, offset: -0.25, explorer: { ezoom: 1.66, ease: "linear", dur: F + 0.25 } },
     { at: ZOOM, offset: F, explorer: { view: "cloud", under: true, xdelay: 0.6, xfade: 2.1, radius: "log", bright: "lin", rings: "ly", lyNames: 0 } },
     { at: ZOOM, offset: F, explorer: { cloudA: 1, dur: 0.6 } },
+    // on the horizontal frame the ball is bigger (`wideBall`: the long video; nothing changes on the vertical one)
+    { at: ZOOM, offset: F + 0.6, explorer: { wideBall: 0.4, ease: "inOut", dur: 3.4 } },
     { at: ZOOM, offset: F + 0.6, explorer: { stretch: 1, ease: "inOut", dur: 3.4 } },
     { at: ZOOM, offset: F + 2.2, explorer: { boost: 1, dur: 1.8 } },
     // the veil (fake dots: red for the near stars, white for the disc, green for the afterglow, on the camera's line of

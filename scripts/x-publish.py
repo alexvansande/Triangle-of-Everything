@@ -19,7 +19,7 @@ API as documented at docs.x.com on 2026-12-08: /2/oauth2/token, /2/media/upload/
 <id>/append,<id>/finalize}, /2/tweets. media_category tweet_video (amplify_video is for ads); how
 long a video may be follows the account (Premium), not the API plan.
 """
-import argparse, base64, hashlib, http.server, json, os, secrets, sys, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, base64, datetime, hashlib, http.server, json, os, secrets, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 
 CONF = os.path.expanduser(os.environ.get("X_CONFIG_DIR", "~/.config/x-publish"))
 KEYS, TOKEN = os.path.join(CONF, "keys.json"), os.path.join(CONF, "token.json")
@@ -159,6 +159,13 @@ def reply_to(pid, text):
     return f"https://x.com/i/status/{rid}"
 
 
+def recent():
+    """The account's own latest posts (no replies or reposts)."""
+    h = access()
+    me = call("GET", API + "/2/users/me", h)["data"]["id"]
+    return call("GET", API + f"/2/users/{me}/tweets?max_results=20&exclude=replies,retweets", h).get("data", [])
+
+
 def public(yt):
     """Whether the YouTube video can be seen by anyone (a private or scheduled one answers 401/403/404)."""
     try:
@@ -168,22 +175,60 @@ def public(yt):
         return False
 
 
+def catch_up(q, today):
+    """Posts this script sends whose day went by unposted (the Mac was off 14-17 Dec 2026) move to the next weekday,
+    and the ones after them move forward as far as needed, keeping their order (the author, 2026-12-18: "schedule
+    them to the next week day and move the others forward", and "in a way we don't need a LLM"). A day already
+    holding a post (sent, or the author's own on X) is skipped. Returns whether anything moved."""
+    day = lambda s: datetime.date.fromisoformat(s)
+    taken = {e["date"] for e in q if e.get("posted") or e.get("find")}
+    mine = sorted((e for e in q if not e.get("posted") and not e.get("find")), key=lambda e: e["date"])
+    if not any(e["date"] < today for e in mine):
+        return False
+    d = day(today)
+    for e in mine:
+        d = max(d, day(e["date"]))
+        while d.weekday() >= 5 or d.isoformat() in taken:
+            d += datetime.timedelta(days=1)
+        if e["date"] != d.isoformat():
+            print(f'moved: {e["date"]} -> {d.isoformat()}  {e["title"]}', flush=True)
+            e["date"] = d.isoformat()
+        d += datetime.timedelta(days=1)
+    q.sort(key=lambda e: e["date"])
+    return True
+
+
 def queue(a):
-    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}].
+    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}];
+    an entry with "find" (how the text starts) is a post the author scheduled on X themself.
     Lists them; with --run, posts today's entries that are approved, not yet posted and have their video on disk
-    (never an older date). The author, 2026-12-09: "always add a second comment with a link to the YouTube video
+    (never an older date: catch_up() first moves a missed one to the next weekday). The author, 2026-12-09: "always add a second comment with a link to the YouTube video
     saying 'Also on YouTube:'". So an entry with "youtube" (the video's id) gets that reply under its post, unless
     the post's own text already carries the link; a video that is not public yet gets it on a later run."""
     path = os.path.join(CONF, "queue.json")
     q = json.load(open(path))
     save = lambda: json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
     today = time.strftime("%Y-%m-%d")
+    if a.run and catch_up(q, today):
+        save()
+    mine = None
     for e in q:
         v = e.get("video") and os.path.join(CONF, "videos", e["video"])
         state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
             "video missing" if v and not os.path.isfile(v) else "ready"
         if state == "ready" and time.strptime(e["date"], "%Y-%m-%d").tm_wday >= 5:
             state = "weekend"   # the author, 2026-12-09: no posts on Saturdays and Sundays; give it a weekday
+        if e.get("find") and not e.get("posted"):
+            # the author's own post, scheduled on X itself: nothing to post, only to find once X has sent it, so the
+            # YouTube reply can go under it (the author, 2026-12-10: "write a script to add the YouTube link")
+            state = "the author's own"
+            if a.run and e["date"] <= today:
+                mine = mine or recent()
+                hit = next((t for t in mine if t["text"].startswith(e["find"][:60])), None)
+                if hit:
+                    e["posted"] = f'https://x.com/i/status/{hit["id"]}'
+                    save()
+                    state = "posted " + e["posted"]
         yt = e.get("youtube")
         owed = bool(yt) and yt not in e["text"] and not e.get("reply")
         note = "" if not owed else "  (YouTube reply to come)" if e.get("posted") else "  (+ YouTube reply)"

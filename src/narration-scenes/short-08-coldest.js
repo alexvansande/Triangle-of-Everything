@@ -30,7 +30,7 @@ const MC2 = (rc, mc, span) => [-0.32, 0, 0.32].map((f, i) => ({ arrow: true, sol
   from: { r: rc + 0.36 * span, m: mc + f * span }, to: { r: rc - 0.33 * span, m: mc + f * span }, label: i === 1 ? "E = mc²" : undefined, delay: 0.15 * i }));
 const FLOOR = { r: 28.14, m: -65.59 };   // the Compton line meets the Hubble radius: the triangle's bottom corner
 
-export default {
+const scene = {
   title: "The coldest temperatures",
   blurb: "The chart is also a thermometer: from a billion degrees at the gamma rays, down past the stars, fire, water and us, to the coldest anything in our universe can be.",
   start: { r: -2.2, m: -4.8, span: 84 },
@@ -66,19 +66,22 @@ export default {
     { at: "another twist", cam: AT(1e9, 12, { glide: false }), dur: 2.4, hl: [COMPTON] },
     { at: "Energy is also temperature", tempAxis: true, energyFade: 5, rulerName: "energy", hl: [COMPTON] },
     { at: "also a thermometer", rulerName: "temperature", hl: [{ ...COMPTON, label: "a thermometer" }] },
-    { at: "right here at the gamma rays", rulerName: false, cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false }] },
+    { at: "right here at the gamma rays", rulerName: false, cam: AT(1e9, 8), tempMarks: [{ k: 1e9, label: "a billion degrees" }], hl: [COMPTON, { obj: "Gamma Ray", label: false, wide: { grow: 3 } }] },
     { at: "kelvin and Celsius", tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
     // Fahrenheit: close in on a billion degrees, 1 billion °F lit just under 1 billion K (the author, 2026-12-02: "it's
     // not very far from the other units"); °F stays where there's room, kelvins first; the camera only ever goes
-    // down the line here (the author, 2026-12-02: back and forth at 1:00 was dizzying)
-    { at: "Fahrenheit", cam: AT(7e8, 4), dur: 2, fTicks: { lit: [1e9] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
+    // down the line here (the author, 2026-12-02: back and forth at 1:00 was dizzying). On the horizontal frame the shot is
+    // closer (`camWide`, three decades high): at the vertical one's height there was no room for 1 billion °F under
+    // 1 billion K (the author, 2026-12-18: "we don't see F")
+    { at: "Fahrenheit", cam: AT(7e8, 4), camWide: AT(7e8, 5.3), dur: 2, fTicks: { lit: [1e9] }, tempMarks: [{ k: 1e9, ruler: "1 billion K", label: "1 billion °C" }] },
     { at: "this hot", fTicks: true, tempMarks: [{ k: 1e9, label: "very few things this hot" }] },
     // ── Down the stars: one glide down the line ──
     { at: "A million degrees", cam: AT(1e6, 9), tempMarks: [{ k: 1e6, label: "a million degrees" }], hl: [COMPTON] },
-    { at: "outer atmosphere of stars", tempMarks: [{ k: 1e6, label: "stars' outer atmospheres" }], hl: [COMPTON, { obj: "Soft X-ray", label: "X-rays" }] },
-    { at: "you find blue stars", offset: -0.9, cam: AT(8e3, 7), tempMarks: [{ k: 1e4, label: "blue stars" }], hl: [COMPTON] },
+    { at: "outer atmosphere of stars", tempMarks: [{ k: 1e6, label: "stars' outer atmospheres" }], hl: [COMPTON, { obj: "Soft X-ray", label: "X-rays", wide: { grow: 3 } }] },
+    { at: "you find blue stars", offset: -0.9, cam: AT(8e3, 7), camWide: AT(8e3, 6.5),   // (closer on the horizontal frame: "blue stars" and "the Sun's surface" lay on each other)
+      tempMarks: [{ k: 1e4, label: "blue stars" }], hl: [COMPTON] },
     { at: "our Sun", tempMarks: [{ k: 1e4, label: "blue stars" }, { k: 5800, ruler: "6,000 K", label: "the Sun's surface" }] },
-    { at: "glowing brightly", hl: [COMPTON, { obj: "Visible Light", label: "what our eyes see" }] },
+    { at: "glowing brightly", hl: [COMPTON, { obj: "Visible Light", label: "what our eyes see", wide: { grow: 3 } }] },
     // ── Fire: the simulation, full screen (white balls on black; colour comes in on "they glow") ──
     { at: "If you take something", offset: -0.4, hold: 999, hl: [{ fire: { phase: "start" } }] },
     { at: "like wood", offset: 0, hold: 999, hl: [{ fire: { phase: "heat" }, instant: true }] },
@@ -89,12 +92,12 @@ export default {
     { at: "Further down", hl: [COMPTON, { poly: [[-12, mOf(273.15)], [6, mOf(273.15)], [6, mOf(373.15)], [-12, mOf(373.15)]], fill: "#4fc3f7", opacity: 0.32 }],
       tempMarks: [{ k: 373.15, ruler: "100 °C" }, { k: 273.15, ruler: "0 °C" }] },
     { at: "water can be liquid", hl: [COMPTON, { poly: [[-12, mOf(273.15)], [6, mOf(273.15)], [6, mOf(373.15)], [-12, mOf(373.15)]], fill: "#4fc3f7", opacity: 0.32, label: "liquid water", labelAt: [-3.2, mOf(330) + 0.35] }] },
-    { at: "look where it falls", cam: AT(320, 4.5), hl: [COMPTON, { obj: "Far Infrared", label: "infrared" }] },
+    { at: "look where it falls", cam: AT(320, 4.5), hl: [COMPTON, { obj: "Far Infrared", label: "infrared", wide: { grow: 3 } }] },
     { at: "You, me", tempMarks: [{ k: 310, ruler: "37 °C", label: "you" }] },
     { at: "everything warm", tempMarks: [{ k: 310, ruler: "37 °C", label: "you, me, the walls…" }] },
     // ── Colder ──
     { at: "Below zero", cam: AT(60, 6), tempMarks: [{ k: 273.15, ruler: "0 °C", label: "still infrared" }], hl: [COMPTON] },
-    { at: "into the microwave", cam: AT(5, 7), hl: [COMPTON, { obj: "Microwave", label: "microwaves" }] },
+    { at: "into the microwave", cam: AT(5, 7), hl: [COMPTON, { obj: "Microwave", label: "microwaves", wide: { grow: 3, label: false } }] },
     { at: "The whole universe", tempMarks: [{ k: 2.725, ruler: "2.7 K", label: "the whole universe" }] },
     { at: "cosmic microwave background", tempMarks: [{ k: 2.725, ruler: "2.7 K", label: "the cosmic microwave background" }] },
     // ── The floor: one long glide down the line to the bottom corner ──
@@ -108,3 +111,6 @@ export default {
     { at: "heat death", tempMarks: [{ k: 1.7e-29, ruler: "10⁻²⁹ K", label: "the heat death" }], drift: 0.03 },
   ],
 };
+// the YouTube thumbnail (scripts/narration-poster.mjs): the fire on its thermometer, "fire is the smoke"
+scene.poster = { at: 93.6, cues: scene.cues };
+export default scene;

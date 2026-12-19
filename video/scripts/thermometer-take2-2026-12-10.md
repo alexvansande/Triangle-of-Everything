@@ -2,7 +2,7 @@
 
 From the author's spoken plan of 2026-12-10 (pasted in the chat). One video now, from liquid water to the Higgs. The
 thread: just as a boat can't sail on boiling water, each force stops being able to hold things once it's hot enough.
-The numbers are corrected against the plan where it slipped (see "Fact check" below). 491 words: about 3:01 at
+The numbers are corrected against the plan where it slipped (see "Fact check" below). 482 words: about 2:58 at
 the pace of the last take, so right at a Short's 3:00. If it runs long, the second paragraph (ice, water, steam) is the
 first to go.
 
@@ -41,14 +41,14 @@ first to go.
 >
 > Inside a proton there are three quarks, held by gluons. A gluon is to the strong force what a photon is to
 > electromagnetism: the wave that carries it. At two trillion degrees even that gives up. Protons melt into a soup of
-> quarks and gluons. This is the hottest thing we have ever made in a lab.
+> quarks and gluons.
 >
 > Keep climbing, a thousand times hotter, and the last pieces melt. The W and the Z, the carriers of the weak force,
 > lose their mass, and the weak force and electromagnetism become one. What gave them their mass was a field called
 > the Higgs. Above this temperature it switches off, and no particle has any mass at all.
 >
-> We have never heated anything this far. We have only touched it one collision at a time, and that is how we found
-> the Higgs.
+> This is the highest energy we have ever reached in a lab. Not as heat: one collision at a time. And that is how we
+> found the Higgs.
 
 ## Fact check of the spoken plan
 
@@ -69,7 +69,10 @@ Wrong in the plan, fixed in the script:
   yet seen). Script: "The W and the Z".
 - **"The highest temperature ever reached in a lab" at the Higgs**: the record is the quark soup, about 5.5 trillion K
   (lead nuclei at the LHC). The Higgs temperature, about 2,000 trillion K, has never been made; the LHC reaches
-  that energy only in single collisions. Script: the record at the quark soup, the last two lines for the Higgs.
+  that energy only in single collisions. The author, 2026-12-10: the Higgs stays as the top, worded as energy, not temperature. Script: "the highest energy we
+  have ever reached in a lab. Not as heat: one collision at a time." (Right in the sense that the heaviest things ever
+  made, the W, Z, Higgs and top quark, sit at this energy; the LHC's beams carry about a hundred times more in total,
+  shared among the quarks and gluons of each proton.)
 - **"Muons and gluons" as carriers**: a muon is a heavy cousin of the electron, not a carrier. Left out.
 
 Imprecise, reworded:

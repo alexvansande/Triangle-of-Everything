@@ -1,0 +1,61 @@
+{
+  "title": "The Triangle of Everything: The Lower Limit",
+  "blurb": "From a human down the line to cells, molecules and atoms, then onto the third edge, where a thing is as small as its own wavelength: particles, light, and the thermometer down to the coldest anything can be.",
+  "stage": "landscape",
+  "gap": 3.4,
+  "music": [
+    {
+      "track": "Relaxing Piano Music"
+    }
+  ],
+  "segments": [
+    {
+      "take": "long-03-opening"
+    },
+    {
+      "take": "short-06a-living",
+      "say": "To get there, we start with us.",
+      "voice": "video/cuts/long-03-lower-limit-joins/start.m4a"
+    },
+    {
+      "take": "short-06b-atoms",
+      "from": "Here we have the atoms",
+      "to": "cloud of electrons",
+      "carry": "glide",
+      "say": "Now let's keep going down, below the molecules.",
+      "voice": "video/cuts/long-03-lower-limit-joins/molecules.m4a"
+    },
+    {
+      "take": "short-06b-atoms",
+      "from": "Add a second proton",
+      "gap": 1.0,
+      "say": "In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics.",
+      "voice": "video/cuts/long-03-lower-limit-joins/c137-feynman.m4a",
+      "carry": "glide"
+    },
+    {
+      "take": "short-06c-compton",
+      "from": "Down here, physicists",
+      "to": "has its own story to tell",
+      "carry": "glide",
+      "gap": 3.8,
+      "say": "And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei.",
+      "voice": "video/cuts/long-03-lower-limit-joins/neutron.m4a"
+    },
+    {
+      "take": "short-09-wavelengths",
+      "gap": 5.6,
+      "say": "To hear it, we have to leave the chart for a moment.",
+      "voice": "video/cuts/long-03-lower-limit-joins/hear.m4a"
+    },
+    {
+      "take": "short-08-coldest",
+      "from": "But there's yet another twist",
+      "carry": "glide",
+      "gap": 5.4,
+      "say": "On the chart, all that light lives on one line, the third edge.",
+      "voice": "video/cuts/long-03-lower-limit-joins/edge.m4a"
+    }
+  ],
+  "_note": "Long video 3 (the author, 2026-12-13: joined from the Shorts' cuts, intros and outros out, each chapter's music running into the next; horizontal). Since 2026-12-18 the opening is the author's new recording (take long-03-opening, rec103 9.9-29.6 s) and the joins, the 137 line and the neutron-star line are spoken: `voice` clips cut from rec103 (video/cuts/long-03-lower-limit-joins/, each with its words' times). The picture over those lines: src/narration-scenes/long-03-lower-limit.js."
+}

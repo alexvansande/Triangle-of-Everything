@@ -26,7 +26,7 @@ join): {"knee": 0.35, "ratio": 0.25, "max": 0.7, "beat": 0.9} by default, so a l
 one but none is left to drag (the author, 2026-12-09: "lots of long silences between and inside phrases, add to the
 pipeline to remove them": the caps above missed them, a breath or the room kept them over their threshold, and the
 quiet at a clip's ends added to the gap before the next). False turns it off; it is off unless asked for in an EDL
-with DECLICK, whose times are the uncut output's. Rebuilding an older cut: SILENCE = False keeps its timing.
+with DECLICK, whose times are the uncut output's. A clip's own "gap" of 1 s or more is a pause asked for: the pass leaves it. Rebuilding an older cut: SILENCE = False keeps its timing.
 """
 import csv, json, os, sys, wave
 import numpy as np
@@ -135,6 +135,7 @@ def fade(x, SR, ms=12):
 sources = {name: Source(name) for name in {item[0] for item in EDL}}
 SR = next(iter(sources.values())).SR
 out, rows, t, prev = [], [], 0.0, None
+HELD = []
 for item in EDL:
     name, beat, ws, we = item[:4]; ov = item[4] if len(item) > 4 else {}
     S = sources[name]; w0, w1 = S.by_start[round(ws, 2)], S.by_start[round(we, 2)]
@@ -156,6 +157,7 @@ for item in EDL:
     if "gain" in ov: clip = clip * np.float32(10 ** (ov["gain"] / 20))   # dB, to even out a clip spoken louder or softer
     clip = fade(clip, SR)
     gap = 0.0 if prev is None else ov.get("gap", GAP_BEAT if beat != prev else GAP_SAME)
+    if ov.get("gap", 0) >= 1.0: HELD.append(t + gap / 2)   # a pause asked for by name: the SILENCE pass leaves it
     out.append(S.room(int(gap * SR)) if ROOM and gap > 0 else np.zeros(int(gap * SR), np.float32)); t += gap
     text = " ".join(w["w"] for w in S.words if w0["s"] - 1e-3 <= w["s"] <= w1["s"] + 1e-3)
     rows.append([name, beat, f"{t:.2f}", f"{t + len(clip) / SR:.2f}", f"{s:.2f}", f"{e:.2f}", text])
@@ -177,7 +179,7 @@ if SIL is not False:
         j = k
         while j < n and quiet[j]: j += 1
         L = (j - k) * f / SR; t0, t1 = k * f / SR, j * f / SR
-        if k > 0 and j < n and L > SIL["knee"]:
+        if k > 0 and j < n and L > SIL["knee"] and not any(t0 - 0.05 <= q <= t1 + 0.05 for q in HELD):
             cap = SIL["beat"] if any(t0 - 0.05 <= q <= t1 + 0.05 for q in joins) else SIL["max"]
             keep = min(cap, SIL["knee"] + SIL["ratio"] * (L - SIL["knee"]))
             if L - keep > 0.04:

@@ -8,6 +8,7 @@ The cut file names its pieces by phrase, so they stay put when a source take's t
 
     { "title": "…", "blurb": "…", "stage": "landscape",      # stage: the player's (default 9:16)
       "gap": 0.6,                                            # s of silence between pieces of different takes
+      # a piece can have its own "gap" before it, and "say": a line for the captions over that gap (no voice)
       "lead": 2.5,                                           # s of silence before the first piece (a visual opener, cues on `t`)
       "segments": [
         { "take": "short-01-hook", "to": "all the stories it contains" },
@@ -103,6 +104,7 @@ def main(name):
     gap = cut.get("gap", 0.6)
     lead = cut.get("lead", 0.0)      # s of silence before the first piece (a Short's visual opener: the axes, the author, 2026-11-05)
     pieces, words, segments, at = [], [], [], lead
+    said, gaps_before, gap_voice = [], {}, {}
     unchecked = []   # takes the CTC restart check hasn't been run on (it caught all but one in long video 2, the author, 2026-11-23)
     for n, s in enumerate(cut["segments"]):
         src = json.load(open(os.path.join(NARR, s["take"], "words.json")))
@@ -116,8 +118,29 @@ def main(name):
         end_of_take = j == len(ws) - 1
         b = (src["duration"] + (src.get("credits") or 3)) if end_of_take and n == len(cut["segments"]) - 1 \
             else (src["duration"] if end_of_take else min(ws[j][2] + 0.45, (ws[j][2] + ws[j + 1][1]) / 2))
-        if n and s["take"] != cut["segments"][n - 1]["take"]:
-            at += gap
+        # (a piece with a `voice` gets its gap after a piece of the same take too: a line recorded later, said in the
+        # middle of a chapter, the author, 2026-12-18)
+        if n and (s["take"] != cut["segments"][n - 1]["take"] or s.get("voice")):
+            # a piece's own `gap` (s) in place of the cut's, and `say`: a line shown in the captions over that gap, with
+            # no voice (a suggested line, written "as if I had said it": the author, 2026-12-13); words.json lists them
+            # in "said", so they are known not to be in the recording
+            g = s.get("gap", gap)
+            # `voice`: the `say` line as recorded (a file under the repo, already treated): it plays in the gap, 0.7 s in,
+            # the gap grown to hold it, its words timed over it; it is then not listed in "said" (the author, 2026-12-18)
+            vo = s.get("voice") and os.path.join(ROOT, s["voice"])
+            if vo:
+                vd = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", vo],
+                                          capture_output=True, text=True).stdout)
+                g = max(g, vd + 1.6); gap_voice[len(pieces)] = vo
+            if s.get("say"):
+                sw = s["say"].split(); t0, t1 = (at + 0.7, at + 0.7 + vd + 0.02) if vo else (at + 0.3, at + g - 0.5)
+                # (the clip's own word times, `<voice minus .m4a>.words.json`, when it has as many words as the line)
+                wt = vo and os.path.exists(vo[:-4] + ".words.json") and json.load(open(vo[:-4] + ".words.json"))
+                if wt and len(wt) == len(sw): words += [[w, round(t0 + x[1], 3), round(t0 + x[2], 3)] for w, x in zip(sw, wt)]
+                else: words += [[w, round(t0 + (t1 - t0) * q / len(sw), 3), round(t0 + (t1 - t0) * (q + 1) / len(sw) - 0.02, 3)] for q, w in enumerate(sw)]
+                if not vo: said.append({"at": round(at, 3), "text": s["say"]})
+            gaps_before[len(pieces)] = g
+            at += g
         # a piece's own `speed` (atempo, voice and mix): a take recorded at a different pace from the others, played at
         # theirs (the author, 2026-11-09: rec59's ending at video 4's 1.1×); its words and its scene's cues move with it
         sp = s.get("speed", 1)
@@ -168,7 +191,11 @@ def main(name):
                 if rm and kind == "audio": room(p, rm)
                 if k and t > segments[k - 1]["at"] + pieces[k - 1][5] + 0.001:   # a gap before it
                     g = os.path.join(tmp, f"{k}-gap.wav")
-                    ffmpeg("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{gap:.3f}", g)
+                    if k in gap_voice:
+                        ffmpeg("-i", gap_voice[k], "-af", "aresample=48000,aformat=channel_layouts=stereo,adelay=700:all=1,apad",
+                               "-t", f"{gaps_before.get(k, gap):.3f}", g)
+                    else:
+                        ffmpeg("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{gaps_before.get(k, gap):.3f}", g)
                     parts.append(g)
                 parts.append(p)
             lst = os.path.join(tmp, "list.txt")
@@ -180,7 +207,7 @@ def main(name):
             for k in range(1, len(pieces)) if kind == "mix" and not cut.get("music") else []:
                 take, src, a, b, t, ln, sp, rm = pieces[k - 1]
                 end = t + ln
-                if pieces[k][4] <= end + 0.001: continue                       # no gap: same take
+                if pieces[k][4] <= end + 0.001: continue                       # no gap: the same take going on
                 track = backing(take, src.get("scene", take))
                 if not track: continue
                 L = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", track],
@@ -189,7 +216,7 @@ def main(name):
                     start, pos = end - MIX_FADE, b - MIX_FADE
                 else:                  # the track ran out inside the piece: it starts again from its beginning there
                     start, pos = max(t, t + L - a), 0.0
-                dur = end + gap + GAP_TAIL - start
+                dur = end + gaps_before.get(k, gap) + GAP_TAIL - start
                 # (measured on the stretch that plays: a soft intro or a fading end still fills the gap)
                 # (but not over 6 dB above the track's level around it: a track's own fade-out stays a fade)
                 voice = lufs(os.path.join(NARR, take, src["audio"])) - 9
@@ -211,10 +238,11 @@ def main(name):
     meta = {"audio": "audio.m4a", "mix": "mix.m4a", "scene": segments[0]["scene"], "duration": speech_end,
             "credits": credits, "cut": f"video/cuts/{name}.json", "segments": segments, "words": words}
     if len(tempos) == 1 and tempos != {1}: meta["tempo"] = tempos.pop()   # one pace throughout: the speed buttons know it
+    if said: meta["said"] = said
     for k in ("title", "blurb", "stage"):
         if cut.get(k): meta[k] = cut[k]
     if cut.get("music"):
-        gaps = [p[4] - gap for k, p in enumerate(pieces) if k and p[4] > pieces[k - 1][4] + pieces[k - 1][5] + 0.001]
+        gaps = [p[4] - gaps_before.get(k, gap) for k, p in enumerate(pieces) if k and p[4] > pieces[k - 1][4] + pieces[k - 1][5] + 0.001]
         music, prev = [], None
         for m in cut["music"]:
             path = os.path.join(MUSIC, TRACKS.get(m["track"], m["track"] + ".mp3"))

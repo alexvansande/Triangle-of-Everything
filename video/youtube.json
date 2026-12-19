@@ -184,6 +184,34 @@
       "blurb": "Color is just a label our brain puts on things. Stretch the rainbow into ultraviolet and infrared and you see the Sahara's dust blowing over to the Amazon, and the forest shining red. Tune your eyes up to X-rays and gamma rays and the sky fills with dead stars and black holes; tune them down to radio and microwaves and you see the oldest light there is. Then everything on a log chart of distance, out to billions of light years.",
       "music": "Relaxing Piano Music",
       "publishAt": "2027-01-12T06:00:00-03:00"
+    },
+    {
+      "take": "short-08-coldest",
+      "title": "What's the coldest possible temperature in our universe? (it's not zero)",
+      "blurb": "The chart is also a thermometer: from a billion degrees at the gamma rays, down past the stars, fire, water and us, to the coldest anything in our universe can be.",
+      "music": "Promises to Keep",
+      "publishAt": "2027-01-19T06:00:00-03:00"
+    },
+    {
+      "take": "long-03-lower-limit",
+      "title": "The Triangle of Everything: The Lower Limit",
+      "blurb": "The Triangle of Everything is a map of every single thing, sorted by mass and size, and it has a lower limit: how small something can be. Starting from a human, we go down the line through cells, molecules and atoms, up the periodic table to the neutron star, and onto the quantum line, where a particle is as small as its own wavelength. Then light: what we would see if we could extend our vision, and why that same line is also a thermometer, from a billion degrees at the gamma rays down to the coldest anything in our universe can be.",
+      "music": "Relaxing Piano Music",
+      "publishAt": "2027-01-26T06:00:00-03:00"
+    },
+    {
+      "take": "short-11-temperature-chart",
+      "title": "This is a temperature chart (and energy, wavelength, mass, etc)",
+      "blurb": "From 0 to 100 degrees Celsius, water is liquid. Everything made of matter gives off light, and the hotter it is, the faster its wave, so this is also a wavelength chart, an energy chart and a mass chart. Then the proton doesn't fit on the line, and the chart turns out to be a triangle that contains everything.",
+      "music": "Space X-plorers",
+      "publishAt": "2027-02-02T06:00:00-03:00"
+    },
+    {
+      "take": "short-12-forces-melt-3d",
+      "title": "From zero to Planck, the highest temperature in the universe",
+      "blurb": "What is water to a fish? Our universe is made of fields that carry forces, and they act differently depending on the temperature. Heat them and protons melt away in a soup of quarks and gluons, the weak force flows exactly like light, and at the ceiling made of gravity there is only one thing left to do: one very big bang.",
+      "music": "Dreamer",
+      "publishAt": "2027-02-09T06:00:00-03:00"
     }
   ]
 }

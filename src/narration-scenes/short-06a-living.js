@@ -23,9 +23,11 @@ const DOWN = (r, span = 1.8) => C(r, +(3 * r + 0.62).toFixed(2), span);
 const HUMAN = { r: 1.58, m: 5.36, span: 2.0 };
 // the axes named in big letters while the human is on screen (the author, 2026-11-30)
 const AXES = [
-  { text: "log of size →", at: [HUMAN.r + 0.1, HUMAN.m - 1.12], size: 30, color: "#ffffff", instant: true },
+  // (on the horizontal frame: along the bottom axis at the right, clear of the captions, and up the mass axis at the
+  // right edge: the author, 2026-12-18)
+  { text: "log of size →", at: [HUMAN.r + 0.1, HUMAN.m - 1.12], atWide: [HUMAN.r + 2.05, HUMAN.m - 1.3], size: 30, color: "#ffffff", instant: true },
   // up the side, turned 90° to read upwards (the author, 2026-11-30)
-  { text: "log of mass →", at: [HUMAN.r - 0.72, HUMAN.m - 0.1], size: 30, color: "#ffffff", instant: true, rotate: -90 },
+  { text: "log of mass →", at: [HUMAN.r - 0.72, HUMAN.m - 0.1], atWide: [HUMAN.r + 2.22, HUMAN.m + 0.55], size: 30, color: "#ffffff", instant: true, rotate: -90 },
 ];
 
 export default {

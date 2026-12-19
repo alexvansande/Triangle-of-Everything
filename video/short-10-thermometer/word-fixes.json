@@ -1,0 +1,20 @@
+{"_": "Whisper's mishearings in the cut's words.json (captions and cue phrases), put right after scripts/narration-take.py by scripts/narration-word-fixes.py. Each: the words heard, in a row, and what to write (same count, or fewer: the times are merged).",
+ "fixes": [
+  [["or", "eyes", "evolve"], ["our", "eyes", "evolved"]],
+  [["or", "eyes", "evolved"], ["our", "eyes", "evolved"]],
+  [["waves", "around", "a"], ["waves", "are in", "a"]],
+  [["around", "in", "a", "frequency", "where", "eyes", "evolve"], ["in", "a", "frequency", "our", "eyes", "evolved"]],
+  [["The", "The", "proton"], ["The", "proton"]],
+  [["call", "math."], ["call", "mass."]],
+  [["for", "a", "water", "creature,"], ["for", "water", "creatures,"]],
+  [["call", "And", "if"], ["call", "mass.", "If"]],
+  [["energy", "short,"], ["energy", "chart,"]],
+  [["energy", "short."], ["energy", "chart."]],
+  [["first", "instance"], ["first", "instants"]],
+  [["then", "wait"], ["then", "weight"]],
+  [["set", "on", "the", "same"], ["sat", "on", "the", "same"]],
+  [["and", "goons."], ["and", "gluons."]],
+  [["math", "chart."], ["mass", "chart."]],
+  [["have", "math."], ["have", "mass."]],
+  [["math", "and", "wavelength"], ["mass", "and", "wavelength"]]
+ ]}
