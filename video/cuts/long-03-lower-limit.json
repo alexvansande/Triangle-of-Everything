@@ -29,8 +29,8 @@
       "take": "short-06b-atoms",
       "from": "Add a second proton",
       "gap": 1.0,
-      "say": "In hydrogen, that cloud is 137 times wider than the electron's own wavelength. Why 137? Nobody knows. It's one of the greatest mysteries of physics.",
-      "voice": "video/cuts/long-03-lower-limit-joins/c137.m4a",
+      "say": "In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics.",
+      "voice": "video/cuts/long-03-lower-limit-joins/c137-feynman.m4a",
       "carry": "glide"
     },
     {
@@ -39,12 +39,12 @@
       "to": "has its own story to tell",
       "carry": "glide",
       "gap": 3.8,
-      "say": "And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei. But let's go back down, below the atoms.",
-      "voice": "video/cuts/long-03-lower-limit-joins/neutron-atoms.m4a"
+      "say": "And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei.",
+      "voice": "video/cuts/long-03-lower-limit-joins/neutron.m4a"
     },
     {
       "take": "short-09-wavelengths",
-      "gap": 4.4,
+      "gap": 5.6,
       "say": "To hear it, we have to leave the chart for a moment.",
       "voice": "video/cuts/long-03-lower-limit-joins/hear.m4a"
     },

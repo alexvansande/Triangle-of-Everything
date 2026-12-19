@@ -3246,7 +3246,9 @@ export async function startNarration(app) {
     }
     // (padEnd: how far short of `to` the head stops, default 20 px like the start; 0 lands it on a line, the author's
     // "the blue arrow seems to be placed before the line ends", 2026-11-17)
-    const pad = 20, pe = h.padEnd ?? pad, L = Math.hypot(x2r - x1, y2r - y1);
+    // (padStart, like padEnd; dots: a fine dotted guide with no head, as the chart's own fine-structure bracket draws
+    // them from the two values it compares; raw: the label as written, not in capitals; sub: a second line under it)
+    const pad = h.padStart ?? 20, pe = h.padEnd ?? 20, L = Math.hypot(x2r - x1, y2r - y1);
     if (L < pad + pe + 2) return;
     const ux = (x2r - x1) / L, uy = (y2r - y1) / L;
     const sxp = x1 + ux * pad, syp = y1 + uy * pad;
@@ -3255,11 +3257,11 @@ export async function startNarration(app) {
     // solid / width: a bold arrow (a movement to read at a glance), else a dashed path
     // (the shaft stops inside the head: drawn to the tip, its round end showed over the head's point, the author,
     // 2026-11-17, 1:57: "the end of the line is seen drawn over the tip of the arrow")
-    const ah = 9 + 2.5 * ((h.width ?? 2) - 2), ang = Math.atan2(uy, ux), back = Math.min(ah * 0.7, Math.hypot(ex - sxp, ey - syp));
+    const ah = 9 + 2.5 * ((h.width ?? 2) - 2), ang = Math.atan2(uy, ux), back = h.dots ? 0 : Math.min(ah * 0.7, Math.hypot(ex - sxp, ey - syp));
     el.append("line").attr("x1", sxp).attr("y1", syp).attr("x2", ex - ux * back).attr("y2", ey - uy * back)
-      .attr("stroke", col).attr("stroke-width", h.width ?? 2).attr("stroke-dasharray", h.solid ? null : "6 5")
-      .attr("stroke-dashoffset", -age * 18);
-    el.append("path").attr("d", `M${ex},${ey} L${ex - ah * Math.cos(ang - 0.45)},${ey - ah * Math.sin(ang - 0.45)} L${ex - ah * Math.cos(ang + 0.45)},${ey - ah * Math.sin(ang + 0.45)} Z`)
+      .attr("stroke", col).attr("stroke-width", h.width ?? 2).attr("stroke-dasharray", h.dots ? "2 6" : h.solid ? null : "6 5")
+      .attr("stroke-dashoffset", h.dots ? 0 : -age * 18);
+    if (!h.dots) el.append("path").attr("d", `M${ex},${ey} L${ex - ah * Math.cos(ang - 0.45)},${ey - ah * Math.sin(ang - 0.45)} L${ex - ah * Math.cos(ang + 0.45)},${ey - ah * Math.sin(ang + 0.45)} Z`)
       .attr("fill", col);
     // both: a head at the start too (an axis: it runs both ways)
     if (h.both && prog > 0.5) el.append("path").attr("d", `M${sxp},${syp} L${sxp + ah * Math.cos(ang - 0.45)},${syp + ah * Math.sin(ang - 0.45)} L${sxp + ah * Math.cos(ang + 0.45)},${syp + ah * Math.sin(ang + 0.45)} Z`)
@@ -3268,10 +3270,14 @@ export async function startNarration(app) {
     if (h.label) {
       const atStart = h.labelPos === "start";
       el.append("text").attr("class", "narr-tag").attr("x", atStart ? sxp : (x1 + x2r) / 2).attr("y", (atStart ? syp : (y1 + y2r) / 2) - 10)
-        .attr("text-anchor", h.labelAnchor || "middle").attr("fill", col).attr("opacity", prog).text(h.label.toUpperCase())
+        .attr("text-anchor", h.labelAnchor || "middle").attr("fill", col).attr("opacity", prog).text(h.raw ? h.label : h.label.toUpperCase())
         // (labelSize: times the tag's size, with a dark edge round it; labelAnchor; labelDx / labelDy in px)
         .attr("dx", h.labelDx || null).attr("dy", h.labelDy || null).style("font-size", h.labelSize ? `calc(11.5px * var(--narr-text, 1) * ${h.labelSize})` : null)
         .style("paint-order", h.labelSize ? "stroke" : null).style("stroke", h.labelSize ? "rgba(6,6,26,0.9)" : null).style("stroke-width", h.labelSize ? "5px" : null);
+      if (h.sub) el.append("text").attr("class", "narr-tag").attr("x", (x1 + x2r) / 2).attr("y", (y1 + y2r) / 2 + 22 * (h.labelSize || 1))
+        .attr("text-anchor", "middle").attr("fill", col).attr("opacity", prog * 0.85).text(h.sub)
+        .style("font-size", h.labelSize ? `calc(11.5px * var(--narr-text, 1) * ${h.labelSize})` : null)
+        .style("paint-order", "stroke").style("stroke", "rgba(6,6,26,0.9)").style("stroke-width", "5px");
     }
   }
 
@@ -4336,6 +4342,23 @@ export async function startNarration(app) {
     // closing neutron star blinked blue, the author, 2026-12-01)
     app.drawLiveStars?.();
   }
+  // { black: true | false, fade?: s }: the whole picture to black and back, under the captions only (a change of
+  // scene that would otherwise cross-fade two pictures: the author, 2026-12-19, "crossfade to black between these scenes")
+  const BLACK = cues.filter(c => c.black != null).map(c => ({ t: c.time, on: c.black ? 1 : 0, fade: c.fade ?? 1.2 }));
+  let blackEl = null;
+  if (BLACK.length) {
+    blackEl = document.createElement("div");
+    blackEl.id = "narr-black";
+    blackEl.style.cssText = "position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;visibility:hidden";
+    layer.insertBefore(blackEl, layer.querySelector("#narr-caption"));
+  }
+  function drawBlack(t) {
+    if (!blackEl) return;
+    let v = 0;
+    for (const k of BLACK) { if (k.t > t) break; v = v + (k.on - v) * smooth(clamp01((t - k.t) / k.fade)); }
+    blackEl.style.opacity = v.toFixed(3);
+    blackEl.style.visibility = v > 0.001 ? "visible" : "hidden";
+  }
   function overlay() {
     drawUnits(curT);
     drawEnergy(curT); drawRulerName(curT); drawReveal(curT);
@@ -4346,6 +4369,7 @@ export async function startNarration(app) {
     drawSpectrum(curT);
     if (SCENE.chartTempsFrom != null) document.body.classList.toggle("narr-no-bands", curT >= SCENE.chartTempsFrom);
     drawZoom(curT);
+    drawBlack(curT);
     drawCaption(curT);
   }
   app.onRedraw(() => { gHl && overlay(); });

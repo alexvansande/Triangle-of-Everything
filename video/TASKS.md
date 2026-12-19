@@ -4,12 +4,18 @@ Kept by the Triangle video session (the author, 2026-12-02: "keep a document wit
 projects"). One entry per project: where it stands, the next step, and who it waits on. Items waiting on the author
 get asked about; items that don't need the author just get done.
 
-Updated 2026-12-18.
+Updated 2026-12-19.
 
 
 
 
 
+
+### 2026-12-19: The Lower Limit, the author's notes on draft 5 → draft 6
+- **"Use the longer 137 quote that mentions Feynman":** the 137 line is now rec103's second take, "In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics." (clip `c137-feynman.m4a`; "exactly" cut out again, two false starts of "Feynman called it" left out).
+- **"Use the visualisation on the chart" for it:** the chart's own fine-structure bracket (src/main.js `drawAlphaBracket`: dotted guides from the electron and from hydrogen, a double arrow between them), redrawn in the scene at the videos' size (`dots`, `padStart`, `sub` on an arrow highlight). The Periodic Table Short with the 137 line (`short-06b-atoms-137`, another session's) still draws the plain arrow.
+- **"Remove the line 'let's go down towards the atoms'":** taken to be "But let's go back down, below the atoms." after the neutron line (the only join that says it; "Now let's keep going down, below the molecules. Here we have the atoms" stays). Clip `neutron.m4a` ends on "all the other atomic nuclei." **To confirm with the author.**
+- **"We have to leave the chart for a moment: crossfade to black between these scenes":** a new cue, `black: true | false` (with `fade`), takes the whole picture to black under the captions; the chart goes to black over the line, the explorer comes up out of it.
 
 ### 2026-12-18, late: The Lower Limit, the author's notes on draft 4 → draft 5
 - **Silences at 0:24, 2:00, 5:00:** the mix was joined from the chapters' own mixes and the music stopped at each recorded join. Now one track (Relaxing Piano Music, most chapters' own) under the whole video, mixed whole.

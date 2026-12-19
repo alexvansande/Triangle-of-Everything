@@ -154,3 +154,8 @@ four times wider than their own wavelength, the point This is a temperature char
 - "Now let's keep going down, below the molecules": 52.19–53.09 is a false start ("Now let's keep go—"); the take is 53.55–56.03. Clip: 53.48–56.12.
 - The 137 line: "Why one—" at 261.0–261.75 is a false start; "Why 137?" is 262.31–263.53. Clip: 251.66–253.19 ("In hydrogen, that cloud is") + 256.54–260.9 ("137 times wider than the electron's own wavelength", "exactly" at 256.18–256.52 left out) + 262.24–266.95.
 - Found by transcribing each voiced stretch on its own: Whisper on the whole passage had smoothed both restarts away. Do this for every clip cut from a raw take.
+
+### 2026-12-19: the Feynman ending in, "below the atoms" out (the author's notes on draft 5)
+- The 137 line is now the second take: 295.70–296.90 ("In hydrogen, that cloud is") + 297.29–303.30 ("137 times wider than the electron's own wavelength, and nobody knows why that number"; "exactly" at 296.9–297.28 left out) + 309.40–312.95 ("Feynman called it one of the greatest damn mysteries of physics"). 307.0–308.9 holds two false starts ("Feynman", "Feynman called it"), left out. Checked by transcribing the clip: a cut at 297.24 left a trace of "-ly" ("clearly 137").
+- Fact check: right. Feynman's words in QED (1985) are "one of the greatest damn mysteries of physics", as said here.
+- "But let's go back down, below the atoms" (the second half of the neutron clip) is out; the clip ends at 12.6 s on "atomic nuclei."

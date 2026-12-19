@@ -734,3 +734,12 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
   puts them right in words.json (captions and cue phrases) after `narration-take.py`.
 
 - 3D fields (src/narr-fields3d.js), the apex: a cue's `edge3: { left, right, top }` (a text or [text, rgb, px, distance]) writes names along the two edges that meet at the apex and over it, in the frame, turned to lie along each edge; `marksOut3: true` fades the axis marks; the `bang` field is the settled field with a front of spheres lighting up and rising from the apex (BANG_V, BANG_H), the camera backing off to ZOUT.
+
+### To black and back; the fine-structure bracket (2026-12-19)
+
+- `{ at, black: true, fade: 1.3 }` and later `{ at, black: false, fade: 1.5 }`: the whole picture (chart, drawings, the
+  explorer) to black and back, under the captions only. For a change of scene that would otherwise cross-fade two
+  pictures (The Lower Limit, chart → explorer: the explorer is switched on whole under the black before it lifts).
+- An arrow highlight takes `dots: true` (a fine dotted guide, no head, not marching), `padStart` (like `padEnd`),
+  `sub` (a second line under the label, as written) and `raw: true` (the label not in capitals). The Lower Limit's
+  137 line is drawn with them as the chart's own bracket: guides from the two compared values, a double arrow between.

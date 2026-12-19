@@ -3,7 +3,8 @@
 // (rec103), which sit in the gaps between the Shorts' pieces (video/cuts/long-03-lower-limit.json; the pieces keep
 // their own scenes). Keyed to the cut's own words.
 //   · the 137 line, after "the size comes from its cloud of electrons": hydrogen and the electron in one frame, the
-//     arrow between the electron's wavelength and the atom's size;
+//     chart's own fine-structure bracket: dotted guides from the electron's wavelength and from the atom's size, the
+//     double arrow between them (the author, 2026-12-19; src/main.js drawAlphaBracket, redrawn here at the videos' size);
 //   · the neutron-star line, after "it's called a neutron star": down the neutron-density line, in one move, to the
 //     third edge, where the neutron, the proton and the other nuclei sit on it;
 //   · the wavelengths' ending and "On the chart, all that light lives on one line": the seven colours apart, then
@@ -15,7 +16,13 @@ const COMPTON = { line: "compton" };
 const RHO_N = { density: 14.36, label: "neutron density" };
 const H = { obj: "Hydrogen", label: "hydrogen", place: "right" }, EL = { obj: "Electron", label: "the electron's wavelength", place: "left" };
 // (hydrogen's Bohr radius over the electron's reduced Compton wavelength is 1/α = 137.036)
-const TIMES = { arrow: true, solid: true, width: 4, color: "#ffd54f", from: { r: -10.413, m: -25.4 }, to: { r: -8.276, m: -25.4 }, label: "137 times wider", draw: 0.8 };
+const GOLD = "#ffd678", MID = -25.4;
+const GUIDES = [
+  { arrow: true, dots: true, width: 2, color: GOLD, from: { r: -10.413, m: -27.04 }, to: { r: -10.413, m: MID }, padStart: 16, padEnd: 9, draw: 0.9 },
+  { arrow: true, dots: true, width: 2, color: GOLD, from: { r: -8.276, m: -23.78 }, to: { r: -8.276, m: MID }, padStart: 30, padEnd: 9, draw: 0.9 },
+];
+const TIMES = { arrow: true, solid: true, both: true, width: 3, color: GOLD, from: { r: -10.413, m: MID }, to: { r: -8.276, m: MID }, padStart: 2, padEnd: 2,
+  label: "137 times wider", labelSize: 1.5, sub: "1/α ≈ 137.036", delay: 0.7, draw: 0.9 };
 // nuclei at 1.2 fm × A^(1/3): helium-4, carbon-12, iron-56, uranium-238
 const NUCLEI = [[-12.72, -23.18, "helium"], [-12.56, -22.70, "carbon"], [-12.34, -22.03, "iron"], [-12.13, -21.40, "uranium"]]
   .map(([r, m, label], i) => ({ mark: [r, m], label, place: "right", color: "#ffd54f", delay: 0.25 * i }));
@@ -30,7 +37,7 @@ export default {
   keepExplorer: true,   // the explorer stays up past the wavelengths' end: this scene fades it out, on the chart
   cues: [
     { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.4, m: -25.6, span: 3.4 }, camWide: { r: -9.35, m: -25.9, span: 10 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
-    { at: "137 times wider", offset: -0.2, hl: [H, EL, TIMES] },
+    { at: "137 times wider", offset: -0.9, hl: [H, EL, ...GUIDES, TIMES] },
     // up the periods, between the pieces' own two shots (short-06b-atoms.js CLIMB): the camera keeps climbing and closing in
     { at: "until a new shell", offset: -0.6, cam: { r: -7.95, m: -22.2, span: 2.5, glide: true }, camWide: { r: -7.98, m: -22.12, span: 1.5, glide: true }, dur: 3.2 },
     { at: "everything is connected", offset: -0.5, hl: [RHO_N, { obj: "PSR J0740+6620", label: "neutron star" }] },
@@ -41,6 +48,11 @@ export default {
     // ── the wavelengths' ending: the ball of all the light comes apart into its seven colours, side by side (the
     // author, 2026-12-18: "separate them in the seven"), which then go to their wavelengths on the third edge as the
     // chart comes back under them, and the next chapter goes on down that line ──
+    // out of the chart and into the explorer through black (the author, 2026-12-19: "crossfade to black between these
+    // scenes"); the explorer is whole under the black before it lifts
+    { at: "leave the chart", offset: 0.5, black: true, fade: 1.3 },
+    { at: "Have you ever thought", offset: -1.9, explorer: { show: 1, fade: 0.1 } },
+    { at: "Have you ever thought", offset: -1.6, black: false, fade: 1.5 },
     { at: "We might never know", offset: 0, explorer: { split7k: 0.3, split7ball: BALL, dur: 0.05 } },
     { at: "We might never know", offset: 0.4, explorer: { guides: 0, lyNames: 0, dur: 1 } },
     { at: "We might never know", offset: 0.8, explorer: { split7: 1, ease: "inOut", dur: 5 } },

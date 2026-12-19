@@ -12,21 +12,15 @@ You can make a map of every single object that has ever existed by plotting them
 
 ## Life into the atoms (1:57)
 
-Molecules, the ribosome, antibodies, hemoglobin, and what makes every one of us, DNA. And in between those, right on the line, we have viruses. Biologists don't count them as alive, but they are far more than simple chemistry. **Now let's keep going down, below the molecules.** Here we have the atoms. Here's hydrogen. For any atom, the mass comes almost all from its nucleus, but the size comes from its cloud of electrons.
+Molecules, the ribosome, antibodies, hemoglobin, and what makes every one of us, DNA. And in between those, right on the line, we have viruses. Biologists don't count them as alive, but they are far more than simple chemistry. **Now let's keep going down, below the molecules.** Here we have the atoms. Here's hydrogen. For any atom, the mass comes almost all from its nucleus, but the size comes from its cloud of electrons. **In hydrogen, that cloud is 137 times wider than the electron's own wavelength, and nobody knows why that number. Feynman called it one of the greatest damn mysteries of physics.** Add a second proton, and with two neutrons to hold it together, you get helium, four times the mass.
 
-*Recorded 2026-12-18.*
+*Recorded 2026-12-18, the second take (the author, 2026-12-19: "the longer 137 quote that mentions Feynman"); the word "exactly" is cut out (the number is 137.036).*
 
-## The 137 line, first place: hydrogen (2:12)
+## The neutron star, down its density line (5:00)
 
-Here's hydrogen. For any atom, the mass comes almost all from its nucleus, but the size comes from its cloud of electrons. **In hydrogen, that cloud is 137 times wider than the electron's own wavelength.** Why 137? Nobody knows. It's one of the greatest mysteries of physics.
+But we do know that if you pack together as many neutrons as there are atoms in the Sun, then gravity will hold them together. This giant nucleus will be the heaviest element of all, except it's not on the periodic table. It's way up here, and it's called a neutron star. **And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei.** Down here, physicists don't weigh things in grams. They weigh them in electron-volts.
 
-*Recorded 2026-12-18; the word "exactly" is cut out (the number is 137.036). It runs three sentences here; the two before it are the old take.*
-
-## The neutron star, down its density line, and back below the atoms (5:00)
-
-But we do know that if you pack together as many neutrons as there are atoms in the Sun, then gravity will hold them together. This giant nucleus will be the heaviest element of all, except it's not on the periodic table. It's way up here, and it's called a neutron star. **And to show that everything is connected, if we follow down the density of the neutron star all the way down to the quantum line, you find the neutron, and the proton, which weighs the same, and all the other atomic nuclei.** But let's go back down, below the atoms. Down here, physicists don't weigh things in grams. They weigh them in electron-volts.
-
-*Recorded 2026-12-18 as two lines; they play one after the other. "Which weighs the same": the neutron is 0.14 % heavier, "almost the same" is the exact wording.*
+*Recorded 2026-12-18. "But let's go back down, below the atoms." came after it and is out (the author, 2026-12-19). "Which weighs the same": the neutron is 0.14 % heavier, "almost the same" is the exact wording.*
 
 ## The 137 again: where the line of ordinary matter lands next to the electron (not recorded) (6:42)
 
