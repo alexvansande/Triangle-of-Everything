@@ -951,12 +951,13 @@ export const PBH_WINDOW = {
 // =============================================================
 // Only differences between the three masses are measured (oscillations): one neutrino weighs at least 0.050 eV and
 // another at least 0.0086 eV; the lightest is unknown and may be near zero. Cosmology puts all three together under
-// about 0.12 eV. So the range runs from 0.12 eV down to 0.0086 eV at full strength, then fades out by 0.001 eV for the lightest one. The three
+// about 0.12 eV, which with those differences leaves no single one above about 0.06 eV (0.030 + 0.031 + 0.058 = 0.12).
+// So the range runs from 0.06 eV down to 0.0086 eV at full strength, then fades out by 0.001 eV for the lightest one. The three
 // kinds we name (electron, muon, tau) are each a mix of the three masses and have no mass of their own: their icons
 // sit inside the band, evenly spaced, not at a measured value. logM = log10(eV) - 32.75.
 // Particle Data Group, Review of Particle Physics (2024), "Neutrino masses, mixing and oscillations"; Planck 2018 VI.
 export const NEUTRINO_RANGE = {
-  logM: [Math.log10(0.0086) - 32.75, Math.log10(0.12) - 32.75],
+  logM: [Math.log10(0.0086) - 32.75, Math.log10(0.06) - 32.75],
   tailLogM: Math.log10(0.001) - 32.75,
   label: "Neutrino masses",
 };
