@@ -56,6 +56,11 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
   horizon, sits at its critical-density mass, logM 56.15: 0.12 of a decade above the no-spin line, under the edge (under
   the old edge that was forbidden, so it had been put on the line). A new object, Hubble Sphere, is at the Hubble radius
   at logM 55.97, exactly where the dashed Hubble line meets the no-spin line. It is a dot with a label, no picture, lowest priority (`z` 5) and `minK` 80: it appears only once the corner is zoomed in far enough for its label to clear Our Universe (the author, 2026-12-19).
+- **The wavelength line** (the author, 2026-12-19): the Compton line moved 0.50 of a decade in (`WAVELENGTH_LINE_OFFSET`,
+  log π), over the range of light only, gamma rays to radio, in the same style as the other inner lines. Photons stay on
+  the Compton line at their reduced wavelength; across from each, on this line, the bottom axis (a width, twice the
+  radius) reads its true wavelength. The spectrum's sine wave and its moving dots swing around this line now, not out
+  from the edge. It is not the textbook h/mc line, which would be 0.80 in and read twice the wavelength on the axis.
 - **The timeline** (the row of era arrows) moved up from logM 56 to the triangle's new top corner, 56.33.
 
 ## Still open
@@ -69,6 +74,8 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
   (`video/plans/spinning-black-holes.md` on the `video` branch).
 - **Videos.** `src/narration.js` follows the new edge (LINES.schwarzschild is now the limit). No video was rendered with
   it; merging this into `main` moves the edge and the apex in every later render.
+- **Not looked at:** the sine wave itself on its new centre (it only shows on hover or in a video); only its moving
+  dots were seen on the line. Videos that show the wave (`_narrSpectrum`) will have it 0.5 of a decade further in.
 - **Not run:** `scripts/validate-objects.mjs`, `scripts/mobile-perf.mjs` (the spin table adds 16 kB to the script), the
   poster, the classic view, Planck grid mode, the time scrubber.
 - Checked in a browser by applying this branch's change to the working checkout, not by running the branch itself.

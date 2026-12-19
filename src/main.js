@@ -46,7 +46,7 @@ import {
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
   PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
-  WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET,
+  WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET, WAVELENGTH_LINE_OFFSET,
 } from "./data.js";
 import objectsData from "./objects.json";
 import { applyBulkObjects } from "./bulk-density.js";
@@ -1307,6 +1307,7 @@ function drawBoundaries() {
       .text(rl.label.toUpperCase());
   });
   drawNoSpinLine(hLogR);
+  drawWavelengthLine();
 }
 
 // The no-spin line (docs/black-hole-spin.md). The chart's edge is the horizon of a black hole at maximum spin, GM/c².
@@ -1327,6 +1328,30 @@ function drawNoSpinLine(hLogR) {
     const t = lBound.append("text").attr("class", "nospin-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
       .attr("font-family", "var(--font-mono, monospace)").attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
       .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("Schwarzschild radius (no spin)");
+    if (outline) t.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
+    else t.attr("fill", "rgba(255,255,255,0.4)");
+  }
+}
+
+// The wavelength line: the Compton line moved 0.5 of a decade in, over the range of light (gamma rays to radio).
+// Photons sit on the Compton line at their reduced wavelength; across from each, on this line, the bottom axis reads
+// its true wavelength. Same style as the other inner lines; the spectrum's sine wave swings around it.
+function drawWavelengthLine() {
+  const pts = CONNECTION_PATHS.find((c) => c.family === "spectrum")?.points;
+  if (!pts) return;
+  const a = pts[0], b = pts[pts.length - 1], o = WAVELENGTH_LINE_OFFSET;
+  const x1 = px(a.logR + o), y1 = py(a.logM), x2 = px(b.logR + o), y2 = py(b.logM);
+  lBound.append("line").attr("class", "wavelength-line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2)
+    .attr("stroke", "rgba(255,255,255,0.3)").attr("stroke-width", 0.8).attr("stroke-dasharray", "3 3");
+  const gap = Math.abs(px(o) - px(0)) * Math.SQRT1_2;
+  const seg = gap > 26 ? clampLineToChart(x1, y1, x2, y2) : null;
+  if (!seg || Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) < 220) return;
+  const ang = screenAngle(-1), rad = ang * Math.PI / 180;
+  const mx = (seg.x1 + seg.x2) / 2 + Math.sin(rad) * 7, my = (seg.y1 + seg.y2) / 2 - Math.cos(rad) * 7;   // just inside the line
+  for (const outline of [true, false]) {
+    const t = lBound.append("text").attr("class", "wavelength-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle")
+      .attr("font-family", "var(--font-mono, monospace)").attr("font-size", fscale(9)).attr("letter-spacing", "0.5px")
+      .attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none").text("wavelength");
     if (outline) t.attr("fill", "none").attr("stroke", "rgba(6,6,26,0.8)").attr("stroke-width", 2.5).attr("stroke-linejoin", "round");
     else t.attr("fill", "rgba(255,255,255,0.4)");
   }
@@ -5681,9 +5706,10 @@ function drawConnections() {
           const [fx, fy] = getPathScreenPos(cp, Math.min(1, t + 0.005));
           const dx = fx - sx, dy = fy - sy;
           const l = Math.hypot(dx, dy) || 1;
-          // the path lies on the Compton line: the wave swings out to the allowed
-          // side only (larger size and mass: right and up on screen), never below it
-          const off = (1 + Math.sin(phase(t))) * AMP / 2 * (dx + dy > 0 ? -1 : 1);   // (−dy, dx) points down-left when the path runs down-right
+          // the path lies on the Compton line; the wave swings around the wavelength line, a little inside it
+          // (drawWavelengthLine), and never reaches below the Compton line
+          const c = wavelengthLineGap(dy / l);
+          const off = (c + Math.sin(phase(t)) * Math.min(AMP * 0.6, c)) * (dx + dy > 0 ? -1 : 1);   // (−dy, dx) points down-left when the path runs down-right
           return [sx + (-dy / l) * off, sy + (dx / l) * off];
         };
         for (let i = 0; i < SEG_COUNT; i++) {
@@ -5782,6 +5808,10 @@ function getPathScreenPos(cp, t, ppu) {
   return [px(pos.logR), py(pos.logM)];
 }
 
+/** How far the wavelength line is from the Compton line on screen, in px, measured across a path whose unit
+ *  direction has the vertical part `ny` (the line is the Compton line moved right by WAVELENGTH_LINE_OFFSET). */
+function wavelengthLineGap(ny) { return Math.abs((px(WAVELENGTH_LINE_OFFSET) - px(0)) * ny); }
+
 function applyEmWave(cp, t, sx, sy, timestamp, ppu) {
   if (cp.family !== "spectrum") return [sx, sy];
   const tFwd = Math.min(1, t + 0.005);
@@ -5798,7 +5828,9 @@ function applyEmWave(cp, t, sx, sy, timestamp, ppu) {
   // into the quantum-forbidden side.
   const amplitude = 6 + t * 10;
   const clear = (_dotFixedR ?? cp.style.dotSize * _dotSizeMult) + 0.5;
-  const off = clear + (1 + Math.sin(t * freq * Math.PI * 2 - timestamp * 0.0004)) * amplitude / 2;
+  // … and swing around the wavelength line, like the sine wave they ride
+  const c = wavelengthLineGap(tdy / tlen);
+  const off = Math.max(clear, c + Math.sin(t * freq * Math.PI * 2 - timestamp * 0.0004) * Math.max(0, Math.min(amplitude / 2, c - clear)));
   return [sx + perpX * off, sy + perpY * off];
 }
 

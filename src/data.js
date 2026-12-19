@@ -56,6 +56,9 @@ export const comptonM = (logR) => -logR + COMPTON_C;
 // wavelength ƛ = λ/2π = ħc/E. Their true wavelength is logR + this (×2π);
 // the width ruler (×2) reads λ/π for them.
 export const PHOTON_LAMBDA_OFFSET = Math.log10(2 * Math.PI); // ≈ 0.798
+// The wavelength line (the author, 2026-12-19): parallel to the Compton line, where a photon's WIDTH (twice the
+// radius, what the bottom axis reads) is its true wavelength: radius = λ/2 = π ƛ. The spectrum's sine wave runs along it.
+export const WAVELENGTH_LINE_OFFSET = Math.log10(Math.PI);  // ≈ 0.497
 
 // Planck scale — where the edge (maximum spin, GM/c²) and the Compton line (ħ/mc) cross: exactly the standard
 // Planck length and Planck mass, no factor in front (the author, 2026-12-19; it was the crossing with the
