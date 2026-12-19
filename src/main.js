@@ -45,7 +45,7 @@ import {
   DENSITY_LINES, RADIUS_UNITS, MASS_UNITS, ENERGY_UNITS,
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
-  PBH_WINDOW, NEUTRINO_RANGE, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
+  PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET, WAVELENGTH_LINE_OFFSET,
 } from "./data.js";
 import objectsData from "./objects.json";
@@ -1840,7 +1840,6 @@ function drawWaterPhasePanel() {
 function drawDarkMatterRegions() {
   lDarkMatter.selectAll("*").remove();
   drawPbhWindow();
-  drawNeutrinoRange();
 
   // WIMP label — near Compton line in particle region
   const wimpR = -16, wimpM = -22;
@@ -1940,39 +1939,6 @@ function drawPbhWindow() {
   const t = g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle")
     .attr("fill", col).attr("transform", `rotate(${ang},${lx},${ly})`).text(PBH_WINDOW.label.toUpperCase());
   font(t, 9, 700);
-}
-
-/** Neutrino masses: a range on the Compton line (NEUTRINO_RANGE), in the gluon range's style from the video branch
- *  (the author, 2026-12-10: an object's dot stretched into a line, one rounded cap, the other fading out, just
- *  beside the line). Round at the heavy end, where the limit is known; full strength down to the lightest mass that
- *  is measured, then fading: the lightest neutrino's mass is unknown. Named like an object. */
-function drawNeutrinoRange() {
-  if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
-  const [mSolid, mTop] = NEUTRINO_RANGE.logM, mEnd = NEUTRINO_RANGE.tailLogM;
-  const col = CATEGORIES.particle.color, R = 2.8;      // the object dots' colour and radius
-  const ang = screenAngle(-1);                         // the Compton line on screen
-  const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];
-  const outward = [-down[1], down[0]];                 // beyond the line, where nothing can be
-  const d = R + 4.5;
-  const at = (m) => { const x = px(comptonR(m)), y = py(m); return [x + outward[0] * d, y + outward[1] * d]; };
-  const [ax, ay] = at(mTop), [bx, by] = at(mEnd);
-  if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
-  const g = lDarkMatter.append("g").attr("class", "neutrino-range").style("pointer-events", "none");
-  const f = (mTop - mSolid) / (mTop - mEnd);
-  const grad = g.append("defs").append("linearGradient").attr("id", "neutrino-range-fade").attr("gradientUnits", "userSpaceOnUse")
-    .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
-  [[0, 1], [f, 1], [1, 0]].forEach(([t, a]) => grad.append("stop").attr("offset", t).attr("stop-color", col).attr("stop-opacity", a));
-  const stroke = (w, o) => g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
-    .attr("stroke", "url(#neutrino-range-fade)").attr("stroke-width", w).attr("stroke-linecap", "round").attr("opacity", o);
-  stroke(12, 0.1);        // the dots' glow
-  stroke(R * 2, 0.85);    // the dot itself, stretched
-  if (currentK < 2) return;
-  const ppd = Math.abs(px(1) - px(0));
-  const [x, y] = at(mTop - Math.min(0.5, 14 / ppd));
-  g.append("text").attr("x", x - 9).attr("y", y + 3.5).attr("text-anchor", "end")
-    .attr("font-family", "Inter, sans-serif").attr("font-weight", 600).attr("letter-spacing", "0.5px")
-    .attr("font-size", fscale(10)).attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.85)")
-    .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).text(NEUTRINO_RANGE.label);
 }
 
 // =============================================================

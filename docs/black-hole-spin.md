@@ -80,18 +80,22 @@ where the universe's density line stops falling. It is clipped at the cosmic edg
 
 ![The two lines at the Compton limit](figures/dark-energy-compton.jpg)
 
-## Neutrino masses as a range (2026-12-19)
+## The three neutrinos at their masses (2026-12-19)
 
-The three neutrinos sat at 0.7, 7 and 70 eV (old upper limits). They are now a range on the Compton line from 0.0086 to
-0.06 eV (0.12 eV is the limit on the three together; with the measured mass differences no single one can be above
-about 0.06 eV) (`NEUTRINO_RANGE` in `src/data.js`), drawn in the gluon range's style from the `video` branch (a dot stretched
-into a line beside the Compton line, round at the heavy end), fading out by 0.001 eV for the lightest one, whose mass
-is unknown. The gluon range itself is not in main yet; when `video` is merged the two should share one function. The fading end passes the point where the density of the
-universe and the dark energy line land. The three icons keep their names (electron, muon, tau) and sit inside the
-band, evenly spaced: those kinds have no mass of their own, so the places are not measured values. Two video scenes
-(`short-03-stars`, `long-02-middle`) frame "Neutrino (e)" by name and would follow it in a new render.
+The three neutrinos sat at 0.7, 7 and 70 eV (old upper limits). A range was tried and dropped (the author: "if the
+neutrino isn't a range then just add the 3 neutrinos"). They are now three points on the Compton line:
 
-![The neutrino range](figures/neutrino-range.jpg)
+| Object | Mass | Why |
+|---|---|---|
+| Neutrino (τ) | 0.050 eV | the heaviest mass state: at least 0.050 eV, at most about 0.058 (cosmology: under 0.12 eV for the three) |
+| Neutrino (μ) | 0.0087 eV | the middle state: at least 0.0086 eV |
+| Neutrino (e) | 0.001 eV | the lightest state: unknown, anywhere from zero to about 0.03 eV; this place is a choice, not a measurement |
+
+The names are the three kinds (flavours), which have no mass of their own: each is a mix of the three mass states. The
+lightest state is mostly electron-flavoured, the heaviest mostly muon and tau, so the icons are matched that way. Two
+video scenes (`short-03-stars`, `long-02-middle`) frame "Neutrino (e)" by name and would follow it in a new render.
+
+![The three neutrinos](figures/neutrino-range.jpg)
 
 ## Still open
 
