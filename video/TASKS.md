@@ -12,7 +12,7 @@ Updated 2026-12-19.
 
 
 ### 2026-12-19: spinning black holes (an idea for a later video)
-- The thread of 2026-12-11 picked up again: the band between the black hole line (no spin) and the maximum-spin limit, shown on the chart to the author, who found it "more interesting". Chart side: draft PR https://github.com/alexvansande/Triangle-of-Everything/pull/23 (off by default, `?spin`). Video side: `video/plans/spinning-black-holes.md`, nothing scheduled or recorded. **Open:** sources for the spins; whether the chart's edge moves.
+- The thread of 2026-12-11 picked up again: the band between the black hole line (no spin) and the maximum-spin limit, shown on the chart to the author, who found it "more interesting". Chart side: draft PR https://github.com/alexvansande/Triangle-of-Everything/pull/23 (off by default, `?spin`). Video side: `video/plans/spinning-black-holes.md`, nothing scheduled or recorded. **Decided the same day:** the edge moves to the maximum-spin limit, a dotted no-spin line inside it, black holes as dots by spin (130 published spins with sources); done on the PR, not in `main`. A later video corrects the earlier ones (not all black holes are on the line; the Planck length; 137). **Open:** the two line names; descriptions and tour texts that still describe the old edge; when to merge (every later render gets the new edge).
 
 ### 2026-12-19, later: The Lower Limit approved for tonight's render
 - **Approved** (the author: "The video is approved to the be rendered tonight"), with "1/α = 137.0359…" on the bracket (the author: "Change the number to 137.0359... on the text"). In `video/render-queue.txt`.
