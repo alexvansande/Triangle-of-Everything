@@ -30,8 +30,8 @@ import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, dra
 import { drawCatalogue, cataloguePending } from "./narr-catalogue.js";
 import { drawP10, p10Pending, drawStar as drawNeutronStar } from "./narr-p10.js";
 import {
-  EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, PLANCK_LOG_R, PLANCK_LOG_M, schwarzschildM, comptonM,
-  densityLineM, DENSITY_SPHERE_C, SCHWARZSCHILD_C, COMPTON_C,
+  EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, PLANCK_LOG_R, PLANCK_LOG_M, schwarzschildM, horizonM, comptonM,
+  densityLineM, DENSITY_SPHERE_C, SCHWARZSCHILD_C, HORIZON_C, COMPTON_C,
   RADIUS_UNITS, MASS_UNITS, REFERENCE_LINES, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
 import { supText } from "./sup-text.js";
@@ -59,7 +59,7 @@ function densitySegment(logRho) {
   // above, Hubble on the right.
   const b = DENSITY_SPHERE_C + logRho;
   const r0 = (COMPTON_C - b) / 4;
-  const r1 = Math.min((-SCHWARZSCHILD_C - b) / 2, EVENT_HORIZON_LOG_R);
+  const r1 = Math.min((-HORIZON_C - b) / 2, EVENT_HORIZON_LOG_R);
   return r0 < r1 ? [[r0, densityLineM(r0, logRho)], [r1, densityLineM(r1, logRho)]] : [];
 }
 // the triangle's right edge: the cosmic event horizon since 2026-11-08 (line "horizon"; the two
@@ -68,9 +68,9 @@ function densitySegment(logRho) {
 // (a pixel at the whole chart's width), with the "eventhorizon" line of videos 5 and long 2 beside it.
 const H = EVENT_HORIZON_LOG_R, HR = HUBBLE_LOG_R;
 const LINES = {
-  schwarzschild: { pts: [[PLANCK_LOG_R, PLANCK_LOG_M], [H, schwarzschildM(H)]], color: "#ff6e6e" },
+  schwarzschild: { pts: [[PLANCK_LOG_R, PLANCK_LOG_M], [H, horizonM(H)]], color: "#ff6e6e" },
   compton:       { pts: [[PLANCK_LOG_R, PLANCK_LOG_M], [H, comptonM(H)]], color: "#4dd0e1" },
-  hubble:        { pts: [[HR, comptonM(HR)], [HR, schwarzschildM(HR)]], color: "#ffd54f" },
+  hubble:        { pts: [[HR, comptonM(HR)], [HR, horizonM(HR)]], color: "#ffd54f" },
   water:         { pts: densitySegment(0), color: "#80deea" },
   // air at 1 atm, as the map draws it: from microbes (1 µm) to Earth's size
   air:           { pts: [-4, Math.log10(6.371e8)].map(r => [r, densityLineM(r, Math.log10(0.0012))]), color: "#b0bec5" },
@@ -86,7 +86,7 @@ const LINES = {
 // (drawn top down, so its name sits on its right, clear of the Hubble line)
 const EH_LOG_R = Math.log10(16.7e9 * 9.4607e17);
 LINES.eventhorizon = { pts: [[EH_LOG_R, densityLineM(EH_LOG_R, -29.05)], [EH_LOG_R, comptonM(EH_LOG_R)]], color: "#ffab40" };
-LINES.horizon = { pts: [[H, comptonM(H)], [H, schwarzschildM(H)]], color: "#ffd54f" };
+LINES.horizon = { pts: [[H, comptonM(H)], [H, horizonM(H)]], color: "#ffd54f" };
 LINES.triangle = { pts: [...LINES.schwarzschild.pts, [H, comptonM(H)], LINES.schwarzschild.pts[0]], color: "#ffffff" };
 
 // ---------- scene resolution: phrases → times ----------

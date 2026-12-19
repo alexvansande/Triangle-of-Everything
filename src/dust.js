@@ -24,6 +24,8 @@ import {blackHoleMask} from "./black-hole-frames.js";
 // =============================================================
 
 import dustUrl from "./dust.json?url";
+import { bhSpin, measuredBlackHoles, bhKey } from "./bh-spin.js";
+import { spinHorizonR } from "./data.js";
 import {spaceEdgeMask} from "./space-art.js";
 import {animateIconGrowth} from "./icon-hover.js";
 import {priorityCircles} from "./visibility-hierarchy.js";
@@ -38,9 +40,6 @@ import FAMOUS from "./dust-famous.json";
 const DUST_GAP = 5;        // px — minimum spacing between dust dots
 const DUST_R = 1.15;       // px — dot radius
 const CLEAR_DOT = 9;       // px — keep-out radius around curated dots
-const BH_TICK_GAP = 2;     // px — black-hole ticks start this far beyond the Schwarzschild line
-const BH_TICK_LEN = 4;     // px
-const BH_TICK_W = 1.3;     // px
 const MAX_DOTS_DESKTOP = 7000;
 const MAX_DOTS_MOBILE = 3000;
 // Named dust: a few dots get their name written next to them, like a map
@@ -153,6 +152,23 @@ export function loadDust() {
     if (!res.ok) throw new Error(`dust.json: HTTP ${res.status}`);
     return res.json();
   }).then(({ sources, name, r: rr, m: mm, s: ss }) => {
+    // Black holes with a measured spin that the catalogue lacks (X-ray binaries, active galaxies): added as two more
+    // sources, at mass only; their radius is set below with every other black hole's (bh-spin.js)
+    {
+      const NAMED = new Set(["sgra*", "sagittariusa*", "m87*"]);       // chart objects of their own (objects.json)
+      const have = new Set(name.filter((_, i) => sources[ss[i]].cat === "blackhole").map(bhKey));
+      const add = { xrb: ["bhxrb", "Black hole · X-ray binary with a measured spin"], smbh: ["bhagn", "Supermassive black hole · active galaxy with a measured spin"], merger_remnant: ["bhgw", "Black hole · merger remnant with a measured spin"] };
+      const at = {};
+      for (const o of measuredBlackHoles()) {
+        if (o.keys.some((k) => have.has(k) || NAMED.has(k))) continue;
+        if (at[o.cls] == null) {
+          at[o.cls] = sources.length;
+          sources.push({ id: add[o.cls][0], label: add[o.cls][1], cat: "blackhole", cite: "Published spins and masses: docs/data/bh-spins-sources.json (Reynolds 2021; Draghis et al. 2024; GWOSC)", radius: "", n: 0, pre: "", suf: "" });
+        }
+        sources[at[o.cls]].n++;
+        name.push(o.name); rr.push(0); mm.push(+o.logM.toFixed(3)); ss.push(at[o.cls]);
+      }
+    }
     const drop = new Set(DUST_EXCLUDE.map(([id, nm]) => `${id}|${nm}`));
     const keep = [];
     for (let i = 0; i < name.length; i++) if (!drop.has(`${sources[ss[i]].id}|${name[i]}`)) keep.push(i);
@@ -164,6 +180,13 @@ export function loadDust() {
     // Non-round things to their bulk-density ball radius (bulk-density.js);
     // rSpan keeps the catalogue's half-longest-dimension radius.
     const rSpan = applyBulkDust(r, m, src, sources, raw);
+    // Black holes: from the catalogue's Schwarzschild radius to their own horizon, by spin (bh-spin.js)
+    const BH_CLASS = { gw: "merger_remnant", bhgw: "merger_remnant", smbh: "smbh", bhagn: "smbh" };
+    for (const so of sources) if (so.cat === "blackhole") so.radius = "Horizon radius (GM/c²)(1 + √(1 − a²)), by spin a: published where measured, else a value in the range expected for its kind";
+    for (let i = 0; i < n; i++) {
+      const so = sources[src[i]];
+      if (so.cat === "blackhole") r[i] = spinHorizonR(m[i], bhSpin(raw[i], BH_CLASS[so.id] || "xrb").a);
+    }
     for (let i = 0; i < n; i++) {
       const so = sources[src[i]];
       names[i] = so.pre + raw[i] + so.suf;
@@ -275,13 +298,6 @@ export function drawDust(layer, view, blockers, colorOf) {
     }
   }
 
-  // Black holes sit exactly on the Schwarzschild line, where a dot vanishes into
-  // the line: they're drawn as short ticks just beyond it instead, like a rug plot.
-  const ax = px(1) - px(0), ay = py(1) - py(0), al = Math.hypot(ax, ay) || 1;
-  const tnx = ay / al, tny = -ax / al;                  // across the line, away from the triangle
-  const tick = (sx, sy) => `M${(sx + tnx * BH_TICK_GAP).toFixed(1)} ${(sy + tny * BH_TICK_GAP).toFixed(1)}` +
-    `l${(tnx * BH_TICK_LEN).toFixed(1)} ${(tny * BH_TICK_LEN).toFixed(1)}`;
-
   // --- thinning: spatial hash with cell = DUST_GAP ---
   const G = DUST_GAP, G2 = G * G;
   const paths = new Map(); // srcIdx → path string parts
@@ -325,7 +341,7 @@ export function drawDust(layer, view, blockers, colorOf) {
     _kept.push({ i, sx, sy });
     const s = src[i];
     if (!paths.has(s)) paths.set(s, []);
-    paths.get(s).push(sources[s].cat === "blackhole" ? tick(sx, sy) : `M${sx.toFixed(1)} ${sy.toFixed(1)}h0`);
+    paths.get(s).push(`M${sx.toFixed(1)} ${sy.toFixed(1)}h0`);
   }
 
   // One <path> per source: round caps on zero-length segments render as
@@ -337,8 +353,8 @@ export function drawDust(layer, view, blockers, colorOf) {
       .attr("class", "dust")
       .attr("fill", "none")
       .attr("stroke-linecap", "round")
-      .attr("stroke-width", (g) => sources[g.s].cat === "blackhole" ? BH_TICK_W : DUST_R * 2)
-      .attr("opacity", (g) => sources[g.s].cat === "blackhole" ? 0.85 : 0.7)
+      .attr("stroke-width", DUST_R * 2)
+      .attr("opacity", 0.7)
       .attr("stroke", (g) => colorOf(sources[g.s].cat, sources[g.s].id)))
     .attr("d", (g) => g.d)
     .attr("transform", planeTransform(cw, ch, view.parallax ? PARALLAX.dust : 0));

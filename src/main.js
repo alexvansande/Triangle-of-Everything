@@ -41,18 +41,13 @@ const SUBFOLDER = BASE !== "/";
 import {
   BOUNDS, SCHWARZSCHILD_C, COMPTON_C, PLANCK_LOG_R, PLANCK_LOG_M,
   PLANCK_TRUE_LOG_R, PLANCK_TRUE_LOG_M,
-  schwarzschildR, schwarzschildM, comptonR, comptonM,
+  schwarzschildR, schwarzschildM, horizonR, horizonM, spinHorizonR, NOSPIN_APEX_LOG_R, NOSPIN_APEX_LOG_M, comptonR, comptonM,
   DENSITY_LINES, RADIUS_UNITS, MASS_UNITS, ENERGY_UNITS,
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
   PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET,
 } from "./data.js";
-// ?spin (docs/black-hole-spin.md): the spin band, and with it the triangle's bottom vertex at the standard Planck
-// length × Planck mass, where the maximum-spin limit meets the Compton line: the Singularity, the painted background
-// and the lit triangle all move there (the author, 2026-12-19). Without it the apex is the chart's own 2G one.
-const SPIN_MOCK = new URLSearchParams(location.search).has("spin");
-const APEX_LOG_R = SPIN_MOCK ? PLANCK_TRUE_LOG_R : PLANCK_LOG_R, APEX_LOG_M = SPIN_MOCK ? PLANCK_TRUE_LOG_M : PLANCK_LOG_M;
 import objectsData from "./objects.json";
 import { applyBulkObjects } from "./bulk-density.js";
 import {
@@ -234,7 +229,6 @@ function nameToSlug(name) {
 }
 
 const OBJECTS = applyBulkObjects(objectsData).map(o => ({ ...o, slug: o.slug || nameToSlug(o.name) }));
-if (SPIN_MOCK) { const o = OBJECTS.find(o => o.name === "Singularity"); if (o) { o.logR = APEX_LOG_R; o.logM = APEX_LOG_M; } }
 const CURATED_SLUGS = new Set(OBJECTS.map(o => o.slug)); // dust never shows a curated object's picture
 let tileMeta = null;
 
@@ -902,7 +896,7 @@ function drawRegions() {
   }
 
   // Gravity forbidden — very subtle red tint
-  const sy0 = schwarzschildM(B.x.min), sy1 = schwarzschildM(B.x.max);
+  const sy0 = horizonM(B.x.min), sy1 = horizonM(B.x.max);
   lRegion.append("polygon")
     .attr("points", [
       [px(B.x.min), py(Math.max(sy0, B.y.min))],
@@ -933,8 +927,8 @@ function drawTriangleOverlay() {
 
   // The Triangle of Everything: Schwarzschild + Compton + the cosmic event horizon
   const hLogR = getEdgeLogR();
-  const planckX = px(APEX_LOG_R),  planckY = py(APEX_LOG_M);
-  const schwX   = px(hLogR),  schwY  = py(schwarzschildM(hLogR) + (SPIN_MOCK ? Math.log10(2) : 0));   // ?spin: out to the maximum-spin limit
+  const planckX = px(PLANCK_LOG_R),  planckY = py(PLANCK_LOG_M);
+  const schwX   = px(hLogR),  schwY  = py(horizonM(hLogR));
   const compX   = px(hLogR),  compY  = py(comptonM(hLogR));
 
   // Viewport rectangle with triangular hole (even-odd fill)
@@ -966,12 +960,10 @@ const LOG_SUBS = [
 // The chart's internal coordinates are logR (cm) and logM (g); these never
 // change. A unit mode only changes (a) where the grid/axis decade lines are
 // anchored (xRef/yRef — so round unit values land on grid lines) and (b) how
-// the tick numbers and axis titles read. The main Planck modes anchor to the
-// chart's own apex (PLANCK_LOG_R/M — Planck units in the 2G convention, see
-// data.js), so the singularity sits exactly on (0,0). "planck-true" anchors
-// to the CODATA values instead; there the apex reads (√2, 1/√2) ≈ ±0.15
-// decades, which is physically accurate — the boundary lines genuinely do
-// not cross at the textbook Planck point.
+// the tick numbers and axis titles read. The Planck modes anchor to the
+// chart's apex (PLANCK_LOG_R/M), which is the standard Planck length and mass
+// now that the edge is the maximum-spin limit (data.js), so the singularity
+// sits exactly on (0,0). "planck-true" is the same anchor, kept for old links.
 // "planck-wavelength" additionally shows the LEFT axis as the Compton
 // wavelength (inverse energy): 0 at the apex (= the Planck length), growing
 // downward — so a particle's left-axis value equals its width.
@@ -1132,7 +1124,7 @@ function drawBoundaries() {
 
   const hLogR = getEdgeLogR();
   const planckX = px(PLANCK_LOG_R), planckY = py(PLANCK_LOG_M);
-  const schwX = px(hLogR), schwY = py(schwarzschildM(hLogR));
+  const schwX = px(hLogR), schwY = py(horizonM(hLogR));
   const compX = px(hLogR), compY = py(comptonM(hLogR));
 
   // White glow behind the triangle — stacked strokes instead of a
@@ -1204,7 +1196,7 @@ function drawBoundaries() {
   // seen at closer range). Not in Big Bang mode, where the edge is that era's horizon.
   if (!_bigBangMode) {
     const hubblePx = px(HUBBLE_LOG_R), gap = Math.abs(px(EVENT_HORIZON_LOG_R) - hubblePx);
-    const hSeg = gap > 5 ? clampLineToChart(hubblePx, py(schwarzschildM(HUBBLE_LOG_R)), hubblePx, py(comptonM(HUBBLE_LOG_R))) : null;
+    const hSeg = gap > 5 ? clampLineToChart(hubblePx, py(horizonM(HUBBLE_LOG_R)), hubblePx, py(comptonM(HUBBLE_LOG_R))) : null;
     if (hSeg) {
       const open = (e) => { e.stopPropagation(); openInfoPanel("hubble-radius", "Hubble Radius"); setSidebarOpen(true); };
       lBound.append("line")
@@ -1233,7 +1225,7 @@ function drawBoundaries() {
     const hubblePx = px(EVENT_HORIZON_LOG_R);
     const separation = Math.abs(deSitterPx - hubblePx);
     if (separation > 1) {
-      const dsSchwY = py(schwarzschildM(DE_SITTER_LOG_R));
+      const dsSchwY = py(horizonM(DE_SITTER_LOG_R));
       const dsCompY = py(comptonM(DE_SITTER_LOG_R));
       const dsSeg = clampLineToChart(deSitterPx, dsSchwY, deSitterPx, dsCompY);
       if (dsSeg) {
@@ -1314,36 +1306,26 @@ function drawBoundaries() {
       .attr("transform", `rotate(${ang},${midSx},${midSy - 5})`)
       .text(rl.label.toUpperCase());
   });
-  if (SPIN_MOCK) drawSpinBand(hLogR);
+  drawNoSpinLine(hLogR);
 }
 
-// The spin band (?spin; off by default until the values are checked, see docs/black-hole-spin.md). The chart's black hole
-// line is the horizon of a hole that doesn't spin, 2GM/c². Every real one spins, and its horizon is smaller:
-// (GM/c²)(1 + √(1 − a²)), down to GM/c² (half) at maximum spin. Drawn here: that limit, the band between it and the
-// black hole line (cut by the Compton line and the chart's right edge), eleven black holes with measured spin at their
-// own horizon radius, and the standard Planck point, which is where the limit meets the Compton line.
-const SPIN_BH = [["A0620-00", 6.6, 0.12], ["LMC X-3", 7, 0.25], ["GRO J1655-40", 6.3, 0.7], ["GW150914", 62, 0.67], ["GW190521", 142, 0.72],
-  ["GRS 1915+105", 12.4, 0.98], ["Cygnus X-1", 21, 0.998], ["NGC 1365", 2e6, 0.84], ["Sgr A*", 4.3e6, 0.9], ["MCG-6-30-15", 3e6, 0.98], ["M87*", 6.5e9, 0.9]];
-function drawSpinBand(hLogR) {
-  // The band between the two lines, cut by the chart's other two edges: along the Compton line at the bottom, from the
-  // chart's apex up to the standard Planck point (where the maximum-spin line meets it), and along the right edge at the top
-  const HALF = Math.log10(2), m1 = schwarzschildM(hLogR);
-  const A = [px(PLANCK_LOG_R), py(PLANCK_LOG_M)], B = [px(hLogR), py(m1)];
-  const C = [px(hLogR), py(m1 + HALF)], D = [px(PLANCK_LOG_R - HALF / 2), py(PLANCK_LOG_M + HALF / 2)];
-  lBound.append("path").attr("d", `M${A} L${B} L${C} L${D} Z`).attr("fill", "rgba(255,120,110,0.28)");
-  lBound.append("line").attr("x1", D[0]).attr("y1", D[1]).attr("x2", C[0]).attr("y2", C[1])
-    .attr("stroke", "#ffffff").attr("stroke-width", 1.2).attr("stroke-dasharray", "6 4").attr("opacity", 0.9);
-  const wide = Math.abs(px(0) - px(HALF));
-  // the Compton edge goes on up from the chart's own apex to the new vertex, the standard Planck point (the Singularity sits there)
-  lBound.append("line").attr("x1", A[0]).attr("y1", A[1]).attr("x2", D[0]).attr("y2", D[1])
-    .attr("stroke", "white").attr("stroke-width", 1.5).attr("opacity", 0.7);
-  for (const [name, suns, a] of SPIN_BH) {
-    const logM = Math.log10(suns * 1.989e33), x = px(schwarzschildR(logM) + Math.log10((1 + Math.sqrt(1 - a * a)) / 2)), y = py(logM);
-    lBound.append("circle").attr("cx", x).attr("cy", y).attr("r", 3.2).attr("fill", "#ffd54f").attr("stroke", "#1a1030").attr("stroke-width", 1);
-    if (wide > 40) for (const o of [true, false]) lBound.append("text").attr("x", x - 8).attr("y", y - 6).attr("text-anchor", "end")
-      .attr("font-family", "Inter, sans-serif").attr("font-size", 11).attr("font-weight", 600)
-      .attr("fill", o ? "none" : "#ffe9a3").attr("stroke", o ? "rgba(6,6,26,0.85)" : "none").attr("stroke-width", o ? 3 : 0).text(`${name}, spin ${a}`);
-  }
+// The no-spin line (docs/black-hole-spin.md). The chart's edge is the horizon of a black hole at maximum spin, GM/c².
+// A black hole that does not spin is twice as wide, 2GM/c², the Schwarzschild radius: this dotted line, 0.3 of a
+// decade inside the edge, from the Compton line to the cosmic edge. Black holes lie between the two, by their spin.
+function drawNoSpinLine(hLogR) {
+  const x1 = px(NOSPIN_APEX_LOG_R), y1 = py(NOSPIN_APEX_LOG_M), x2 = px(hLogR), y2 = py(schwarzschildM(hLogR));
+  lBound.append("line").attr("class", "nospin-line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2)
+    .attr("stroke", "#ffffff").attr("stroke-width", 1.2).attr("stroke-linecap", "round").attr("stroke-dasharray", "0.1 5").attr("opacity", 0.75);
+  // named once the gap to the edge is wide enough to read which line is which
+  const gap = Math.abs(px(0) - px(Math.log10(2))) * Math.SQRT1_2;
+  const seg = gap > 26 ? clampLineToChart(x1, y1, x2, y2) : null;
+  if (!seg || Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) < 260) return;
+  const ang = screenAngle(1), rad = ang * Math.PI / 180;
+  const mx = (seg.x1 + seg.x2) / 2 + Math.sin(rad) * -9, my = (seg.y1 + seg.y2) / 2 + Math.cos(rad) * 9;   // just inside the line
+  lBound.append("text").attr("class", "nospin-label").attr("x", mx).attr("y", my).attr("text-anchor", "middle").attr("dominant-baseline", "hanging")
+    .attr("font-family", "Inter, sans-serif").attr("font-size", fscale(9)).attr("font-weight", 600).attr("letter-spacing", "1px")
+    .attr("fill", "#ffffff").attr("opacity", 0.55).attr("transform", `rotate(${ang},${mx},${my})`).style("pointer-events", "none")
+    .text("NO SPIN · SCHWARZSCHILD RADIUS");
 }
 
 // =============================================================
@@ -2112,7 +2094,7 @@ function drawBigBangEras() {
 }
 
 // =============================================================
-// Draw: Density arrows & era labels along the logM=56 timeline
+// Draw: Density arrows & era labels along the timeline, level with the triangle's top corner
 // =============================================================
 
 function drawDensityArrows() {
@@ -2121,7 +2103,7 @@ function drawDensityArrows() {
   const ppuY = ch / (d.y1 - d.y0);
   if (ppuY < 10) return;  // match energy band zoom threshold
 
-  const OBS_LOGM = 56;          // Our Universe's logM — the invisible timeline
+  const OBS_LOGM = horizonM(EVENT_HORIZON_LOG_R);   // ≈ 56.33, the triangle's top corner: the invisible timeline (it was 56, Our Universe's logM, now under the edge)
   const ARROW_LEN = 50;         // arrow length in pixels (event arrows)
   const densAngle = screenAngle(3);
 
@@ -2364,14 +2346,14 @@ function drawRegionLabels() {
   // Triangle vertices in screen coords
   const hLogR = getEdgeLogR();
   const plkX = px(PLANCK_LOG_R), plkY = py(PLANCK_LOG_M);
-  const hubSchwX = px(hLogR), hubSchwY = py(schwarzschildM(hLogR));
+  const hubSchwX = px(hLogR), hubSchwY = py(horizonM(hLogR));
   const hubCompX = px(hLogR), hubCompY = py(comptonM(hLogR));
   // Centroid — used to determine "outward" direction from each edge
   const centX = (plkX + hubSchwX + hubCompX) / 3;
   const centY = (plkY + hubSchwY + hubCompY) / 3;
 
   const boundaryLabels = [
-    { text: "Schwarzschild Radius", angle: schwAng,
+    { text: "Black Hole Limit", angle: schwAng,
       x1: plkX, y1: plkY, x2: hubSchwX, y2: hubSchwY },
     { text: "Compton Limit", angle: compAng,
       x1: plkX, y1: plkY, x2: hubCompX, y2: hubCompY },
@@ -3240,7 +3222,7 @@ function drawObjects() {
   const BH_PX_OFFSET = 12; // pixels outside S line (SCHWARZSCHILD RADIUS label is at ~28px)
 
   function renderBHLabel(text, logM, slug) {
-    const sR = schwarzschildR(logM);
+    const sR = horizonR(logM);
     const sx = px(sR) + perpX * BH_PX_OFFSET;
     const sy = py(logM) + perpY * BH_PX_OFFSET;
     if (sx < -100 || sx > cw + 100 || sy < -100 || sy > ch + 100) return;
@@ -3269,7 +3251,7 @@ function drawObjects() {
   if (currentK > 1.5) {
     // Measure screen distances between labels along the S line
     const bhScreenPts = BH_SUBCAT_POSITIONS.map(bh => ({
-      x: px(schwarzschildR(bh.logM)), y: py(bh.logM), label: bh.label, logM: bh.logM,
+      x: px(horizonR(bh.logM)), y: py(bh.logM), label: bh.label, logM: bh.logM,
     }));
     const minDist = d3.min(bhScreenPts.slice(1), (p, i) => Math.hypot(p.x - bhScreenPts[i].x, p.y - bhScreenPts[i].y));
 
@@ -4015,7 +3997,7 @@ function detectAxisRegion(clientX, clientY) {
 const AX_MIN_LOGR = PLANCK_LOG_R;   // ≈ -32.64 cm (Planck length)
 const AX_MAX_LOGR = EVENT_HORIZON_LOG_R;   // 28.20 cm (cosmic event horizon)
 const AX_MIN_LOGM = -67;            // lightest meaningful mass
-const AX_MAX_LOGM = 56;             // ~the mass of Our Universe
+const AX_MAX_LOGM = 56.4;           // the triangle's top corner
 
 function buildAxisContent(region) {
   const d = vd();
@@ -4665,7 +4647,7 @@ function openSidebar(obj) {
   let zone, zoneClass;
   if (obj.logR > EVENT_HORIZON_LOG_R) {
     zone = "Beyond cosmic horizon"; zoneClass = "desitter";
-  } else if (obj.logM > schwarzschildM(obj.logR)) {
+  } else if (obj.logM > horizonM(obj.logR)) {
     zone = "Gravity forbidden"; zoneClass = "gravity";
   } else if (obj.logM < comptonM(obj.logR)) {
     zone = "Quantum forbidden"; zoneClass = "quantum";
@@ -6091,7 +6073,7 @@ const miniY = d3.scaleLinear().domain([BOUNDS.y.min, BOUNDS.y.max]).range([MINIM
 const triPlanckX = miniX(PLANCK_LOG_R);
 const triPlanckY = miniY(PLANCK_LOG_M);
 const triHubbleSchw = miniX(EVENT_HORIZON_LOG_R);
-const triHubbleSchwY = miniY(schwarzschildM(EVENT_HORIZON_LOG_R));
+const triHubbleSchwY = miniY(horizonM(EVENT_HORIZON_LOG_R));
 const triHubbleComp = miniX(EVENT_HORIZON_LOG_R);
 const triHubbleCompY = miniY(comptonM(EVENT_HORIZON_LOG_R));
 miniSvg.append("polygon")
@@ -6193,7 +6175,7 @@ function bgNoiseView() {
   _bgNoiseSurface?.attr("width", cw).attr("height", ch);
   return {
     left: _bgNoiseBehind ? margin.left : 0, top: _bgNoiseBehind ? margin.top : 0, w: cw, h: ch,
-    cx: 2114 + (logR - APEX_LOG_R) * ppu, cy: 5960 - (logM - APEX_LOG_M) * ppu,
+    cx: 2114 + (logR - PLANCK_LOG_R) * ppu, cy: 5960 - (logM - PLANCK_LOG_M) * ppu,
     zx: Math.abs(xS(1) - xS(0)) / ppu, zy: Math.abs(yS(0) - yS(1)) / ppu,
   };
 }
@@ -6333,9 +6315,9 @@ function drawTiles() {
   // Pixel position measured from the source image's triangle vertex.
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
   const imgLogRmax = imgLogRmin + imgDataW;
-  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
   const imgLogMmin = imgLogMmax - imgDataH;
 
   const screenPPU = Math.abs(px(1) - px(0));
@@ -6428,8 +6410,8 @@ function drawBaseTiles() {
 
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
-  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
 
   const dppX = imgDataW / base.w;
   const dppY = imgDataH / base.h;
@@ -7090,8 +7072,8 @@ function preloadTilesForTransform(targetTransform) {
 
   const PLANCK_FRAC_X = 2114 / tileMeta.imgW;
   const PLANCK_FRAC_Y = 5960 / tileMeta.imgH;
-  const imgLogRmin = APEX_LOG_R - PLANCK_FRAC_X * imgDataW;
-  const imgLogMmax = APEX_LOG_M + PLANCK_FRAC_Y * imgDataH;
+  const imgLogRmin = PLANCK_LOG_R - PLANCK_FRAC_X * imgDataW;
+  const imgLogMmax = PLANCK_LOG_M + PLANCK_FRAC_Y * imgDataH;
 
   // Compute target scales
   const tXS = targetTransform.rescaleX(xBase);
@@ -7583,7 +7565,7 @@ function updateReadout(event) {
       // Zone indicator
       let zone = "";
       if (logR > EVENT_HORIZON_LOG_R) zone = `<span style="color:#ff9900">unreachable</span>`;
-      else if (logM > schwarzschildM(logR)) zone = `<span style="color:#ff3355">gravity forbidden</span>`;
+      else if (logM > horizonM(logR)) zone = `<span style="color:#ff3355">gravity forbidden</span>`;
       else if (logM < comptonM(logR)) zone = `<span style="color:#9944ff">quantum forbidden</span>`;
       else zone = `<span style="color:#64ffda">accessible</span>`;
 

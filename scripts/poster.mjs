@@ -48,7 +48,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
-import { PLANCK_LOG_R, PLANCK_LOG_M, HUBBLE_LOG_R, schwarzschildM, comptonM } from '../src/data.js';
+import { PLANCK_LOG_R, PLANCK_LOG_M, HUBBLE_LOG_R, horizonM, comptonM } from '../src/data.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -594,7 +594,7 @@ try {
   await print.evaluate(() => document.fonts.ready);
   const callouts = await print.evaluate((cfg) => window.layoutCallouts(cfg), {
     steps: tour, frame: { ...plotRect(boxes.main), pageW: PAGE_W }, view: panels.main.view, scale, style: CALLOUT,
-    tri: { apex: [PLANCK_LOG_R, PLANCK_LOG_M], top: [HUBBLE_LOG_R, schwarzschildM(HUBBLE_LOG_R)], bottom: [HUBBLE_LOG_R, comptonM(HUBBLE_LOG_R)] },
+    tri: { apex: [PLANCK_LOG_R, PLANCK_LOG_M], top: [HUBBLE_LOG_R, horizonM(HUBBLE_LOG_R)], bottom: [HUBBLE_LOG_R, comptonM(HUBBLE_LOG_R)] },
   });
   console.log(`  callouts: ${callouts.placed.length} of ${tour.length} placed` +
     (callouts.skipped.length ? `; no room for ${callouts.skipped.join(', ')}` : ''));

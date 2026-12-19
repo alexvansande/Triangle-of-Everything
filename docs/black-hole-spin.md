@@ -21,44 +21,49 @@ maximum, why don't we just push the line a little bit forward"; 2026-12-19: "tha
   note the same factor of 2 and the same Kerr reading of it (their section III.B).
 - **Hubble.** A sphere of the Hubble radius at the critical density has r = 2GM/c² exactly, so the universe lands on the
   no-spin line. The maximum-spin line reaches that radius at twice the mass.
+- **One quantum of spin.** The most angular momentum a black hole of mass M can carry is GM²/c. At the Planck mass that
+  is exactly ħ: the corner is the black hole whose largest possible spin is one quantum. Its maximum charge is the Planck
+  charge, e/√α, about 11.7 electron charges (the 137 again). General relativity only; untested at that scale: theory.
 - So each corner fits a different line. Moving the chart's edge to maximum spin would make the apex the textbook Planck
   point and lift the edge off the universe by a factor of two.
 
-## What the branch draws (`?spin`)
+## What the chart draws now (the author, 2026-12-19)
 
-Off by default. With `?spin` in the address: the maximum-spin limit (dashed), the band between it and the black hole
-line, cut by the Compton line at the bottom and by the chart's right edge at the top, and eleven black holes at their
-own horizon radius. The triangle's bottom vertex moves to the standard Planck length × Planck mass, where the limit
-meets the Compton line (the author, 2026-12-19): the Singularity sits there, the painted background and its fractal
-layer are anchored there (shifted 0.15 of a decade along the Compton line), and the lit triangle reaches out to the
-limit. The chart's own 2G apex, the black hole line and the Planck-unit grids stay where they were. Pictures: `docs/figures/spin-band-*.jpg`; the earlier flat figure:
-`docs/figures/black-hole-spin-vs-line.png`.
+"We'll move the true edge to the new outer edge, and add a Schwarzschild no-spin dotted line for the black holes with no
+spin. No red area is needed. Black holes are not rectangles on a line anymore but simple dots like the other objects."
 
-## Before it goes on by default
+- **The edge** is the maximum-spin limit, r = GM/c² (`HORIZON_C`, `horizonR/M` in `src/data.js`), labelled "Black Hole
+  Limit". It meets the Compton line at exactly the standard Planck length and Planck mass, so `PLANCK_LOG_R/M` are the
+  textbook values now and the old "2G" convention is gone: the Singularity, the Planck guides, the Planck grids and the
+  painted background all sit on that vertex. The "Planck (textbook)" grid choice is the same thing and left the menu.
+- **The no-spin line**: dotted, 0.30 of a decade inside the edge, r = 2GM/c², labelled "No spin · Schwarzschild radius"
+  when the gap is wide enough to read. `schwarzschildR/M` still mean this line. Our Universe stays on it (a Hubble sphere
+  at the critical density has r = 2GM/c²), and so do the Big Bang era lines and the primordial black hole window.
+- **Black holes are dots** at their own horizon, (GM/c²)(1 + √(1 − a²)) (`spinHorizonR`), like any other catalogue dot.
+  The rug-plot ticks are gone. `src/bh-spin.js` gives each one its spin: the published value where there is one, else a
+  value inside the range expected for its kind, fixed by its name (so the catalogue spreads over the band and never
+  jumps): merger remnants 0.6 to 0.8, supermassive 0.4 to 0.998.
+- **The data**: `docs/data/bh-spins-sources.json`, 130 black holes with a published spin, each with its reference and
+  the page it was read from on 2026-12-19: 48 X-ray binaries (Reynolds 2021, Annu. Rev. Astron. Astrophys. 59, Table 2;
+  Draghis et al. 2024; Fishbach & Kalogera 2022), 38 supermassive (Reynolds 2021 Table 1, plus M87* and Sgr A*), 44 merger
+  remnants (GWOSC per-event records). `src/bh-spins.json` is the trimmed copy the chart loads. 50 of them were already
+  catalogue dots; the 51 others that have a mass are added as dots (24 X-ray binaries, 26 active galaxies, one remnant).
+  28 have a spin but no mass in the sources read, so they are not drawn.
+- **The four chart objects**: Sgr A* and M87* at spin 0.9 (both poorly constrained: published ranges 0 to 0.96 and
+  −0.94 to 0.95), Ton 618 and the generic Stellar BH at 0.7 (no measurement; an assumed, typical value).
+- **The timeline** (the row of era arrows) moved up from logM 56 to the triangle's new top corner, 56.33.
 
-- **Check the values.** The spins and masses below were written from memory of published estimates, not read from the
-  papers, and several are disputed (Cygnus X-1 and GRS 1915+105 by continuum fitting; Sagittarius A* and M87* have wide
-  ranges; NGC 1365 and MCG-6-30-15 are reflection fits). Each needs a source.
+## Still open
 
-  | Black hole | Mass (Suns) | Spin a |
-  |---|---|---|
-  | A0620-00 | 6.6 | 0.12 |
-  | LMC X-3 | 7 | 0.25 |
-  | GRO J1655-40 | 6.3 | 0.7 |
-  | GW150914 remnant | 62 | 0.67 |
-  | GW190521 remnant | 142 | 0.72 |
-  | GRS 1915+105 | 12.4 | > 0.98 |
-  | Cygnus X-1 | 21 | > 0.998 |
-  | NGC 1365 | 2 × 10⁶ | > 0.84 |
-  | Sagittarius A* | 4.3 × 10⁶ | ≈ 0.9 |
-  | MCG-6-30-15 | 3 × 10⁶ | > 0.98 |
-  | M87* | 6.5 × 10⁹ | ≈ 0.9 |
-
-- **Decide what the band says.** The side past the black hole line is called forbidden today; the band is inside it.
-  Its name, its colour, and whether the chart's own black holes (drawn on the no-spin line) move into it.
-- **The dots as objects.** Now plain circles with a label when zoomed in; they are not chart objects (no panel, no search).
-- **Lower limits** (the ">" spins) are drawn as points.
-- **The apex.** With the vertex moved, the Planck-unit grids (anchored on the 2G apex) no longer start at the Singularity.
-  Whether they follow, and whether the 2G convention goes, is undecided.
-- Checked in a browser by applying this branch's change to the working checkout (the patch applies cleanly), not by
-  running the branch itself.
+- **Names.** "Black Hole Limit" and "No spin · Schwarzschild radius" are placeholders for the author to settle.
+- **The assumed ranges** are a reading of the sources, not published numbers. The active-galaxy sample is biased to high
+  spin (Reynolds 2021: not "fully representative"), which is why the supermassive range reaches down to 0.4.
+- **Lower limits** (33 of the 130) are drawn at the limit value.
+- **Texts.** Descriptions, the tour and the videos still say black holes are on the Schwarzschild line and that the
+  Planck point is where it meets the Compton line. The author plans a correction in a later video
+  (`video/plans/spinning-black-holes.md` on the `video` branch).
+- **Videos.** `src/narration.js` follows the new edge (LINES.schwarzschild is now the limit). No video was rendered with
+  it; merging this into `main` moves the edge and the apex in every later render.
+- **Not run:** `scripts/validate-objects.mjs`, `scripts/mobile-perf.mjs` (the spin table adds 16 kB to the script), the
+  poster, the classic view, Planck grid mode, the time scrubber.
+- Checked in a browser by applying this branch's change to the working checkout, not by running the branch itself.

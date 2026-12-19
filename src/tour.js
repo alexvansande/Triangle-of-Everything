@@ -2,7 +2,7 @@
 // Tour Guide controller — manages tour state, UI, and zoom navigation.
 
 import { TOUR_STEPS, TOUR_REGIONS, BIG_BANG_ERAS } from "./tour-data.js";
-import { PLANCK_LOG_R, PLANCK_LOG_M, schwarzschildM, comptonM } from "./data.js";
+import { PLANCK_LOG_R, PLANCK_LOG_M, horizonM, comptonM } from "./data.js";
 import "./tour.css";
 
 // ---- Helpers ----
@@ -55,7 +55,7 @@ function computeTriangleFitView(hubbleLogR) {
   if (hubbleLogR <= PLANCK_LOG_R + 2) {
     return { x: [-35, -30], y: [-7, -2] };
   }
-  const schwAtHubble = schwarzschildM(hubbleLogR); // top-right vertex mass
+  const schwAtHubble = horizonM(hubbleLogR); // top-right vertex mass
   const compAtHubble = comptonM(hubbleLogR);        // bottom-right vertex mass
   const xPad = (hubbleLogR - PLANCK_LOG_R) * 0.08;
   const yPad = (schwAtHubble - compAtHubble) * 0.08;

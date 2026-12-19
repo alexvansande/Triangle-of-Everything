@@ -35,12 +35,19 @@ export const M_SUN = 1.989e33;      // solar mass (g)
 export const M_EARTH = 5.972e27;    // Earth mass (g)
 
 // --- Boundary line constants (log₁₀ offsets) ---
-export const SCHWARZSCHILD_C = Math.log10(2 * G / (c * c));  // ≈ -27.828
+export const SCHWARZSCHILD_C = Math.log10(2 * G / (c * c));  // ≈ -27.828: a black hole with no spin, r = 2GM/c²
+// The chart's edge (docs/black-hole-spin.md): the horizon of a black hole at maximum spin, r = GM/c², half the
+// no-spin radius. Nothing of mass M is smaller. Real black holes lie between this and the Schwarzschild line.
+export const HORIZON_C = Math.log10(G / (c * c));             // ≈ -28.129
 export const COMPTON_C = Math.log10(hbar / c);                // ≈ -37.454
 
 // Schwarzschild: given mass → radius, or radius → mass
 export const schwarzschildR = (logM) => logM + SCHWARZSCHILD_C;
 export const schwarzschildM = (logR) => logR - SCHWARZSCHILD_C;
+// The edge: maximum spin. And the horizon of a black hole with spin a (0 to 1): (GM/c²)(1 + √(1 − a²))
+export const horizonR = (logM) => logM + HORIZON_C;
+export const horizonM = (logR) => logR - HORIZON_C;
+export const spinHorizonR = (logM, a) => logM + HORIZON_C + Math.log10(1 + Math.sqrt(Math.max(0, 1 - a * a)));
 
 // Compton: given mass → wavelength, or wavelength → mass
 export const comptonR = (logM) => -logM + COMPTON_C;
@@ -50,13 +57,14 @@ export const comptonM = (logR) => -logR + COMPTON_C;
 // the width ruler (×2) reads λ/π for them.
 export const PHOTON_LAMBDA_OFFSET = Math.log10(2 * Math.PI); // ≈ 0.798
 
-// Planck scale — where Schwarzschild and Compton lines cross.
-// These are the chart's own Planck units, defined with the coupling 2G —
-// the combination nature uses on both dark edges of the triangle
-// (r_s = 2Gm/c² and R_H = 2GM/c²) — so the apex lands exactly at
-// (1 Planck length, 1 Planck mass) in Planck grid mode.
-export const PLANCK_LOG_R = (SCHWARZSCHILD_C + COMPTON_C) / 2; // ≈ -32.64
-export const PLANCK_LOG_M = PLANCK_LOG_R - SCHWARZSCHILD_C;    // ≈ -4.81
+// Planck scale — where the edge (maximum spin, GM/c²) and the Compton line (ħ/mc) cross: exactly the standard
+// Planck length and Planck mass, no factor in front (the author, 2026-12-19; it was the crossing with the
+// Schwarzschild line, a "2G" convention √2 away on each axis).
+export const PLANCK_LOG_R = (HORIZON_C + COMPTON_C) / 2; // ≈ -32.79
+export const PLANCK_LOG_M = PLANCK_LOG_R - HORIZON_C;    // ≈ -4.66
+// Where the no-spin (Schwarzschild) line meets the Compton line: the old apex
+export const NOSPIN_APEX_LOG_R = (SCHWARZSCHILD_C + COMPTON_C) / 2; // ≈ -32.64
+export const NOSPIN_APEX_LOG_M = NOSPIN_APEX_LOG_R - SCHWARZSCHILD_C; // ≈ -4.81
 
 // CODATA ("textbook") Planck scale — defined with bare G, √2 away from the
 // chart convention above. Used by the "planck-true" grid mode.
@@ -921,7 +929,7 @@ export const PBH_WINDOW = {
 // Sorted highest energy first. The topmost entry (PLANCK ENERGY) gets a
 // standalone label above its line; all others label the region between pairs.
 export const ENERGY_BANDS = [
-  { label: "PLANCK ENERGY",            logM: -4.81,  slug: "planck-energy" },
+  { label: "PLANCK ENERGY",            logM: -4.66,  slug: "planck-energy" },
   { label: "GRAND UNIFICATION*",       logM: -7.75,  slug: "grand-unification-theory" },
   { label: "ELECTROWEAK",              logM: -21.75, slug: "electroweak" },
   { label: "FUNDAMENTAL PARTICLES",    logM: -23.75, slug: "fundamental-particles" },

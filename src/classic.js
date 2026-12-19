@@ -50,7 +50,7 @@ const CP_C = COMPTON_C;             // Compton limit: m + r = −37.45
 const R_I = (CP_C - BH_C) / 2;      // where the two meet
 const M_I = R_I + BH_C;
 // The site's 2G Planck convention: l_P and m_P sit exactly where the two lines meet
-const L_P = PLANCK_LOG_R, M_P = PLANCK_LOG_M;
+const L_P = R_I, M_P = M_I;
 const LOG_MPC = 24.489, LOG_GEV = -23.749;
 // Isodensity lines are m − 3r = const ("c3"); values read off the figure.
 const C3 = {

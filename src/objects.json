@@ -192,11 +192,11 @@
   { "name": "PSR J0740+6620", "logR": 6.10, "logM": 33.62, "cat": "remnant", "subcat": "neutron_star", "z": 5, "slug": "heaviest-ns", "wiki": "PSR_J0740%2B6620" },
   { "name": "Proto-PN",         "logR": 16.97,  "logM": 33.35,  "cat": "remnant", "z": 4, "wiki": "Protoplanetary_nebula" },
 
-  { "name": "Singularity",      "logR": -32.641,"logM": -4.813, "cat": "blackhole", "z": 1, "slug": "big-bang", "sidebarName": "Big Bang Singularity", "wiki": "Planck_units" },
-  { "name": "Stellar BH",       "logR": 6.47,   "logM": 34.30,  "cat": "blackhole", "subcat": "stellar_bh", "z": 2, "wiki": "Stellar_black_hole" },
-  { "name": "Sgr A*",           "logR": 12.07,  "logM": 39.90,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 1.5, "wiki": "Sagittarius_A*" },
-  { "name": "M87*",             "logR": 15.28,  "logM": 43.11,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "Messier_87#Supermassive_black_hole" },
-  { "name": "Ton 618",          "logR": 16.29,  "logM": 44.12,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "TON_618" },
+  { "name": "Singularity",      "logR": -32.791,"logM": -4.662, "cat": "blackhole", "z": 1, "slug": "big-bang", "sidebarName": "Big Bang Singularity", "wiki": "Planck_units" },
+  { "name": "Stellar BH",       "logR": 6.40,   "logM": 34.30, "spin": 0.7,  "cat": "blackhole", "subcat": "stellar_bh", "z": 2, "wiki": "Stellar_black_hole" },
+  { "name": "Sgr A*",           "logR": 11.93,  "logM": 39.90, "spin": 0.9,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 1.5, "wiki": "Sagittarius_A*" },
+  { "name": "M87*",             "logR": 15.14,  "logM": 43.11, "spin": 0.9,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "Messier_87#Supermassive_black_hole" },
+  { "name": "Ton 618",          "logR": 16.22,  "logM": 44.12, "spin": 0.7,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "TON_618" },
 
   { "name": "Globular Cluster", "logR": 19.78,  "logM": 38.30,  "cat": "galaxy", "z": 2, "wiki": "Globular_cluster" },
   { "name": "Dwarf Galaxy",     "logR": 21.0,   "logM": 40.5,   "cat": "galaxy", "z": 3, "wiki": "Dwarf_galaxy" },
