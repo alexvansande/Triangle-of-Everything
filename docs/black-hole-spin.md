@@ -63,6 +63,17 @@ spin. No red area is needed. Black holes are not rectangles on a line anymore bu
   from the edge. It is not the textbook h/mc line, which would be 0.80 in and read twice the wavelength on the axis.
 - **The timeline** (the row of era arrows) moved up from logM 56 to the triangle's new top corner, 56.33.
 
+## The density of the universe (2026-12-19)
+
+One more inner line in the same dotted style: the density of the universe today (the critical density), from the cosmic
+edge down to the Compton line. It passes through the Hubble Sphere and ends at Our Universe. It meets the Compton line
+halfway across the triangle, at a radius of about 56 µm and 3.5 meV, between Far Infrared and Submillimetre. A point
+on the Compton line has a density of its own (one quantum of that wavelength in a box of that size), so the crossing is
+the wavelength at which the vacuum's waves, summed no further, give the measured dark energy; the Planck corner is the
+same sum carried to the end, 122 decades more. Defined in `REFERENCE_LINES` (`src/data.js`).
+
+![The line reaching the Compton limit](figures/universe-density-compton.jpg)
+
 ## Still open
 
 - **Names.** "Black Hole Limit" and "Schwarzschild radius (no spin)" are placeholders for the author to settle.

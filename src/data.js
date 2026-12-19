@@ -273,7 +273,21 @@ const CAT = {
 // on the mass-radius plane. Width=0 hides the Schwarzschild
 // entry (its boundary is drawn separately by drawBoundaries).
 
+// The density of the universe today (the critical density, 8.5 × 10⁻³⁰ g/cm³, most of it dark energy), as one line of
+// equal density across the triangle: it passes through the Hubble Sphere and Our Universe at the cosmic edge and runs
+// down to the Compton line, which it meets halfway across the triangle (a 3:1 line from the top corner does so
+// exactly; this one starts on the no-spin line and lands 0.05 decades off), at a radius of 56 µm and 3.5 meV: the
+// wavelength at which summing the vacuum's waves would give the measured dark energy (the author, 2026-12-19).
+const UNIVERSE_DENSITY_B = schwarzschildM(HUBBLE_LOG_R) - 3 * HUBBLE_LOG_R;          // logM = 3 logR + this
+export const UNIVERSE_DENSITY_COMPTON_LOG_R = (COMPTON_C - UNIVERSE_DENSITY_B) / 4;    // ≈ -2.25
+
 export const REFERENCE_LINES = [
+  {
+    label: "Density of the universe",
+    points: [{ logR: UNIVERSE_DENSITY_COMPTON_LOG_R, logM: comptonM(UNIVERSE_DENSITY_COMPTON_LOG_R) },
+      { logR: EVENT_HORIZON_LOG_R, logM: 3 * EVENT_HORIZON_LOG_R + UNIVERSE_DENSITY_B }],
+    color: "rgba(255,255,255,0.3)", width: 0.8, dash: "3 3",   // the style of the other inner lines
+  },
   {
     label: "Main Sequence",
     points: [{ logR: 9.6, logM: 31.8 }, { logR: 12.4, logM: 35.3 }],
