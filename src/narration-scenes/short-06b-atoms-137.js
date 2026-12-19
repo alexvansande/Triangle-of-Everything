@@ -23,7 +23,7 @@ const GUIDES = [
   { arrow: true, dots: true, width: 2, color: GOLD, from: { r: -8.276, m: -23.78 }, to: { r: -8.276, m: MID }, padStart: 30, padEnd: 9, draw: 0.9 },
 ];
 const TIMES = { arrow: true, solid: true, both: true, width: 3, color: GOLD, from: { r: -10.413, m: MID }, to: { r: -8.276, m: MID }, padStart: 2, padEnd: 2,
-  label: "137 times wider", labelSize: 1.5, sub: "1/α = 137.035999…", delay: 0.7, draw: 0.9 };
+  label: "137 times wider", labelSize: 1.5, sub: "1/α = 137.0359…", delay: 0.7, draw: 0.9 };
 const C137 = [
   { at: "In hydrogen, that cloud", offset: -0.4, cam: { r: -9.35, m: -25.4, span: 4.4 }, dur: 2.6, drift: 0.03, hl: [H, EL] },
   { at: "137 times wider", offset: -0.9, hl: [H, EL, ...GUIDES, TIMES] },
