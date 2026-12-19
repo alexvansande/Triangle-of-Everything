@@ -45,7 +45,7 @@ import {
   DENSITY_LINES, RADIUS_UNITS, MASS_UNITS, ENERGY_UNITS,
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
-  PBH_WINDOW, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
+  PBH_WINDOW, NEUTRINO_RANGE, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET, WAVELENGTH_LINE_OFFSET,
 } from "./data.js";
 import objectsData from "./objects.json";
@@ -1840,6 +1840,7 @@ function drawWaterPhasePanel() {
 function drawDarkMatterRegions() {
   lDarkMatter.selectAll("*").remove();
   drawPbhWindow();
+  drawNeutrinoRange();
 
   // WIMP label — near Compton line in particle region
   const wimpR = -16, wimpM = -22;
@@ -1939,6 +1940,47 @@ function drawPbhWindow() {
   const t = g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle")
     .attr("fill", col).attr("transform", `rotate(${ang},${lx},${ly})`).text(PBH_WINDOW.label.toUpperCase());
   font(t, 9, 700);
+}
+
+/** Neutrino masses: a stretch of the Compton line (NEUTRINO_RANGE) instead of three points, with a dashed tail
+ *  below it for the lightest one, whose mass is unknown. Drawn like the primordial black hole window. */
+function drawNeutrinoRange() {
+  if (currentK < 6) return;                            // two decades of a 120-decade edge: nothing to see from afar
+  const [m0, m1] = NEUTRINO_RANGE.logM;
+  const col = "#7fe3ee";
+  const at = (m) => [px(comptonR(m)), py(m)];
+  const [ax, ay] = at(m0), [bx, by] = at(m1), [tx, ty] = at(NEUTRINO_RANGE.tailLogM);
+  const d = Math.hypot(bx - ax, by - ay) || 1;
+  const along = [(bx - ax) / d, (by - ay) / d];        // up the line, toward heavier
+  const inward = [-along[1], along[0]];                // into the triangle
+  const outward = [-inward[0], -inward[1]];
+  const ppd = Math.abs(px(1) - px(0));
+  const w = Math.max(6, Math.min(18, ppd * 0.35));
+  const g = lDarkMatter.append("g").attr("class", "neutrino-range").style("pointer-events", "none");
+  g.append("polygon")
+    .attr("points", [[ax, ay], [bx, by], [bx + inward[0] * w, by + inward[1] * w], [ax + inward[0] * w, ay + inward[1] * w]].map(p => p.join(",")).join(" "))
+    .attr("fill", col).attr("opacity", 0.22);
+  g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
+    .attr("stroke", col).attr("stroke-width", 2.5).attr("stroke-linecap", "round");
+  const tw = w / 2;                                    // the tail runs beside the edge line, which would hide it
+  g.append("line").attr("x1", ax + inward[0] * tw).attr("y1", ay + inward[1] * tw)
+    .attr("x2", tx + inward[0] * tw).attr("y2", ty + inward[1] * tw)
+    .attr("stroke", col).attr("stroke-width", 2).attr("stroke-dasharray", "3 5").attr("opacity", 0.8);
+  if (d < 120) return;
+  const ang = Math.atan2(ay - by, ax - bx) * 180 / Math.PI;   // reads left to right, down the line
+  const font = (el, size, weight) => el.attr("font-family", "Inter, sans-serif")
+    .attr("font-size", fscale(size)).attr("font-weight", weight).attr("letter-spacing", "1px").attr("fill", col)
+    .attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.7)").attr("stroke-width", 2.5)
+    .attr("stroke-linejoin", "round");
+  const put = (x, y, anchor, text, size, weight) => {
+    const lx = x + outward[0] * 14, ly = y + outward[1] * 14;
+    font(g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", anchor).attr("dominant-baseline", "middle")
+      .attr("transform", `rotate(${ang},${lx},${ly})`).text(text.toUpperCase()), size, weight);
+  };
+  put((ax + bx) / 2, (ay + by) / 2, "middle", NEUTRINO_RANGE.label, 9, 700);
+  if (d < 420) return;
+  put(bx, by, "end", NEUTRINO_RANGE.upper, 8, 600);
+  put((ax + tx) / 2, (ay + ty) / 2, "middle", NEUTRINO_RANGE.lower, 8, 600);
 }
 
 // =============================================================
