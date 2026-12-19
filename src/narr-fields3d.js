@@ -315,9 +315,13 @@ const SKY = [0.02, 0.026, 0.06];
 // hold the whole triangle, joined into one picture. TILE: first column and row, columns, rows.
 const TILE = { z: 4, c0: 1, r0: 3, nc: 4, nr: 6, px: 512, sx: 46.1 / 2, sy: 43.5 / 2, rMin: -78.09110629067244, mMax: 132.3287356321839 };
 const BG = document.createElement("canvas"); BG.width = TILE.nc * TILE.px; BG.height = TILE.nr * TILE.px;
+// Loaded before the first frame: narration.js awaits `ready` after importing this module. (Not a top-level await:
+// the site's build targets don't have it, and it broke `vite build`.)
+export const ready = (async () => {
 await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promise((done) => { const c = k % TILE.nc, r = Math.floor(k / TILE.nc), im = new Image();
   im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
 await document.fonts.load('700 150px "Barlow Condensed"').catch(() => {});
+})();
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
