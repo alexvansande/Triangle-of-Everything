@@ -225,4 +225,3 @@
 # it replaces the scheduled upload F19Tu9LWj-w (Tue Dec 29 06:00) and the 29 Dec X post's video.
 short-06b-atoms-137
 # 2026-12-19 (the author: "The video is approved to the be rendered tonight"): The Lower Limit (long video 3, horizontal), whole, as draft 6 with 1/α = 137.0359… on the bracket.
-long-03-lower-limit
