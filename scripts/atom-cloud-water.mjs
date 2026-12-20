@@ -10,8 +10,11 @@ const puppeteer = require("puppeteer-core"), sharp = require("sharp");
 const BASE = process.env.BASE || "http://localhost:5184";
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const a = 104.5 / 2 * Math.PI / 180, L = 95.72, hx = L * Math.sin(a), hy = L * Math.cos(a), oy = hy * 2 / 3 * 0.5;
-// (the hydrogens a little fainter: their clouds are the wider ones and would bury the oxygen)
-const WATER = [[8, 0, oy, 0], [1, -hx, oy - hy, 0, 0.7], [1, hx, oy - hy, 0, 0.7]];
+// Each cloud at its size in the molecule, not the free atom's: the covalent radii (oxygen 66 pm, hydrogen 31 pm;
+// Cordero et al. 2008), which meet at the bond (66 + 31 ≈ 95.7). Free, hydrogen's cloud (53 pm) is wider than
+// oxygen's outer shell (46 pm), but in water the oxygen holds most of the shared electrons (the author, 2026-12-20:
+// "shouldn't the hydrogen be smaller than the oxygen?").
+const WATER = [[8, 0, oy, 0, 1, 66], [1, -hx, oy - hy, 0, 0.9, 31], [1, hx, oy - hy, 0, 0.9, 31]];
 const b = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
 const p = await b.newPage();
 p.on("pageerror", e => console.log("page error:", e.message));
