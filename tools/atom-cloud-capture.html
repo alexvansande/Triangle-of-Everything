@@ -12,7 +12,7 @@
 // The atom clouds side by side, turning: the sandbox for public/hopf/atom-cloud.js. scripts/atom-cloud-icons.mjs
 // opens this page for the site's stills (window.still) and its sample clip (window.frame).
 // (fetched and imported from a blob: Vite won't import a file in public/ from a page's source)
-const { atomCloud, drawAtomCloud, ATOM_SLUGS, ELEMENTS } = await fetch("/hopf/atom-cloud.js").then(r => r.text()).then(t => import(/* @vite-ignore */ URL.createObjectURL(new Blob([t], { type: "text/javascript" }))));
+const { atomCloud, drawAtomCloud, drawAtomCloudAt, ATOM_SLUGS, ELEMENTS } = await fetch("/hopf/atom-cloud.js").then(r => r.text()).then(t => import(/* @vite-ignore */ URL.createObjectURL(new Blob([t], { type: "text/javascript" }))));
 const q = new URLSearchParams(location.search), show = q.get("show") || "atom", look = q.get("look") || "shell", fibres = +(q.get("fibres") ?? 18);
 const slugs = Object.keys(ATOM_SLUGS).filter(s => s !== "deuterium"), dpr = 2;
 const seedOf = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
@@ -36,6 +36,20 @@ window.still = (slug, px, opts = {}) => {
 window.stillZ = (z, px, opts = {}) => {
   const c = document.createElement("canvas"); c.width = c.height = px;
   drawAtomCloud(c.getContext("2d"), atomCloud(z, { show, look, fibres, points: 30000, ...opts }), 0, 0, px, px, { yaw: 0.6, pitch: 0.32 });
+  return c.toDataURL("image/png");
+};
+// a molecule as its atoms' clouds, each at its place: atoms = [[z, x, y, z, alpha?], …] in pm (water: scripts/atom-cloud-water.mjs)
+window.stillMolecule = (atoms, px, { yaw = 0.45, pitch = 0.3, opts = {} } = {}) => {
+  const c = document.createElement("canvas"); c.width = c.height = px;
+  const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  // yaw about the upright axis, then tipped towards the viewer
+  const rot = [cy_, 0, sy_, sy_ * sp, cp, -cy_ * sp, -sy_ * cp, sp, cy_ * cp];
+  const turn = ([x, y, z]) => [rot[0] * x + rot[1] * y + rot[2] * z, rot[3] * x + rot[4] * y + rot[5] * z, rot[6] * x + rot[7] * y + rot[8] * z];
+  const parts = atoms.map(([z, x, y, zz, alpha = 1]) => ({ cloud: atomCloud(z, { show, look, fibres, points: 30000, ...opts }), centre: turn([x, y, zz]), alpha }));
+  const reach = Math.max(...parts.map(q => Math.hypot(q.centre[0], q.centre[1]) + q.cloud.half / 2.15 * 1.25));
+  const D = reach * 14, f = px / 2 * D / reach * 0.96, ctx = c.getContext("2d");
+  for (const q of parts.sort((a, b) => b.centre[2] - a.centre[2]))   // far ones first
+    drawAtomCloudAt(ctx, q.cloud, { centre: q.centre, rot, eye: [0, 0, -D], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, 1], f, cx: px / 2, cy: px / 2, maxDot: 99, alpha: q.alpha });
   return c.toDataURL("image/png");
 };
 window.elements = ELEMENTS.map((e, i) => ({ z: i + 1, name: e[1] }));
