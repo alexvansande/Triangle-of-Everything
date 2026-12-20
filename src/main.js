@@ -2782,10 +2782,11 @@ function labelAlongLine(pts, text, { id, off, obstacles, color, opacity }) {
   return false;
 }
 
-// Once the periodic-table rows in the element dust are readable, the atom
-// and molecule pictures (Hydrogen, Iron, Water, Glucose…) would sit on top
-// of them: show the hand-placed atoms and molecules as plain dots instead. "Readable" = the element dust is
-// on and the view has ≥ 150 px per decade of mass.
+// While the periodic table is on ("THE PERIODIC TABLE" toggled, or a video's lines) and its rows
+// in the element dust are readable, the atom and molecule pictures (Hydrogen, Iron, Water,
+// Glucose…) would sit on top of them: show the hand-placed atoms and molecules as plain dots
+// instead. "Readable" = the element dust is on and the view has ≥ 150 px per decade of mass.
+// With the table off the pictures stay, zoomed in or not (the author, 2026-12-20).
 const ATOM_ICON_HIDE_PX_PER_DECADE = 150;
 let _atomIconsHidden = false;
 
@@ -2820,7 +2821,7 @@ function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + 
 function drawObjects() {
   {
     const d = vd();
-    _atomIconsHidden = _dustEnabled && !_bigBangMode && !!dustPositions("element") &&
+    _atomIconsHidden = (_periodicOn || _narrPeriodic > 0) && _dustEnabled && !_bigBangMode && !!dustPositions("element") &&
       ch / Math.abs(d.y1 - d.y0) >= ATOM_ICON_HIDE_PX_PER_DECADE;
   }
   // Retained rendering: object groups, icons, and labels are persistent
