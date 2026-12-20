@@ -109,11 +109,6 @@
     "title": "The Smallest Anything Can Be",
     "uploadedAt": "2026-12-01T08:57:58"
   },
-  "short-06b-atoms": {
-    "id": "F19Tu9LWj-w",
-    "title": "The Periodic Table",
-    "uploadedAt": "2026-12-02T02:19:01"
-  },
   "short-09-wavelengths": {
     "id": "pW1oBU26oxE",
     "title": "What If We Could Extend Our Vision?",
@@ -133,5 +128,15 @@
     "id": "GAqsO8yXHTw",
     "title": "This is a temperature chart (and energy, wavelength, mass, etc)",
     "uploadedAt": "2026-12-19T07:43:39"
+  },
+  "short-06b-atoms-137": {
+    "id": "F19Tu9LWj-w",
+    "title": "The Periodic Table",
+    "uploadedAt": "2026-12-02T02:19:01"
+  },
+  "long-03-lower-limit": {
+    "id": "WVEiClbc6XI",
+    "title": "The Triangle of Everything: The Lower Limit",
+    "uploadedAt": "2026-12-20T08:47:53"
   }
 }
