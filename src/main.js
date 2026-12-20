@@ -20,7 +20,7 @@ import {
   formatLogSuper, densityToLogTime, friendlyTime, fmtTick,
 } from "./format.js";
 import {
-  DESC_BY_SLUG, IMG_BY_SLUG, ICON_BY_SLUG, ICON_COVERAGE, iconUrlForSize, setIconMaxRes, setIconSwap, SHADOW_BY_SLUG, SHADOW_SETTINGS_BY_SLUG, STRINGS_ATOM_SLUGS,
+  DESC_BY_SLUG, IMG_BY_SLUG, ICON_BY_SLUG, ICON_COVERAGE, iconUrlForSize, setIconMaxRes, setIconSwap, SHADOW_BY_SLUG, SHADOW_SETTINGS_BY_SLUG, STRINGS_ATOM_SLUGS, ATOM_Z_BY_SLUG,
   imageManifest, hyperspirographStates, parseFrontmatter, _loadedIconUrls,
   startIconWarmup, loadDescriptions,
 } from "./assets.js";
@@ -4644,7 +4644,7 @@ function openSidebar(obj) {
   const spiroState = hyperspirographStates[slug];
   // Photons open the electromagnetic-spectrum explorer at their own band
   const spectrumBand = SPECTRUM_BANDS[slug];
-  sbImage.classList.toggle("sb-image-app", !!spectrumBand); // the explorer sets its own height
+  sbImage.classList.toggle("sb-image-app", !!spectrumBand || !!ATOM_Z_BY_SLUG[slug]); // the explorer sets its own height
   if (spectrumBand) {
     sbImage.innerHTML = "";
     const [c, s] = spectrumBand;
@@ -4667,6 +4667,23 @@ function openSidebar(obj) {
       e.preventDefault();
       openAppOverlay(`${explore.href}&app=1`, "Electromagnetic Spectrum");
     });
+    sbImage.appendChild(explore);
+  } else if (ATOM_Z_BY_SLUG[slug]) {
+    // An atom: its electron cloud, turning, from the atom lab; the link opens the lab on it
+    sbImage.innerHTML = "";
+    const lab = `${import.meta.env.BASE_URL}atom-clouds.html?z=${ATOM_Z_BY_SLUG[slug]}`;
+    const iframe = document.createElement("iframe");
+    iframe.src = `${lab}&embed=1`;
+    iframe.style.cssText = "width:100%;aspect-ratio:1/1;border:0;display:block;background:#06061a;border-radius:8px;";
+    iframe.loading = "lazy";
+    iframe.title = `${obj.name}: its electron cloud`;
+    sbImage.appendChild(iframe);
+    const explore = document.createElement("a");
+    explore.className = "sb-spiro-explore";
+    explore.href = lab;
+    explore.target = "_blank";
+    explore.rel = "noopener";
+    explore.textContent = "⚛️ Explore the atom lab →";
     sbImage.appendChild(explore);
   } else if (spiroState) {
     sbImage.innerHTML = "";
