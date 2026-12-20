@@ -2547,10 +2547,13 @@ function setPeriodic(on) {
 document.getElementById("periodic-close").addEventListener("click", () => setPeriodic(false));
 document.getElementById("tour-start-btn").addEventListener("click", () => { if (_periodicOn) setPeriodic(false); });
 
+let _periodicZone = null;   // the elements are spread out and on screen (null: not known, the dust isn't in yet)
 function drawPeriodicTable(obstacles) {
   const wasInView = _periodicInView;
-  _periodicInView = false;
+  _periodicInView = false; _periodicZone = null;
   drawPeriodicLayer(obstacles);
+  // Zoomed or panned out of the elements, the table goes off again (the author, 2026-12-20)
+  if (_periodicOn && _periodicZone === false) requestAnimationFrame(() => { if (_periodicOn) setPeriodic(false); });
   // The dust can arrive after a zoom has settled: refresh the suggestion
   // whenever being on the elements changes, not only at zoom end.
   if (_periodicInView !== wasInView) updateStartButtonLabel();
@@ -2577,7 +2580,13 @@ function drawPeriodicLayer(obstacles) {
   if (rows.length < 2) return;
   const xs = rows.map((p) => p[0]), ys = rows.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  _periodicZone = false;
   if (Math.max(x1 - x0, y1 - y0) < 120) return;
+  {
+    // (in the zone: some of the elements' extent on screen)
+    const all = [...at.values()], ax = all.map((p) => p[0]), ay = all.map((p) => p[1]);
+    _periodicZone = Math.min(...ax) < cw && Math.max(...ax) > 0 && Math.min(...ay) < ch && Math.max(...ay) > 0;
+  }
   {
     // In view = the chart's centre within the elements' extent (padded)
     const all = [...at.values()];
@@ -2782,11 +2791,11 @@ function labelAlongLine(pts, text, { id, off, obstacles, color, opacity }) {
   return false;
 }
 
-// While the periodic table is on ("THE PERIODIC TABLE" toggled, or a video's lines) and its rows
-// in the element dust are readable, the atom and molecule pictures (Hydrogen, Iron, Water,
-// Glucose…) would sit on top of them: show the hand-placed atoms and molecules as plain dots
-// instead. "Readable" = the element dust is on and the view has ≥ 150 px per decade of mass.
-// With the table off the pictures stay, zoomed in or not (the author, 2026-12-20).
+// While the periodic table is on ("THE PERIODIC TABLE" toggled), the atom and molecule pictures
+// (Hydrogen, Iron, Water, Glucose… and the catalogue's elements) would sit on top of its rows and
+// rings: they show as plain dots instead (the author, 2026-12-20: "when I click the periodic table
+// the element images should not be visible"). A video's table lines hide them once the rows are
+// readable (≥ 150 px per decade of mass). With the table off the pictures stay, zoomed in or not.
 const ATOM_ICON_HIDE_PX_PER_DECADE = 150;
 let _atomIconsHidden = false;
 
@@ -2821,8 +2830,9 @@ function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + 
 function drawObjects() {
   {
     const d = vd();
-    _atomIconsHidden = (_periodicOn || _narrPeriodic > 0) && _dustEnabled && !_bigBangMode && !!dustPositions("element") &&
-      ch / Math.abs(d.y1 - d.y0) >= ATOM_ICON_HIDE_PX_PER_DECADE;
+    // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
+    _atomIconsHidden = _dustEnabled && !_bigBangMode && !!dustPositions("element") &&
+      (_periodicOn || (_narrPeriodic > 0 && ch / Math.abs(d.y1 - d.y0) >= ATOM_ICON_HIDE_PX_PER_DECADE));
   }
   // Retained rendering: object groups, icons, and labels are persistent
   // nodes updated through keyed joins below — per frame this is attribute
@@ -2896,8 +2906,9 @@ function drawObjects() {
   const dustPics = dustPictureCandidates({
     px, py, hidden: !_dustEnabled || _bigBangMode,
     labels: _labelsEnabled && !DUST_LABELS_OFF && !_posterLabels, fillPictures: !!_iconFill,
-    iconOf: _iconsEnabled && !_posterLabels ? (name,size) => {
+    iconOf: _iconsEnabled && !_posterLabels ? (name,size,cat) => {
       const slug=nameToSlug(name);
+      if (_atomIconsHidden && cat === "atomic" && !_iconForce?.has(name)) return null;   // the periodic table is on
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug,size) || null;
     } : null,
     iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:nameToSlug(name),cat}),
