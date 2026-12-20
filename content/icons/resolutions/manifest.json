@@ -97,7 +97,7 @@
     ]
   },
   "am-radio": {
-    "fingerprint": "84777d37c4878cb3ffe5f1d021a9c97a2342254cd848411c2f4ebc334d054058",
+    "fingerprint": "6b22407c5ec7237ffb0ec90f76838eb9c0f2c010cac69b7fd351a4e525eb61fd",
     "baseWidth": 512,
     "source": "content/icons/am-radio.webp",
     "reason": "no larger source",
@@ -1263,7 +1263,7 @@
     ]
   },
   "fm-radio": {
-    "fingerprint": "5d4d9a3522c72a8a2d7989c55186769c10bdba7056810774401f89848485495f",
+    "fingerprint": "ae610fe99e2f2d236cbfb3f72c713c9a3a96773ed4336ba411464570c2f1f75b",
     "baseWidth": 512,
     "source": "content/icons/fm-radio.webp",
     "reason": "no larger source",
@@ -5737,7 +5737,7 @@
     ]
   },
   "21-cm-line": {
-    "fingerprint": "20cfd877b3b4b5a9b2f496bdd3bc399ee796ec783c1eb6a481fd7996c3da9530",
+    "fingerprint": "03e133885643965343716a4b221d60ceb579403a128ec8a46ab46f9571073ef4",
     "baseWidth": 512,
     "source": "content/icons/21-cm-line.webp",
     "reason": "no larger source",
