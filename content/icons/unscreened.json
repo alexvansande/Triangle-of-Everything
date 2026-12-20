@@ -6,21 +6,51 @@
   "backing": "core",
   "master": true
  },
+ "actinium": {
+  "backing": "soft"
+ },
  "adenine-a": {
+  "backing": "soft"
+ },
+ "aluminum": {
   "backing": "soft"
  },
  "am-radio": {
   "backing": "soft"
  },
+ "americium": {
+  "backing": "soft"
+ },
  "andromeda-m31": {
   "backing": "core"
  },
+ "antimony": {
+  "backing": "soft"
+ },
+ "argon": {
+  "backing": "soft"
+ },
+ "arsenic": {
+  "backing": "soft"
+ },
+ "astatine": {
+  "backing": "soft"
+ },
  "atp": {
+  "backing": "soft"
+ },
+ "barium": {
   "backing": "soft"
  },
  "barnard-68": {
   "backing": "soft",
   "master": true
+ },
+ "berkelium": {
+  "backing": "soft"
+ },
+ "beryllium": {
+  "backing": "soft"
  },
  "betelgeuse": {
   "backing": "body",
@@ -29,6 +59,9 @@
  "big-bang": {
   "backing": "soft",
   "master": true
+ },
+ "bismuth": {
+  "backing": "soft"
  },
  "black-eye": {
   "backing": "core",
@@ -42,12 +75,30 @@
   "backing": "core",
   "master": true
  },
+ "bohrium": {
+  "backing": "soft"
+ },
+ "boron": {
+  "backing": "soft"
+ },
  "bottom": {
+  "backing": "soft"
+ },
+ "bromine": {
   "backing": "soft"
  },
  "bullet-cluster": {
   "backing": "core",
   "master": true
+ },
+ "cadmium": {
+  "backing": "soft"
+ },
+ "calcium": {
+  "backing": "soft"
+ },
+ "californium": {
+  "backing": "soft"
  },
  "carbon": {
   "backing": "soft"
@@ -56,14 +107,41 @@
   "backing": "core",
   "master": true
  },
+ "cerium": {
+  "backing": "soft"
+ },
+ "cesium": {
+  "backing": "soft"
+ },
  "charm": {
+  "backing": "soft"
+ },
+ "chlorine": {
+  "backing": "soft"
+ },
+ "chromium": {
   "backing": "soft"
  },
  "cigar-galaxy": {
   "backing": "core",
   "master": true
  },
+ "cobalt": {
+  "backing": "soft"
+ },
+ "copernicium": {
+  "backing": "soft"
+ },
+ "copper": {
+  "backing": "soft"
+ },
+ "curium": {
+  "backing": "soft"
+ },
  "cytosine-c": {
+  "backing": "soft"
+ },
+ "darmstadtium": {
   "backing": "soft"
  },
  "dna": {
@@ -72,26 +150,62 @@
  "down": {
   "backing": "soft"
  },
+ "dubnium": {
+  "backing": "soft"
+ },
  "dwarf-galaxy": {
   "backing": "core"
  },
+ "dysprosium": {
+  "backing": "soft"
+ },
+ "einsteinium": {
+  "backing": "soft"
+ },
  "electron": {
+  "backing": "soft"
+ },
+ "erbium": {
+  "backing": "soft"
+ },
+ "europium": {
   "backing": "soft"
  },
  "far-infrared": {
   "backing": "soft"
  },
+ "fermium": {
+  "backing": "soft"
+ },
+ "flerovium": {
+  "backing": "soft"
+ },
+ "fluorine": {
+  "backing": "soft"
+ },
  "fm-radio": {
   "backing": "soft"
  },
+ "francium": {
+  "backing": "soft"
+ },
  "fullerene-c60": {
+  "backing": "soft"
+ },
+ "gadolinium": {
   "backing": "soft"
  },
  "galaxy-cluster": {
   "backing": "core",
   "master": true
  },
+ "gallium": {
+  "backing": "soft"
+ },
  "gamma-ray": {
+  "backing": "soft"
+ },
+ "germanium": {
   "backing": "soft"
  },
  "gev-gamma-ray": {
@@ -109,9 +223,15 @@
  "guanine-g": {
   "backing": "soft"
  },
+ "hafnium": {
+  "backing": "soft"
+ },
  "halleys-comet": {
   "backing": "core",
   "master": true
+ },
+ "hassium": {
+  "backing": "soft"
  },
  "helium": {
   "backing": "soft"
@@ -122,7 +242,13 @@
  "higgs": {
   "backing": "soft"
  },
+ "holmium": {
+  "backing": "soft"
+ },
  "hydrogen": {
+  "backing": "soft"
+ },
+ "indium": {
   "backing": "soft"
  },
  "infrared": {
@@ -131,7 +257,16 @@
  "insulin": {
   "backing": "soft"
  },
+ "iodine": {
+  "backing": "soft"
+ },
+ "iridium": {
+  "backing": "soft"
+ },
  "iron": {
+  "backing": "soft"
+ },
+ "krypton": {
   "backing": "soft"
  },
  "l-brown-dwarf": {
@@ -142,6 +277,24 @@
   "backing": "core",
   "master": true
  },
+ "lanthanum": {
+  "backing": "soft"
+ },
+ "lawrencium": {
+  "backing": "soft"
+ },
+ "lead": {
+  "backing": "soft"
+ },
+ "lithium": {
+  "backing": "soft"
+ },
+ "livermorium": {
+  "backing": "soft"
+ },
+ "lutetium": {
+  "backing": "soft"
+ },
  "m87": {
   "backing": "hole",
   "master": true
@@ -149,6 +302,21 @@
  "macs-j0717": {
   "backing": "core",
   "master": true
+ },
+ "magnesium": {
+  "backing": "soft"
+ },
+ "manganese": {
+  "backing": "soft"
+ },
+ "meitnerium": {
+  "backing": "soft"
+ },
+ "mendelevium": {
+  "backing": "soft"
+ },
+ "mercury-element": {
+  "backing": "soft"
  },
  "meson": {
   "backing": "soft"
@@ -160,6 +328,12 @@
   "backing": "core",
   "master": true
  },
+ "molybdenum": {
+  "backing": "soft"
+ },
+ "moscovium": {
+  "backing": "soft"
+ },
  "muon": {
   "backing": "soft"
  },
@@ -169,6 +343,15 @@
  "nebulae": {
   "backing": "core",
   "master": true
+ },
+ "neodymium": {
+  "backing": "soft"
+ },
+ "neon": {
+  "backing": "soft"
+ },
+ "neptunium": {
+  "backing": "soft"
  },
  "neutrino-e": {
   "backing": "soft"
@@ -193,15 +376,36 @@
   "backing": "core",
   "master": true
  },
+ "nickel": {
+  "backing": "soft"
+ },
+ "nihonium": {
+  "backing": "soft"
+ },
+ "niobium": {
+  "backing": "soft"
+ },
+ "nitrogen": {
+  "backing": "soft"
+ },
+ "nobelium": {
+  "backing": "soft"
+ },
  "observable-universe": {
   "backing": "body",
   "master": true
+ },
+ "osmium": {
+  "backing": "soft"
  },
  "our-universe": {
   "backing": "body",
   "master": true
  },
  "oxygen": {
+  "backing": "soft"
+ },
+ "palladium": {
   "backing": "soft"
  },
  "pandoras-cluster": {
@@ -212,13 +416,37 @@
   "backing": "core",
   "master": true
  },
+ "phosphorus": {
+  "backing": "soft"
+ },
  "planetary-nebula": {
   "backing": "core",
   "master": true
  },
+ "platinum": {
+  "backing": "soft"
+ },
  "pleiades": {
   "backing": "core",
   "master": true
+ },
+ "plutonium": {
+  "backing": "soft"
+ },
+ "polonium": {
+  "backing": "soft"
+ },
+ "potassium": {
+  "backing": "soft"
+ },
+ "praseodymium": {
+  "backing": "soft"
+ },
+ "promethium": {
+  "backing": "soft"
+ },
+ "protactinium": {
+  "backing": "soft"
  },
  "proton": {
   "backing": "soft"
@@ -231,6 +459,12 @@
   "backing": "body",
   "master": true
  },
+ "radium": {
+  "backing": "soft"
+ },
+ "radon": {
+  "backing": "soft"
+ },
  "red-dwarf": {
   "backing": "body",
   "master": true
@@ -239,9 +473,45 @@
   "backing": "body",
   "master": true
  },
+ "rhenium": {
+  "backing": "soft"
+ },
+ "rhodium": {
+  "backing": "soft"
+ },
+ "roentgenium": {
+  "backing": "soft"
+ },
+ "rubidium": {
+  "backing": "soft"
+ },
+ "ruthenium": {
+  "backing": "soft"
+ },
+ "rutherfordium": {
+  "backing": "soft"
+ },
+ "samarium": {
+  "backing": "soft"
+ },
+ "scandium": {
+  "backing": "soft"
+ },
+ "seaborgium": {
+  "backing": "soft"
+ },
+ "selenium": {
+  "backing": "soft"
+ },
  "sgr-a": {
   "backing": "hole",
   "master": true
+ },
+ "silicon": {
+  "backing": "soft"
+ },
+ "silver": {
+  "backing": "soft"
  },
  "sirius-a": {
   "backing": "body",
@@ -250,6 +520,9 @@
  "sirius-b": {
   "backing": "body",
   "master": true
+ },
+ "sodium": {
+  "backing": "soft"
  },
  "soft-x-ray": {
   "backing": "soft"
@@ -269,7 +542,13 @@
  "strange": {
   "backing": "soft"
  },
+ "strontium": {
+  "backing": "soft"
+ },
  "submillimetre": {
+  "backing": "soft"
+ },
+ "sulfur": {
   "backing": "soft"
  },
  "sun": {
@@ -284,10 +563,40 @@
   "master": false,
   "nativeTransparent": true
  },
+ "tantalum": {
+  "backing": "soft"
+ },
  "tau": {
   "backing": "soft"
  },
+ "technetium": {
+  "backing": "soft"
+ },
+ "tellurium": {
+  "backing": "soft"
+ },
+ "tennessine": {
+  "backing": "soft"
+ },
+ "terbium": {
+  "backing": "soft"
+ },
+ "thallium": {
+  "backing": "soft"
+ },
+ "thorium": {
+  "backing": "soft"
+ },
+ "thulium": {
+  "backing": "soft"
+ },
  "thymine-t": {
+  "backing": "soft"
+ },
+ "tin": {
+  "backing": "soft"
+ },
+ "titanium": {
   "backing": "soft"
  },
  "toi-2490-b": {
@@ -309,6 +618,9 @@
   "backing": "core",
   "master": true
  },
+ "tungsten": {
+  "backing": "soft"
+ },
  "tychos-supernova-remnant": {
   "backing": "core",
   "master": true
@@ -320,6 +632,9 @@
   "backing": "soft"
  },
  "uranium": {
+  "backing": "soft"
+ },
+ "vanadium": {
   "backing": "soft"
  },
  "vega": {
@@ -357,12 +672,27 @@
  "x-ray": {
   "backing": "soft"
  },
+ "xenon": {
+  "backing": "soft"
+ },
  "y-brown-dwarf": {
   "backing": "body",
   "master": false,
   "nativeTransparent": true
  },
+ "ytterbium": {
+  "backing": "soft"
+ },
+ "yttrium": {
+  "backing": "soft"
+ },
  "z-boson": {
+  "backing": "soft"
+ },
+ "zinc": {
+  "backing": "soft"
+ },
+ "zirconium": {
   "backing": "soft"
  }
 }

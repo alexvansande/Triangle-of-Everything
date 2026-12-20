@@ -6010,5 +6010,1435 @@
         "path": "1024/r136a1.webp"
       }
     ]
+  },
+  "actinium": {
+    "fingerprint": "63e286d3cdb85b2f3ec1cd86cb558ed67a11d2ce5c16963d7f45bab1f37ed91e",
+    "baseWidth": 256,
+    "source": "content/icons/actinium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/actinium.webp"
+      }
+    ]
+  },
+  "aluminum": {
+    "fingerprint": "84fe064e4fe4257ce461922fd098f7a03ad2ec4b2649ecb9f634a93cb09ef907",
+    "baseWidth": 256,
+    "source": "content/icons/aluminum.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/aluminum.webp"
+      }
+    ]
+  },
+  "americium": {
+    "fingerprint": "d9e93a2ed1473334ca8b0e02e9010a96ba82f974ae11419659118dd4ae3e6811",
+    "baseWidth": 256,
+    "source": "content/icons/americium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/americium.webp"
+      }
+    ]
+  },
+  "antimony": {
+    "fingerprint": "85a837c08fa1bd96472f6e456a5e6d9248c2fac659c892a8958d6ebfc42b3e06",
+    "baseWidth": 256,
+    "source": "content/icons/antimony.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/antimony.webp"
+      }
+    ]
+  },
+  "argon": {
+    "fingerprint": "2357844517ce1539b70fe3d1c81e89437337b9e9cb856b5eef40795db16472bf",
+    "baseWidth": 256,
+    "source": "content/icons/argon.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/argon.webp"
+      }
+    ]
+  },
+  "arsenic": {
+    "fingerprint": "9698a023a37bcdbfcd40a19c0e430cbba1c7bc82824ef729ae72f9a0f8a34826",
+    "baseWidth": 256,
+    "source": "content/icons/arsenic.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/arsenic.webp"
+      }
+    ]
+  },
+  "astatine": {
+    "fingerprint": "3ef35f0d8fc029ab35711a5bae58afa74b2ff2ed9ec12beae7ec9e7edb10fb22",
+    "baseWidth": 256,
+    "source": "content/icons/astatine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/astatine.webp"
+      }
+    ]
+  },
+  "barium": {
+    "fingerprint": "e22e46718959465c354afdeb05a233ed717a40cefcec2825b2c1c792c5516fb3",
+    "baseWidth": 256,
+    "source": "content/icons/barium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/barium.webp"
+      }
+    ]
+  },
+  "berkelium": {
+    "fingerprint": "838fb5370a0099324a31416288b88de19da4df091ea0f28163470b242424aca6",
+    "baseWidth": 256,
+    "source": "content/icons/berkelium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/berkelium.webp"
+      }
+    ]
+  },
+  "beryllium": {
+    "fingerprint": "06044fc24646bdd3572afcfaad187ab4cf3174d80730736d8edf98bd3ece3673",
+    "baseWidth": 256,
+    "source": "content/icons/beryllium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/beryllium.webp"
+      }
+    ]
+  },
+  "bismuth": {
+    "fingerprint": "48dc496420b9e069af455a9788728f434f399d110a9e734e2fcd7c95dafdbd48",
+    "baseWidth": 256,
+    "source": "content/icons/bismuth.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/bismuth.webp"
+      }
+    ]
+  },
+  "bohrium": {
+    "fingerprint": "189497546ca9480abf68d33521d987a15b18b28692bbb1759dd922bfec26d376",
+    "baseWidth": 256,
+    "source": "content/icons/bohrium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/bohrium.webp"
+      }
+    ]
+  },
+  "boron": {
+    "fingerprint": "6fa30c0d0fc20cfb5efaf275dbad7e78415d7be50d67069ac9f28474243c0474",
+    "baseWidth": 256,
+    "source": "content/icons/boron.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/boron.webp"
+      }
+    ]
+  },
+  "bromine": {
+    "fingerprint": "7c8d946cd065ea9bfb0b76bc5f321095a91a83561ed1bd6e871ddb3d78f24196",
+    "baseWidth": 256,
+    "source": "content/icons/bromine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/bromine.webp"
+      }
+    ]
+  },
+  "cadmium": {
+    "fingerprint": "50e29cda7bb35dd26246eeb683331332bf174979c47157bc439e7607e53853ef",
+    "baseWidth": 256,
+    "source": "content/icons/cadmium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/cadmium.webp"
+      }
+    ]
+  },
+  "calcium": {
+    "fingerprint": "5f83f81765d04e055d667cd7c41f99d09c9a65d39d817eb81c03617d137a3947",
+    "baseWidth": 256,
+    "source": "content/icons/calcium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/calcium.webp"
+      }
+    ]
+  },
+  "californium": {
+    "fingerprint": "7eb7df6b68129b06058912a8c00e56691820086981791676a2cf3767ec5aa6de",
+    "baseWidth": 256,
+    "source": "content/icons/californium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/californium.webp"
+      }
+    ]
+  },
+  "cerium": {
+    "fingerprint": "2a78b1137c19198a320f48ba7a50df45c31cd6327e3be9b395c418b62b1855d0",
+    "baseWidth": 256,
+    "source": "content/icons/cerium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/cerium.webp"
+      }
+    ]
+  },
+  "cesium": {
+    "fingerprint": "26333cc160d4a8e8f0eb047460da3a146aa0f5039451b22420f7415dd3fd5cd2",
+    "baseWidth": 256,
+    "source": "content/icons/cesium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/cesium.webp"
+      }
+    ]
+  },
+  "chlorine": {
+    "fingerprint": "c0c829d2b62c469f0522a2eeddc635fc892758d8f0410a57764ffb2787e7df69",
+    "baseWidth": 256,
+    "source": "content/icons/chlorine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/chlorine.webp"
+      }
+    ]
+  },
+  "chromium": {
+    "fingerprint": "b676e9c4e5eb44a9cad862f6bfe49e178c5fdf50a45197520b2983041deb16ec",
+    "baseWidth": 256,
+    "source": "content/icons/chromium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/chromium.webp"
+      }
+    ]
+  },
+  "cobalt": {
+    "fingerprint": "c4306e0fd4b8620db38022e2dd1c7e82262fed27aa865e72a74e96ca13077432",
+    "baseWidth": 256,
+    "source": "content/icons/cobalt.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/cobalt.webp"
+      }
+    ]
+  },
+  "copernicium": {
+    "fingerprint": "cab710f2ce777fe38d4cc98f12d7ac5452c2b510faec36d8bdb9b886c3506316",
+    "baseWidth": 256,
+    "source": "content/icons/copernicium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/copernicium.webp"
+      }
+    ]
+  },
+  "copper": {
+    "fingerprint": "a3f0ba5296b67e8b657837b5f6d4d95640c3d42fcdc19b7b1864f25eb443639d",
+    "baseWidth": 256,
+    "source": "content/icons/copper.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/copper.webp"
+      }
+    ]
+  },
+  "curium": {
+    "fingerprint": "2bb92a7b0baa05468ccd5a158698422965c3194b9e296dc0855ba2786bdcbae2",
+    "baseWidth": 256,
+    "source": "content/icons/curium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/curium.webp"
+      }
+    ]
+  },
+  "darmstadtium": {
+    "fingerprint": "020300c5af3a575a4a95f8f75c33e7875f7bbe310310bf19bbde3f9cc64887a0",
+    "baseWidth": 256,
+    "source": "content/icons/darmstadtium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/darmstadtium.webp"
+      }
+    ]
+  },
+  "dubnium": {
+    "fingerprint": "3a454080857d73de1af67311f95e7bce1bfff7171a367c9f25055e97b9ab401d",
+    "baseWidth": 256,
+    "source": "content/icons/dubnium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/dubnium.webp"
+      }
+    ]
+  },
+  "dysprosium": {
+    "fingerprint": "f0355022a744cc722464fb62dd6f93c312a843405515ae6c8ec33a7538fe6abd",
+    "baseWidth": 256,
+    "source": "content/icons/dysprosium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/dysprosium.webp"
+      }
+    ]
+  },
+  "einsteinium": {
+    "fingerprint": "d77bae7e7a03062e56cd299dc8cb0ce284ebe06dfe12305d6377f98c6a478621",
+    "baseWidth": 256,
+    "source": "content/icons/einsteinium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/einsteinium.webp"
+      }
+    ]
+  },
+  "erbium": {
+    "fingerprint": "8193c97c1f5a55fa9744008976d3605b7ecf7b32b11c532539b237f38e358220",
+    "baseWidth": 256,
+    "source": "content/icons/erbium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/erbium.webp"
+      }
+    ]
+  },
+  "europium": {
+    "fingerprint": "c8d6abdca6eec480e3d778a1ca882f4bc98987323f83e4dcccdb7ffc87dc1de3",
+    "baseWidth": 256,
+    "source": "content/icons/europium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/europium.webp"
+      }
+    ]
+  },
+  "fermium": {
+    "fingerprint": "c99244e0fd2938ca1bfd57a6e0bdcfe76e0056a3cde79d44b5c746993e78a3a2",
+    "baseWidth": 256,
+    "source": "content/icons/fermium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/fermium.webp"
+      }
+    ]
+  },
+  "flerovium": {
+    "fingerprint": "32c5ee90c637893008b7dfc55267fe5d136601fa796b93c3f7f4594cb216fd74",
+    "baseWidth": 256,
+    "source": "content/icons/flerovium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/flerovium.webp"
+      }
+    ]
+  },
+  "fluorine": {
+    "fingerprint": "8b39a5af358cb235d9caef372953836dfc733a4aef91c47a2196d3e0b2d8d8cf",
+    "baseWidth": 256,
+    "source": "content/icons/fluorine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/fluorine.webp"
+      }
+    ]
+  },
+  "francium": {
+    "fingerprint": "d3c3d21594868df834f03dbb4315d12d501174711df2d29b950ac0a69a8c1901",
+    "baseWidth": 256,
+    "source": "content/icons/francium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/francium.webp"
+      }
+    ]
+  },
+  "gadolinium": {
+    "fingerprint": "bff5c4198697aa5206a9617be87f43a60e1eae60defe5416c1cc5b98f52d8b34",
+    "baseWidth": 256,
+    "source": "content/icons/gadolinium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/gadolinium.webp"
+      }
+    ]
+  },
+  "gallium": {
+    "fingerprint": "241b8022b288e64e5b5abd6f311f5b78f469711bc2d7365b6849ed176db9d9fb",
+    "baseWidth": 256,
+    "source": "content/icons/gallium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/gallium.webp"
+      }
+    ]
+  },
+  "germanium": {
+    "fingerprint": "4565e1f5d9fde45d39e701b89d1159ed74f56826598285333a3e476c7159eb35",
+    "baseWidth": 256,
+    "source": "content/icons/germanium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/germanium.webp"
+      }
+    ]
+  },
+  "hafnium": {
+    "fingerprint": "8407a2aee41848fb8d41440213e9f803f7d7b182e3a9be0134e27a59bbc6c84d",
+    "baseWidth": 256,
+    "source": "content/icons/hafnium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/hafnium.webp"
+      }
+    ]
+  },
+  "hassium": {
+    "fingerprint": "878fcd3462cd33bc3e15e355b0088ea9caddf241cbab2f174112cb6b89f5cc78",
+    "baseWidth": 256,
+    "source": "content/icons/hassium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/hassium.webp"
+      }
+    ]
+  },
+  "holmium": {
+    "fingerprint": "5c571594a5198afcff98ae6b5241bbd7074311c9c0edec6ab0205430f3d49990",
+    "baseWidth": 256,
+    "source": "content/icons/holmium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/holmium.webp"
+      }
+    ]
+  },
+  "indium": {
+    "fingerprint": "93dab4f2d3c6a6343e3d6bc6abc966195a4751c79720679f54ff97ea13d676ca",
+    "baseWidth": 256,
+    "source": "content/icons/indium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/indium.webp"
+      }
+    ]
+  },
+  "iodine": {
+    "fingerprint": "7b69dd9b1dda8cef74a7adfd39373af188a12196e1d554cfa070803e8a3be663",
+    "baseWidth": 256,
+    "source": "content/icons/iodine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/iodine.webp"
+      }
+    ]
+  },
+  "iridium": {
+    "fingerprint": "509747e0e086ea26288fd1a5d083b781c46ea6b10168ba0c6035535f7a97a061",
+    "baseWidth": 256,
+    "source": "content/icons/iridium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/iridium.webp"
+      }
+    ]
+  },
+  "krypton": {
+    "fingerprint": "72718cbcea85be0d746ac0d6f5fbcf36e2ed277847d0ed6b03fc680f48dd81dc",
+    "baseWidth": 256,
+    "source": "content/icons/krypton.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/krypton.webp"
+      }
+    ]
+  },
+  "lanthanum": {
+    "fingerprint": "3f5e702662062e57d299d77161b48e52a55d2a3523bbf45eb790846ef80c64ad",
+    "baseWidth": 256,
+    "source": "content/icons/lanthanum.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/lanthanum.webp"
+      }
+    ]
+  },
+  "lawrencium": {
+    "fingerprint": "4cc74cf31bde05a316e2ed1220ede83138e50c90d5d02b386c8be129ca7eaa92",
+    "baseWidth": 256,
+    "source": "content/icons/lawrencium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/lawrencium.webp"
+      }
+    ]
+  },
+  "lead": {
+    "fingerprint": "d648762aadcd9c9be7dafab217bcdb070b96a9c7852fcc911f45b83fac8680b2",
+    "baseWidth": 256,
+    "source": "content/icons/lead.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/lead.webp"
+      }
+    ]
+  },
+  "lithium": {
+    "fingerprint": "e6e6d1b816b935d568dfffcbb00dc35e369c3b037905c681df55b182f906fa7e",
+    "baseWidth": 256,
+    "source": "content/icons/lithium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/lithium.webp"
+      }
+    ]
+  },
+  "livermorium": {
+    "fingerprint": "03738bded819faaadb48454b291456060450034f2b40c5da4d3db6ad9ea57eb8",
+    "baseWidth": 256,
+    "source": "content/icons/livermorium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/livermorium.webp"
+      }
+    ]
+  },
+  "lutetium": {
+    "fingerprint": "affb11e616e07fcbb112b3e6c78ff4898847561983f4f35d0ce8c34513d9b65b",
+    "baseWidth": 256,
+    "source": "content/icons/lutetium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/lutetium.webp"
+      }
+    ]
+  },
+  "magnesium": {
+    "fingerprint": "83b71d71408868a0487a9e385096c5a62b55cfab4586b8b50e9bd1c42aca5039",
+    "baseWidth": 256,
+    "source": "content/icons/magnesium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/magnesium.webp"
+      }
+    ]
+  },
+  "manganese": {
+    "fingerprint": "a7cef58a880fa80b4ec721a64e591d30f632aada760f4a5a6bede04f610e01eb",
+    "baseWidth": 256,
+    "source": "content/icons/manganese.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/manganese.webp"
+      }
+    ]
+  },
+  "meitnerium": {
+    "fingerprint": "fb583611b2b41a1adad209107340d543b5c02f0b98225c410649787649c5d1b7",
+    "baseWidth": 256,
+    "source": "content/icons/meitnerium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/meitnerium.webp"
+      }
+    ]
+  },
+  "mendelevium": {
+    "fingerprint": "75d4d77be116c85952f38fb2c88be25c2688af6d1458be6a6bc1517040f18b99",
+    "baseWidth": 256,
+    "source": "content/icons/mendelevium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/mendelevium.webp"
+      }
+    ]
+  },
+  "mercury-element": {
+    "fingerprint": "cdbf7bed8dd6bdadace2f854f4035dd8768ab6ba72296536d980acce3195a15d",
+    "baseWidth": 256,
+    "source": "content/icons/mercury-element.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/mercury-element.webp"
+      }
+    ]
+  },
+  "molybdenum": {
+    "fingerprint": "287c05ca051d3595c21ac6c5cd14e0e5a041ee2abf8e5e9c1e179016afcef1cc",
+    "baseWidth": 256,
+    "source": "content/icons/molybdenum.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/molybdenum.webp"
+      }
+    ]
+  },
+  "moscovium": {
+    "fingerprint": "e4e545648d9375819ec3f41f874e7c94de13983c52a521c973523322ee10a883",
+    "baseWidth": 256,
+    "source": "content/icons/moscovium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/moscovium.webp"
+      }
+    ]
+  },
+  "neodymium": {
+    "fingerprint": "68bcffb4f21c8ff95afc98ab30a056e452b3265ade7e2fedfcb9700590565430",
+    "baseWidth": 256,
+    "source": "content/icons/neodymium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/neodymium.webp"
+      }
+    ]
+  },
+  "neon": {
+    "fingerprint": "e81873bd48360ae2fddc42a755cf097a22b521e30c66e89b63cb626bb1f98455",
+    "baseWidth": 256,
+    "source": "content/icons/neon.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/neon.webp"
+      }
+    ]
+  },
+  "neptunium": {
+    "fingerprint": "b32d9a725224af54fcd2b86fa63feae409a594b766b5366a6d3944fa549cfeae",
+    "baseWidth": 256,
+    "source": "content/icons/neptunium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/neptunium.webp"
+      }
+    ]
+  },
+  "nickel": {
+    "fingerprint": "4bed89b97baa9422e0d5c1389f3a9c0e326d545c830c5c866d5b96b522da2a0e",
+    "baseWidth": 256,
+    "source": "content/icons/nickel.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/nickel.webp"
+      }
+    ]
+  },
+  "nihonium": {
+    "fingerprint": "fe4ba0d40c121fa6cb91882d17335d04f72836d8b0014d3dea2d09c17e03c677",
+    "baseWidth": 256,
+    "source": "content/icons/nihonium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/nihonium.webp"
+      }
+    ]
+  },
+  "niobium": {
+    "fingerprint": "e2ceecf9bfb8a11deafe8cadcd525c1a3f23bc217054125d6c0a6838608b3fb1",
+    "baseWidth": 256,
+    "source": "content/icons/niobium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/niobium.webp"
+      }
+    ]
+  },
+  "nitrogen": {
+    "fingerprint": "47041bdeec6b683f453de8b645f423e0d9b7f5bffab59eb0591acbd549dff7e3",
+    "baseWidth": 256,
+    "source": "content/icons/nitrogen.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/nitrogen.webp"
+      }
+    ]
+  },
+  "nobelium": {
+    "fingerprint": "bbf7328659894efdfd62a8183c181b7e32db61949c2afae581a5c01f50b45a5a",
+    "baseWidth": 256,
+    "source": "content/icons/nobelium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/nobelium.webp"
+      }
+    ]
+  },
+  "osmium": {
+    "fingerprint": "2fc295c3cc1abc0b9d3a0ff6ef26677dbc047ec2e0272bd8996a111f05a42e84",
+    "baseWidth": 256,
+    "source": "content/icons/osmium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/osmium.webp"
+      }
+    ]
+  },
+  "palladium": {
+    "fingerprint": "adb0529cd152bb493a4959e43affdda923665b2260b6b299e0a2b804ee6ff17f",
+    "baseWidth": 256,
+    "source": "content/icons/palladium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/palladium.webp"
+      }
+    ]
+  },
+  "phosphorus": {
+    "fingerprint": "fe5d49ae21776abd3982924f7f766c4bea81ef7e21cced26c073e3c1ed3417f5",
+    "baseWidth": 256,
+    "source": "content/icons/phosphorus.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/phosphorus.webp"
+      }
+    ]
+  },
+  "platinum": {
+    "fingerprint": "e024c0b5058a967c1ae4a3d428845e873fe3d1222915183ab3a1f39671bcb07f",
+    "baseWidth": 256,
+    "source": "content/icons/platinum.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/platinum.webp"
+      }
+    ]
+  },
+  "plutonium": {
+    "fingerprint": "3f77407b164745a7bc3e49c52c3ed0edb2c8d5d9224ee68df86ca718c4b53e05",
+    "baseWidth": 256,
+    "source": "content/icons/plutonium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/plutonium.webp"
+      }
+    ]
+  },
+  "polonium": {
+    "fingerprint": "1fa2a2abd5ffbffb58f3e72ea9c7d1455d82e83cb5e5f7e7dd20784e77c71864",
+    "baseWidth": 256,
+    "source": "content/icons/polonium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/polonium.webp"
+      }
+    ]
+  },
+  "potassium": {
+    "fingerprint": "a660199823d08dbc4e08928cf56c16bc81a6fbe58910ede6ea60abc378d141ed",
+    "baseWidth": 256,
+    "source": "content/icons/potassium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/potassium.webp"
+      }
+    ]
+  },
+  "praseodymium": {
+    "fingerprint": "e7a2aa350993ec5f638116f4495701a48daaf0905964f2aac35a1a09d17ccd82",
+    "baseWidth": 256,
+    "source": "content/icons/praseodymium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/praseodymium.webp"
+      }
+    ]
+  },
+  "promethium": {
+    "fingerprint": "370c2065b8324020331f2e8d714a96b5184ccf1be1db9175ab71f034db9cc2b6",
+    "baseWidth": 256,
+    "source": "content/icons/promethium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/promethium.webp"
+      }
+    ]
+  },
+  "protactinium": {
+    "fingerprint": "855b4ef6c6f156afa7ba7b9128a99ba970cd0b8c528ec138dd3a1b9305802301",
+    "baseWidth": 256,
+    "source": "content/icons/protactinium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/protactinium.webp"
+      }
+    ]
+  },
+  "radium": {
+    "fingerprint": "9f711439fe382f24c61ea781ad9de3683c5d6aeebdf8982f87a4e38866e9c495",
+    "baseWidth": 256,
+    "source": "content/icons/radium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/radium.webp"
+      }
+    ]
+  },
+  "radon": {
+    "fingerprint": "6eee85e16ee0ae3cb089498c69ea91f46045e58bb36009dddeea47d31743b7f7",
+    "baseWidth": 256,
+    "source": "content/icons/radon.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/radon.webp"
+      }
+    ]
+  },
+  "rhenium": {
+    "fingerprint": "0190e9da31eb08cedb71fc35258539debeba18ce920e58200c54c92a83943cde",
+    "baseWidth": 256,
+    "source": "content/icons/rhenium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/rhenium.webp"
+      }
+    ]
+  },
+  "rhodium": {
+    "fingerprint": "e365b96dfb919662664348949abdc9bff551c4282519384488b12da730a099e0",
+    "baseWidth": 256,
+    "source": "content/icons/rhodium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/rhodium.webp"
+      }
+    ]
+  },
+  "roentgenium": {
+    "fingerprint": "3b1be870401da6a1dd3a9ef78a07c4ea60554a7c43646938792654bb028cf9c1",
+    "baseWidth": 256,
+    "source": "content/icons/roentgenium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/roentgenium.webp"
+      }
+    ]
+  },
+  "rubidium": {
+    "fingerprint": "a502acf6a37db4bd1323d56eb07c11b3aa365701eeb684380f168d41fc9abb52",
+    "baseWidth": 256,
+    "source": "content/icons/rubidium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/rubidium.webp"
+      }
+    ]
+  },
+  "ruthenium": {
+    "fingerprint": "fade9e5ec417bcc41eb0caa15415b85466fccc0cf30ef36bdddd8b72a574a0c4",
+    "baseWidth": 256,
+    "source": "content/icons/ruthenium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/ruthenium.webp"
+      }
+    ]
+  },
+  "rutherfordium": {
+    "fingerprint": "cb9d8567863a244d9307b721fdb22cb4debe9a872ee2d73607ca6bff032259ca",
+    "baseWidth": 256,
+    "source": "content/icons/rutherfordium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/rutherfordium.webp"
+      }
+    ]
+  },
+  "samarium": {
+    "fingerprint": "c0532d43ac2796f5577c5e907995497f03f442bcce1560f62cc7dad45869742f",
+    "baseWidth": 256,
+    "source": "content/icons/samarium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/samarium.webp"
+      }
+    ]
+  },
+  "scandium": {
+    "fingerprint": "b2ad3fcd9f82a830078802ff21abd468c3ea9fdd862ceb5a7caafdab9a24b7da",
+    "baseWidth": 256,
+    "source": "content/icons/scandium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/scandium.webp"
+      }
+    ]
+  },
+  "seaborgium": {
+    "fingerprint": "fb3bf39d89661d8903c9726a3401cad0f2c8c096aca689259166f6152ad1531f",
+    "baseWidth": 256,
+    "source": "content/icons/seaborgium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/seaborgium.webp"
+      }
+    ]
+  },
+  "selenium": {
+    "fingerprint": "e1a745fb35831ddcc46792c7954df67c6c38e47b4c9be8677cf88ec4bf746a35",
+    "baseWidth": 256,
+    "source": "content/icons/selenium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/selenium.webp"
+      }
+    ]
+  },
+  "silicon": {
+    "fingerprint": "217fed2f3796b35ade623e45b7f2a07f8f5117a962290e2090082dada6fd5aa2",
+    "baseWidth": 256,
+    "source": "content/icons/silicon.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/silicon.webp"
+      }
+    ]
+  },
+  "silver": {
+    "fingerprint": "0f453161f78e6c0ce2ec18519f6e61e0b7a4560920b7b1616e08c341643a7a07",
+    "baseWidth": 256,
+    "source": "content/icons/silver.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/silver.webp"
+      }
+    ]
+  },
+  "sodium": {
+    "fingerprint": "50f8731ea14df3b6e710e091246b711fd088ee1220849a6ba443176c4ce6ac9b",
+    "baseWidth": 256,
+    "source": "content/icons/sodium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/sodium.webp"
+      }
+    ]
+  },
+  "strontium": {
+    "fingerprint": "cd5029ecba514cf5f212c9840868ffa8219b452218ea0708f5b6f57883ac3898",
+    "baseWidth": 256,
+    "source": "content/icons/strontium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/strontium.webp"
+      }
+    ]
+  },
+  "sulfur": {
+    "fingerprint": "590742c2fda272beeffa21f5598119bd49875a68342ec9c70e19dc0d870f861e",
+    "baseWidth": 256,
+    "source": "content/icons/sulfur.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/sulfur.webp"
+      }
+    ]
+  },
+  "tantalum": {
+    "fingerprint": "f793918460be02993e31d64cabe810c7a0c5099443292db9cab5d0efc5cc3de6",
+    "baseWidth": 256,
+    "source": "content/icons/tantalum.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/tantalum.webp"
+      }
+    ]
+  },
+  "technetium": {
+    "fingerprint": "e5f03a979f2bc14b144528984b5a3071054e61811b17d2d9fb9cc919a1dc6260",
+    "baseWidth": 256,
+    "source": "content/icons/technetium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/technetium.webp"
+      }
+    ]
+  },
+  "tellurium": {
+    "fingerprint": "12a5efee3abd0560ae89637beb27dd69b04377d5e0b7d829794e78df685de181",
+    "baseWidth": 256,
+    "source": "content/icons/tellurium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/tellurium.webp"
+      }
+    ]
+  },
+  "tennessine": {
+    "fingerprint": "5e8592fe154e947b10e138f6059ebf84f828f759192611561eaaf92ea3f4f5b6",
+    "baseWidth": 256,
+    "source": "content/icons/tennessine.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/tennessine.webp"
+      }
+    ]
+  },
+  "terbium": {
+    "fingerprint": "96e50ea9e4aee3dd5248b293aca55d0cb0781f6b793d0a06d2d87bb6b7a35913",
+    "baseWidth": 256,
+    "source": "content/icons/terbium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/terbium.webp"
+      }
+    ]
+  },
+  "thallium": {
+    "fingerprint": "c40331ceab7c3548d4b31c2e675cc42d7254846dae6463b433aa3da6b0253f01",
+    "baseWidth": 256,
+    "source": "content/icons/thallium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/thallium.webp"
+      }
+    ]
+  },
+  "thorium": {
+    "fingerprint": "8f5163f5a6115f09dbc5c2c3ad1558d3b46ac304dc41ff3332977ae3eb7a2f55",
+    "baseWidth": 256,
+    "source": "content/icons/thorium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/thorium.webp"
+      }
+    ]
+  },
+  "thulium": {
+    "fingerprint": "4dd1ea78e516f7ad5368ea831d7e83e739c44c2fb27d8e8a12851829c198bc24",
+    "baseWidth": 256,
+    "source": "content/icons/thulium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/thulium.webp"
+      }
+    ]
+  },
+  "tin": {
+    "fingerprint": "db99929c3670478c614e618a336d6bbc9a4cfe90759d12d6cc8372c97e1a5916",
+    "baseWidth": 256,
+    "source": "content/icons/tin.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/tin.webp"
+      }
+    ]
+  },
+  "titanium": {
+    "fingerprint": "b92e632f88a257859917ec9180e4a376d4606fc37c02a36696f7f343b8230fae",
+    "baseWidth": 256,
+    "source": "content/icons/titanium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/titanium.webp"
+      }
+    ]
+  },
+  "tungsten": {
+    "fingerprint": "9b1e1d0908a54f3dea28dfb00caa1da8e64b6d023c2c663a691b31a87b78eed9",
+    "baseWidth": 256,
+    "source": "content/icons/tungsten.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/tungsten.webp"
+      }
+    ]
+  },
+  "vanadium": {
+    "fingerprint": "a1ea86326aa1d2534e3442ac7b7d1648805aff5294e901722f8d0b998f3ad1ec",
+    "baseWidth": 256,
+    "source": "content/icons/vanadium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/vanadium.webp"
+      }
+    ]
+  },
+  "xenon": {
+    "fingerprint": "4554de7fe03c52d71236adac1f18d81a0f225e2f51a7d446212bb4306626ae5e",
+    "baseWidth": 256,
+    "source": "content/icons/xenon.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/xenon.webp"
+      }
+    ]
+  },
+  "ytterbium": {
+    "fingerprint": "197398a692e15f2831092152f2424f01c857f77ca1c32a1019b2ac60665fdab0",
+    "baseWidth": 256,
+    "source": "content/icons/ytterbium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/ytterbium.webp"
+      }
+    ]
+  },
+  "yttrium": {
+    "fingerprint": "7cd5a1127d61cd740516d66b651153fb2756534efe1b99fd0b660faddd0dcb2a",
+    "baseWidth": 256,
+    "source": "content/icons/yttrium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/yttrium.webp"
+      }
+    ]
+  },
+  "zinc": {
+    "fingerprint": "d82536b81b3e2af78054742c85141a54f90dd8fbc3161d1fbb2703131670c92d",
+    "baseWidth": 256,
+    "source": "content/icons/zinc.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/zinc.webp"
+      }
+    ]
+  },
+  "zirconium": {
+    "fingerprint": "69a22d6063096aa593ae82ff73edfaad4c2983677733a5156c1bfcf458f3c485",
+    "baseWidth": 256,
+    "source": "content/icons/zirconium.webp",
+    "reason": "no larger source",
+    "sourceDifference": null,
+    "variants": [
+      {
+        "width": 128,
+        "path": "128/zirconium.webp"
+      }
+    ]
   }
 }

@@ -32,6 +32,13 @@ window.still = (slug, px, opts = {}) => {
   drawAtomCloud(c.getContext("2d"), atomCloud(ATOM_SLUGS[slug], { show, look, fibres, points: 30000, ...opts }), 0, 0, px, px, { yaw: 0.6, pitch: 0.32 });
   return c.toDataURL("image/png");
 };
+// any element by atomic number (the catalogue's elements: scripts/atom-cloud-elements.mjs)
+window.stillZ = (z, px, opts = {}) => {
+  const c = document.createElement("canvas"); c.width = c.height = px;
+  drawAtomCloud(c.getContext("2d"), atomCloud(z, { show, look, fibres, points: 30000, ...opts }), 0, 0, px, px, { yaw: 0.6, pitch: 0.32 });
+  return c.toDataURL("image/png");
+};
+window.elements = ELEMENTS.map((e, i) => ({ z: i + 1, name: e[1] }));
 window.slugs = slugs;
 if (!q.has("still")) { const t0 = performance.now(); const loop = (now) => { window.frame((now - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 else window.frame(0);
