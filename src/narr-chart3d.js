@@ -107,7 +107,10 @@ const GROUND = {
       vec3 ink = uChan == 3 ? vec3(0.5) : uChan == 0 ? vec3(0.0, 1.0, 1.0) : uChan == 1 ? vec3(1.0, 0.0, 1.0) : vec3(1.0, 1.0, 0.0);
       // (its own ink's colour then, and it hides most of the sheets under it: together again they only add up)
       float own = max(o.r, max(o.g, o.b)), lum = dot(c, vec3(0.3, 0.5, 0.2));
-      vec3 apart = ink * (inside * 0.16 + 1.5 * own + 0.45 * lum + 0.3 * rim);
+      // apart, a sheet is the chart's own picture seen through that ink (the author, 2026-12-21: "use the actual
+      // background image when separating channels"): cyan keeps its green and blue, magenta its red and blue, yellow
+      // its red and green, black its greys
+      vec3 apart = (uChan == 3 ? vec3(lum) : c * ink) * 1.35 + ink * 0.3 * rim;
       gl_FragColor = vec4(mix(o, apart, uSep), 0.55 * uSep * inside); }`,
 };
 
