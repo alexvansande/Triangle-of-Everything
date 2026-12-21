@@ -114,6 +114,10 @@ Updated 2026-12-19.
 
 ## Waiting on the author
 
+- **The Big Bang as a cooldown (2026-12-21)**: the author wants to record it now. The tour's ten Big Bang texts, the
+  paper's intro (the author: "the reason I decided to do it all") and a suggested script (about 590 words, five
+  minutes, ends at the present) are in an editable doc: https://claude.ai/artifact/BYperdCvQYTTyozoT4knR3. Open: the
+  length (a Short needs about 380 words) and whether the future steps go in. Nothing recorded or built yet.
 - **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
   restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
   Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the
