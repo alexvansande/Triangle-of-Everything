@@ -123,6 +123,16 @@ Updated 2026-12-19.
   chat; fact check and the author's drawing notes in `video/sources/2026-12-21/NOTES.md` (nothing wrong, six lines
   imprecise, with re-wordings); a storyboard of 26 panels (14 for part 1, 12 for part 2) in `video/plans/big-bang-storyboard.html`. No scene, no take
   folder under public/narration yet. **Waiting on the author:** the storyboard, and the take to record properly.
+  **The author's direction, 2026-12-21 (dictated after the first storyboard):** dot on the dark, into white for
+  infinity, the grid, the grid separating to black, one thin Planck density line; then the real triangle turned so
+  every density line is vertical and time runs across them, the black hole line and the Compton line drawn at "nothing
+  can be beyond this line", and the triangle itself expanding (black outside, the chart's background only inside, a
+  very bright front edge); then the 3D fields of little balls as in zero-to-Planck (layers first, then the expansion),
+  a ripple named a quark, and **the same clumping animation several times, zooming out**: quarks, protons, nuclei,
+  atoms (light comes out), molecules (bonds), stars and planets; then the triangle in 3D, along the Compton line to the
+  proton and up the density line; ends with biology, "the first part". Script draft 2 (about 540 words) is in the doc
+  and the storyboard has 22 panels in that order. Told the author: quarks sit in the strong field, not the
+  electromagnetic one (each clumping gets its own force); the first molecules (HeH+, H2) need no stars.
 - **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
   restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
   Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the

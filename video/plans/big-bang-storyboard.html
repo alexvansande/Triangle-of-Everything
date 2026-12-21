@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Bang storyboard</title>
-<meta name="claude:search" content="A storyboard for a video about the Big Bang told as a cooldown: twenty-six numbered panels, each with a small sketch of the frame, the time in the draft audio and the line spoken over it. Panels are marked as the author's own idea, a suggestion, or still open. Dark page, grid of 16:9 frames.">
+<meta name="claude:search" content="A storyboard for a video about the Big Bang told as a cooldown: twenty-two numbered panels, each with a small sketch of the frame, the line spoken over it and a note on what happens. Dark page, grid of 16:9 frames.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* layout: a grid of 16:9 frames, each with its time, the spoken line under it and where the idea came from */
@@ -38,8 +38,7 @@ h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 <body>
 <main>
 <h1>Big Bang storyboard</h1>
-<p class="lead">Twenty-six panels for the draft cut of the two recordings (5:13): fourteen for part 1, twelve for part 2. Times are where each line falls in that audio. The sketches show what is in the frame, not how it should look.</p>
-<div class="key"><span class="yours">Your note, said in the recording</span><span class="sug">Suggested</span><span class="open">Open: you said you weren't sure</span></div>
+<p class="lead">Twenty-two panels in the order you described after the first version, with the lines of script draft 2. The sketches show what is in the frame, not how it should look. Notes say where something was added or changed.</p>
 <div id="out"></div>
 </main>
 <script>
@@ -56,80 +55,80 @@ const soup=(n,cols,rad=2)=>many(n,()=>dot(20+R()*280,15+R()*150,rad,cols[Math.fl
 const tri=(x,y0,cols=[r,g,c])=>dot(x-3,y0+2,2.6,cols[0])+dot(x+3,y0+2,2.6,cols[1])+dot(x,y0-3,2.6,cols[2])+`<circle cx="${x}" cy="${y0}" r="8" fill="none" stroke="${ink}" stroke-width=".6" opacity=".6"/>`;
 const white=`<rect width="${W}" height="${H}" fill="#f4f2ec"/>`;
 
+// the triangle turned so every density line is vertical: the Planck point at the left, the black hole line going up,
+// the quantum (Compton) line going down, and the universe's density at this moment as the bright front edge
+const wedge=(f,lit=true,lines=true)=>{const a=[44,90],u=x=>90-(x-44)*.42,d=x=>90+(x-44)*.42;
+  return (lit?`<path d="M${a[0]} ${a[1]} L${f} ${u(f)} L${f} ${d(f)} Z" fill="#1b2130"/>`:"")
+   +(lit&&lines?many(Math.floor((f-44)/22),i=>{const x=66+i*22;return ln(x,u(x),x,d(x),dim,.5)}):"")
+   +ln(44,8,44,172,ink,1)+ln(a[0],a[1],300,u(300),dim,1)+ln(a[0],a[1],300,d(300),dim,1)
+   +(lit?ln(f,u(f),f,d(f),"#fff",2.2)+ln(a[0],a[1],f,u(f),ink,1.4)+ln(a[0],a[1],f,d(f),ink,1.4):"")+dot(44,90,2.5,y)};
+const sheet=(col,y0=120)=>`<path d="M20 ${y0} Q90 ${y0-10} 160 ${y0} T300 ${y0}" fill="none" stroke="${col}" stroke-width=".8" opacity=".7"/><path d="M20 ${y0+14} Q90 ${y0+4} 160 ${y0+14} T300 ${y0+14}" fill="none" stroke="${col}" stroke-width=".8" opacity=".45"/>`;
+const clump=(pts,col,rad,ring=11)=>pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${ring}" fill="none" stroke="${ink}" stroke-width=".6" opacity=".55"/>`+many(p[2],k=>dot(p[0]+Math.cos(k*2.1)*rad*1.1,p[1]+Math.sin(k*2.1)*rad*1.1,rad,Array.isArray(col)?col[k%col.length]:col))).join("");
+const loose=(n,cols,rad=1.4)=>many(n,()=>dot(16+R()*288,12+R()*100,rad,cols[Math.floor(R()*cols.length)],.8));
+const again=tx(300,172,"same move","#8e94a3",7.5,"end");
+
 const S=[
- ["Part 1 · The wrong picture",[
-  {t:"0:00",ti:"A dot in the dark",k:"yours",say:"People usually think about the Big Bang as a small dot expanding into voidness.",n:"Black screen, a little ball.",
+ ["Before space",[
+  {t:"1",ti:"A dot in the dark",k:"yours",say:"People usually think about the Big Bang as a small dot expanding into the void.",n:"Black screen, a little ball.",
    s:dot(160,90,5,ink)+`<circle cx="160" cy="90" r="16" fill="none" stroke="${dim}" stroke-dasharray="2 3"/><circle cx="160" cy="90" r="30" fill="none" stroke="${dim}" stroke-dasharray="2 4" opacity=".6"/>`},
-  {t:"0:07",ti:"Into the dot",k:"yours",say:"I want you to drop that notion… I want you to think about infinity.",n:"Zoom into the dot until everything is white.",
-   s:`<circle cx="160" cy="90" r="120" fill="#f4f2ec"/><circle cx="160" cy="90" r="120" fill="none" stroke="${dim}"/>`+tx(160,94,"zoom in","#333",10)},
-  {t:"0:15",ti:"One single thing",k:"open",say:"Imagine a single thing… all forces, all particles, everything in nature is one single thing. It has always existed… it's infinite in all directions.",n:"You weren't sure what to show for infinity. Suggestion: hold the plain white for the whole passage, nothing drawn, only a slow breathing of the light. Anything with an edge or a centre would say the opposite of the words.",
-   s:white+`<rect width="${W}" height="${H}" fill="#fff" opacity=".5"/>`+tx(160,94,"nothing drawn","#b5b1a6",10)},
-  {t:"0:49",ti:"Space and time",k:"yours",say:"For some reason that we can't quite understand, all those things will start separating. And the first thing will be space and time.",n:"A grid appears on the white.",
+  {t:"2",ti:"Into the dot",k:"yours",say:"I want you to drop that notion… I want you to think about infinity.",n:"We expand into the dot until it is all white.",
+   s:`<circle cx="160" cy="90" r="120" fill="#f4f2ec"/>`+tx(160,94,"zoom in","#333",10)},
+  {t:"3",ti:"One single thing",k:"yours",say:"Imagine a single thing. All forces, all particles, everything in nature, one single thing… infinite in all directions, except that length itself doesn't exist yet.",n:"All white for the whole passage. Nothing drawn.",
+   s:white+tx(160,94,"all white","#b5b1a6",10)},
+  {t:"4",ti:"Space and time",k:"yours",say:"For some reason we can't quite understand, it starts separating. And the first thing to come out is space and time.",n:"The grid appears on the white.",
    s:white+grid(20,"#9a968c",.9)},
+  {t:"5",ti:"The grid separates",k:"yours",say:"The history of the universe is really a history of density… Space is being created, everywhere, all the time.",n:"The grid lines pull apart, new space between them, and the white dims with it until everything is black.",
+   s:`<defs><linearGradient id="dimw" x1="0" x2="1"><stop offset="0" stop-color="#f4f2ec"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#dimw)"/>`+[20,34,52,76,108,150,206,280].map(x=>ln(x,0,x,H,"#8a867c",.7)).join("")+[30,90,150].map(v=>ln(0,v,W,v,"#8a867c",.6)).join("")},
  ]],
- ["Part 1 · Density falls",[
-  {t:"1:02",ti:"Space being created",k:"sug",say:"The history of the universe can be thought of as a history of decreasing density… it's not really the universe expanding, but more that space is being created all the time.",n:"New grid lines keep appearing between the old ones while the frame stays full: no edge, no outside. The white dims a step with each new line.",
-   s:`<rect width="${W}" height="${H}" fill="#d9d5c8"/>`+grid(40,"#6d6a62",1)+grid(20,"#fff",.55)},
-  {t:"1:23",ti:"One Planck density",k:"yours",say:"We'll start the universe as an incomprehensible density, and I mean that literally… our very concepts of mass, space and time break down at this scale.",n:"A single hard vertical line in the centre, labelled, with a little dot on it.",
-   s:ln(160,10,160,170,ink,2)+dot(160,90,4,y)+tx(166,24,"Planck density",ink,9,"start")+tx(166,36,"10⁹³ g/cm³",y,9,"start")},
-  {t:"1:40",ti:"The density ruler",k:"yours",say:"As more space is created, that density decreases, and therefore everything is cooling down.",n:"More vertical lines, each labelled with its density; time on the other axis; start at the quantum scale and zoom out. Values from the standard model of the expansion: 10²⁹ at a trillionth of a second, 10¹⁵ at ten millionths, about 10 at three minutes, 10⁻²¹ at 380,000 years, 10⁻²⁹ now.",
-   s:many(6,i=>ln(30+i*52,18,30+i*52,150,i?dim:ink,i?1:2))+["10⁹³","10²⁹","10¹⁵","10","10⁻²¹","10⁻²⁹"].map((s,i)=>tx(30+i*52,12,s,y,8)).join("")+["0","10⁻¹² s","10⁻⁵ s","3 min","380 ky","now"].map((s,i)=>tx(30+i*52,164,s,dim,7.5)).join("")+`<path d="M30 40 Q120 60 290 140" fill="none" stroke="${y}" stroke-dasharray="3 3"/>`+dot(134,72,3.5,y)},
+ ["The triangle opens",[
+  {t:"6",ti:"One Planck density",k:"yours",say:"We start at a density that is incomprehensible, and I mean that literally.",n:"All black. One thin vertical line, labelled: the Planck density.",
+   s:ln(44,8,44,172,ink,1)+tx(52,22,"Planck density",ink,9,"start")},
+  {t:"7",ti:"The two limits",k:"yours",say:"Nothing can exist beyond this line, where things become black holes. And nothing can exist beyond this other line, where they blur into quantum waves.",n:"The real triangle, turned so every density line is vertical. The black hole line and the Compton line leave the same point on the Planck line, each drawn as its words are said.",
+   s:wedge(0,false)+tx(206,18,"black hole line",ink,8)+tx(206,168,"Compton line",ink,8)},
+  {t:"8",ti:"Room to exist",k:"yours",say:"As more space is created, that density goes down. And between those two limits, room opens up for things to exist.",n:"The triangle itself expands. Black outside; the chart's background shows only inside what has opened so far, and the front edge is very bright.",
+   s:wedge(120)+tx(128,30,"now",`#fff`,8,"start")},
+  {t:"9",ti:"Crossing the density lines",k:"yours",say:"Every line here is a density, and the universe crosses them one by one. As the density drops, everything cools down.",n:"A slow expansion. The bright edge passes one density line after another; time runs across them. Added: the edge's top end is the size of the universe at that moment, its bottom end the typical particle of the heat.",
+   s:wedge(230)+dot(230,90-(230-44)*.42,3,"#fff")+dot(230,90+(230-44)*.42,3,"#fff")+tx(236,16,"size of the universe",ink,7,"start").replace('x="236"','x="150"')+tx(150,168,"the heat's particle",ink,7,"start")},
  ]],
- ["Part 1 · Fields and ripples",[
-  {t:"1:54",ti:"Layers of an onion",k:"yours",say:"It's useful to think about the universe as a series of layers. We call these fields. As they change temperature, some of them start acting differently than the others, and then we can consider them separated.",n:"The fields of little balls from the zero-to-Planck video, now several, one on top of the other, pulling apart and shaking.",
-   s:layer(30,c,13,2)+layer(75,y,13,2)+layer(120,r,13,2)+tx(22,44,"",dim)},
-  {t:"2:08",ti:"This is a quark",k:"yours",say:"Those temporary ripples are the fundamental relativistic particles: the quarks, the leptons, the photons, the gluons. There were no other composite objects.",n:"Point at one ripple and name it; it becomes a little red ball. The top layer fades and leaves only its dots, which drop onto the next layer (the weak field, yellow in the last video).",
-   s:layer(40,c,13,5).replace("<g>",'<g opacity=".35">')+layer(105,y,13,1)+dot(150,48,5,r)+ln(190,22,157,43,ink,.8)+tx(194,22,"a quark",ink,9,"start")+dot(100,52,3,r)+dot(215,50,3,r)+ln(150,56,150,98,r,.8,"2 3")},
-  {t:"2:26",ti:"Some of it stays behind",k:"yours",say:"As everything expands, some objects condense out of that expansion, retaining their density, even though everything outside of them is expanding.",n:"A lot of them together, everything spreading out, but some stay as little balls, like the dimples in the spacetime sheet.",
-   s:many(60,()=>dot(20+R()*280,15+R()*150,1.3,dim,.9))+[[90,60],[200,50],[150,120],[250,125]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="${ink}" stroke-width=".6" opacity=".5"/>`+dot(p[0],p[1],4,r)).join("")},
-  {t:"2:46",ti:"The rule",k:"sug",say:"That happens whenever the force holding those items together is stronger than the background energy of the rest of the universe.",n:"One ball, close: arrows pulling it together, the heat around it pushing it apart. As the background fades the inward arrows win. The same picture comes back at every step that follows.",
-   s:dot(160,90,14,r,.9)+[0,60,120,180,240,300].map(a=>{const q=a*Math.PI/180,x=Math.cos(q),z=Math.sin(q);return ln(160+x*44,90+z*44,160+x*22,90+z*22,ink,1.2)+dot(160+x*22,90+z*22,1.8,ink)+ln(160+x*56,90+z*56,160+x*74,90+z*74,y,1,"2 3")}).join("")+tx(160,170,"binding in, heat out",dim,8)},
+ ["Fields",[
+  {t:"10",ti:"Layers of an onion",k:"yours",say:"It's useful to think of the universe as layers, one on top of the other. We call them fields… As it cools, some of them start acting differently than the others.",n:"Fade from the triangle to the 3D sheets of little balls from zero-to-Planck, waving and rippling. First moving as one, then pulling apart into separate layers.",
+   s:layer(30,c,13,3)+layer(75,y,13,3)+layer(120,r,13,3)},
+  {t:"11",ti:"This one is a quark",k:"yours",say:"These fields are never still. And a ripple in one of them is what we call a particle. This one is a quark.",n:"One ripple is picked out and named. The layer fades and leaves its ripples as little coloured balls; a thin sheet stays underneath them.",
+   s:layer(40,c,13,5).replace("<g>",'<g opacity=".3">')+dot(150,48,5,r)+ln(190,22,157,43,ink,.8)+tx(194,22,"a quark",ink,9,"start")+dot(96,52,3,g)+dot(215,50,3,c)+sheet(dim,125)},
  ]],
- ["Part 1 · The droplets",[
-  {t:"2:54",ti:"Quarks in threes",k:"sug",say:"The universe is still a large soup of fundamental particles… instead of being all just a soup of quarks and gluons, they condense as protons and neutrons.",n:"The soup thins; quarks clump in threes and stay. Label the first one: proton. On the density ruler this is the 10¹⁵ line.",
-   s:soup(70,[r,g,c],1.5)+tri(90,60)+tri(180,110)+tri(240,50)+tri(130,130)+tx(240,34,"proton",ink,8)},
-  {t:"3:19",ti:"Cloud into rain",k:"sug",say:"Just like a cloud condensing into water droplets and then starting to rain.",n:"Draw it on the same balls, not as a photo: the clumps fall out of the thinning layer like drops out of a cloud.",
-   s:`<ellipse cx="160" cy="45" rx="110" ry="22" fill="${dim}" opacity=".5"/>`+many(9,i=>ln(70+i*22,72,70+i*22,72+30+(i%3)*12,ink,.6,"1 3")+dot(70+i*22,106+(i%3)*12,2.6,c))},
-  {t:"3:27",ti:"Nuclei",k:"sug",say:"Those protons themselves will now be held by the strong force and they will condense into atomic nuclei.",n:"Protons and neutrons stick in small bunches: two, three, four. Three minutes on the ruler.",
-   s:[[80,90,1],[150,80,2],[230,95,4]].map(p=>many(p[2],i=>dot(p[0]+(i%2)*9-4,p[1]+Math.floor(i/2)*9-4,5,i%2?c:r))).join("")+tx(80,120,"hydrogen",dim,8)+tx(150,120,"deuterium",dim,8)+tx(232,125,"helium",dim,8)},
+ ["The same move, five times",[
+  {t:"12",ti:"Some things stay behind",k:"yours",say:"As everything expands, some things stay behind… That happens whenever the force holding them together is stronger than the heat of everything around them.",n:"A bunch of coloured balls spreading out. Some fall into dips of the sheet under them and stay together while the rest thin out. Changed: for quarks the sheet is the strong field, not the electromagnetic one.",
+   s:loose(46,[r,g,c])+sheet(r,128)+clump([[90,118,3],[200,122,3]],[r,g,c],2.6)},
+  {t:"13",ti:"Quarks into protons",k:"yours",say:"The strong force holds them tighter than the heat can pull them apart, and they clump into protons and neutrons. Just like a cloud condensing into droplets and starting to rain.",n:"Zoom out: the quark soup, then threes everywhere. The clumps drop out of it like rain out of a cloud.",
+   s:loose(40,[r,g,c],1.2)+clump([[70,120,3],[130,138,3],[190,116,3],[250,134,3]],[r,g,c],2.4,9)+many(4,i=>ln(70+i*60,70,70+i*60,100+(i%2)*14,ink,.5,"1 3"))},
+  {t:"14",ti:"Protons into nuclei",k:"yours",say:"Then it happens again. Protons and neutrons stick together into the first atomic nuclei.",n:"Zoom out again and play the same animation with protons and neutrons as the balls: the soup thins, bunches of two, three and four stay.",
+   s:loose(30,[r,c],2)+sheet(y,128)+clump([[80,120,2],[160,124,3],[240,120,4]],[r,c],3.4,12)+again},
+  {t:"15",ti:"Nuclei into atoms",k:"yours",say:"And again. The electric pull of a nucleus beats the heat and catches electrons. These are the first atoms, helium and hydrogen.",n:"Zoom out. Now the soup is nuclei and electrons, over the electromagnetic sheet: this is where its hills and valleys belong. Each nucleus sits in a dip and an electron settles around it.",
+   s:loose(34,[c],1)+loose(10,[r],2.2)+sheet(c,128)+[[100,116,20],[215,116,26]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${c}" opacity=".2"/>`+dot(p[0],p[1],3.2,r)).join("")+again},
+  {t:"16",ti:"Room for light",k:"yours",say:"With the free electrons gone, there is room for light. Photons run free for the first time, and some of that light is only reaching us now.",n:"Everything was together; once the electrons are caught there is space for the photons to come out. They leave the frame in straight lines as we keep zooming out.",
+   s:[[70,60],[160,120],[250,70],[110,140],[220,150]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${c}" opacity=".25"/>`+dot(p[0],p[1],2,r)).join("")+many(6,i=>ln(20,24+i*26,300,14+i*26,y,.8,"7 5"))},
+  {t:"17",ti:"Atoms into molecules",k:"yours",say:"And again. Atoms bond into the first molecules.",n:"The atoms are one hot gas; it thins, and pairs stay bonded. The bonds can be shown without oxygen: the first molecules were helium hydride and hydrogen gas.",
+   s:loose(40,[c],1.6)+[[90,125],[112,125]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${c}" opacity=".22"/>`+dot(p[0],p[1],3,r)).join("")+ln(93,125,109,125,ink,1)+tx(101,156,"H₂",ink,9)+[[205,120],[222,132]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i?11:16}" fill="${i?c:g}" opacity=".24"/>`+dot(p[0],p[1],3,r)).join("")+ln(208,122,219,130,ink,1)+tx(214,160,"HeH⁺",ink,9)+again},
+  {t:"18",ti:"Gas into stars",k:"yours",say:"And again, this time with the weakest force of all. Gravity gathers that gas into stars, planets and galaxies.",n:"Zoom out once more. The sheet is now spacetime; the gas falls into its dips and lights up as stars, then stars into galaxies.",
+   s:loose(70,[dim,ink],1)+sheet(ink,128)+many(30,()=>{const a=R()*6.3,d0=R()*16;return dot(110+Math.cos(a)*d0,122+Math.sin(a)*d0*.5,1.1,ink,.8)})+dot(110,122,5,y)+`<ellipse cx="225" cy="124" rx="30" ry="9" fill="none" stroke="${ink}" opacity=".6"/>`+dot(225,124,3,ink)+again},
  ]],
- ["Part 2 · Atoms and light",[
-  {t:"3:38",ti:"Atoms",k:"sug",say:"Then the binding energy of Coulomb forces will overcome the background radiation, and we'll have hydrogen atoms and helium.",n:"The rule's picture again, now with an electron: it settles around a nucleus and stays. Helium first, then hydrogen. Use the electron clouds from the atom lab.",
-   s:[[105,90,26],[215,90,34]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${c}" opacity=".18"/><circle cx="${p[0]}" cy="${p[1]}" r="${p[2]*.6}" fill="${c}" opacity=".22"/>`+dot(p[0],p[1],i?4:3,r)).join("")+tx(105,140,"H",ink,10)+tx(215,140,"He",ink,10)},
-  {t:"3:46",ti:"The fog clears",k:"sug",say:"With the free electrons gone, photons can now flow freely for the first time. The first light appears.",n:"Before: a glowing fog, each photon bouncing from electron to electron. As the electrons are caught, the paths straighten and the fog turns clear from one side of the frame to the other.",
-   s:`<defs><linearGradient id="fog" x1="0" x2="1"><stop offset="0" stop-color="#f1b84a" stop-opacity=".75"/><stop offset=".55" stop-color="#f1b84a" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#fog)"/><path d="M20 90 L40 60 L55 110 L75 70 L95 120 L110 85" fill="none" stroke="${ink}" stroke-width=".8"/>`+many(7,i=>ln(125,30+i*20,300,30+i*20,y,.8,"6 4"))+tx(60,150,"fog",ink,10)+tx(250,170,"clear",dim,9)},
-  {t:"3:54",ti:"Still reaching us",k:"sug",say:"The universe is expanding so fast that some of the light created then is still travelling. It's still only reaching us now.",n:"One ray crosses the frame while the grid under it stretches, and its wave stretches with it from orange to red to microwaves. It ends at Earth: the microwave sky the app already draws.",
-   s:grid(40,dim,.35)+`<path d="M15 90 q5 -14 10 0 t10 0 t10 0 t10 0 q9 -14 18 0 t18 0 t18 0 q16 -14 32 0 t32 0 t32 0" fill="none" stroke="${y}" stroke-width="1.4"/>`+dot(292,90,7,c)+tx(292,112,"us, now",ink,8)+tx(40,112,"then",dim,8)},
-  {t:"4:03",ti:"A clear, dark gas",k:"sug",say:"The universe is no longer an opaque plasma but a semi-transparent gas.",n:"The glow fades to black with a thin haze of atoms. Hold the dark for a beat: nothing shines yet. On the ruler this is the 10⁻²¹ line.",
-   s:many(120,()=>dot(10+R()*300,8+R()*164,.9,c,.5))+tx(160,172,"no stars yet",dim,8)},
- ]],
- ["Part 2 · Gravity's turn",[
-  {t:"4:09",ti:"Molecules",k:"sug",say:"When chemical bonds are stronger than the average density, they'll condense into molecules.",n:"Two atoms drift together and stay: the rule once more, with a bond. The first ones are helium hydride and hydrogen gas.",
-   s:[[120,90],[150,90]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="22" fill="${c}" opacity=".2"/>`+dot(p[0],p[1],3.5,r)).join("")+ln(124,90,146,90,ink,1)+tx(135,130,"H₂",ink,10)+[[225,80],[243,96]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i?14:20}" fill="${i?c:g}" opacity=".22"/>`+dot(p[0],p[1],3,r)).join("")+tx(236,130,"HeH⁺",ink,10)},
-  {t:"4:14",ti:"Stars, planets, galaxies",k:"sug",say:"Similarly, as the universe expands, that matter will condense into stars, planets and galaxies.",n:"The haze is not even. The denser patches pull themselves together while the space between them keeps growing; one tightens, heats and lights up. Then many: a galaxy, then the web of them.",
-   s:many(90,()=>dot(20+R()*280,15+R()*150,1,dim,.8))+many(40,()=>{const a=R()*6.3,d=R()*26;return dot(110+Math.cos(a)*d,95+Math.sin(a)*d,1.2,ink,.8)})+dot(110,95,5,y)+`<ellipse cx="235" cy="70" rx="38" ry="12" fill="none" stroke="${ink}" opacity=".5" transform="rotate(-20 235 70)"/>`+dot(235,70,3,ink)},
-  {t:"4:23",ti:"The ruler becomes the chart",k:"sug",say:"As we go up this line of density, the density goes down, but the universe leaves objects behind, as if droplets on the rain.",n:"Come back to the density lines with everything that condensed sitting on the line where it was left. The lines tilt into the chart's density diagonals, and the frame is the triangle chart. This is the first time the chart itself appears, so it should be the reveal.",
-   s:many(6,i=>ln(40+i*48,170,100+i*48,10,dim,.8))+`<path d="M30 165 L160 12 L300 165 Z" fill="none" stroke="${ink}" stroke-width="1"/>`+[[92,130,r,"proton"],[140,104,c,"atom"],[190,82,g,"planet"],[236,62,y,"star"]].map(p=>dot(p[0],p[1],3.5,p[2])+tx(p[0]+6,p[1]+3,p[3],ink,7.5,"start")).join("")},
- ]],
- ["Part 2 · Stars and life",[
-  {t:"4:34",ti:"The game plays on",k:"sug",say:"That game of density will keep playing out, as gravity will crush atoms together…",n:"On the chart, into a star. Its core: the atoms are squeezed until the electrons come off again and the nuclei touch. The droplets are being pressed back together.",
-   s:dot(160,90,62,y,.14)+dot(160,90,36,y,.3)+dot(160,90,14,y,.95)+[0,45,90,135,180,225,270,315].map(a=>{const q=a*Math.PI/180;return ln(160+Math.cos(q)*70,90+Math.sin(q)*70,160+Math.cos(q)*44,90+Math.sin(q)*44,ink,1)}).join("")+tx(160,176,"gravity in",dim,8)},
-  {t:"4:40",ti:"New elements",k:"sug",say:"…breaking those forces yet again and generating new elements.",n:"Nuclei fuse step by step, and each new element lights up on the chart's line of atoms: helium, carbon, oxygen, up to iron. The element pictures on the chart are ready for this.",
-   s:ln(30,150,290,40,dim,.8)+["H","He","C","O","Si","Fe"].map((e,i)=>dot(50+i*44,142-i*18.5,5+i*.6,[c,c,g,g,y,r][i])+tx(50+i*44,128-i*18.5,e,ink,8)).join("")},
-  {t:"4:46",ti:"Mix, explode, condense",k:"sug",say:"And those elements will mix, explode and condense again into the planets.",n:"The star blows apart on the chart and leaves a cloud; inside the cloud a new star and, around it, grains gathering into a planet.",
-   s:many(16,i=>{const a=i*.39;return ln(90+Math.cos(a)*8,90+Math.sin(a)*8,90+Math.cos(a)*40,90+Math.sin(a)*40,r,.8)})+dot(90,90,4,ink)+many(50,()=>{const a=R()*6.3,d=20+R()*30;return dot(225+Math.cos(a)*d*1.3,90+Math.sin(a)*d*.5,1,dim,.9)})+dot(225,90,5,y)+dot(262,96,3.5,c)+tx(90,150,"explosion",dim,8)+tx(232,150,"a new system",dim,8)},
-  {t:"4:51",ti:"One of those planets",k:"sug",say:"And in at least one of those planets, this rich chemistry will make something extraordinary: life.",n:"Earth on the chart. Then down its line to the molecules, and to the first cell. Hold on the word life.",
-   s:dot(110,90,34,c,.9)+`<path d="M92 74 q14 -8 22 4 q-6 12 -20 8 z M112 98 q16 -4 18 10 q-12 8 -20 -2 z" fill="${g}"/>`+ln(150,90,215,90,ink,.6,"2 4")+`<ellipse cx="245" cy="90" rx="24" ry="16" fill="none" stroke="${g}" stroke-width="1.4"/>`+dot(240,88,5,g,.7)+tx(245,124,"a cell",dim,8)},
-  {t:"5:05",ti:"Someone looking back",k:"sug",say:"Simple cells become complex organisms and, eventually, someone looking back at the sky.",n:"Up the line from the cell to a person. Last frame: the person's place on the chart with the whole triangle above them and the first white point at the top.",
-   s:`<path d="M30 165 L160 12 L300 165 Z" fill="none" stroke="${dim}" stroke-width="1"/>`+dot(160,12,3,"#fff")+dot(160,118,4,g)+ln(160,112,160,20,ink,.6,"2 4")+tx(168,122,"you",ink,8,"start")+many(40,()=>dot(20+R()*280,10+R()*90,.7,ink,.6))},
+ ["Back on the triangle",[
+  {t:"19",ti:"Along the Compton line",k:"yours",say:"So as the universe goes down in density, it leaves things behind, like droplets in the rain.",n:"The triangle again, now in 3D and from close, moving away from the Planck point along the Compton line. Each particle is sitting where it formed as the bright edge passed.",
+   s:wedge(290,true,true)+[[96,112,r,"top, Higgs"],[150,134.5,g,"quarks"],[212,160.5,c,"proton"]].map(p=>dot(p[0],p[1],3.4,p[2])+tx(p[0],p[1]-8,p[3],ink,7.5)).join("")+`<path d="M60 104 L200 163" fill="none" stroke="${y}" stroke-width="1" stroke-dasharray="4 3"/>`},
+  {t:"20",ti:"Up the density line",k:"yours",say:"Each one stays on the line where it condensed.",n:"At the proton we turn and go up its density line and the ones after it: nuclei, atoms, molecules, then everything they clump into, planets and stars, each on its own vertical line.",
+   s:wedge(290,true,true)+dot(212,160.5,3.4,c)+[[212,140,"nuclei",r],[234,120,"atoms",c],[234,96,"planets",g],[256,70,"stars",y]].map(p=>dot(p[0],p[1],3.4,p[3])+tx(p[0]+7,p[1]+3,p[2],ink,7.5,"start")).join("")+`<path d="M212 158 L212 138 L234 120 L234 96 L256 70" fill="none" stroke="${y}" stroke-width="1" stroke-dasharray="4 3"/>`},
+  {t:"21",ti:"The game keeps playing",k:"yours",say:"Inside stars, gravity crushes atoms together, breaking those bonds again and forging new elements. They mix, explode, and condense again into planets.",n:"A star on the chart; the clumping move run backwards in its core, then forwards again: new elements, the explosion, a planet.",
+   s:dot(90,90,30,y,.25)+dot(90,90,13,y,.95)+many(14,i=>{const a=i*.45;return ln(185+Math.cos(a)*9,90+Math.sin(a)*9,185+Math.cos(a)*32,90+Math.sin(a)*32,r,.8)})+dot(185,90,4,ink)+dot(270,100,7,c)+tx(90,140,"new elements",dim,8)+tx(185,140,"explosion",dim,8)+tx(270,126,"planet",dim,8)},
+  {t:"22",ti:"Someone looking back",k:"yours",say:"On at least one of them, that rich chemistry made something extraordinary. Life. Simple cells became complex organisms, and eventually, someone looking back at the sky.",n:"The planet, a cell, a person. End of the first part.",
+   s:dot(80,90,26,c,.9)+`<path d="M66 78 q12 -7 18 3 q-5 10 -16 7 z" fill="${g}"/>`+`<ellipse cx="165" cy="90" rx="20" ry="13" fill="none" stroke="${g}" stroke-width="1.4"/>`+dot(161,88,4,g,.7)+dot(250,74,5,ink)+ln(250,80,250,108,ink,1.6)+ln(250,108,242,128,ink,1.6)+ln(250,108,258,128,ink,1.6)+ln(250,88,238,76,ink,1.4)+many(18,()=>dot(200+R()*110,8+R()*45,.7,ink,.7))},
  ]],
 ];
-const lab={yours:"Your note",sug:"Suggested",open:"Open"};
+const lab={yours:"Your direction",sug:"Added",open:"Open"};
 let n=0, html="";
 for(const [name,ps] of S){
   html+=`<h2>${name}</h2><div class="grid">`;
   for(const p of ps){ n++;
-    html+=`<article class="p"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.ti}">${p.s}</svg><div class="b"><div class="h"><b>${n} · ${p.t}</b><span>${lab[p.k]}</span></div><div class="t">${p.ti}</div><div class="say">“${p.say}”</div><div class="n ${p.k}">${p.n}</div></div></article>`;
+    html+=`<article class="p"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.ti}">${p.s}</svg><div class="b"><div class="h"><b>Panel ${p.t}</b></div><div class="t">${p.ti}</div><div class="say">“${p.say}”</div><div class="n ${p.k}">${p.n}</div></div></article>`;
   }
   html+=`</div>`;
 }
