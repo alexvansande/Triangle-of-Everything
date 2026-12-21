@@ -121,7 +121,7 @@ Updated 2026-12-19.
   **Spoken draft recorded 2026-12-21** (rec104 15:15 and rec105 4:49, a ramble with notes on what to draw, "a coherent
   story that you can record later"): cut into one story, `video/long-04-big-bang/edl.py`, 5:13, the audio sent in the
   chat; fact check and the author's drawing notes in `video/sources/2026-12-21/NOTES.md` (nothing wrong, six lines
-  imprecise, with re-wordings); a storyboard of 20 panels in `video/plans/big-bang-storyboard.html`. No scene, no take
+  imprecise, with re-wordings); a storyboard of 26 panels (14 for part 1, 12 for part 2) in `video/plans/big-bang-storyboard.html`. No scene, no take
   folder under public/narration yet. **Waiting on the author:** the storyboard, and the take to record properly.
 - **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
   restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
