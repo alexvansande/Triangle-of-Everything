@@ -42,6 +42,47 @@ went silent after a minute when it ran out.
 
 ---
 
+## The Big Bang as a cooldown (`long-04-big-bang`): as cut from take 2 (rec106, 2026-12-21), 4:15
+
+(One script for the video. The texts it grew from, draft 2 and the storyboard: https://claude.ai/artifact/BYperdCvQYTTyozoT4knR3
+and `video/plans/big-bang-storyboard.html`. Two lines are worth a re-take, marked **bold** with the wording to say;
+fact check in `video/sources/2026-12-21/NOTES.md`.)
+
+When you think about the Big Bang, most people think about a dot expanding into a void. I want you to drop that notion
+and instead think about infinity. Imagine a singularity. All forces, all particles, everything in nature as one single
+thing. You can imagine it as a particle or as a being. We are way past what science can tell us here, and we are in
+the realm of philosophy. Imagine that it has always existed, because time itself hasn't been created yet. Imagine it's
+infinite in all directions, except that length itself doesn't exist yet. And then, for some reason we couldn't quite
+understand, it starts separating. And the first thing to come about, it's not light, but time itself. Time and space.
+The history of the universe is really a chart of density over time. The universe is not expanding, but rather space
+is being created all the time, everywhere, into the infinite, since the beginning of time. Let's start at an
+incomprehensible density. And I mean that literally. Our current theory simply cannot make sense of anything at this
+density. **According to relativity, space-time simply breaks down anything over this line** (say: "According to
+relativity, anything over this line is hidden inside a black hole"). And according to quantum mechanics, energy and
+length itself doesn't make sense beyond this line (better: "size itself stops making sense beyond this line"). **So
+anything outside this triangle is literally beyond our current comprehension** (say: "So nothing can exist outside
+this triangle. And at the corner where the two lines meet, our theories give up"). And as more space is created, the
+density goes down, and so does the temperature. So the universe is expanding and cooling down. And as it cools down,
+forces start separating from each other. It's useful to think of the universe as different layers, one on top of the
+other. We call them fields. When it's hot enough they all move as one, but as they cool down some of them start acting
+differently than the others, and we can consider them as separate. A ripple in one of those fields is what you call a
+particle. This one is a quark. At this point, the universe is a soup of fundamental particles. Quarks, leptons,
+photons, gluons. Nothing is made of any parts yet. But as the universe cools down, something interesting starts to
+happen. As everything expands, some things stay behind. They keep their density while everything around them thins
+out. That happens whenever the force holding them together is stronger than the heat of everything around them. The
+first time, it's the quarks. The strong force holds them tighter than the heat can pull them apart, and they clump
+into protons and neutrons, just like a cloud condensing to droplets and starting to rain. Then it happens again.
+Protons and neutrons stick together into the first atomic nuclei. And then again, as electric pull of the nucleus
+beats the heat and catches the electrons. These are the first atoms, helium and hydrogen. And with the free electrons
+gone, there is now room for light. Photons run free for the first time, and the universe is expanding so fast at this
+point that some of that light emitted then is only reaching us now, as the cosmic microwave background. And finally it
+happens again, as atoms bond into the first molecules. And then finally, with the weakest force of all, gravity
+gathers all that gas into stars, planets and galaxies. So as the universe goes down in density, it leaves things
+behind, like droplets in the rain. Each one stays on the line where it condensed. But inside the stars that game will
+reverse again. Gravity will crush atoms together, breaking those bonds again, forging new elements. They will mix,
+explode, and condense into planets, and in at least one of them, that rich chemistry will make something
+extraordinary. Life. Simple cells becoming complex organisms, and eventually some of them looking back at the sky.
+
 ## Next to record (2026-12-10): Up the thermometer, take two
 
 The author's new plan (2026-12-10, spoken): one video from liquid water to the Higgs, plain balls in the bottom half

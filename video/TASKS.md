@@ -133,6 +133,11 @@ Updated 2026-12-19.
   proton and up the density line; ends with biology, "the first part". Script draft 2 (about 540 words) is in the doc
   and the storyboard has 22 panels in that order. Told the author: quarks sit in the strong field, not the
   electromagnetic one (each clumping gets its own force); the first molecules (HeH+, H2) need no stars.
+  **Take 2 recorded 2026-12-21** (rec106, 15:30): cut to 4:15 (`video/long-04-big-bang/edl.py`; the draft's cut is
+  `edl-rec104.py`), the audio sent in the chat, fact check and the take's drawing notes in NOTES.md, the script as cut
+  in `recording-scripts.md`, the storyboard's triangle redrawn at its real angles. **Told the author, waiting:** two
+  lines worth a re-take ("space-time simply breaks down anything over this line"; "anything outside this triangle is
+  beyond our comprehension"). No scene built yet.
 - **This is a temperature chart, recorded again 2026-12-18** (rec101, sent in the chat, another room): cut to 2:05,
   restarts out, the mix sent, four cues re-anchored (the plasma mark now at 10,000 K), a draft rendered and sent.
   Notes and fact check: `video/sources/2026-12-18/NOTES.md`. **Waiting on the author:** the draft; "the same" or the
