@@ -143,6 +143,12 @@ Updated 2026-12-19.
   the chart lit behind it, live particles and atoms floating over their places, the ring and name on a new thing, the
   clumping move (quarks, nuclei, atoms, molecules, stars). Not done: the grid of space separating in the opening, the
   whole-chart framing (pictures pile up far away), words lying flat on the ground, sound and music, any draft render.
+  **The ground in four sheets (the author, later 2026-12-21: "I want the background itself to be in a ripple … separate
+  those in 3 different layers at different heights, and each of them is a separate channel on the CMYK. The K … being
+  the furthest down … and then we merge them again"):** the chart's ground is four rippling sheets (cyan, magenta,
+  yellow, black lowest) that add up to the chart when together; `layers3` lifts them apart, each in its ink's colour,
+  and the lines ride the top three. Stills `shots/04a…04c`. From straight above the top sheet covers the others: the
+  camera has to look at an edge (the corner, or the front) for the four to read.
   Take 2's cut still has a restart at 0:38 ("and then for some reason we can't quite and then from so"): it goes with
   the re-record. **The 3-minute script (418 words) is in `video/scripts/recording-scripts.md`: waiting on the author's
   take 3.**

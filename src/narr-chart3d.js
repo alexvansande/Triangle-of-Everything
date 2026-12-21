@@ -55,10 +55,14 @@ function lineOf(id, front) {
 
 // ---- waves that hold at any zoom: octaves a factor of two apart, each as tall as it is long, weighted round the
 // camera's distance, so a line ripples the same from across the chart and from beside a proton
-function wave(s, t, dist, ph = 0) { let y = 0;
-  for (let n = -8; n <= 7; n++) { const lam = 2 ** n, w = Math.exp(-((Math.log2(lam / (0.45 * dist))) ** 2) / 1.1); if (w < 0.01) continue;
-    y += w * lam * Math.sin(TAU * s / lam + (1.1 + 0.37 * ((n + 8) % 3)) * t * (n % 2 ? 1 : -0.8) + n * 1.7 + ph); }
-  return 0.03 * y; }
+// One height for everything at a place (the ground, the lines on it, the objects over it): sixteen waves, each a
+// factor of two longer than the last and running its own way; `octaves` gives their heights and phases at time t for
+// the camera's distance, `field` adds them up at a place (the ground's vertex shader does the same sum).
+const OCT = 16, DIRS = Array.from({ length: OCT }, (_, i) => [Math.cos(i * 2.4), Math.sin(i * 2.4)]);
+function octaves(t, dist, ph = 0, gain = 1) { const A = new Float32Array(OCT), P = new Float32Array(OCT);
+  for (let i = 0; i < OCT; i++) { const n = i - 8, lam = 2 ** n, w = Math.exp(-((Math.log2(lam / (0.45 * dist))) ** 2) / 1.1); A[i] = w < 0.01 ? 0 : 0.03 * gain * w * lam; P[i] = (1.1 + 0.37 * (i % 3)) * t * (i % 2 ? 1 : -0.8) + n * 1.7 + ph; }
+  return { A, P }; }
+const field = (O, x, m) => { let y = 0; for (let i = 0; i < OCT; i++) if (O.A[i]) y += O.A[i] * Math.sin(TAU * (x * DIRS[i][0] + m * DIRS[i][1]) / 2 ** (i - 8) + O.P[i]); return y; };
 
 // ---- the ground: the app's own background inside the triangle (public/tiles level 4, as narr-fields3d.js joins them),
 // black outside it and ahead of the front; a grid of powers of ten
@@ -76,9 +80,17 @@ export const ready = (async () => {
 const still = (slug) => { let im = PICS.get(slug); if (!im) { im = new Image(); const u = iconUrlForSize(slug, 256, 2); if (u) im.src = u; PICS.set(slug, im); } return im.complete && im.naturalWidth ? im : null; };
 export const pending = () => [...PICS.values()].filter(im => im.src && !im.complete).length;
 
+// The ground is four sheets, one to an ink (the author, 2026-12-21: "I want the background itself to be in a ripple,
+// and then … separate those in 3 different layers at different heights, and each of them is a separate channel on the
+// CMYK. The K, of course, being the furthest down … and then we merge them again"). Each sheet shows its share of the
+// chart's colours as light: K the grey that is in all three, cyan, magenta and yellow the rest, half each of the two
+// colours of light an ink lets through; lying together they add up to the chart exactly.
 const GROUND = {
-  vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uGround, uGrid, uFront, uSoft; uniform sampler2D uBg;
+  vertex: `varying vec3 vW; uniform float uAmp[${OCT}], uPh[${OCT}], uLift, uDist, uRip; uniform vec2 uC;
+    void main() { vec2 q = position.xy; q *= uDist * (6.0 + 240.0 * dot(q, q)); float x = uC.x + q.x, m = uC.y + q.y, y = 0.0;
+      for (int i = 0; i < ${OCT}; i++) { float a = float(i) * 2.4; y += uAmp[i] * sin(6.2831853 * (x * cos(a) + m * sin(a)) / exp2(float(i) - 8.0) + uPh[i]); }
+      vW = vec3(x, 0.0, -m); gl_Position = projectionMatrix * viewMatrix * vec4(x, y * uRip + uLift, -m, 1.0); }`,
+  fragment: `varying vec3 vW; uniform float uGround, uGrid, uFront, uSoft, uSep; uniform int uChan; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0006, f); }
     void main() { float r = vW.x, m = -vW.z;
       vec2 px = vec2((r - (${TILE.rMin})) * ${TILE.sx} - ${TILE.c0 * TILE.px}.0, (${TILE.mMax} - m) * ${TILE.sy} - ${TILE.r0 * TILE.px}.0);
@@ -87,7 +99,16 @@ const GROUND = {
       c += vec3(0.55, 0.62, 0.9) * g * 0.22 * uGrid;
       float e = uSoft, inside = smoothstep(-e, e, r + ${BH} - m) * smoothstep(-e, e, m + r - (${CO})) * smoothstep(-e, e, ${RU} - r);
       float behind = smoothstep(-e, e, m - 3.0 * r - ${K43} - uFront);   // denser than the universe is now: already made
-      gl_FragColor = vec4(c * inside * mix(0.2, 1.0, behind), 1.0); }`   // ahead of the front: the chart to come, dim,
+      c *= inside * mix(0.2, 1.0, behind);   // ahead of the front: the chart to come, dim
+      float k = min(c.r, min(c.g, c.b)); vec3 h = (c - k) * 0.5;
+      vec3 o = uChan == 3 ? vec3(k) : uChan == 0 ? vec3(0.0, h.g, h.b) : uChan == 1 ? vec3(h.r, 0.0, h.b) : vec3(h.r, h.g, 0.0);
+      // apart, each sheet is lit up to be read on its own, and its edge shows
+      float rim = inside * (1.0 - smoothstep(0.0, 6.0 * e, min(r + ${BH} - m, min(m + r - (${CO}), ${RU} - r))));
+      vec3 ink = uChan == 3 ? vec3(0.5) : uChan == 0 ? vec3(0.0, 1.0, 1.0) : uChan == 1 ? vec3(1.0, 0.0, 1.0) : vec3(1.0, 1.0, 0.0);
+      // (its own ink's colour then, and it hides most of the sheets under it: together again they only add up)
+      float own = max(o.r, max(o.g, o.b)), lum = dot(c, vec3(0.3, 0.5, 0.2));
+      vec3 apart = ink * (inside * 0.16 + 1.5 * own + 0.45 * lum + 0.3 * rim);
+      gl_FragColor = vec4(mix(o, apart, uSep), 0.55 * uSep * inside); }`,
 };
 
 // keys → a path that eases through them (monotone cubic, per number)
@@ -108,10 +129,11 @@ export function createChart3D() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.001, 4000);
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x20203a, 1.3)); const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-0.5, 1, 0.6); scene.add(sun);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
-  const gU = { uGround: { value: 0 }, uGrid: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uBg: { value: bgTex } };
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, depthWrite: false }));
-  ground.rotation.x = -Math.PI / 2; ground.renderOrder = -1; ground.frustumCulled = false; scene.add(ground);
-
+  const sheetGeo = new THREE.PlaneGeometry(1, 1, 300, 300);
+  const SHEETS = [0, 1, 2, 3].map((k) => { const u = { uGround: { value: 0 }, uGrid: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uChan: { value: k }, uBg: { value: bgTex },
+      uAmp: { value: new Float32Array(OCT) }, uPh: { value: new Float32Array(OCT) }, uLift: { value: 0 }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() } };
+    const o = new THREE.Mesh(sheetGeo, new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: u, depthWrite: false, depthTest: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    o.renderOrder = -2 - k; o.frustumCulled = false; scene.add(o); return u; });   // (the lowest sheet is drawn first)
   // a line is three tubes, one to a colour layer, lit by adding up
   const IDX = (() => { const a = []; for (let i = 0; i < SEG; i++) for (let j = 0; j < RS; j++) { const p = i * RS + j, q = i * RS + (j + 1) % RS; a.push(p, q, p + RS, q, q + RS, p + RS); } return a; })();
   const TUBES = [];
@@ -153,7 +175,10 @@ export function createChart3D() {
     cam.up.set(f[0] * 0.02, 1, f[2] * 0.02).normalize(); cam.lookAt(cr, 0, -cm); cam.updateMatrixWorld();
     const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * HH / 2, V.z]; };
     const front = P.front(t), rip = P.ripple(t), sep = P.layers(t);
-    gU.uGround.value = P.ground(t); gU.uGrid.value = P.grid(t); gU.uFront.value = front; gU.uSoft.value = 0.004 * dist;
+    // the four sheets, top to bottom: cyan, magenta, yellow, black; apart, each ripples on its own
+    const LIFT = (k) => (1.5 - k) * 0.15 * dist * sep, OK = [0, 1, 2, 3].map(k => octaves(t + k * sep * 0.6, dist, k * 2.1 * sep, 1 + 0.35 * sep * (1.5 - k))), O1 = OK[1];
+    SHEETS.forEach((u, k) => { u.uGround.value = P.ground(t); u.uGrid.value = P.grid(t); u.uFront.value = front; u.uSoft.value = 0.004 * dist; u.uSep.value = sep;
+      u.uAmp.value.set(OK[k].A); u.uPh.value.set(OK[k].P); u.uLift.value = LIFT(k); u.uDist.value = dist; u.uRip.value = rip; u.uC.value.set(cr, cm); });
 
     // ---- the lines
     let nt = 0; const rad = 0.0021 * dist;
@@ -163,8 +188,8 @@ export function createChart3D() {
       // the stretch near the camera, finely; the rest of the line in the same samples, coarser
       const sC = clamp((cr - Ln.a[0]) * ux + (cm - Ln.a[1]) * um, 0, len), s1 = len * amt, c0 = Math.min(sC, s1), REACH = 14 * dist;
       for (let k = 0; k < 3; k++) { const T = tube(nt++); T.visible = amt > 0.002 && len > 0.01; if (!T.visible) continue;
-        const pos = T.geometry.attributes.position.array, lift = (k - 1) * sep * 0.075 * dist, ph = k * 2.1 * sep;
-        for (let i = 0; i <= SEG; i++) { const v = 2 * i / SEG - 1, s = clamp(c0 + Math.sign(v) * REACH * Math.abs(v) ** 2.6, 0, s1), x = Ln.a[0] + ux * s, m = Ln.a[1] + um * s, y = rad + lift + rip * (1 + 0.5 * sep * (k - 1)) * wave(s, t + k * sep * 0.6, dist, ph);
+        const pos = T.geometry.attributes.position.array, lift = LIFT(k);
+        for (let i = 0; i <= SEG; i++) { const v = 2 * i / SEG - 1, s = clamp(c0 + Math.sign(v) * REACH * Math.abs(v) ** 2.6, 0, s1), x = Ln.a[0] + ux * s, m = Ln.a[1] + um * s, y = rad + lift + rip * field(OK[k], x, m);
           for (let j = 0; j < RS; j++) { const a = TAU * j / RS, c = Math.cos(a) * wd, sn = Math.sin(a) * wd, p = (i * RS + j) * 3; pos[p] = x - um * c; pos[p + 1] = y + sn; pos[p + 2] = -m - ux * c; } }
         T.geometry.attributes.position.needsUpdate = true;
         const b = lerp(0.5, 0.95, sep); T.material.color.setRGB(rgb[0] / 255 * LAYER[k][0] * b, rgb[1] / 255 * LAYER[k][1] * b, rgb[2] / 255 * LAYER[k][2] * b, THREE.SRGBColorSpace); } }
@@ -180,7 +205,7 @@ export function createChart3D() {
         for (let k = 0; k < n && nb < NB; k++) { const id = g * 17 + k, ang = TAU * k / n + 0.5 * t + g,
             lx = c0.at[0] + ux * (hash(id, 1) - 0.5) * span * 1.15 - um * (hash(id, 2) - 0.5) * span * 0.34 + 0.05 * span * Math.sin(0.7 * t + id), lm = c0.at[1] + um * (hash(id, 1) - 0.5) * span * 1.15 + ux * (hash(id, 2) - 0.5) * span * 0.34 + 0.05 * span * Math.cos(0.6 * t + id * 1.3),
             ly = size * (0.9 + 1.6 * hash(id, 3)) + 0.3 * size * Math.sin(1.3 * t + id),
-            tx = gx + (n > 1 ? 0.62 * size * Math.cos(ang) : 0), tm = gm + (n > 1 ? 0.62 * size * Math.sin(ang) : 0), ty = size * 0.75 + rip * wave(sg * span, t, dist) + 0.12 * size * Math.sin(2 * t + g),
+            tx = gx + (n > 1 ? 0.62 * size * Math.cos(ang) : 0), tm = gm + (n > 1 ? 0.62 * size * Math.sin(ang) : 0), ty = size * 0.75 + rip * field(O1, gx, gm) + 0.12 * size * Math.sin(2 * t + g),
             uu = ease(u * 1.35 - 0.35 * hash(id, 4)), rgb = rgbs[k % rgbs.length];
           M4.compose(S3.set(lerp(lx, tx, uu), lerp(ly, ty, uu), -lerp(lm, tm, uu)), Q, V.setScalar(size * a)); balls.setMatrixAt(nb, M4); balls.setColorAt(nb, col.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace)); nb++; } } }
     balls.count = nb; balls.instanceMatrix.needsUpdate = true; if (balls.instanceColor) balls.instanceColor.needsUpdate = true;
@@ -195,7 +220,7 @@ export function createChart3D() {
     const shown = [];
     for (const [name, st] of P.objs) { let a = 0, o = {}; for (const s of st) { if (s.t > t) break; a = lerp(a, s.on ? 1 : 0, ease((t - s.t) / 0.7)); if (s.on) o = s; } if (a < 0.02) continue;
       const ob = OBJ.get(name.toLowerCase()); if (!ob) continue;
-      const bob = rip * wave(ob.logR - ob.logM, t, dist, 1.3), hgt = 0.05 * dist + bob, [gx, gy] = proj(ob.logR, bob, -ob.logM), [x, y, z] = proj(ob.logR, hgt, -ob.logM); if (z > 1 || z < -1) continue;
+      const bob = rip * field(O1, ob.logR, ob.logM) + LIFT(1), hgt = 0.05 * dist + bob, [gx, gy] = proj(ob.logR, bob, -ob.logM), [x, y, z] = proj(ob.logR, hgt, -ob.logM); if (z > 1 || z < -1) continue;
       const dC = Math.hypot(cam.position.x - ob.logR, cam.position.y - hgt, cam.position.z + ob.logM), px = (o.size || 74) * clamp(dist / dC, 0.35, 1.8) * (0.6 + 0.4 * a);
       shown.push({ name, ob, a, x, y, gx, gy, px, dC, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
     shown.sort((p, q) => q.dC - p.dC);

@@ -31,7 +31,7 @@ export default {
     // ---- space is made: the line of the moment's density runs down the chart and the triangle opens behind it
     { at: "as more space is created", label3: [], front3: 30, dur: 12, ground3: 1, cam3: { r: -17, m: -6, d: 46, yaw: UP, pitch: 48, dur: 11 } },
     // ---- the fields: the line's three layers come apart, move as one again, then one of them goes its own way
-    { at: "It's useful to think", cam3: { r: -15.6, m: -14.5, d: 9, yaw: UP + 55, pitch: 16, dur: 5 }, layers3: 1, dur: 3 },
+    { at: "It's useful to think", cam3: { r: -14.2, m: -12.5, d: 11, yaw: UP + 62, pitch: 24, dur: 5 }, layers3: 1, dur: 3 },
     { at: "they all move as one", layers3: 0, dur: 2 },
     { at: "some of them start acting", layers3: 1, dur: 2.5, ripple3: 1.6 },
     { at: "A ripple in one", cam3: { r: -11.2, m: -26.2, d: 2.6, yaw: UP + 40, pitch: 24, dur: 5 }, front3: 17, layers3: 0.35 },
