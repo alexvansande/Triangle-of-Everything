@@ -20,7 +20,7 @@ import {
   formatLogSuper, densityToLogTime, friendlyTime, fmtTick,
 } from "./format.js";
 import {
-  DESC_BY_SLUG, IMG_BY_SLUG, ICON_BY_SLUG, ICON_COVERAGE, iconUrlForSize, setIconMaxRes, setIconSwap, SHADOW_BY_SLUG, SHADOW_SETTINGS_BY_SLUG, STRINGS_ATOM_SLUGS,
+  DESC_BY_SLUG, IMG_BY_SLUG, ICON_BY_SLUG, ICON_COVERAGE, iconUrlForSize, setIconMaxRes, setIconSwap, SHADOW_BY_SLUG, SHADOW_SETTINGS_BY_SLUG, STRINGS_ATOM_SLUGS, ATOM_Z_BY_SLUG,
   imageManifest, hyperspirographStates, parseFrontmatter, _loadedIconUrls,
   startIconWarmup, loadDescriptions,
 } from "./assets.js";
@@ -147,9 +147,10 @@ const ICON_SIZE_MULT = {
   "ton-618": BLACK_HOLE_SIZE_MULT["ton-618"] * 1.5,
 };
 
-// Physical size scaling: for every 6 orders of magnitude in real radius,
-// icon grows 10%. Observable universe icons are ~2.5x larger than instanton icons.
-// Centered around logR ≈ -3.5 (midpoint of the full range).
+// Physical size scaling: for every 6 orders of magnitude in real radius, a picture grows 5%
+// (was 10%; the author, 2026-12-20: "reduce the growth size factor"), so the universe's
+// picture is about 1.4x a proton's. Centered around logR = -3.5 (midpoint of the full range).
+const SIZE_GROWTH = 1.05;
 // Pictures that fill little of their square (a hippo, the Eiffel Tower) look
 // smaller than ones that fill it (a cube of water): part-compensate by covered
 // area (content/icons/coverage.json, scripts/icon-coverage.mjs). Luminous
@@ -166,44 +167,42 @@ function iconAreaMult(slug) {
 // a nebula) and for Saturn's rings, from content/icons/coverage.json. Solid things
 // (rocks, towers, animals) keep their whole square, sparse or not.
 const ROOM_REF = 0.6, ROOM_MIN = 0.45;
-// A glow's room also keeps only the square root of what the size curve (iconSizeCurve)
+// A glow's room also keeps only the square root of what the space boost (spaceBoost)
 // added: the space photographs grew so they'd show larger, not so fewer would fit.
 function iconRoomMult(slug, cat, logR = null) {
   if (!ICON_SIZE_MULT[slug] && !isLuminousArt(cat, slug)) return 1;
   const c = ICON_COVERAGE[slug];
-  const grown = logR == null ? 1 : 1 / Math.sqrt(Math.max(1, iconSizeCurve(logR)));
+  const grown = logR == null ? 1 : 1 / Math.sqrt(spaceBoost(logR, cat, slug));
   return (c ? Math.max(ROOM_MIN, Math.min(1, Math.sqrt(c / ROOM_REF))) : 1) * grown;
 }
 // A catalogue dot's rank in its band (1 = its most famous) on the objects' z scale
 function dustImportance(rank) { return rank <= 1 ? 3 : rank <= 3 ? 3.5 : rank <= 10 ? 4 : 5; }
 let _dustPictureChoice = null;   // catalogue pictures the one picture pass chose (indices)
-// The pictures' size by what they show (author, 2026-10-28): the space photographs
-// (nebulae, galaxies, clusters) are the chart's best pictures and soft-edged, so they get
-// more room; particles are small abstract glyphs and get less; everyday things, planets
-// and stars stay about as they were. One smooth curve over log r (cm), two logistic steps:
-//   f(r) = (0.5 + 0.5·σ((r + 9.5) / 0.6)) · (1 + 1.3·σ((r − 18) / 1.8))
-// ≈ 0.5 for particles (quarks, leptons, bosons, protons: r < 1e-11 cm; the electron 0.59),
-// 0.9 x-rays and atoms, 1.00 everyday things and planets, 1.03 the Sun, 1.1 supergiants,
-// 1.5 planetary nebulae, 1.7-1.8 nebulae, 1.95 globular clusters, 2.1-2.2 galaxies,
-// 2.3 clusters and up. Purely by size: light from x-rays to radio and the neutrinos, drawn at
-// their wavelength, keep their size (they're video 7's subject).
-const SIZE_CURVE = { lo: 0.5, loAt: -9.5, loW: 0.6, hi: 1.3, hiAt: 18, hiW: 1.8 };
+// The space boost (the author, 2026-10-28, narrowed 2026-12-20): photographs of things with no
+// defined boundary (nebulae and other clouds, galaxies, clusters, the large-scale structures)
+// are soft-edged and faint, so they are drawn larger, up to twice, rising over log r (cm)
+// around 18:  f(r) = 1 + σ((r − 18) / 1.8)  ≈ 1.2 planetary nebulae, 1.4-1.5 nebulae,
+// 1.7 globular clusters, 1.9 galaxies, 2 clusters and up. Things with an edge keep their
+// size, whatever it is: stars, black holes, the voids' and the universes' spheres. Particles
+// are no longer halved ("remove the particles halved rule").
+const SPACE_BOOST = { hi: 1, hiAt: 18, hiW: 1.8 };
 const sigmoid = (x) => 1 / (1 + Math.exp(-x));
-function iconSizeCurve(logR) {
-  const C = SIZE_CURVE;
-  return (C.lo + (1 - C.lo) * sigmoid((logR - C.loAt) / C.loW)) * (1 + C.hi * sigmoid((logR - C.hiAt) / C.hiW));
+function unboundedArt(cat, slug = "") {
+  return isDiffuseSpaceArt(cat, slug) || slug === "stellar-nursery" || cat === "remnant"   // nebulae, dark clouds; its white dwarfs and pulsars are far under the rise;
+}
+function spaceBoost(logR, cat, slug) {
+  const B = SPACE_BOOST;
+  return unboundedArt(cat, slug) ? 1 + B.hi * sigmoid((logR - B.hiAt) / B.hiW) : 1;
 }
 function iconSizeMult(o) {
   const logR = o.logR ?? 0;
-  const sizeScale = Math.pow(1.1, (logR - (-3.5)) / 6);
+  const sizeScale = Math.pow(SIZE_GROWTH, (logR - (-3.5)) / 6);
   const cat = o.catKey || o.cat;
-  // Galaxies get a second 25% boost; extend this pass to diffuse large-scale
-  // structures and black holes, keeping solid universe/void spheres unchanged.
-  const categoryScale = BLACK_HOLE_FRAMES[o.slug] ? 1 : cat === "galaxy" ? 1.25 * 1.25
-    : cat === "blackhole" || (cat === "largescale" && isDiffuseSpaceArt(cat, o.slug)) ? 1.25 : 1;
+  // Black holes' artwork keeps its own 25% (their frames are sized by hand)
+  const categoryScale = BLACK_HOLE_FRAMES[o.slug] ? 1 : cat === "blackhole" ? 1.25 : 1;
   // (a video's boost for the big things, ramping in over the decade around `from`)
   const boost = _iconBoost ? 1 + (_iconBoost.k - 1) * Math.max(0, Math.min(1, logR - _iconBoost.from + 0.5)) : 1;
-  return sizeScale * categoryScale * iconSizeCurve(logR) * (ICON_SIZE_MULT[o.slug] || 1) * iconAreaMult(o.slug) * (_iconSize / 100) * boost * (_iconBoost?.slugs?.[o.slug] ?? 1);
+  return sizeScale * categoryScale * spaceBoost(logR, cat, o.slug || "") * (ICON_SIZE_MULT[o.slug] || 1) * iconAreaMult(o.slug) * (_iconSize / 100) * boost * (_iconBoost?.slugs?.[o.slug] ?? 1);
 }
 
 // Photons → where the spectrum explorer (/spectrum/) opens: the selector's
@@ -2548,10 +2547,13 @@ function setPeriodic(on) {
 document.getElementById("periodic-close").addEventListener("click", () => setPeriodic(false));
 document.getElementById("tour-start-btn").addEventListener("click", () => { if (_periodicOn) setPeriodic(false); });
 
+let _periodicZone = null;   // the elements are spread out and on screen (null: not known, the dust isn't in yet)
 function drawPeriodicTable(obstacles) {
   const wasInView = _periodicInView;
-  _periodicInView = false;
+  _periodicInView = false; _periodicZone = null;
   drawPeriodicLayer(obstacles);
+  // Zoomed or panned out of the elements, the table goes off again (the author, 2026-12-20)
+  if (_periodicOn && _periodicZone === false) requestAnimationFrame(() => { if (_periodicOn) setPeriodic(false); });
   // The dust can arrive after a zoom has settled: refresh the suggestion
   // whenever being on the elements changes, not only at zoom end.
   if (_periodicInView !== wasInView) updateStartButtonLabel();
@@ -2578,7 +2580,13 @@ function drawPeriodicLayer(obstacles) {
   if (rows.length < 2) return;
   const xs = rows.map((p) => p[0]), ys = rows.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  _periodicZone = false;
   if (Math.max(x1 - x0, y1 - y0) < 120) return;
+  {
+    // (in the zone: some of the elements' extent on screen)
+    const all = [...at.values()], ax = all.map((p) => p[0]), ay = all.map((p) => p[1]);
+    _periodicZone = Math.min(...ax) < cw && Math.max(...ax) > 0 && Math.min(...ay) < ch && Math.max(...ay) > 0;
+  }
   {
     // In view = the chart's centre within the elements' extent (padded)
     const all = [...at.values()];
@@ -2783,10 +2791,11 @@ function labelAlongLine(pts, text, { id, off, obstacles, color, opacity }) {
   return false;
 }
 
-// Once the periodic-table rows in the element dust are readable, the atom
-// and molecule pictures (Hydrogen, Iron, Water, Glucose…) would sit on top
-// of them: show the hand-placed atoms and molecules as plain dots instead. "Readable" = the element dust is
-// on and the view has ≥ 150 px per decade of mass.
+// While the periodic table is on ("THE PERIODIC TABLE" toggled), the atom and molecule pictures
+// (Hydrogen, Iron, Water, Glucose… and the catalogue's elements) would sit on top of its rows and
+// rings: they show as plain dots instead (the author, 2026-12-20: "when I click the periodic table
+// the element images should not be visible"). A video's table lines hide them once the rows are
+// readable (≥ 150 px per decade of mass). With the table off the pictures stay, zoomed in or not.
 const ATOM_ICON_HIDE_PX_PER_DECADE = 150;
 let _atomIconsHidden = false;
 
@@ -2821,8 +2830,9 @@ function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + 
 function drawObjects() {
   {
     const d = vd();
+    // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
     _atomIconsHidden = _dustEnabled && !_bigBangMode && !!dustPositions("element") &&
-      ch / Math.abs(d.y1 - d.y0) >= ATOM_ICON_HIDE_PX_PER_DECADE;
+      (_periodicOn || (_narrPeriodic > 0 && ch / Math.abs(d.y1 - d.y0) >= ATOM_ICON_HIDE_PX_PER_DECADE));
   }
   // Retained rendering: object groups, icons, and labels are persistent
   // nodes updated through keyed joins below — per frame this is attribute
@@ -2896,8 +2906,9 @@ function drawObjects() {
   const dustPics = dustPictureCandidates({
     px, py, hidden: !_dustEnabled || _bigBangMode,
     labels: _labelsEnabled && !DUST_LABELS_OFF && !_posterLabels, fillPictures: !!_iconFill,
-    iconOf: _iconsEnabled && !_posterLabels ? (name,size) => {
+    iconOf: _iconsEnabled && !_posterLabels ? (name,size,cat) => {
       const slug=nameToSlug(name);
+      if (_atomIconsHidden && cat === "atomic" && !_iconForce?.has(name)) return null;   // the periodic table is on
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug,size) || null;
     } : null,
     iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:nameToSlug(name),cat}),
@@ -4644,7 +4655,7 @@ function openSidebar(obj) {
   const spiroState = hyperspirographStates[slug];
   // Photons open the electromagnetic-spectrum explorer at their own band
   const spectrumBand = SPECTRUM_BANDS[slug];
-  sbImage.classList.toggle("sb-image-app", !!spectrumBand); // the explorer sets its own height
+  sbImage.classList.toggle("sb-image-app", !!spectrumBand || !!ATOM_Z_BY_SLUG[slug]); // the explorer sets its own height
   if (spectrumBand) {
     sbImage.innerHTML = "";
     const [c, s] = spectrumBand;
@@ -4667,6 +4678,23 @@ function openSidebar(obj) {
       e.preventDefault();
       openAppOverlay(`${explore.href}&app=1`, "Electromagnetic Spectrum");
     });
+    sbImage.appendChild(explore);
+  } else if (ATOM_Z_BY_SLUG[slug]) {
+    // An atom: its electron cloud, turning, from the atom lab; the link opens the lab on it
+    sbImage.innerHTML = "";
+    const lab = `${import.meta.env.BASE_URL}atom-clouds.html?z=${ATOM_Z_BY_SLUG[slug]}`;
+    const iframe = document.createElement("iframe");
+    iframe.src = `${lab}&embed=1`;
+    iframe.style.cssText = "width:100%;aspect-ratio:1/1;border:0;display:block;background:#06061a;border-radius:8px;";
+    iframe.loading = "lazy";
+    iframe.title = `${obj.name}: its electron cloud`;
+    sbImage.appendChild(iframe);
+    const explore = document.createElement("a");
+    explore.className = "sb-spiro-explore";
+    explore.href = lab;
+    explore.target = "_blank";
+    explore.rel = "noopener";
+    explore.textContent = "⚛️ Explore the atom lab →";
     sbImage.appendChild(explore);
   } else if (spiroState) {
     sbImage.innerHTML = "";

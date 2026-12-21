@@ -33,10 +33,11 @@ import { iconPixelRequirement, chooseIconResolution } from "./icon-resolution.js
 // Atoms whose sidebar image is a sphere-packed spirograph composite (built
 // from the hyperspirograph itself). These get a "Explore multidimensional
 // strings" link pointing at the spirograph with no particular preset.
-export const STRINGS_ATOM_SLUGS = new Set([
-  "hydrogen", "helium", "carbon", "oxygen", "iron", "gold", "uranium",
-  "water-h2o",
-]);
+// (none now: the atoms show their cloud live and water's picture is drawn from the atoms' clouds, 2026-12-20)
+export const STRINGS_ATOM_SLUGS = new Set([]);
+// The chart's atoms and their atomic numbers: their side panel shows the atom's electron cloud,
+// live (public/atom-clouds.html), in place of a still (the author, 2026-12-20)
+export const ATOM_Z_BY_SLUG = { hydrogen: 1, helium: 2, carbon: 6, oxygen: 8, iron: 26, gold: 79, uranium: 92, oganesson: 118 };
 
 // Load object icons (small WebP, preloaded eagerly)
 export const ICON_SLUG_MAP = {

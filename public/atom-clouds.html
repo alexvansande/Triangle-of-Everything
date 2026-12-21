@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atom Lab</title>
+<meta name="claude:search" content="A lab for drawing atoms as electron clouds. Pick any of the 118 elements from a periodic table and see its orbitals as a turning cloud of dots: one subshell or the whole atom, as a density cloud or as hollow shells, fitted to the screen or all at one scale in picometres. Dark page, each element in its own colour. Also called an orbital viewer or electron cloud visualiser.">
+<style>
+@font-face { font-family: Inter; src: url("/fonts/inter-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ?embed=1 (the chart's side panel): the stage alone, no controls */
+.embed body { padding: 0; } .embed main { display: block; max-width: none; } .embed .panel, .embed .step { display: none; }
+.embed .stage { border: 0; border-radius: 8px; } .embed .who .sym { font-size: 30px; }
+/* One visual world, the chart's own: near-black blue ground, lavender ink, Inter as in the videos.
+   Layout: the cloud on a square stage, its readouts laid over the corners; controls and the table beneath
+   (beside it from 900px). The element's colour (--el) is the only accent and changes with the pick. */
+:root {
+  color-scheme: dark;
+  --ground: #06061a;
+  --stage: #0a0a22;
+  --line: #24244a;
+  --ink: #e9e9fb;
+  --ink-dim: #a3a8d6;
+  --ink-faint: #6c7099;
+  --el: #3fe6ff;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font); }
+body { padding: 16px; }
+main { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+
+.stage { position: relative; background: radial-gradient(circle at 50% 46%, #11113a 0%, var(--stage) 62%); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; aspect-ratio: 1; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.tag { position: absolute; pointer-events: none; }
+.who { left: 14px; top: 12px; display: grid; gap: 2px; }
+.who .z { font-size: 13px; font-weight: 600; color: var(--el); font-variant-numeric: tabular-nums; }
+.who .sym { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.who .name { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+.what { left: 14px; bottom: 12px; display: grid; gap: 2px; max-width: 54%; }
+.what .sub { font-size: 26px; line-height: 1.05; font-weight: 700; color: var(--el); }
+.what .fill { font-size: 12px; color: var(--ink-dim); }
+.size { right: 14px; bottom: 12px; text-align: right; display: grid; gap: 2px; }
+.size .pm { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.size .of { font-size: 11px; line-height: 1.35; color: var(--ink-dim); }
+.step { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
+
+.panel { display: grid; gap: 14px; min-width: 0; }
+.row { display: grid; gap: 6px; }
+.row > span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: var(--ink); background: #12123a; border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+button:hover { border-color: #3d3d78; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--el); border-color: var(--el); color: #06061a; font-weight: 600; }
+.step button { width: 36px; height: 36px; padding: 0; font-size: 18px; line-height: 1; }
+.chips button { padding: 5px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.table { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 6px auto auto; gap: 2px; }
+.table button { padding: 0; aspect-ratio: 1; border-radius: 3px; border: 0; font-size: clamp(7px, 2.1vw, 12px); font-weight: 600; display: grid; place-items: center; min-width: 0; }
+@media (min-width: 900px) { .table button { font-size: 11px; } }
+.table button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; }
+.note { font-size: 12.5px; line-height: 1.5; color: var(--ink-dim); max-width: 65ch; margin: 0; }
+.note b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="The atom's electron cloud. Drag to turn it."></canvas>
+    <div class="tag who"><span class="z" id="t-z"></span><span class="sym" id="t-sym"></span><span class="name" id="t-name"></span></div>
+    <div class="tag what"><span class="sub" id="t-sub"></span><span class="fill" id="t-fill"></span></div>
+    <div class="tag size"><span class="pm" id="t-pm"></span><span class="of" id="t-of"></span></div>
+    <div class="step"><button id="prev" aria-label="Previous element">‹</button><button id="next" aria-label="Next element">›</button></div>
+  </div>
+
+  <div class="panel">
+    <div class="row"><span>Show</span>
+      <div class="seg" id="seg-show">
+        <button data-v="last">Last electron's orbital</button>
+        <button data-v="whole">Whole atom</button>
+      </div>
+    </div>
+    <div class="row"><span>Subshells (tap one)</span><div class="seg chips" id="chips"></div></div>
+    <div class="row"><span>Drawn as</span>
+      <div class="seg" id="seg-look">
+        <button data-v="cloud">Cloud</button>
+        <button data-v="shell">Hollow shells</button>
+      </div>
+    </div>
+    <div class="row"><span>Scale</span>
+      <div class="seg" id="seg-scale">
+        <button data-v="fit">Fit to screen</button>
+        <button data-v="same">Same scale for all</button>
+      </div>
+    </div>
+    <div class="row"><span>Marks</span>
+      <div class="seg">
+        <button id="ring" aria-pressed="true">Size on the chart</button>
+        <button id="nodes" aria-pressed="false">Inner ripples</button>
+        <button id="spin" aria-pressed="true">Turning</button>
+      </div>
+    </div>
+    <div class="row"><span>Element</span><div class="table" id="table"></div></div>
+    <p class="note"><b>What is drawn.</b> Each dot is a place the electron could be found; more dots, more likely. Shapes are hydrogen-like orbitals, sized by Slater's screening rules, so the distances are estimates. A full or half-full subshell adds up to a perfect sphere in "Cloud"; "Hollow shells" outlines each orbital so the lobes stay visible. "Inner ripples" adds the inner rings a real orbital has close to the nucleus. Colours are the periodic table video's energy colours, lifted where they are too dark to read as dots. The dashed ring is the atom's radius as placed on the chart.</p>
+  </div>
+</main>
+
+<script>
+// Elements: symbol, name, colour, ink, glow, log10 radius (cm). Copied from the videos' element circles
+// (Triangle-shorts src/narration-elements.json, built by video/plans/binding-energy/elements-json.mjs).
+const ELS = [["H","Hydrogen","#3fe6ff","#111",0,-8.28],["He","Helium","#2bc4f2","#111",0,-8.52],["Li","Lithium","#39a2ec","#111",0,-7.785],["Be","Beryllium","#3a81e5","#fff",0,-7.965],["B","Boron","#3261de","#fff",0,-8.076],["C","Carbon","#1d3fd6","#fff",0,-8.19],["N","Nitrogen","#3958c6","#fff",0,-8.267],["O","Oxygen","#4270b6","#fff",0,-8.34],["F","Fluorine","#4287a5","#fff",0,-8.392],["Ne","Neon","#379e93","#fff",0,-8.442],["Na","Sodium","#0fb57f","#111",0,-7.747],["Mg","Magnesium","#27b974","#111",0,-7.864],["Al","Aluminum","#34bc69","#111",0,-7.848],["Si","Silicon","#3ec05d","#111",0,-7.94],["P","Phosphorus","#46c350","#111",0,-8.011],["S","Sulfur","#4cc742","#111",0,-8.068],["Cl","Chlorine","#73c93c","#111",0,-8.118],["Ar","Argon","#91ca36","#111",0,-8.163],["K","Potassium","#abcb30","#111",0,-7.64],["Ca","Calcium","#c4cc28","#111",0,-7.737],["Sc","Scandium","#dbcc1f","#111",0,-7.768],["Ti","Titanium","#f2cc12","#111",0,-7.792],["V","Vanadium","#f0d05a","#111",0,-7.812],["Cr","Chromium","#ecd488","#111",0,-7.813],["Mn","Manganese","#e6d8b2","#111",0,-7.848],["Fe","Iron","#dcdcdc","#111",0,-7.87],["Co","Cobalt","#c4c6ca","#111",0,-7.884],["Ni","Nickel","#bec0c5","#111",0,-7.9],["Cu","Copper","#b8babf","#111",0,-7.872],["Zn","Zinc","#b2b5ba","#111",0,-7.929],["Ga","Gallium","#acafb5","#111",0,-7.859],["Ge","Germanium","#a6a9b0","#111",0,-7.924],["As","Arsenic","#a0a4aa","#111",0,-7.975],["Se","Selenium","#9a9ea5","#111",0,-8.016],["Br","Bromine","#9499a0","#111",0,-8.052],["Kr","Krypton","#8e939b","#fff",0,-8.084],["Rb","Rubidium","#8a8f97","#fff",0,-7.611],["Sr","Strontium","#878b92","#fff",0,-7.696],["Y","Yttrium","#83878e","#fff",0,-7.732],["Zr","Zirconium","#808389","#fff",0,-7.757],["Nb","Niobium","#7c7f85","#fff",0,-7.775],["Mo","Molybdenum","#797b81","#fff",0,-7.795],["Tc","Technetium","#f42850","#fff",0.17,-7.813],["Ru","Ruthenium","#727378","#fff",0,-7.818],["Rh","Rhodium","#6e6f74","#fff",0,-7.827],["Pd","Palladium","#6b6b70","#fff",0,-8.234],["Ag","Silver","#746b67","#fff",0,-7.841],["Cd","Cadmium","#7c6b5e","#fff",0,-7.885],["In","Indium","#836a55","#fff",0,-7.816],["Sn","Tin","#8a6a4c","#fff",0,-7.863],["Sb","Antimony","#896849","#fff",0,-7.903],["Te","Tellurium","#886547","#fff",0,-7.937],["I","Iodine","#876344","#fff",0,-7.967],["Xe","Xenon","#866141","#fff",0,-7.994],["Cs","Cesium","#845e3f","#fff",0,-7.566],["Ba","Barium","#835c3c","#fff",0,-7.644],["La","Lanthanum","#825a39","#fff",0,-7.676],["Ce","Cerium","#815737","#fff",0,-7.682],["Pr","Praseodymium","#805534","#fff",0,-7.668],["Nd","Neodymium","#7e5331","#fff",0,-7.674],["Pm","Promethium","#fb3294","#fff",0.426,-7.681],["Sm","Samarium","#7c4e2c","#fff",0,-7.687],["Eu","Europium","#7a4c2b","#fff",0,-7.693],["Gd","Gadolinium","#784a2a","#fff",0,-7.721],["Tb","Terbium","#764729","#fff",0,-7.705],["Dy","Dysprosium","#744528","#fff",0,-7.711],["Ho","Holmium","#734326","#fff",0,-7.717],["Er","Erbium","#714125","#fff",0,-7.723],["Tm","Thulium","#6f3e24","#fff",0,-7.729],["Yb","Ytterbium","#6d3c23","#fff",0,-7.734],["Lu","Lutetium","#6b3a22","#fff",0,-7.767],["Hf","Hafnium","#6c3621","#fff",0,-7.79],["Ta","Tantalum","#6d3221","#fff",0,-7.809],["W","Tungsten","#6d2e20","#fff",0,-7.827],["Re","Rhenium","#6e2a20","#fff",0,-7.843],["Os","Osmium","#70281e","#fff",0,-7.86],["Ir","Iridium","#71261d","#fff",0,-7.875],["Pt","Platinum","#73231b","#fff",0,-7.878],["Au","Gold","#74211a","#fff",0,-7.89],["Hg","Mercury","#761e18","#fff",0,-7.915],["Tl","Thallium","#771b17","#fff",0,-7.837],["Pb","Lead","#791815","#fff",0,-7.856],["Bi","Bismuth","#7a1414","#fff",0,-7.883],["Po","Polonium","#fd3186","#fff",0.386,-7.911],["At","Astatine","#ec3adb","#fff",0.63,-7.938],["Rn","Radon","#f138c9","#fff",0.58,-7.962],["Fr","Francium","#e43ae7","#fff",0.694,-7.578],["Ra","Radium","#ff2f74","#fff",0.333,-7.647],["Ac","Actinium","#fb3292","#fff",0.422,-7.683],["Th","Thorium","#e8222b","#fff",0.12,-7.71],["Pa","Protactinium","#fb2c66","#fff",0.271,-7.701],["U","Uranium","#ea2330","#fff",0.12,-7.71],["Np","Neptunium","#f52953","#fff",0.184,-7.716],["Pu","Plutonium","#f02643","#fff",0.12,-7.704],["Am","Americium","#fd2e6d","#fff",0.302,-7.711],["Cm","Curium","#f2274a","#fff",0.143,-7.738],["Bk","Berkelium","#ff2f75","#fff",0.336,-7.725],["Cf","Californium","#ff2f78","#fff",0.345,-7.731],["Es","Einsteinium","#f834a6","#fff",0.48,-7.738],["Fm","Fermium","#f635b1","#fff",0.512,-7.745],["Md","Mendelevium","#f536b6","#fff",0.526,-7.751],["No","Nobelium","#e73ce8","#fff",0.674,-7.757],["Lr","Lawrencium","#ed3ad9","#fff",0.624,-7.695],["Rf","Rutherfordium","#e83ce8","#fff",0.668,-7.814],["Db","Dubnium","#ee39d2","#fff",0.605,-7.836],["Sg","Seaborgium","#dc38e6","#fff",0.742,-7.854],["Bh","Bohrium","#e33ae7","#fff",0.697,-7.876],["Hs","Hassium","#e33ae7","#fff",0.697,-7.892],["Mt","Meitnerium","#da37e6","#fff",0.756,-7.91],["Ds","Darmstadtium","#da37e6","#fff",0.756,-7.923],["Rg","Roentgenium","#e23ae7","#fff",0.709,-7.934],["Cn","Copernicium","#e23ae7","#fff",0.709,-7.953],["Nh","Nihonium","#d435e5","#fff",0.796,-7.892],["Fl","Flerovium","#d636e5","#fff",0.782,-7.869],["Mc","Moscovium","#cb32e4","#fff",0.852,-7.851],["Lv","Livermorium","#c530e3","#fff",0.892,-7.874],["Ts","Tennessine","#c32fe2","#fff",0.904,-7.909],["Og","Oganesson","#b42ae0","#fff",0.997,-7.93]];
+
+// ---------- electron configurations ----------
+const LETTER = "spdf", CAP = [2, 6, 10, 14], A0 = 52.918; // pm
+const ORDER = ["1s","2s","2p","3s","3p","4s","3d","4p","5s","4d","5p","6s","4f","5d","6p","7s","5f","6d","7p"];
+const EXC = { 24:{"3d":5,"4s":1}, 29:{"3d":10,"4s":1}, 41:{"4d":4,"5s":1}, 42:{"4d":5,"5s":1}, 44:{"4d":7,"5s":1},
+  45:{"4d":8,"5s":1}, 46:{"4d":10,"5s":0}, 47:{"4d":10,"5s":1}, 57:{"4f":0,"5d":1}, 58:{"4f":1,"5d":1},
+  64:{"4f":7,"5d":1}, 78:{"5d":9,"6s":1}, 79:{"5d":10,"6s":1}, 89:{"5f":0,"6d":1}, 90:{"5f":0,"6d":2},
+  91:{"5f":2,"6d":1}, 92:{"5f":3,"6d":1}, 93:{"5f":4,"6d":1}, 96:{"5f":7,"6d":1}, 103:{"6d":0,"7p":1} };
+function config(z) {
+  const c = {}; let left = z;
+  for (const k of ORDER) { const cap = CAP[LETTER.indexOf(k[1])]; const n = Math.min(cap, left); c[k] = n; left -= n; }
+  Object.assign(c, EXC[z] || {});
+  return ORDER.filter(k => c[k] > 0).map(k => ({ key: k, n: +k[0], l: LETTER.indexOf(k[1]), e: c[k] }));
+}
+// Slater's rules: the charge a subshell's electron feels, and where it is most likely to be
+const NSTAR = [0, 1, 2, 3, 3.7, 4.0, 4.2, 4.3];
+function slater(cfg, sub) {
+  let S = 0;
+  for (const o of cfg) {
+    if (sub.l <= 1) {
+      if (o.n === sub.n && o.l <= 1) S += (o.e - (o.key === sub.key ? 1 : 0)) * (sub.n === 1 ? 0.30 : 0.35);
+      else if (o.n === sub.n - 1) S += o.e * 0.85;
+      else if (o.n < sub.n - 1) S += o.e;
+    } else {
+      if (o.key === sub.key) S += (o.e - 1) * 0.35;
+      else if (o.n < sub.n || (o.n === sub.n && o.l < sub.l)) S += o.e;
+    }
+  }
+  const z = cfg.reduce((a, o) => a + o.e, 0) - S;
+  return { zeff: z, rmax: NSTAR[sub.n] * NSTAR[sub.n] * A0 / z };
+}
+
+// ---------- hydrogen-like orbitals ----------
+const radial = {};
+function radialTable(n, l, nodes) {
+  const k = n + "" + l + (nodes ? "h" : "s"); if (radial[k]) return radial[k];
+  const ns = NSTAR[n], N = 2400, R = nodes ? 3 * n * n + 24 : 4 * ns + 8, dr = R / N, P = new Float64Array(N), R2 = new Float64Array(N), cdf = new Float64Array(N);
+  const a = 2 * l + 1, q = n - l - 1;
+  let sum = 0, peak = 0;
+  for (let i = 0; i < N; i++) {
+    const r = (i + 0.5) * dr, x = 2 * r / n;
+    let L0 = 1, L1 = 1 + a - x, L = q === 0 ? L0 : L1;
+    for (let j = 1; j < q; j++) { L = ((2 * j + 1 + a - x) * L1 - (j + a) * L0) / (j + 1); L0 = L1; L1 = L; }
+    // without nodes: Slater's own orbital, one smooth shell peaking at r = n*
+    const f = nodes ? Math.pow(x, l) * Math.exp(-x / 2) * L : Math.pow(r, ns - 1) * Math.exp(-r);
+    R2[i] = f * f; P[i] = r * r * f * f; sum += P[i]; cdf[i] = sum;
+  }
+  for (let i = N - 2; i > 0; i--) if (P[i] > P[i - 1] && P[i] >= P[i + 1] && P[i] > 1e-9 * sum) { peak = (i + 0.5) * dr; break; }
+  return (radial[k] = { N, dr, R2, cdf, sum, peak });
+}
+// real spherical harmonics, each scaled so its largest value is 1; z is the upright axis
+const Y = [
+  [(x, y, z) => 1],
+  [(x, y, z) => z, (x, y, z) => x, (x, y, z) => y],
+  [(x, y, z) => (3 * z * z - 1) / 2, (x, y, z) => 2 * x * z, (x, y, z) => 2 * y * z, (x, y, z) => x * x - y * y, (x, y, z) => 2 * x * y],
+  [(x, y, z) => z * (5 * z * z - 3) / 2, (x, y, z) => x * (5 * z * z - 1) / 1.378, (x, y, z) => y * (5 * z * z - 1) / 1.378,
+   (x, y, z) => z * (x * x - y * y) / 0.385, (x, y, z) => 2 * x * y * z / 0.385, (x, y, z) => x * (x * x - 3 * y * y), (x, y, z) => y * (3 * x * x - y * y)],
+];
+// Hund's rule: one electron in each orbital first, then pairs
+function occupancy(sub) { const m = 2 * sub.l + 1; return Y[sub.l].map((_, i) => (sub.e > i ? 1 : 0) + (sub.e > m + i ? 1 : 0)); }
+
+function sampleOrbital(n, l, mi, count, scale, look, nodes, out) {
+  const T = radialTable(n, l, nodes), f = Y[l][mi], want = look === "shell" ? count * 8 : count;
+  const pts = new Float32Array(want * 3), dens = look === "shell" ? new Float32Array(want) : null;
+  for (let k = 0; k < want; k++) {
+    const u = Math.random() * T.sum; let lo = 0, hi = T.N - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (T.cdf[mid] < u) lo = mid + 1; else hi = mid; }
+    const r = (lo + Math.random()) * T.dr;
+    let x, y, z, v;
+    do { z = 2 * Math.random() - 1; const ph = 6.2831853 * Math.random(), s = Math.sqrt(1 - z * z); x = s * Math.cos(ph); y = s * Math.sin(ph); v = f(x, y, z); } while (Math.random() > v * v);
+    pts[3 * k] = x * r * scale; pts[3 * k + 1] = y * r * scale; pts[3 * k + 2] = z * r * scale;
+    if (dens) dens[k] = T.R2[lo] * v * v;
+  }
+  if (!dens) { for (let i = 0; i < pts.length; i++) out.push(pts[i]); return; }
+  // hollow shells: keep only the dots where the density sits in one narrow band, the skin round each lobe
+  const sorted = Float32Array.from(dens).sort(), lo = sorted[Math.floor(want * 0.40)], hi = sorted[Math.floor(want * 0.525)];
+  for (let k = 0; k < want; k++) if (dens[k] >= lo && dens[k] < hi) out.push(pts[3 * k], pts[3 * k + 1], pts[3 * k + 2]);
+}
+
+// ---------- state ----------
+const $ = (id) => document.getElementById(id);
+const sup = (n) => String(n).split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("");
+const state = { z: 82, show: "last", sub: null, look: "shell", scale: "fit", ring: true, spin: true, nodes: false };
+try { Object.assign(state, JSON.parse(localStorage.getItem("atom-lab-2") || "{}")); state.sub = null; } catch (e) {}
+const save = () => { try { localStorage.setItem("atom-lab-2", JSON.stringify(state)); } catch (e) {} };
+let groups = [], half = 300, chartR = 0, angle = 0.6, tilt = 0.32;
+
+function bright(hex) { // lift a dark table colour until it reads as dots on the dark ground
+  let c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const m = Math.max(...c), k = m < 205 ? 205 / m : 1;
+  c = c.map(v => Math.min(255, v * k)).map(v => Math.round(v + (255 - v) * 0.14));
+  return c;
+}
+
+function rebuild() {
+  const el = ELS[state.z - 1], cfg = config(state.z);
+  cfg.forEach(s => Object.assign(s, slater(cfg, s)));
+  const last = cfg[cfg.length - 1];
+  const outer = cfg.reduce((a, s) => (s.rmax > a.rmax ? s : a), cfg[0]);
+  const picked = state.show === "whole" ? cfg : [state.show === "sub" && cfg.find(s => s.key === state.sub) || last];
+  const main = state.show === "whole" ? outer : picked[0];
+  const rgb = bright(el[2]);
+  document.documentElement.style.setProperty("--el", `rgb(${rgb})`);
+
+  // dots per subshell: by its electrons, and by how much room it takes, so the tiny inner shells don't pile
+  // into a white blob at the centre
+  const TOTAL = 9000, wt = (s) => s.e * Math.pow(s.rmax / main.rmax, 1.5), eTot = picked.reduce((a, s) => a + wt(s), 0);
+  groups = picked.map(s => {
+    const T = radialTable(s.n, s.l, state.nodes), scale = s.rmax / T.peak, occ = occupancy(s), out = [];
+    const count = Math.max(picked.length > 1 ? 90 : 260, Math.round(TOTAL * wt(s) / eTot));
+    occ.forEach((o, mi) => { if (o) sampleOrbital(s.n, s.l, mi, Math.round(count * o / s.e), scale, state.look, state.nodes, out); });
+    const rank = s === main ? 1 : Math.max(0.3, 0.8 * Math.sqrt(s.rmax / main.rmax));
+    return { pts: Float32Array.from(out), alpha: (state.look === "shell" ? 0.75 : 0.6) * rank, rgb };
+  });
+  chartR = Math.pow(10, el[5]) * 1e10; // cm → pm
+  half = state.scale === "same" ? 620 : Math.max(main.rmax * 2.15, state.ring ? chartR * 1.2 : 0);
+
+  $("t-z").textContent = state.z; $("t-sym").textContent = el[0]; $("t-name").textContent = el[1];
+  if (state.show === "whole") {
+    $("t-sub").textContent = cfg.slice(-2).map(s => s.key + sup(s.e)).join(" ");
+    $("t-fill").textContent = `all ${state.z} electron${state.z > 1 ? "s" : ""}, ${cfg.length} subshell${cfg.length > 1 ? "s" : ""}`;
+  } else {
+    $("t-sub").textContent = main.key + sup(main.e);
+    $("t-fill").textContent = `${LETTER[main.l]} subshell: ${main.e} of ${CAP[main.l]} electrons`;
+  }
+  $("t-pm").textContent = Math.round(main.rmax) + " pm";
+  $("t-of").innerHTML = `most likely distance<br>on the chart: ${Math.round(chartR)} pm`;
+
+  $("chips").innerHTML = cfg.map(s => `<button data-k="${s.key}" aria-pressed="${state.show !== "whole" && s === main}">${s.key}${sup(s.e)}</button>`).join("");
+  for (const [id, v] of [["seg-show", state.show], ["seg-look", state.look], ["seg-scale", state.scale]])
+    $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $("ring").setAttribute("aria-pressed", state.ring); $("spin").setAttribute("aria-pressed", state.spin); $("nodes").setAttribute("aria-pressed", state.nodes);
+  document.querySelectorAll("#table button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.z === state.z));
+  save(); draw();
+}
+
+// ---------- drawing ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, dpr = 1;
+function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.round(cv.clientWidth * dpr); cv.width = cv.height = W; draw(); }
+function niceBar(pm) { const steps = [1, 2, 5, 10, 20, 50, 100, 200, 500]; return steps.reduce((a, s) => (Math.abs(s - pm) < Math.abs(a - pm) ? s : a)); }
+function draw() {
+  if (!W) return;
+  ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, W);
+  const c = W / 2, k = c / half, ca = Math.cos(angle), sa = Math.sin(angle), ct = Math.cos(tilt), st = Math.sin(tilt);
+  if (state.ring) {
+    ctx.strokeStyle = "rgba(200,204,240,0.75)"; ctx.lineWidth = 1.25 * dpr; ctx.setLineDash([4 * dpr, 5 * dpr]);
+    ctx.beginPath(); ctx.arc(c, c, chartR * k, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.globalCompositeOperation = "lighter";
+  const base = 1.15 * dpr;
+  for (const g of groups) {
+    const p = g.pts;
+    // two passes, the far half dimmer, so the turning shape reads as solid
+    for (const far of [true, false]) {
+    ctx.fillStyle = `rgba(${g.rgb},${g.alpha * (far ? 0.4 : 1)})`;
+    for (let i = 0; i < p.length; i += 3) {
+      // orbital z is upright on screen; turn about it, then tip towards the viewer
+      const x = p[i] * ca + p[i + 1] * sa, d0 = -p[i] * sa + p[i + 1] * ca;
+      const y = p[i + 2] * ct - d0 * st, d = p[i + 2] * st + d0 * ct;
+      if ((d < 0) !== far) continue;
+      const s = base * (1 + 0.45 * d / half);
+      ctx.fillRect(c + x * k - s / 2, c - y * k - s / 2, s, s);
+    }
+    }
+  }
+  // the nucleus (far too big here: at this scale it would be a hundred-thousandth of a pixel)
+  const gl = ctx.createRadialGradient(c, c, 0, c, c, 7 * dpr);
+  gl.addColorStop(0, "rgba(255,255,255,1)"); gl.addColorStop(0.3, "rgba(255,255,255,0.7)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl; ctx.fillRect(c - 7 * dpr, c - 7 * dpr, 14 * dpr, 14 * dpr);
+  // scale bar
+  ctx.globalCompositeOperation = "source-over";
+  const bar = niceBar(half * 0.45), bw = bar * k, bx = c - bw / 2, by = 30 * dpr;
+  ctx.strokeStyle = "rgba(233,233,251,0.7)"; ctx.lineWidth = dpr;
+  ctx.beginPath(); ctx.moveTo(bx, by - 4 * dpr); ctx.lineTo(bx, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by - 4 * dpr); ctx.stroke();
+  ctx.fillStyle = "rgba(233,233,251,0.8)"; ctx.font = `${11 * dpr}px Inter, system-ui, sans-serif`; ctx.textAlign = "center";
+  ctx.fillText(bar + " pm", c, by - 7 * dpr);
+}
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lastT = 0, dragging = false;
+function tick(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  if (state.spin && !still && !dragging && !document.hidden) { angle += dt * 0.35; draw(); }
+  requestAnimationFrame(tick);
+}
+
+// ---------- controls ----------
+function cell(z) {
+  const starts = [1, 3, 11, 19, 37, 55, 87, 119], p = starts.findIndex(s => s > z), i = z - starts[p - 1];
+  if (p === 1) return [1, i ? 18 : 1];
+  if (i < 2) return [p, i + 1];
+  if (p <= 3) return [p, i + 11];
+  if (p <= 5) return [p, i + 1];
+  if (i < 16) return [p + 3, i + 2];
+  return [p, i === 16 ? 3 : i - 13];
+}
+$("table").innerHTML = ELS.map((e, i) => { const [r, c] = cell(i + 1);
+  return `<button data-z="${i + 1}" title="${e[1]}" style="grid-row:${r};grid-column:${c};background:${e[2]};color:${e[3]}">${e[0]}</button>`; }).join("");
+const pick = (z) => { state.z = Math.max(1, Math.min(118, z)); if (state.show === "sub") state.show = "last"; rebuild(); };
+$("table").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(+b.dataset.z); });
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state.show = "sub"; state.sub = b.dataset.k; rebuild(); } });
+for (const [id, key] of [["seg-show", "show"], ["seg-look", "look"], ["seg-scale", "scale"]])
+  $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state[key] = b.dataset.v; rebuild(); } });
+$("ring").addEventListener("click", () => { state.ring = !state.ring; rebuild(); });
+$("nodes").addEventListener("click", () => { state.nodes = !state.nodes; rebuild(); });
+$("spin").addEventListener("click", () => { state.spin = !state.spin; rebuild(); });
+$("prev").addEventListener("click", () => pick(state.z - 1));
+$("next").addEventListener("click", () => pick(state.z + 1));
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") pick(state.z - 1); if (e.key === "ArrowRight") pick(state.z + 1); });
+let px = 0, py = 0;
+cv.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", (e) => { if (!dragging) return; angle += (e.clientX - px) * 0.01; tilt = Math.max(-1.5, Math.min(1.5, tilt + (e.clientY - py) * 0.01)); px = e.clientX; py = e.clientY; draw(); });
+cv.addEventListener("pointerup", () => { dragging = false; }); cv.addEventListener("pointercancel", () => { dragging = false; });
+new ResizeObserver(resize).observe(cv);
+if (state.show === "sub") state.show = "last";
+// ?z=26 opens on that element; ?embed=1 shows the whole atom on the stage alone (the chart's side panel)
+{ const q = new URLSearchParams(location.search), z = +q.get("z");
+  if (z >= 1 && z <= 118) state.z = Math.round(z);
+  if (q.has("embed")) { document.documentElement.classList.add("embed"); state.show = "whole"; state.ring = false; } }
+rebuild(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

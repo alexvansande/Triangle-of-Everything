@@ -137,7 +137,7 @@ export function dustPictureCandidates(view) {
   const candidates = [];
   for (const [i,famous] of _data.fame) {
     const name=famous.label || _data.names[i], cat=sources[src[i]].cat;
-    const size=view.iconSizeAt(r[i],name,cat), url=view.iconOf(name,size);
+    const size=view.iconSizeAt(r[i],name,cat), url=view.iconOf(name,size,cat);
     if (url) candidates.push({i,name,url,rank:famous.rank,sx:view.px(r[i]),sy:view.py(m[i]),r:size/2,
       imagePriority:view.imagePriorityOf?.(name,cat) ?? 1,room:size/2*(view.roomOf?.(name, cat, r[i]) ?? 1),blend:view.iconBlend?.(cat)});
   }
@@ -423,7 +423,7 @@ function drawDustLabels(layer, view, occ, gw, gh, OC, colorOf) {
       if (q.i === _focused) {
         const name = _data.fame.get(q.i)?.label || names[q.i];
         const size = Math.max(64, view.iconSizeAt(_data.r[q.i], name, sources[src[q.i]].cat));
-        const url = view.iconOf?.(name, size);
+        const url = view.iconOf?.(name, size, sources[src[q.i]].cat);
         const icon = url ? { url, r: size / 2, name, blend: view.iconBlend?.(sources[src[q.i]].cat) } : null;
         if (icon) occupyIcon(q, icon.r, icon.name);
         placed.push({ ...q, text: name, anchor: 'start', fs, icon });
@@ -432,7 +432,7 @@ function drawDustLabels(layer, view, occ, gw, gh, OC, colorOf) {
       if (_pictured.has(q.i)) {
         const name = _data.fame.get(q.i)?.label || names[q.i];
         const size = view.iconSizeAt(_data.r[q.i], name, sources[src[q.i]].cat);
-        const url = view.iconOf?.(name, size);
+        const url = view.iconOf?.(name, size, sources[src[q.i]].cat);
         const icon = url ? { url, r: size / 2, name, blend: view.iconBlend?.(sources[src[q.i]].cat) } : null;
         if (icon) occupyIcon(q, icon.r, icon.name);
         placed.push({ ...q, text: "", anchor: 'start', fs, icon });   // the scene names it
@@ -456,8 +456,9 @@ function drawDustLabels(layer, view, occ, gw, gh, OC, colorOf) {
         const p = { ...saved, sx:q.sx, sy:q.sy };
         if (saved.icon) {
           const size = view.iconSizeAt(_data.r[q.i], saved.icon.name, sources[src[q.i]].cat);
-          p.icon = { ...saved.icon, r:size/2, url:view.iconOf(saved.icon.name,size) };
-          occupyIcon(q, p.icon.r, p.icon.name);
+          const url = view.iconOf(saved.icon.name,size,sources[src[q.i]].cat);
+          if (url) { p.icon = { ...saved.icon, r:size/2, url }; occupyIcon(q, p.icon.r, p.icon.name); }
+          else p.icon = null;   // its pictures are off (the periodic table)
         }
         placed.push(keepText(p, p.icon ? p.icon.r + 4 + iconClearance(p.icon.r, p.icon.name) : 6));
         continue;
