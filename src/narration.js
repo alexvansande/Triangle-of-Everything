@@ -279,6 +279,10 @@ export async function startNarration(app) {
   // `bare.fields: "3d"` (short-12-forces-melt-3d): the fields as shaded spheres, three.js loaded only for such a take
   make3D = null;
   if (SCENE.bare?.fields === "3d") { const m3 = await import("./narr-fields3d.js"); await m3.ready; make3D = m3.createFields3D; }
+  // `chart3d: true` (long-04-big-bang): the whole picture is the chart in three dimensions, drawn by src/narr-chart3d.js
+  // on a canvas of its own over the map (its cues: cam3, lines3, objs3 …)
+  let chart3d = null, chart3dPending = () => 0;
+  if (SCENE.chart3d) { const m3 = await import("./narr-chart3d.js"); await m3.ready; chart3d = m3.createChart3D(); chart3dPending = m3.pending; }
   // &poster=1: the scene's thumbnail shot (scene `poster`: { at, cues }) in place of its cues, with
   // no journal cover; scripts/narration-poster.mjs stills it at `at` seconds, without captions
   // &poster=wide: the 16:9 shot (scene `posterWide`, else `poster`), for a video YouTube doesn't count as a Short
@@ -799,7 +803,7 @@ export async function startNarration(app) {
   if (WIDE !== 1) layer.classList.add("narr-wide");
   if (!RENDER) layer.classList.add("live");     // the player's own UI (renders have none)
   const track = SCENE.backings?.length ? SCENE.backings : SCENE.backing && (typeof SCENE.backing === "string" ? SCENE.backing : SCENE.backing.track);
-  layer.innerHTML = `<canvas id="narr-balls" hidden></canvas><svg id="narr-svg"></svg><div id="narr-clips"></div><canvas id="narr-diagram" hidden></canvas><div id="narr-cover" hidden><img alt=""></div><div id="narr-photo"><div class="np-imgs"></div><div class="np-cap"></div></div><div id="narr-caption"></div>` + creditsHTML(track) +
+  layer.innerHTML = `${SCENE.chart3d ? '<canvas id="narr-chart3d" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:#000"></canvas>' : ""}<canvas id="narr-balls" hidden></canvas><svg id="narr-svg"></svg><div id="narr-clips"></div><canvas id="narr-diagram" hidden></canvas><div id="narr-cover" hidden><img alt=""></div><div id="narr-photo"><div class="np-imgs"></div><div class="np-cap"></div></div><div id="narr-caption"></div>` + creditsHTML(track) +
     (RENDER ? "" : `<div id="narr-ui"><button id="narr-play" aria-label="Play">▶</button>
       <div id="narr-title">${SCENE.title || "The Triangle of Everything"}<span>${SCENE.title ? "the triangle of everything" : "narrated tour"} · tap to play</span></div>
       <a id="narr-next" href="#" hidden></a>
@@ -4342,6 +4346,9 @@ export async function startNarration(app) {
     // them on their next frame: draw the live stars now, or the renderer can catch the still picture (short-06b-atoms'
     // closing neutron star blinked blue, the author, 2026-12-01)
     app.drawLiveStars?.();
+    if (chart3d) { const cv3 = layer.querySelector("#narr-chart3d"), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(layer.clientWidth * dpr), chh = Math.round(layer.clientHeight * dpr);
+      if (cv3.width !== cw || cv3.height !== chh) { cv3.width = cw; cv3.height = chh; }
+      chart3d.draw(cv3.getContext("2d"), cw, chh, t, { cues, scene: SCENE }); }
   }
   // { black: true | false, fade?: s }: the whole picture to black and back, under the captions only (a change of
   // scene that would otherwise cross-fade two pictures: the author, 2026-12-19, "crossfade to black between these scenes")
@@ -4411,7 +4418,7 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
-    pending: () => elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
+    pending: () => chart3dPending() + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("video"), ...layer.querySelectorAll("#narr-clips video")].filter(v => v.seeking || v.readyState < 2).length +

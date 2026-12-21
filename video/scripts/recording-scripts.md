@@ -42,46 +42,46 @@ went silent after a minute when it ran out.
 
 ---
 
-## The Big Bang as a cooldown (`long-04-big-bang`): as cut from take 2 (rec106, 2026-12-21), 4:15
+## The Big Bang as a cooldown (`long-04-big-bang`): to record, take 3 (written 2026-12-21), about 2:50
 
-(One script for the video. The texts it grew from, draft 2 and the storyboard: https://claude.ai/artifact/BYperdCvQYTTyozoT4knR3
-and `video/plans/big-bang-storyboard.html`. Two lines are worth a re-take, marked **bold** with the wording to say;
-fact check in `video/sources/2026-12-21/NOTES.md`.)
+(One script for the video: take 2's cut (rec106, 4:15, `video/long-04-big-bang/edl.py`) condensed to 418 words, under
+three minutes at the pace of take 2. The author, 2026-12-21: "simplify the beginning and the end … a lot of repeated
+words, repeated starts, and also some repeated concepts". What went: the particle-or-being and philosophy lines, "the
+universe is not expanding but rather", "our current theory cannot make sense", the list of the soup's particles, the
+cloud-and-rain image said twice, "expanding so fast at this point". The two lines the fact check flagged are re-worded:
+the relativity line as agreed in the chat, and "outside this triangle is beyond our comprehension" became "where the
+two lines meet, our theories give up". Each paragraph is one move of the camera on the 3D chart: the stills are in
+`video/long-04-big-bang/shots/`. Fact check of take 2: `video/sources/2026-12-21/NOTES.md`.)
 
-When you think about the Big Bang, most people think about a dot expanding into a void. I want you to drop that notion
-and instead think about infinity. Imagine a singularity. All forces, all particles, everything in nature as one single
-thing. You can imagine it as a particle or as a being. We are way past what science can tell us here, and we are in
-the realm of philosophy. Imagine that it has always existed, because time itself hasn't been created yet. Imagine it's
-infinite in all directions, except that length itself doesn't exist yet. And then, for some reason we couldn't quite
-understand, it starts separating. And the first thing to come about, it's not light, but time itself. Time and space.
-The history of the universe is really a chart of density over time. The universe is not expanding, but rather space
-is being created all the time, everywhere, into the infinite, since the beginning of time. Let's start at an
-incomprehensible density. And I mean that literally. Our current theory simply cannot make sense of anything at this
-density. **According to relativity, space-time simply breaks down anything over this line** (say: "According to
-relativity, anything over this line is hidden inside a black hole"). And according to quantum mechanics, energy and
-length itself doesn't make sense beyond this line (better: "size itself stops making sense beyond this line"). **So
-anything outside this triangle is literally beyond our current comprehension** (say: "So nothing can exist outside
-this triangle. And at the corner where the two lines meet, our theories give up"). And as more space is created, the
-density goes down, and so does the temperature. So the universe is expanding and cooling down. And as it cools down,
-forces start separating from each other. It's useful to think of the universe as different layers, one on top of the
-other. We call them fields. When it's hot enough they all move as one, but as they cool down some of them start acting
-differently than the others, and we can consider them as separate. A ripple in one of those fields is what you call a
-particle. This one is a quark. At this point, the universe is a soup of fundamental particles. Quarks, leptons,
-photons, gluons. Nothing is made of any parts yet. But as the universe cools down, something interesting starts to
-happen. As everything expands, some things stay behind. They keep their density while everything around them thins
-out. That happens whenever the force holding them together is stronger than the heat of everything around them. The
-first time, it's the quarks. The strong force holds them tighter than the heat can pull them apart, and they clump
-into protons and neutrons, just like a cloud condensing to droplets and starting to rain. Then it happens again.
-Protons and neutrons stick together into the first atomic nuclei. And then again, as electric pull of the nucleus
-beats the heat and catches the electrons. These are the first atoms, helium and hydrogen. And with the free electrons
-gone, there is now room for light. Photons run free for the first time, and the universe is expanding so fast at this
-point that some of that light emitted then is only reaching us now, as the cosmic microwave background. And finally it
-happens again, as atoms bond into the first molecules. And then finally, with the weakest force of all, gravity
-gathers all that gas into stars, planets and galaxies. So as the universe goes down in density, it leaves things
-behind, like droplets in the rain. Each one stays on the line where it condensed. But inside the stars that game will
-reverse again. Gravity will crush atoms together, breaking those bonds again, forging new elements. They will mix,
-explode, and condense into planets, and in at least one of them, that rich chemistry will make something
-extraordinary. Life. Simple cells becoming complex organisms, and eventually some of them looking back at the sky.
+Most people picture the Big Bang as a dot exploding into a void. Drop that picture, and think about infinity instead.
+
+Imagine everything in nature as one single thing. All forces, all particles. It has always existed, because time hasn't been created yet. It's infinite in all directions, except that length doesn't exist yet.
+
+Then, for some reason we don't understand, it starts separating. And the first thing to come out is not light. It's time and space.
+
+Space is being created everywhere, all the time. So the history of the universe is a story of density going down.
+
+Let's start at an incomprehensible density. And I mean that literally. According to relativity, anything over this line collapses into a black hole, and at its centre spacetime itself breaks down. According to quantum mechanics, size itself stops making sense beyond this line. Where the two lines meet, our theories give up.
+
+As more space is created, the density goes down, and so does the temperature. And as it cools, the forces start separating.
+
+Think of the universe as layers, one on top of the other. We call them fields. When it's hot enough they all move as one. As they cool, some start acting differently, and we can tell them apart. A ripple in one of those fields is what we call a particle. This one is a quark.
+
+For now, nothing is made of parts. But as everything thins out, some things stay behind. They keep their density, whenever the force holding them together is stronger than the heat around them.
+
+First, the quarks. The strong force clumps them into protons and neutrons, like a cloud condensing into droplets.
+
+Then again. Protons and neutrons stick into the first atomic nuclei.
+
+And again. The nucleus catches the electrons. These are the first atoms, hydrogen and helium. With the free electrons gone, light runs free for the first time. Some of it is only reaching us now.
+
+Again. Atoms bond into the first molecules.
+
+And last, the weakest force of all. Gravity gathers that gas into galaxies, stars and planets.
+
+So as the universe goes down in density, it leaves things behind, like droplets in the rain. Each one stays on the line where it condensed.
+
+Inside the stars, the game reverses. Gravity crushes atoms together and forges new elements. They explode, mix, and condense into planets. And on at least one of them, that chemistry became life. And some of it is now looking back at the sky.
 
 ## Next to record (2026-12-10): Up the thermometer, take two
 

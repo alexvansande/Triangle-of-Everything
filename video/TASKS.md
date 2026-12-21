@@ -133,6 +133,19 @@ Updated 2026-12-19.
   proton and up the density line; ends with biology, "the first part". Script draft 2 (about 540 words) is in the doc
   and the storyboard has 22 panels in that order. Told the author: quarks sit in the strong field, not the
   electromagnetic one (each clumping gets its own force); the first molecules (HeH+, H2) need no stars.
+  **The chart in 3D, first pass (2026-12-21, the author: "everything on the video will be done in 3D, similar to …
+  the 0 to Planck … the chart as we know it, rendered in 3D"):** `src/narr-chart3d.js` (three.js; a scene asks for it
+  with `chart3d: true`; cues `cam3`, `lines3`, `front3`, `ground3`, `grid3`, `ripple3`, `layers3`, `objs3`, `hl3`,
+  `clump3`, `label3`, `dot3`, `white3`, all described in the module's header), the scene
+  `src/narration-scenes/long-04-big-bang.js` and the take folder `public/narration/long-04-big-bang` (take 2's cut as
+  a stand-in voice, landscape). Twelve stills in `video/long-04-big-bang/shots/`, also in the storyboard. Works: lines
+  drawing from the corner and rippling at any zoom, the three colour layers, the front of the moment's density with
+  the chart lit behind it, live particles and atoms floating over their places, the ring and name on a new thing, the
+  clumping move (quarks, nuclei, atoms, molecules, stars). Not done: the grid of space separating in the opening, the
+  whole-chart framing (pictures pile up far away), words lying flat on the ground, sound and music, any draft render.
+  Take 2's cut still has a restart at 0:38 ("and then for some reason we can't quite and then from so"): it goes with
+  the re-record. **The 3-minute script (418 words) is in `video/scripts/recording-scripts.md`: waiting on the author's
+  take 3.**
   **Take 2 recorded 2026-12-21** (rec106, 15:30): cut to 4:15 (`video/long-04-big-bang/edl.py`; the draft's cut is
   `edl-rec104.py`), the audio sent in the chat, fact check and the take's drawing notes in NOTES.md, the script as cut
   in `recording-scripts.md`, the storyboard's triangle redrawn at its real angles. **Told the author, waiting:** two
