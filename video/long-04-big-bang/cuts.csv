@@ -1,46 +1,51 @@
 source,beat,out_start,out_end,src_start,src_end,text
-rec106,dot,0.00,1.68,17.53,19.30,"When you think about the Big Bang,"
-rec106,dot,1.92,5.11,23.25,26.51,Most people think think about a dot expanding into a void.
-rec106,dot,5.29,10.81,26.91,32.64,I want you to drop that notion and instead think about infinity.
-rec106,one,11.09,18.96,35.71,44.16,"Imagine a singularity. All forces, all particles, everything in nature as one single thing."
-rec106,one,19.16,22.54,45.86,49.64,You can imagine it as a particle or as a being.
-rec106,one,22.82,27.75,49.46,54.38,We are way past past what science can tell us here and we are in the realm of philosophy.
-rec106,one,28.01,33.00,55.52,60.52,Imagine that it has always existed because time itself hasn't been created yet.
-rec106,one,33.21,38.34,61.27,66.40,Imagine it's infinite in all directions except that length itself doesn't exist yet.
-rec106,one,38.57,46.62,67.17,75.53,"And then, for some reason we couldn't quite understand, it starts separating."
-rec106,one,46.84,53.16,91.20,97.97,and the first thing to come about it's not light but time itself time and space
-rec106,density,53.42,57.94,183.33,188.64,the history of the universe is really a chart of density over time
-rec106,density,58.34,68.07,101.58,111.83,the universe is not expanding but rather space is being created all the time everywhere into the infinite since the beginning of time
-rec106,planck,68.39,75.45,139.30,147.96,Let's start at an incomprehensible density. And I mean that literally.
-rec106,planck,75.71,80.51,238.78,243.59,Our current theory simply cannot make sense of anything at this density.
-rec106,planck,80.61,85.83,299.64,304.92,"According to relativity, space -time simply breaks down anything over this line."
-rec106,planck,86.16,92.83,315.96,322.90,and according to quantum mechanics energy and length itself doesn't make sense beyond this line
-rec106,planck,93.11,98.05,330.31,337.25,so anything outside this triangle is literally beyond our current comprehensive
-rec106,cool,98.28,104.03,400.60,406.58,"And as more space is created, the density goes down, and so does the temperature."
-rec106,cool,104.29,108.00,413.04,417.35,So the universe is expanding and cooling down.
-rec106,cool,108.07,112.33,428.84,433.10,and as it cools down forces start separating from each other.
-rec106,fields,112.69,118.31,433.75,439.37,"It's useful to think of the universe as different layers, one on top of the other. We call them fields."
-rec106,fields,118.55,123.26,440.25,445.42,"When it's hot enough they all move as one, but as they cool down some of them"
-rec106,fields,123.41,125.30,446.29,448.18,start acting differently than the others
-rec106,fields,125.49,127.50,450.63,452.76,and we can consider them as separate.
-rec106,fields,127.79,132.08,455.15,468.95,a ripple in one of those fields is what you call a particle.
-rec106,fields,132.32,133.90,469.75,471.34,This one is a quark.
-rec106,soup,134.15,172.00,599.27,639.42,"At this point, the universe is a soup of fundamental particles. Quarks, leptons, photons, gluons. Nothing is made of any parts yet. But as the universe cools down, something interesting starts to happen. As everything expands, some things stay behind. They keep their density while everything around them thins out that happens whenever the force holding them together is stronger than the heat of everything around them the first time it's the quarks the strong force holds them tighter than the heat can pull them apart and they clump into protons and neutrons just like a cloud condensing to droplets and starting to rain"
-rec106,nuclei,172.39,178.06,717.10,722.98,Then it happens again. Protons and neutrons stick together into the first atomic nuclei.
-rec106,atoms,178.33,179.02,740.28,741.00,and then again
-rec106,atoms,179.27,183.28,744.04,748.19,as electric pull of the nucleus beats the heat and catches the electrons
-rec106,atoms,183.47,187.07,748.28,752.08,these are the first atoms helium and hydrogen
-rec106,light,187.30,190.76,757.26,761.06,"And with the first three electrons gone, there is now room for light."
-rec106,light,190.86,193.62,761.19,763.99,"Photons run free for the first time,"
-rec106,light,193.78,203.23,777.41,787.03,And the universe is expanding so fast at this point that some of that light emitted then then is only reaching us now as the cosmic microwave background.
-rec106,molecules,203.41,208.29,792.28,797.27,And finally it happens again as atoms bond into the first molecules.
-rec106,gravity,208.63,211.69,843.63,846.70,then finally with the weakest force of all.
-rec106,gravity,212.05,215.91,850.85,855.25,"Gravity gathers all that gas into stars, planets and galaxies."
-rec106,chart,216.26,225.28,861.36,870.60,"So as the universe goes down in density, it leaves things behind, like droplets in the rain. Each one stays on the line where it condensed."
-rec106,stars,225.57,228.72,881.64,884.98,but inside the stars that game will reverse again.
-rec106,stars,228.92,234.16,888.45,893.86,"Gravity will crush atoms together, breaking those bonds again, forging new new elements."
-rec106,stars,234.35,237.64,893.88,897.30,"They will mix, explode, and condense into planets,"
-rec106,stars,237.86,244.43,903.50,910.22,"one of them, that rich chemistry will make something extraordinary. Life."
-rec106,life,244.86,249.15,910.65,915.07,Simple cells becoming
-rec106,life,249.30,251.10,915.12,916.92,"complex organisms,"
-rec106,life,251.30,254.90,921.82,925.42,and eventually some of them looking back at the sky.
+rec107,dot,0.00,4.05,7.16,11.21,Most people picture the Big Bang as a dot exploding into a void.
+rec107,dot,4.21,7.88,11.51,15.19,I want you to drop that picture and think about infinity instead.
+rec107,one,8.25,14.29,16.73,22.85,"Imagine everything in nature as one single thing, all forces, all particles."
+rec107,one,14.49,17.53,27.21,30.25,has existed because time hasn't been created yet
+rec107,one,17.71,19.61,30.68,32.58,it's infinite all in directions
+rec107,one,19.81,22.39,38.04,40.61,except that length itself doesn't exist either
+rec107,one,22.63,26.65,41.50,45.52,then some for reason we don't quite understand it starts separating
+rec107,one,26.84,29.22,51.76,54.23,and the first thing to come out is not light
+rec107,one,29.43,30.69,54.57,55.84,it's space space
+rec107,one,30.86,31.62,55.96,56.71,time
+rec107,density,31.94,34.64,58.69,61.39,space being is created everywhere all the time
+rec107,density,34.82,38.98,61.61,65.81,so history of the universe is really a history of density going down
+rec107,density,39.12,41.64,73.54,76.11,as the universe expands and cools down
+rec107,planck,41.90,46.78,81.05,86.34,"So, let's start at an incomprehensible density, I and mean that literally."
+rec107,planck,46.98,51.09,86.60,90.72,"According to relativity, anything over this line collapses into a black hole,"
+rec107,planck,51.30,53.46,94.00,96.16,and space -time becomes a singularity.
+rec107,planck,53.72,58.97,96.54,101.79,"According to quantum mechanics, size itself stops making sense beyond that other line."
+rec107,planck,59.15,63.55,102.23,106.67,"Where the two lines meet, our theories simply not do make sense."
+rec107,planck,63.83,66.56,106.67,109.41,we cannot comprehend the space -time here.
+rec107,cool,66.90,72.74,112.70,118.58,"But anyway, as more space is created, the density goes down, and so does the temperature,"
+rec107,cool,72.87,76.29,118.71,122.16,"and as it cools, the forces start separating."
+rec107,fields,76.53,79.98,123.05,126.51,"Think of the universe as layers, one on top of the"
+rec107,fields,80.17,81.82,127.72,129.37,We call these fields.
+rec107,fields,81.96,84.32,129.64,132.07,"When it's hot enough, they all move as one."
+rec107,fields,84.60,88.98,132.47,136.86,"But as they cool, some start acting differently, and we can tell them apart"
+rec107,fields,89.17,92.34,137.28,140.45,a in one of those fields what is we call a particle
+rec107,fields,92.50,94.02,144.22,145.83,this one a is quark
+rec107,soup,94.28,96.94,151.16,153.81,so for now nothing is really made of anything
+rec107,soup,97.15,100.49,154.23,157.57,but as everything thins out some things stay behind
+rec107,soup,100.67,106.90,158.97,165.39,keep they their density whenever the force holding them together is stronger than the heat around them.
+rec107,quarks,107.26,108.81,177.82,179.37,First the is quarks.
+rec107,quarks,109.04,113.71,181.91,186.58,The strong force clumps them into protons neutrons and like a cloud condensing into droplets.
+rec107,nuclei,113.94,114.98,187.09,188.16,Then again
+rec107,nuclei,115.21,118.18,192.77,195.74,Protons and neutrons stick into the first atomic nuclei.
+rec107,atoms,118.44,119.01,196.19,196.76,"then And again,"
+rec107,atoms,119.28,121.24,198.93,201.11,the nucleus catches the electrons.
+rec107,atoms,121.42,124.39,201.22,204.27,"These are the first atoms, hydrogen and helium."
+rec107,light,124.64,129.02,204.78,209.17,"Now, with the free electrons gone, light runs free for the first time."
+rec107,light,129.30,131.99,209.67,212.35,Some of that is still only reaching us now.
+rec107,molecules,132.24,135.76,213.20,216.81,"again, And atoms bond into the first molecules"
+rec107,gravity,136.02,138.28,216.93,219.19,and last the weakest force of all
+rec107,gravity,138.52,142.54,221.04,225.07,gravity gathers all that gas into galaxies and stars
+rec107,chart,142.77,147.26,227.29,231.94,so the universe goes down in density it leaves things behind
+rec107,chart,147.40,149.88,231.94,234.42,condensing like droplets in the rain
+rec107,chart,150.13,153.65,246.82,250.34,each one stays on the density line where it formed the first time
+rec107,stars,153.90,157.24,258.39,261.84,and inside the stars that game will run again in reverse
+rec107,stars,157.40,164.56,261.95,269.15,"gravity will be crushing atoms together and forging new elements they will explode mix and condense into planets,"
+rec107,life,164.91,166.59,275.25,276.93,"and on at least one of them,"
+rec107,life,166.77,168.65,276.93,278.84,"chemistry the will become life,"
+rec107,life,168.90,173.65,278.91,283.66,"and some of that life looking is back at the sky, wondering how it all came about."

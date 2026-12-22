@@ -1,59 +1,62 @@
-# long-04-big-bang, "The Big Bang as a cooldown": cut from take 2 (rec106, "big bang take 2.aifc", 15:30, iCloud
-# recordings, 2026-12-21), read from script draft 2 with new wordings and with notes to the editor between the lines.
-# The last finished try of each line. "The history of the universe is really a chart of density over time" is the
-# author's replacement for "a history of density" ("I want to change a phrase before, because it's going to be
-# important"), placed where the first wording was. "These fields are never…" was left unfinished and is out.
-# The cut of the spoken draft (rec104 + rec105): edl-rec104.py. Notes and the fact check: video/sources/2026-12-21/NOTES.md.
-SOURCES = {"rec106": "big bang take 2.aifc"}
+# long-04-big-bang, "The Big Bang as a cooldown": cut from take 3 (rec107, "big bang take 3.m4a", 4:49, 2026-12-22), read
+# from the 418-word script (video/scripts/recording-scripts.md). The last finished try of each line, found with the CTC
+# check (scripts/narration-verbatim.py), except the two noted below. Take 2's cut: edl-rec106.py; the spoken draft's:
+# edl-rec104.py. Notes and the fact check: video/sources/2026-12-22/NOTES.md.
+SOURCES = {"rec107": "big bang take 3.m4a"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.55, ".": 0.9}
-GAPS = {"same": 0.55, "beat": 1.0}
+GAPS = {"same": 0.55, "beat": 0.9}
 ROOM = True
 SILENCE = {}
 EDL = [
- ("rec106","dot", 17.52, 18.88, {}),       # When you think about the Big Bang,
- ("rec106","dot", 23.26, 25.88, {"gap": 0.3}),   # most people think about a dot expanding into a void. (the second try; the first said "into infinity")
- ("rec106","dot", 26.62, 31.54, {}),       # I want you to drop that notion and instead think about infinity.
- ("rec106","one", 35.88, 43.22, {}),       # Imagine a singularity. All forces, all particles, everything in nature as one single thing.
- ("rec106","one", 45.82, 48.78, {}),       # You can imagine it as a particle or as a being.
- ("rec106","one", 49.42, 53.48, {}),       # We are way past what science can tell us here and we are in the realm of philosophy.
- ("rec106","one", 55.14, 59.84, {}),       # Imagine that it has always existed, because time itself hasn't been created yet.
- ("rec106","one", 61.02, 65.72, {}),       # Imagine it's infinite in all directions, except that length itself doesn't exist yet.
- ("rec106","one", 66.70, 74.36, {}),       # And then, for some reason we couldn't quite understand, it starts separating.
- ("rec106","one", 90.56, 96.98, {}),       # and the first thing to come about, it's not light, but time itself. Time and space. (the fourth try)
- ("rec106","density", 182.88, 188.06, {"e": 188.64}),   # The history of the universe is really a chart of density over time
- ("rec106","density", 101.54, 111.10, {"s": 101.58}), # the universe is not expanding, but rather space is being created all the time, everywhere, into the infinite, since the beginning of time
- ("rec106","planck", 139.50, 146.90, {"s": 139.3}),  # Let's start at an incomprehensible density. And I mean that literally.
- ("rec106","planck", 239.10, 242.78, {}),  # Our current theory simply cannot make sense of anything at this density.
- ("rec106","planck", 299.66, 304.26, {}),  # According to relativity, space-time simply breaks down anything over this line.
- ("rec106","planck", 316.00, 322.28, {}),  # And according to quantum mechanics, energy and length itself doesn't make sense beyond this line
- ("rec106","planck", 328.84, 336.12, {}),  # so anything outside this triangle is literally beyond our current comprehension
- ("rec106","cool", 400.46, 405.78, {}),    # And as more space is created, the density goes down, and so does the temperature.
- ("rec106","cool", 413.14, 416.26, {}),    # So the universe is expanding and cooling down.
- ("rec106","cool", 428.28, 432.50, {}),    # and as it cools down, forces start separating from each other.
- ("rec106","fields", 433.40, 438.38, {}),  # It's useful to think of the universe as different layers, one on top of the other. We call them fields.
- ("rec106","fields", 440.48, 444.72, {}),  # When it's hot enough they all move as one, but as they cool down some of them
- ("rec106","fields", 446.26, 447.50, {"gap": 0.15}),  # start acting differently than the others
- ("rec106","fields", 449.66, 451.92, {}),  # and we can consider them as separate.
- ("rec106","fields", 454.86, 468.02, {"s": 455.15}),  # A ripple in one of those fields is what you call a particle.
- ("rec106","fields", 469.40, 470.64, {}),  # This one is a quark.
- ("rec106","soup", 599.12, 639.22, {"e": 639.42}),   # At this point the universe is a soup of fundamental particles … and starting to rain. (read in one go)
- ("rec106","nuclei", 717.34, 722.00, {}),  # Then it happens again. Protons and neutrons stick together into the first atomic nuclei.
- ("rec106","atoms", 739.58, 740.74, {}),   # and then again,
- ("rec106","atoms", 742.94, 747.28, {"gap": 0.25}),  # as [the] electric pull of the nucleus beats the heat and catches the electrons
- ("rec106","atoms", 747.68, 751.18, {}),   # these are the first atoms, helium and hydrogen
- ("rec106","light", 757.26, 760.42, {}),   # And with the free electrons gone, there is now room for light.
- ("rec106","light", 761.34, 763.24, {}),   # Photons run free for the first time,
- ("rec106","light", 777.22, 785.96, {}),   # And the universe is expanding so fast at this point that some of that light emitted then is only reaching us now, as the cosmic microwave background.
- ("rec106","molecules", 791.82, 796.18, {}),   # And finally it happens again, as atoms bond into the first molecules.
- ("rec106","gravity", 844.00, 846.32, {}),     # and then finally, with the weakest force of all.
- ("rec106","gravity", 851.20, 854.86, {}),     # Gravity gathers all that gas into stars, planets and galaxies.
- ("rec106","chart", 861.38, 869.76, {"e": 870.6}),   # So as the universe goes down in density, it leaves things behind, like droplets in the rain. Each one stays on the line where it condensed.
- ("rec106","stars", 881.26, 884.14, {}),   # but inside the stars that game will reverse again.
- ("rec106","stars", 888.28, 893.06, {}),   # Gravity will crush atoms together, breaking those bonds again, forging new elements.
- ("rec106","stars", 893.72, 896.48, {"e": 897.3}),   # They will mix, explode, and condense into planets,
- ("rec106","stars", 902.92, 909.34, {"s": 903.5}),   # (and in one at least,) and in at least one of them, that rich chemistry will make something extraordinary. Life.
- ("rec106","life", 910.62, 911.84, {}),    # Simple cells becoming
- ("rec106","life", 915.26, 915.56, {"gap": 0.15}),   # complex organisms,
- ("rec106","life", 921.86, 924.82, {}),    # and eventually some of them looking back at the sky.
+ ("rec107","dot", 7.26, 10.48, {}),   # Most people picture the Big Bang as a dot exploding into a void.
+ ("rec107","dot", 11.60, 14.28, {}),   # I want you to drop that picture and think about infinity instead.
+ ("rec107","one", 16.82, 21.72, {}),   # Imagine everything in nature as one single thing. All forces, all particles.
+ ("rec107","one", 27.40, 29.64, {}),   # It has always existed because time hasn't been created yet. (the second try)
+ ("rec107","one", 30.76, 31.60, {}),   # It's infinite in all directions,
+ ("rec107","one", 38.14, 39.92, {"gap": 0.3}),   # except that length itself doesn't exist either. (the second try)
+ ("rec107","one", 41.60, 44.78, {}),   # Then, for some reason we don't quite understand, it starts separating.
+ ("rec107","one", 52.04, 53.44, {}),   # And the first thing to come out is not light: (the second try; the first said "time and space")
+ ("rec107","one", 54.66, 55.18, {"gap": 0.35}),   # it's space
+ ("rec107","one", 56.00, 56.00, {"gap": 0.35}),   # and time.
+ ("rec107","density", 58.66, 60.82, {}),   # Space is being created everywhere, all the time.
+ ("rec107","density", 61.88, 65.06, {}),   # So the history of the universe is really a history of density going down, (the FIRST try: the second stumbles)
+ ("rec107","density", 73.78, 75.42, {"gap": 0.3}),   # as the universe expands and cools down.
+ ("rec107","planck", 81.44, 85.48, {}),   # So let's start at an incomprehensible density. And I mean that literally. (the third try)
+ ("rec107","planck", 86.70, 90.16, {}),   # According to relativity, anything over this line collapses into a black hole,
+ ("rec107","planck", 94.10, 95.34, {"gap": 0.35}),   # and space-time becomes a singularity.
+ ("rec107","planck", 96.64, 101.16, {}),   # According to quantum mechanics, size itself stops making sense beyond that other line.
+ ("rec107","planck", 102.52, 106.16, {}),   # Where the two lines meet, our theories simply do not make sense.
+ ("rec107","planck", 106.60, 108.72, {}),   # We cannot comprehend space-time here.
+ ("rec107","cool", 112.76, 117.74, {}),   # But anyway, as more space is created, the density goes down, and so does the temperature.
+ ("rec107","cool", 118.96, 121.32, {}),   # And as it cools, the forces start separating.
+ ("rec107","fields", 123.36, 125.88, {}),   # Think of the universe as layers, one on top of the other.
+ ("rec107","fields", 127.90, 128.72, {}),   # We call these fields.
+ ("rec107","fields", 129.92, 131.50, {}),   # When it's hot enough, they all move as one.
+ ("rec107","fields", 132.50, 136.16, {}),   # But as they cool, some start acting differently, and we can tell them apart.
+ ("rec107","fields", 137.38, 139.68, {}),   # A ripple in one of those fields is what we call a particle.
+ ("rec107","fields", 144.50, 145.20, {}),   # This one is a quark. (the second try)
+ ("rec107","soup", 151.24, 153.14, {}),   # So for now, nothing is really made of anything.
+ ("rec107","soup", 154.26, 156.80, {}),   # But as everything thins out, some things stay behind.
+ ("rec107","soup", 159.26, 165.02, {}),   # They keep their density whenever the force holding them together is stronger than the heat around them. (the FIRST try: the second, "the energy of the force ... the temperature", breaks off in the middle)
+ ("rec107","quarks", 178.00, 178.60, {}),   # First is the quarks.
+ ("rec107","quarks", 181.96, 185.78, {}),   # The strong force clumps them into protons and neutrons, like a cloud condensing into droplets. (the second try)
+ ("rec107","nuclei", 187.40, 187.44, {}),   # Then again:
+ ("rec107","nuclei", 192.80, 194.94, {"gap": 0.35}),   # protons and neutrons stick into the first atomic nuclei. (the second try)
+ ("rec107","atoms", 196.38, 196.54, {}),   # And then again,
+ ("rec107","atoms", 199.32, 200.38, {"gap": 0.35}),   # the nucleus catches the electrons. (the second try)
+ ("rec107","atoms", 201.56, 203.58, {}),   # These are the first atoms, hydrogen and helium.
+ ("rec107","light", 205.10, 208.54, {}),   # Now, with the free electrons gone, light runs free for the first time.
+ ("rec107","light", 209.82, 211.70, {}),   # Some of that is still only reaching us now.
+ ("rec107","molecules", 213.54, 215.82, {}),   # And again, atoms bond into the first molecules.
+ ("rec107","gravity", 217.12, 218.76, {}),   # And at last, the weakest force of all.
+ ("rec107","gravity", 221.20, 224.22, {"gap": 0.45}),   # Gravity gathers all that gas into galaxies and stars.
+ ("rec107","chart", 227.64, 231.02, {}),   # So as the universe goes down in density, it leaves things behind,
+ ("rec107","chart", 232.00, 233.76, {"gap": 0.3}),   # condensing like droplets in the rain.
+ ("rec107","chart", 246.88, 249.76, {}),   # Each one stays on the density line where it formed the first time. (the fourth try)
+ ("rec107","stars", 258.74, 261.08, {}),   # And inside the stars that game will run again in reverse. (the third try)
+ ("rec107","stars", 262.28, 268.66, {}),   # Gravity will be crushing atoms together and forging new elements. They will explode, mix and condense into planets.
+ ("rec107","life", 275.44, 276.36, {}),   # And on at least one of them, (the fourth try)
+ ("rec107","life", 277.10, 278.04, {}),   # the chemistry will become life,
+ ("rec107","life", 278.98, 282.98, {}),   # and some of that life is looking back at the sky, wondering how it all came about.
 ]

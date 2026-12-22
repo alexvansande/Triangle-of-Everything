@@ -42,46 +42,43 @@ went silent after a minute when it ran out.
 
 ---
 
-## The Big Bang as a cooldown (`long-04-big-bang`): to record, take 3 (written 2026-12-21), about 2:50
+## The Big Bang as a cooldown (`long-04-big-bang`): take 3, recorded 2026-12-22 (rec107), as cut, 2:54
 
-(One script for the video: take 2's cut (rec106, 4:15, `video/long-04-big-bang/edl.py`) condensed to 418 words, under
-three minutes at the pace of take 2. The author, 2026-12-21: "simplify the beginning and the end … a lot of repeated
-words, repeated starts, and also some repeated concepts". What went: the particle-or-being and philosophy lines, "the
-universe is not expanding but rather", "our current theory cannot make sense", the list of the soup's particles, the
-cloud-and-rain image said twice, "expanding so fast at this point". The two lines the fact check flagged are re-worded:
-the relativity line as agreed in the chat, and "outside this triangle is beyond our comprehension" became "where the
-two lines meet, our theories give up". Each paragraph is one move of the camera on the 3D chart: the stills are in
-`video/long-04-big-bang/shots/`. Fact check of take 2: `video/sources/2026-12-21/NOTES.md`.)
+(`video/long-04-big-bang/edl.py`; fact check and what was left out: `video/sources/2026-12-22/NOTES.md`. One line to
+re-record, in bold: things do not sit at the density the universe had when they formed, they keep their own. It was
+"Each one stays on the density line where it formed the first time.")
 
-Most people picture the Big Bang as a dot exploding into a void. Drop that picture, and think about infinity instead.
+Most people picture the Big Bang as a dot exploding into a void. I want you to drop that picture and think about infinity instead.
 
-Imagine everything in nature as one single thing. All forces, all particles. It has always existed, because time hasn't been created yet. It's infinite in all directions, except that length doesn't exist yet.
+Imagine everything in nature as one single thing. All forces, all particles. It has always existed because time hasn't been created yet. It's infinite in all directions, except that length itself doesn't exist either. Then, for some reason we don't quite understand, it starts separating. And the first thing to come out is not light: it's space and time.
 
-Then, for some reason we don't understand, it starts separating. And the first thing to come out is not light. It's time and space.
+Space is being created everywhere, all the time. So the history of the universe is really a history of density going down, as the universe expands and cools down.
 
-Space is being created everywhere, all the time. So the history of the universe is a story of density going down.
+So let's start at an incomprehensible density. And I mean that literally. According to relativity, anything over this line collapses into a black hole, and space-time becomes a singularity. According to quantum mechanics, size itself stops making sense beyond that other line. Where the two lines meet, our theories simply do not make sense. We cannot comprehend space-time here.
 
-Let's start at an incomprehensible density. And I mean that literally. According to relativity, anything over this line collapses into a black hole, and at its centre spacetime itself breaks down. According to quantum mechanics, size itself stops making sense beyond this line. Where the two lines meet, our theories give up.
+But anyway, as more space is created, the density goes down, and so does the temperature. And as it cools, the forces start separating.
 
-As more space is created, the density goes down, and so does the temperature. And as it cools, the forces start separating.
+Think of the universe as layers, one on top of the other. We call these fields. When it's hot enough, they all move as one. But as they cool, some start acting differently, and we can tell them apart. A ripple in one of those fields is what we call a particle. This one is a quark.
 
-Think of the universe as layers, one on top of the other. We call them fields. When it's hot enough they all move as one. As they cool, some start acting differently, and we can tell them apart. A ripple in one of those fields is what we call a particle. This one is a quark.
+So for now, nothing is really made of anything. But as everything thins out, some things stay behind. They keep their density whenever the force holding them together is stronger than the heat around them.
 
-For now, nothing is made of parts. But as everything thins out, some things stay behind. They keep their density, whenever the force holding them together is stronger than the heat around them.
+First is the quarks. The strong force clumps them into protons and neutrons, like a cloud condensing into droplets.
 
-First, the quarks. The strong force clumps them into protons and neutrons, like a cloud condensing into droplets.
+Then again: protons and neutrons stick into the first atomic nuclei.
 
-Then again. Protons and neutrons stick into the first atomic nuclei.
+And then again, the nucleus catches the electrons. These are the first atoms, hydrogen and helium.
 
-And again. The nucleus catches the electrons. These are the first atoms, hydrogen and helium. With the free electrons gone, light runs free for the first time. Some of it is only reaching us now.
+Now, with the free electrons gone, light runs free for the first time. Some of that is still only reaching us now.
 
-Again. Atoms bond into the first molecules.
+And again, atoms bond into the first molecules.
 
-And last, the weakest force of all. Gravity gathers that gas into galaxies, stars and planets.
+And at last, the weakest force of all. Gravity gathers all that gas into galaxies and stars.
 
-So as the universe goes down in density, it leaves things behind, like droplets in the rain. Each one stays on the line where it condensed.
+So as the universe goes down in density, it leaves things behind, condensing like droplets in the rain. **Each one keeps its own density, and stays on its own line.**
 
-Inside the stars, the game reverses. Gravity crushes atoms together and forges new elements. They explode, mix, and condense into planets. And on at least one of them, that chemistry became life. And some of it is now looking back at the sky.
+And inside the stars that game will run again in reverse. Gravity will be crushing atoms together and forging new elements. They will explode, mix and condense into planets.
+
+And on at least one of them, the chemistry will become life, and some of that life is looking back at the sky, wondering how it all came about.
 
 ## Next to record (2026-12-10): Up the thermometer, take two
 

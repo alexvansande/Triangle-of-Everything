@@ -25,8 +25,14 @@
 //           loose balls spread over `span` powers of ten of an empty stretch; a later cue with the same id and u: 1
 //           gathers them `n` by `n` (the same move every time: quarks, protons, nuclei, atoms, molecules, stars).
 //           `kind: "quark"`: they glow, a string of the strong force ties each three, and a skin closes on them.
+//           `kind: "atom"`: one bright nucleus and one quick electron each, a cloud closing round them; "bond": two atoms
+//           that share a cloud; "star": gas that falls together and lights up.
 //           Loose, they fill the air over the line; gathering, each group forms up there and falls to the line as a drop.
-//   soup3:  { at: [r, m], span, n, k }   sparks in the air, the soup's light; `k` 0 puts them out.   lens3: depth of field, 0..1
+//   space3: { at: [r, m], step, k, run }   a lattice standing in the air, space itself; `run: 1` and it stretches, new
+//           cells opening everywhere between the old ones; `k` 0 puts it out.
+//   rho3:   0..1   the density of the moment, written in the frame's corner.
+//   soup3:  { at: [r, m], span, n, k, free }   sparks in the air, the soup's light; `k` 0 puts them out; `free: 1`: nothing
+//           stops them any more, and they run straight.   lens3: depth of field, 0..1
 //   label3: [{ txt, at: [r, m], rgb, px, dy }]   words in the frame at a place on the chart, until the next label3.
 //   dot3 / white3: 0..1   the opening: one dot on black; the whole frame white.
 import * as THREE from "./vendor/three/three.module.min.js";
@@ -35,6 +41,7 @@ import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
+const mid0 = (pts) => pts[0].slice(0, 3);   // (an atom's cloud is round its nucleus)
 const BH = 28.13, CO = -37.45, RU = 28.2, K43 = Math.log10(4 * Math.PI / 3);   // log m = log r + BH; log m = −log r + CO; log ρ = log m − 3 log r − K43
 const APEX = [(CO - BH) / 2, (CO + BH) / 2];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -141,7 +148,7 @@ function pathOf(keys) { const k = keys.filter((p, i) => i === 0 || p.t > keys[i 
 const track = (cues, key, d0, dur0 = 1.5) => { const L = cues.filter(c => c[key] != null).sort((a, b) => a.time - b.time);
   return (t) => { let v = d0; for (const c of L) { if (c.time > t) break; v = lerp(v, +c[key], ease((t - c.time) / (c.dur ?? dur0))); } return v; }; };
 
-const SEG = 520, RS = 6, NB = 900;
+const SEG = 520, RS = 6, NB = 3200;
 export function createChart3D() {
   const cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: false, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setClearColor(0x000000, 1); R.autoClear = false;
@@ -189,7 +196,7 @@ export function createChart3D() {
     const clumps = new Map();
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
     return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), ripple: track(all, "ripple3", 1),
-      layers: track(all, "layers3", 0, 2), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
+      layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -232,7 +239,7 @@ export function createChart3D() {
     parts.begin();
     for (const st of P.clumps.values()) { if (st[0].t > t) continue; const c0 = st[0]; let u = 0, a = ease((t - c0.t) / 1.6);
       for (const s of st) { if (s.t > t) break; if (s.u != null) u = lerp(u, s.u, (t - s.t) / s.dur); if (s.out) a *= 1 - ease((t - s.t) / s.dur); }
-      const n = c0.n || 3, G = c0.groups || 7, span = c0.span || 4, size = c0.size || span / 26, rgbs = (c0.rgb || [[255, 90, 90], [90, 220, 120], [90, 140, 255]]).map(LIN), qk = c0.kind === "quark", glow = c0.glow ?? (qk ? 1 : 0.15), side = c0.side ?? 1;
+      const n = c0.n || 3, G = c0.groups || 7, span = c0.span || 4, size = c0.size || span / 26, rgbs = (c0.rgb || [[255, 90, 90], [90, 220, 120], [90, 140, 255]]).map(LIN), kind = c0.kind, qk = kind === "quark", glow = c0.glow ?? (qk ? 1 : kind ? 0.8 : 0.45), side = c0.side ?? 1;
       const dir = Array.isArray(c0.along) ? c0.along : c0.along === "rho" ? [1, 3] : c0.along === "bh" ? [1, 1] : [1, -1], dl = Math.hypot(...dir), ux = dir[0] / dl, um = dir[1] / dl, high = c0.high ?? 0.4 * span;
       for (let g = 0; g < G; g++) { const h0 = hash(g, 11), ug = clamp(u * 1.55 - 0.55 * h0), near = ease(ug / 0.44), fl = clamp((ug - 0.5) / 0.35), hit = clamp((ug - 0.85) / 0.15);
         const sg = (g + 0.5) / G - 0.5, gx = c0.at[0] + ux * sg * span, gm = c0.at[1] + um * sg * span, rest = size * (n > 1 ? 0.95 : 0.55) + rip * field(O1, gx, gm) + LIFT(1);
@@ -244,29 +251,47 @@ export function createChart3D() {
           const jx = Math.sin(1.7 * w * t + id) + 0.5 * Math.sin(3.9 * w * t + 2 * id), jy = Math.sin(1.5 * w * t + 3 * id) + 0.5 * Math.sin(4.3 * w * t + id), jz = Math.cos(1.9 * w * t + 5 * id) + 0.5 * Math.sin(3.5 * w * t + 4 * id), J = 0.032 * span * hot;
           const s0 = (hash(id, 1) - 0.5) * span * 1.2, s1 = (hash(id, 2) - 0.25) * span * 0.5 * side, lx = c0.at[0] + ux * s0 - um * s1 + J * jx, lm = c0.at[1] + um * s0 + ux * s1 + J * jz, ly = Math.max(size * 0.7, size + high * hash(id, 3) ** 1.3 + J * jy) + rip * field(O1, lx, lm) + LIFT(1);
           // tight, each keeps moving inside its group: a ring of n, tipped, or (four) the corners of a tetrahedron
-          const R0 = size * (n > 1 ? 0.6 : 0) * (qk ? 1 + 0.1 * Math.sin(5 * t + 2 * k + g) : 0.9), q = n === 4 && k === 3 ? [0, 1, 0] : [Math.cos(ang), n === 4 ? -0.33 : Math.sin(ang) * Math.sin(tilt), Math.sin(ang) * (n === 4 ? 1 : Math.cos(tilt))];
-          const x = lerp(lx, cx + R0 * q[0], near), y = lerp(ly, cy + R0 * q[1], near), z = -lerp(lm, cm3 + R0 * q[2], near), rgb = rgbs[k % rgbs.length], sz = size * a * (qk ? lerp(0.78, 0.7, near) : 1);
-          parts.ball(x, y, z, sz, rgb, glow, id); pts.push([x, y, z, rgb, id]); if (glow > 0.3) shine(x, y, z, size * 1.5, rgb, 1.5 * glow * a * (1 - 0.45 * near)); }
+          const R0 = size * (n > 1 ? 0.6 : 0) * (qk ? 1 + 0.1 * Math.sin(5 * t + 2 * k + g) : kind === "atom" ? (k ? 1.5 : 0) : kind === "star" ? 0.5 : 0.9), q = kind === "star" ? [hash(id, 31) - 0.5, hash(id, 32) - 0.5, hash(id, 33) - 0.5].map(v => 2 * v) : kind === "atom" ? [Math.cos(5 * t + g), Math.sin(5 * t + g) * Math.sin(tilt), Math.sin(5 * t + g) * Math.cos(tilt)] : n === 4 && k === 3 ? [0, 1, 0] : [Math.cos(ang), n === 4 ? -0.33 : Math.sin(ang) * Math.sin(tilt), Math.sin(ang) * (n === 4 ? 1 : Math.cos(tilt))];
+          const x = lerp(lx, cx + R0 * q[0], near), y = lerp(ly, cy + R0 * q[1], near), z = -lerp(lm, cm3 + R0 * q[2], near), rgb = rgbs[k % rgbs.length], sz = size * a * (qk ? lerp(0.78, 0.7, near) : kind === "atom" ? (k ? 0.3 : 0.62) : kind === "star" ? 0.34 * (0.6 + 0.8 * hash(id, 34)) * (1 - 0.8 * born) : 1);
+          parts.ball(x, y, z, sz, rgb, glow, id); pts.push([x, y, z, rgb, id]); if (kind === "bond") parts.skin(x, y, z, size * 1.75, rgb, 0.7 * a, id); if (glow > 0.3 && !(kind === "star" && k % 4)) shine(x, y, z, size * 1.5, rgb, 1.5 * glow * a * (1 - 0.45 * near)); }
         const mid = [0, 1, 2].map(i => pts.reduce((v, p) => v + p[i], 0) / n);
         if (qk) { const spread = Math.max(...pts.map(p => Math.hypot(p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]))), pull = clamp((near - 0.12) / 0.3) * clamp(2.2 - spread / (size * 5));   // the strong force's strings: they show as the three come within reach
           for (const p of pts) parts.string(p, mid, size * lerp(0.13, 0.22, near), p[3], 1.0 * pull * a, p[4]);
           const sk = g % 2 ? [0.55, 0.68, 1] : [1, 0.5, 0.26];   // protons and neutrons, one after the other
           parts.skin(...mid, size * 2.25 * (1 + 0.5 * flash), sk, a * (0.9 * born + 3.4 * flash) * clamp((size * 1.5 - spread) / (size * 0.6)), g); if (born > 0) shine(...mid, size * 2.2, sk, a * (0.7 + 9 * flash)); }
+        else if (kind === "atom") { parts.skin(...mid0(pts), size * 3.7 * (1 + 0.4 * flash), rgbs[1], a * (0.95 * born + 3 * flash), g); if (born > 0) shine(...pts[0].slice(0, 3), size * 3, rgbs[1], a * (0.7 + 6 * flash)); }
+        else if (kind === "bond") { if (born > 0) { parts.string(pts[0], pts[1], size * 0.42, rgbs[0], 1.1 * born * a, g); parts.skin(...mid, size * 3.1 * (1 + 0.4 * flash), rgbs[1], a * (0.55 * born + 3 * flash), g); shine(...mid, size * 2.6, rgbs[1], a * (0.6 * born + 6 * flash)); } }
+        else if (kind === "star") { const lit = ease((ug - 0.42) / 0.3), c = rgbs[g % rgbs.length], big = a * size * lerp(0.4, 1.25 + 0.6 * hash(g, 35), lit); if (lit > 0.01 && a > 0.01) { parts.ball(...mid, big, c.map(v => v * (1 + 2.2 * lit)), 1, g + 300); parts.skin(...mid, big * (1.5 + 0.5 * flash), c, a * (0.9 * lit + 3 * flash), g); shine(...mid, size * 3, c, a * (3 * lit + 6 * flash)); } }
         else if (n > 1 && flash > 0.01) { const c = rgbs[0]; parts.skin(...mid, size * 2.6 * (1 + 0.4 * flash), c, 3 * flash * a, g); shine(...mid, size * 2.4, c, 5 * flash * a); } } }
+    // space: a lattice in the air. Stretching, each cell opens a new one inside it, so it never runs out of cells
+    { let q = null, k = 0, run = null; for (const c of P.space) { if (c.time > t) break; k = lerp(k, c.space3.k ?? 1, ease((t - c.time) / (c.dur ?? 1.2))); q = { ...q, ...c.space3 }; if (c.space3.run && run === null) run = c.time; }
+      if (q && k > 0.01) { const e = run === null ? 0 : Math.max(0, t - run - 0.6 * (1 - Math.exp(-(t - run) / 0.6))) / 3.4, fr = e - Math.floor(e), stp = (q.step || 1) * 2 ** fr / 2, NX = 7, NY = 3, rgb = LIN([150, 185, 255]), tick = LIN([255, 235, 190]);
+        // counted in half steps: the odd ones are the new points, fading in as the lattice doubles
+        const amp = (i, j, l) => { const x = i * stp, z = l * stp, y = j * stp, R1 = (q.step || 1) * 3.4, ed = clamp(1.15 - Math.hypot(x, z) / R1) * clamp(1.3 - y / ((q.step || 1) * 1.7)); return k * ed * ((i & 1) || (j & 1) || (l & 1) ? ease(fr) : 1); };
+        const pt = (i, j, l) => [q.at[0] + i * stp, j * stp + 0.12 * (q.step || 1) + rip * field(O1, q.at[0] + i * stp, q.at[1] + l * stp), -(q.at[1] + l * stp)];
+        for (let i = -NX; i <= NX; i++) for (let l = -NX; l <= NX; l++) for (let j = 0; j <= NY; j++) { const A = amp(i, j, l); if (A < 0.02) continue; const p = pt(i, j, l);
+          parts.spark(...p, (q.step || 1) * 0.055, (i + j + l) & 3 ? rgb : tick, 1.9 * A);
+          }
+        // the struts: a strut is new when the line it lies on is (its two other indices), not when its ends are
+        const sees = (i, j, l, odd) => { const x = i * stp, z = l * stp, R1 = (q.step || 1) * 3.4; return k * clamp(1.15 - Math.hypot(x, z) / R1) * clamp(1.3 - j * stp / ((q.step || 1) * 1.7)) * (odd ? ease(fr) : 1); };
+        for (let i = -NX; i <= NX; i++) for (let l = -NX; l <= NX; l++) for (let j = 0; j <= NY; j++) { let A;
+          if (i < NX && (A = sees(i + 0.5, j, l, (j & 1) || (l & 1))) > 0.02) parts.string(pt(i, j, l), pt(i + 1, j, l), 0.0032 * dist, rgb, 0.5 * A, 0);
+          if (l < NX && (A = sees(i, j, l + 0.5, (i & 1) || (j & 1))) > 0.02) parts.string(pt(i, j, l), pt(i, j, l + 1), 0.0032 * dist, rgb, 0.5 * A, 0);
+          if (j < NY && (A = sees(i, j + 0.5, l, (i & 1) || (l & 1))) > 0.02) parts.string(pt(i, j, l), pt(i, j + 1, l), 0.0032 * dist, rgb, 0.4 * A, 0); } } }
     // the soup: sparks in the air, everywhere at once, quick while it is hot
-    { let q = null, k = 0; for (const c of P.soup) { if (c.time > t) break; k = lerp(k, c.soup3.k ?? 1, ease((t - c.time) / (c.dur ?? 2.5))); q = { ...q, ...c.soup3 }; }
+    { let q = null, k = 0, fly = 0; for (const c of P.soup) { if (c.time > t) break; if (c.soup3.free) { const d = t - c.time; fly = 0.16 * (d - 1.2 * (1 - Math.exp(-d / 1.2))); } k = lerp(k, c.soup3.k ?? 1, ease((t - c.time) / (c.dur ?? 2.5))); q = { ...q, ...c.soup3 }; }
       if (q && k > 0.01) { const sp = q.span || 4, HOT = [LIN([255, 225, 170]), LIN([170, 200, 255]), LIN([255, 150, 210]), LIN([190, 255, 230])];
-        for (let i = 0; i < (q.n || 900); i++) { const v = 0.4 + hash(i, 25), wrap = (x) => x - Math.floor(x), X = wrap(hash(i, 21) + 0.018 * t * v * (i % 2 ? 1 : -1)), Z = wrap(hash(i, 22) + 0.018 * t * v * (i % 3 ? 1 : -1)), Yh = hash(i, 23), ed = Math.sin(Math.PI * X) * Math.sin(Math.PI * Z);
+        for (let i = 0; i < (q.n || 900); i++) { const v = 0.4 + hash(i, 25), wrap = (x) => x - Math.floor(x), X = wrap(hash(i, 21) + (0.018 * t + fly) * v * (i % 2 ? 1 : -1)), Z = wrap(hash(i, 22) + (0.018 * t + fly * 0.7) * v * (i % 3 ? 1 : -1)), Yh = hash(i, 23), ed = Math.sin(Math.PI * X) * Math.sin(Math.PI * Z);
           const x = q.at[0] + (X - 0.5) * sp, m = q.at[1] + (Z - 0.5) * sp, y = 0.36 * sp * Yh * Yh + 0.02 * sp + 0.012 * sp * Math.sin(2.1 * v * t + i) + rip * field(O1, x, m);
           parts.spark(x, y, -m, sp * 0.0032 * (0.5 + hash(i, 24)), HOT[i % 4], 2.2 * k * Math.min(1, 3 * ed) * (0.6 + 0.4 * Math.sin(3 * v * t + 7 * i))); } } }
 
     // ---- the objects, standing over their places: each drawn on its own card, the card in the scene
     const hlNow = (() => { let q = null; for (const c of P.hl) { if (c.time > t) break; q = c; } return q && q.hl3 ? q : null; })();
     const shown = []; for (const k of CARDS.values()) k.o.visible = false;
-    for (const [name, st] of P.objs) { let a = 0, o = {}; for (const s of st) { if (s.t > t) break; a = lerp(a, s.on ? 1 : 0, ease((t - s.t) / 0.7)); if (s.on) o = s; } if (a < 0.02) continue;
+    for (const [name, st] of P.objs) { let a = 0, o = {}, sz = 0; for (const s of st) { if (s.t > t) break; const a0 = a; a = lerp(a, s.on ? 1 : 0, ease((t - s.t) / 0.7)); if (s.on) { o = s; sz = a0 > 0.02 ? lerp(sz, s.size || 74, ease((t - s.t) / 2)) : s.size || 74; } } if (a < 0.02) continue;
       const ob = OBJ.get(name.toLowerCase()); if (!ob) continue;
       const bob = rip * field(O1, ob.logR, ob.logM) + LIFT(1), at = proj(ob.logR, bob, -ob.logM); if (at[2] > 1 || at[2] < -1) continue;
-      const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = (o.size || 74) * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.56, [x, y] = proj(ob.logR, y3, -ob.logM);
+      const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = sz * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.56, [x, y] = proj(ob.logR, y3, -ob.logM);
       shown.push({ name, ob, a, x, y, px, dC: zv, wide, y3, above: o.above, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
     shown.sort((p, q) => q.dC - p.dC);
     if (hopfR && shown.some(s => HOPF[s.name.toLowerCase()])) hopfR.resize(Math.min(768, Math.ceil(Math.max(...shown.map(s => s.px * w / 720)) / 64) * 64));
@@ -298,6 +323,10 @@ export function createChart3D() {
     { let L = null, nx = null; for (const c of P.labels) { if (c.time > t) { nx = c; break; } L = c; }
       if (L) { const a = ease((t - L.time) / 0.5) * (nx ? 1 - ease((t - nx.time + 0.4) / 0.4) : 1);
         for (const q of L.label3) { const [x, y, z] = proj(q.at[0], 0, -q.at[1]); if (z < 1) text(q.txt, x + (q.dx || 0), y + (q.dy ?? -14), q.rgb, q.px || 19, a, q.align || "center"); } } }
+
+    // ---- the density of the moment, in the corner: it only ever goes down
+    { const a = P.rho(t); if (a > 0.02) { const e = Math.round(front), sup = String(e).replace("-", "−");
+      text("DENSITY OF THE UNIVERSE", 26, 34, [170, 178, 195], 9.5, a, "left"); text("10", 26, 58, [255, 255, 255], 20, a, "left"); text(sup, 50, 50, [255, 255, 255], 12.5, a, "left"); const sw = ctx.measureText(sup).width; text("g/cm³", 50 + sw + 7, 58, [255, 255, 255], 20, a, "left"); } }
 
     // ---- the opening: one dot, then all white
     const dot = P.dot(t), wh = P.white(t);
