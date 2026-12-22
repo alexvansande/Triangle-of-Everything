@@ -16,7 +16,7 @@ export default {
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [
     // ---- before space: one dot, then everything
-    { t: 0, cam3: { ...APEX, d: 3, yaw: UP, pitch: 89 }, dot3: 1, ripple3: 0 },
+    { t: 0, cam3: { ...APEX, d: 3, yaw: UP, pitch: 89 }, dot3: 1, ripple3: 0, front3: 93.4 },
     { at: "drop that picture", white3: 1, dur: 3, dot3: 0 },
     // ---- space, then time: a still lattice, which starts to stretch at the word
     { at: "it starts separating", cam3: { ...APEX, d: 4.6, yaw: UP, pitch: 24, dur: 0.1 } },
@@ -30,7 +30,7 @@ export default {
     { at: "According to relativity", lines3: { bh: { to: 1, dur: 4 } }, cam3: { r: -29.5, m: -4.5, d: 13, yaw: UP + 12, pitch: 42, dur: 5 },
       label3: [{ txt: "relativity: past this line, a black hole", at: [-28.6, -0.47], rgb: [255, 150, 145], px: 15, dy: -22 }] },
     { at: "According to quantum mechanics", lines3: { compton: { to: 1, dur: 4 } },
-      label3: [{ txt: "relativity: past this line, a black hole", at: [-28.6, -0.47], rgb: [255, 150, 145], px: 15, dy: -22 }, { txt: "quantum mechanics: size stops making sense", at: [-28.6, -8.85], rgb: [235, 238, 245], px: 15, dy: 30 }] },
+      label3: [{ txt: "relativity: past this line, a black hole", at: [-28.6, -0.47], rgb: [255, 150, 145], px: 15, dy: -22 }, { txt: "quantum mechanics: size stops making sense", at: [-28.6, -8.85], rgb: [235, 238, 245], px: 15, dx: -10, dy: -58 }] },
     { at: "Where the two lines", label3: [{ txt: "our theories stop here", at: [APEX.r, APEX.m], rgb: [255, 214, 102], px: 16, dy: -26 }], cam3: { r: -31.4, m: -4.6, d: 7, yaw: UP, pitch: 46, dur: 4 } },
     // ---- space is made: the line of the moment's density runs down the chart and the triangle opens behind it
     { at: "as more space is created", label3: [], front3: 30, dur: 9, ground3: 1, cam3: { r: -17, m: -6, d: 46, yaw: UP, pitch: 48, dur: 8 } },
@@ -70,7 +70,7 @@ export default {
     // ---- the game in reverse, inside a star; planets; life
     { at: "And inside the stars", rho3: 0, clump3: { id: "stars", out: true }, objs3: { Sun: { size: 150 }, Earth: { size: 74 }, "Milky Way": false, Human: false, Helium: false }, cam3: { r: 10.85, m: 35.0, d: 9, yaw: UP + 25, pitch: 28, dur: 5 }, hl3: "Sun" },
     { at: "They will explode", hl3: "Earth", objs3: { Earth: { size: 110 } }, cam3: { r: 8.8, m: 27.8, d: 6, yaw: UP - 10, pitch: 30, dur: 3 } },
-    { at: "and on at least one", hl3: null, objs3: { Bacterium: true, Human: { size: 90 } }, cam3: { r: 0.4, m: 1.0, d: 22, yaw: UP + 10, pitch: 34, dur: 3.6 } },
+    { at: "one of them", hl3: null, objs3: { Bacterium: true, Human: { size: 90 } }, cam3: { r: 0.4, m: 1.0, d: 22, yaw: UP + 10, pitch: 34, dur: 2.8 } },
     { at: "some of that life", hl3: "Human", objs3: { Human: { size: 52 }, Bacterium: false, Earth: false, Sun: { size: 46 }, "Milky Way": { size: 54, above: true } }, cam3: { r: 2, m: 0, d: 215, yaw: UP, pitch: 64, dur: 5 } },
   ],
 };
