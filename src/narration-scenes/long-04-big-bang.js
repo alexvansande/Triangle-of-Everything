@@ -7,7 +7,7 @@
 // A FIRST PASS to try the pipeline: the cues sit on the words of take 2's cut (rec106), the voice in
 // public/narration/long-04-big-bang until the 3-minute script (video/scripts/recording-scripts.md) is recorded.
 const APEX = { r: -32.79, m: -4.66 }, UP = 18.4;   // UP: the heading that stands the density lines upright
-const QUARKS = [[255, 90, 90], [90, 220, 120], [90, 140, 255]], NUCLEONS = [[255, 150, 120], [200, 205, 215]];
+const QUARKS = [[255, 62, 58], [52, 224, 92], [58, 112, 255]], NUCLEONS = [[255, 150, 120], [200, 205, 215]];
 
 export default {
   title: "The Big Bang as a cooldown",
@@ -36,14 +36,15 @@ export default {
     { at: "some of them start acting", layers3: 1, dur: 2.5, ripple3: 1.6 },
     { at: "A ripple in one", cam3: { r: -11.2, m: -26.2, d: 2.6, yaw: UP + 40, pitch: 24, dur: 5 }, front3: 17, layers3: 0.35 },
     { at: "This one is a quark", objs3: { Up: true }, hl3: "Up", layers3: 0, ripple3: 1 },
-    // ---- the soup: nothing is made of parts yet
-    { at: "At this point the universe", hl3: null, objs3: { Down: true, Electron: true }, cam3: { r: -11.4, m: -25.6, d: 5, yaw: UP + 20, pitch: 30, dur: 5 },
-      clump3: { id: "quarks", at: [-12.25, -25.2], along: "compton", span: 1.5, groups: 8, n: 3, rgb: QUARKS, size: 0.07 } },
-    // ---- the same move, every time: what was loose on an empty stretch of the line gathers
-    { at: "The first time", cam3: { r: -12.4, m: -24.9, d: 2.6, yaw: UP + 30, pitch: 26, dur: 4 } },
-    { at: "they clump into protons", clump3: { id: "quarks", u: 1 }, dur: 3 },
-    { at: "just like a cloud", objs3: { Proton: true, Neutron: { label: "" } }, hl3: "Proton", front3: 14.6, cam3: { r: -12.9, m: -24.1, d: 2.4, yaw: UP + 10, pitch: 30, dur: 4 } },
-    { at: "Then it happens again", hl3: null, lines3: { "rho:14.8": { to: 1, dur: 3 } }, clump3: { id: "nuclei", at: [-12.72, -22.76], along: "rho", span: 1.1, groups: 6, n: 4, rgb: NUCLEONS, size: 0.06 },
+    // ---- the soup: nothing is made of parts yet; loose quarks in the air over an empty stretch of the line
+    { at: "At this point the universe", hl3: null, objs3: { Down: true, Electron: true }, cam3: { r: -11.9, m: -25.0, d: 4.2, yaw: -8, pitch: 24, dur: 6 }, soup3: { at: [-12.4, -24.3], span: 6, n: 1500 },
+      clump3: { id: "quarks", kind: "quark", at: [-12.35, -25.1], along: "compton", span: 2.3, groups: 7, n: 3, rgb: QUARKS, size: 0.105, high: 0.72 } },
+    // ---- the same move, every time: what was loose gathers up there, and falls to the line as a drop. The camera looks
+    // up the line, so the place where the proton belongs is straight ahead, with the lit chart behind it
+    { at: "The first", objs3: { Up: false, Down: false, Electron: false }, cam3: { r: -12.2, m: -24.78, d: 2.5, yaw: -4, pitch: 20, dur: 5 } },
+    { at: "holds them tighter", clump3: { id: "quarks", u: 1, dur: 10.5 } },
+    { at: "just like a cloud", soup3: { k: 0.35 }, dur: 4, front3: 14.6, objs3: { Proton: { size: 88, above: true } }, hl3: "Proton", cam3: { r: -12.78, m: -24.02, d: 2.2, yaw: -14, pitch: 21, dur: 5 } },
+    { at: "Then it happens again", hl3: null, objs3: { Neutron: { label: "" } }, soup3: { k: 0 }, lines3: { "rho:14.8": { to: 1, dur: 3 } }, clump3: { id: "nuclei", at: [-12.72, -22.76], along: "rho", span: 1.1, groups: 6, n: 4, rgb: NUCLEONS, size: 0.06 },
       cam3: { r: -12.8, m: -23.0, d: 2.6, yaw: UP - 8, pitch: 28, dur: 3 } },
     { at: "into the first atomic nuclei", clump3: { id: "nuclei", u: 1 }, dur: 2.5, front3: 1 },
     { at: "and then again", cam3: { r: -8.6, m: -23.6, d: 3.2, yaw: UP + 15, pitch: 30, dur: 5 }, front3: -20.5, lines3: { "rho:0.4": { to: 1, dur: 5 } },
