@@ -35,8 +35,14 @@
 //           stops them any more, and they run straight.   lens3: depth of field, 0..1
 //   label3: [{ txt, at: [r, m], rgb, px, dy }]   words in the frame at a place on the chart, until the next label3.
 //   dot3 / white3: 0..1   the opening: one dot on black; the whole frame white.
+//   open3: { h, v, more, dens, time, planck, axes, bh, co, ru, apex, paint: 0..1 …, dur }   what is drawn on the white
+//           (src/narr-chart3d-open.js), seen from straight above, density lines upright.   wake3: 0..1 the white light
+//           behind the front, brightest at its edge.
+// What is loose or gathering sits on the sheet and rides its waves (the author, 2026-12-22: "the particles … should be
+// sitting on the wobbling field"). On the vertical frame the lens is wider and the words and pictures larger.
 import * as THREE from "./vendor/three/three.module.min.js";
 import { NL, NOISE, heatOf, skyMesh, makeLens, makeParticles } from "./narr-chart3d-look.js";
+import { drawOpening, openTracks } from "./narr-chart3d-open.js";
 import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
@@ -101,7 +107,7 @@ const GROUND = {
     void main() { vec2 q = position.xy; q *= uDist * (6.0 + 240.0 * dot(q, q)); float x = uC.x + q.x, m = uC.y + q.y, y = 0.0;
       for (int i = 0; i < ${OCT}; i++) { float a = float(i) * 2.4; y += uAmp[i] * sin(6.2831853 * (x * cos(a) + m * sin(a)) / exp2(float(i) - 8.0) + uPh[i]); }
       vW = vec3(x, y * uRip + uLift, -m); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
-  fragment: `varying vec3 vW; uniform float uGround, uGrid, uFront, uSoft, uSep, uPre, uT, uHeat, uFog, uRip, uDist, uAmp[${OCT}], uPh[${OCT}]; uniform int uChan, uNL; uniform sampler2D uBg; uniform vec3 uHot, uKey; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
+  fragment: `varying vec3 vW; uniform float uGround, uGrid, uWake, uFront, uSoft, uSep, uPre, uT, uHeat, uFog, uRip, uDist, uAmp[${OCT}], uPh[${OCT}]; uniform int uChan, uNL; uniform sampler2D uBg; uniform vec3 uHot, uKey; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
     ${NOISE}
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0006, f); }
     void main() { float r = vW.x, m = -vW.z;
@@ -114,14 +120,16 @@ const GROUND = {
       vec3 n = normalize(vec3(-gr.x * uRip, 1.0, gr.y * uRip)), V = cameraPosition - vW; float vd = length(V); V /= vd;
       float dif = max(dot(n, uKey), 0.0) / uKey.y, fre = pow(1.0 - max(dot(n, V), 0.0), 4.0), sp = pow(max(dot(n, normalize(uKey + V)), 0.0), 90.0);
       float behind = smoothstep(-e, e, m - 3.0 * r - ${K43} - uFront);   // denser than the universe is now: already made
-      float g = max(ln(r, 1.1), ln(m, 1.1)) * 0.6 + max(ln(r * 0.1, 1.3), ln(m * 0.1, 1.3)), lit = mix(0.16, 1.0, behind);   // ahead of the front: the chart to come, dim
+      float g = max(ln(r, 1.1), ln(m, 1.1)) * 0.6 + max(ln(r * 0.1, 1.3), ln(m * 0.1, 1.3)), lit = mix(mix(0.16, 0.85, uWake), 1.0, behind);   // ahead of the front: the chart to come, dim
       vec3 L = c * lit * (0.3 + 0.7 * dif * dif) + vec3(0.28, 0.36, 0.85) * g * 0.09 * uGrid * lit;
       L += lit * uGround * (0.10 * sp * vec3(0.8, 0.85, 1.0) + 0.05 * fre * vec3(0.5, 0.45, 1.0));
       // the heat of the moment, in the ground itself: it glows, in veins that fold slowly
       if (uHeat > 0.001) { vec3 q = vec3(r, m, 0.0) / uDist * 2.2; float w = fbm(q + vec3(0.0, 0.0, 0.11 * uT)), f = fbm(q * 1.7 + 2.5 * w + vec3(0.0, 0.0, 0.07 * uT)), ve = pow(1.0 - abs(2.0 * f - 1.0), 7.0);
         L += uGround * uHeat * (0.6 + 0.4 * dif) * (uHot * (0.012 + 0.22 * ve * w) + vec3(0.30, 0.04, 0.34) * 0.16 * w * w); }
-      // what floats over it shines on it
-      vec3 al = c * 2.2 + 0.05; for (int i = 0; i < ${NL}; i++) { if (i >= uNL) break; vec3 d = uLP[i].xyz - vW; float r0 = uLP[i].w, d2 = dot(d, d), k = r0 * r0 / (d2 + 0.35 * r0 * r0); if (k < 0.004) continue; d /= sqrt(d2);
+      // the edge of the moment's density: white, brightest where it is now
+      { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(0.13 * uDist, 5.0); L += uWake * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
+      // what sits on it shines on it, and keeps the light off right under itself
+      vec3 al = c * 2.2 + 0.05; for (int i = 0; i < ${NL}; i++) { if (i >= uNL) break; vec3 d = uLP[i].xyz - vW; float r0 = uLP[i].w, d2 = dot(d, d), k = r0 * r0 / (d2 + 0.35 * r0 * r0); if (k < 0.004) continue; L *= 1.0 - 0.75 * exp(-dot(d.xz, d.xz) / (0.10 * r0 * r0)); d /= sqrt(d2);
         L += uLC[i] * k * (al * max(dot(n, d), 0.0) + 0.5 * pow(max(dot(n, normalize(d + V)), 0.0), 40.0)); }
       float fog = exp(-vd * vd / (uFog * uFog)); L *= inside * fog;
       // one sheet, or its share of the light (they add up to the one)
@@ -155,7 +163,7 @@ export function createChart3D() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.001, 4000), lens = makeLens(R), sky = skyMesh(), parts = makeParticles(NB); scene.add(sky.o, ...parts.meshes);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
   const sheetGeo = new THREE.PlaneGeometry(1, 1, 300, 300), KEY = parts.u.uKey.value;
-  const LP = Array.from({ length: NL }, () => new THREE.Vector4()), LC = Array.from({ length: NL }, () => new THREE.Vector3()), SHARED = { uGround: { value: 0 }, uGrid: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uBg: { value: bgTex }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() },
+  const LP = Array.from({ length: NL }, () => new THREE.Vector4()), LC = Array.from({ length: NL }, () => new THREE.Vector3()), SHARED = { uGround: { value: 0 }, uGrid: { value: 0 }, uWake: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uBg: { value: bgTex }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() },
     uT: { value: 0 }, uHeat: { value: 0 }, uHot: { value: new THREE.Vector3() }, uFog: { value: 1 }, uKey: { value: KEY }, uLP: { value: LP }, uLC: { value: LC }, uNL: { value: 0 } };
   // Each sheet is drawn twice: its shape into an empty depth buffer, then its light where it is the nearest part of
   // itself (a wave hides what is behind it). Last, the shape of the sheet the objects stand on (magenta's), for them.
@@ -195,18 +203,18 @@ export function createChart3D() {
     for (const c of all) if (c.objs3) for (const [name, v] of Object.entries(c.objs3)) (objs.get(name) || objs.set(name, []).get(name)).push({ t: c.time, on: !!v, ...(typeof v === "object" ? v : {}) });
     const clumps = new Map();
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
-    return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), ripple: track(all, "ripple3", 1),
+    return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
   return { draw(ctx, w, h, t, env) {
     if (!P) P = read(env.cues);
-    const HH = 720 * h / w;
+    const HH = 720 * h / w, TALL = h > w, TX = TALL ? 1.65 : 1;
     if (cv.width !== w || cv.height !== h) R.setSize(w, h, false); lens.size(w, h);
     // ---- the camera
     const [cr, cm, cld, yaw, pitch] = P.cam(t), dist = Math.exp(cld), ps = pitch * RAD, ys = yaw * RAD, f = [Math.sin(ys), 0, -Math.cos(ys)];
-    cam.aspect = w / h; cam.near = dist * 0.02; cam.far = dist * 40 + 400; cam.updateProjectionMatrix();
+    cam.aspect = w / h; cam.fov = h > w ? 46 : 32; if (h > w) cam.setViewOffset(w, h, 0, 0.05 * h, w, h); else cam.clearViewOffset(); cam.near = dist * 0.02; cam.far = dist * 40 + 400; cam.updateProjectionMatrix();
     cam.position.set(cr - f[0] * dist * Math.cos(ps), dist * Math.sin(ps), -cm - f[2] * dist * Math.cos(ps));
     cam.up.set(f[0] * 0.02, 1, f[2] * 0.02).normalize(); cam.lookAt(cr, 0, -cm); cam.updateMatrixWorld();
     const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * HH / 2, V.z]; };
@@ -214,7 +222,7 @@ export function createChart3D() {
     // the four sheets, top to bottom: cyan, magenta, yellow, black; apart, each ripples on its own
     const LIFT = (k) => (1.5 - k) * 0.15 * dist * sep, OK = [0, 1, 2, 3].map(k => octaves(t + k * sep * 0.6, dist, k * 2.1 * sep, 1 + 0.35 * sep * (1.5 - k))), O1 = OK[1];
     const heat = heatOf(front), hk = heat.h * (1 - P.white(t)), fog = Math.max(6.5 * dist, 5), S = SHARED, apart = sep > 0.002;
-    S.uGround.value = P.ground(t); S.uGrid.value = P.grid(t); S.uFront.value = front; S.uSoft.value = 0.004 * dist; S.uSep.value = sep; S.uDist.value = dist; S.uRip.value = rip; S.uC.value.set(cr, cm); S.uT.value = t; S.uHeat.value = hk; S.uHot.value.set(...heat.rgb); S.uFog.value = fog;
+    S.uGround.value = P.ground(t); S.uGrid.value = P.grid(t); S.uWake.value = P.wake(t); S.uFront.value = front; S.uSoft.value = 0.004 * dist; S.uSep.value = sep; S.uDist.value = dist; S.uRip.value = rip; S.uC.value.set(cr, cm); S.uT.value = t; S.uHeat.value = hk; S.uHot.value.set(...heat.rgb); S.uFog.value = fog;
     SHEETS.forEach(({ u, meshes }, k) => { u.uAmp.value.set(OK[k].A); u.uPh.value.set(OK[k].P); u.uLift.value = LIFT(k); u.uChan.value = apart ? k : 4; meshes.forEach(o => { o.visible = apart || k === 1; }); });
     sky.u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); sky.u.uT.value = t; sky.u.uHeat.value = hk * P.ground(t); sky.u.uHot.value.set(...heat.rgb); sky.u.uOff.value.set(yaw * 0, 0); sky.u.uOn.value = Math.max(P.ground(t), 0);
     parts.u.uT.value = t; parts.u.uFog.value = fog; parts.u.uHeat.value = hk; parts.u.uHot.value.set(...heat.rgb); parts.su.uPx.value = h / (2 * Math.tan(cam.fov * RAD / 2)); parts.su.uFoc.value = dist;
@@ -240,19 +248,19 @@ export function createChart3D() {
     for (const st of P.clumps.values()) { if (st[0].t > t) continue; const c0 = st[0]; let u = 0, a = ease((t - c0.t) / 1.6);
       for (const s of st) { if (s.t > t) break; if (s.u != null) u = lerp(u, s.u, (t - s.t) / s.dur); if (s.out) a *= 1 - ease((t - s.t) / s.dur); }
       const n = c0.n || 3, G = c0.groups || 7, span = c0.span || 4, size = c0.size || span / 26, rgbs = (c0.rgb || [[255, 90, 90], [90, 220, 120], [90, 140, 255]]).map(LIN), kind = c0.kind, qk = kind === "quark", glow = c0.glow ?? (qk ? 1 : kind ? 0.8 : 0.45), side = c0.side ?? 1;
-      const dir = Array.isArray(c0.along) ? c0.along : c0.along === "rho" ? [1, 3] : c0.along === "bh" ? [1, 1] : [1, -1], dl = Math.hypot(...dir), ux = dir[0] / dl, um = dir[1] / dl, high = c0.high ?? 0.4 * span;
-      for (let g = 0; g < G; g++) { const h0 = hash(g, 11), ug = clamp(u * 1.55 - 0.55 * h0), near = ease(ug / 0.44), fl = clamp((ug - 0.5) / 0.35), hit = clamp((ug - 0.85) / 0.15);
-        const sg = (g + 0.5) / G - 0.5, gx = c0.at[0] + ux * sg * span, gm = c0.at[1] + um * sg * span, rest = size * (n > 1 ? 0.95 : 0.55) + rip * field(O1, gx, gm) + LIFT(1);
-        // up where it forms, off the line, and down to it: a drop falls faster and faster, and gives once as it lands
-        const off = (1 - ease(fl)) * (hash(g, 12) - 0.2) * 0.22 * span * side, cx = gx - um * off, cm3 = gm + ux * off, top = rest + (0.35 + 0.65 * hash(g, 13)) * high * 0.6;
-        const cy = lerp(top, rest, fl * fl) + size * 0.5 * Math.sin(Math.PI * hit) * (hit < 1 ? 1 - hit : 0), born = clamp((ug - 0.38) / 0.12), flash = born > 0 ? born * Math.exp(-Math.max(0, ug - 0.5) * 16) : 0;
+      const dir = Array.isArray(c0.along) ? c0.along : c0.along === "rho" ? [1, 3] : c0.along === "bh" ? [1, 1] : [1, -1], dl = Math.hypot(...dir), ux = dir[0] / dl, um = dir[1] / dl, edge = c0.along === "compton";
+      for (let g = 0; g < G; g++) { const h0 = hash(g, 11), ug = clamp(u * 1.55 - 0.55 * h0), near = ease(ug / 0.44), fl = clamp((ug - 0.5) / 0.35);
+        const sg = (g + 0.5) / G - 0.5, gx = c0.at[0] + ux * sg * span, gm = c0.at[1] + um * sg * span, born = clamp((ug - 0.38) / 0.12);
+        // it forms on the sheet, off its line, and slides down to it; its own skin rests on the waves
+        const off = (1 - ease(fl)) * (hash(g, 12) - 0.2) * 0.22 * span * side, cx = gx - um * off, cm3 = gm + ux * off;
+        const cy = size * lerp(n === 4 ? 0.7 : qk ? 0.85 : n > 1 ? 0.6 : 0.5, qk ? 1.12 : kind === "atom" ? 1.85 : kind === "bond" ? 1.3 : kind === "star" ? 0.9 : 0.75, ease(born)) + rip * field(O1, cx, cm3) + LIFT(1), flash = born > 0 ? born * Math.exp(-Math.max(0, ug - 0.5) * 16) : 0;
         const spin = 0.9 * t + 4 * near + g * 1.7, tilt = 0.5 + hash(g, 14), pts = [];
         for (let k = 0; k < n; k++) { const id = g * 17 + k, ang = TAU * k / n + spin, w = 0.9 + 0.8 * hash(id, 5), hot = 0.3 + 0.7 * hk;
-          const jx = Math.sin(1.7 * w * t + id) + 0.5 * Math.sin(3.9 * w * t + 2 * id), jy = Math.sin(1.5 * w * t + 3 * id) + 0.5 * Math.sin(4.3 * w * t + id), jz = Math.cos(1.9 * w * t + 5 * id) + 0.5 * Math.sin(3.5 * w * t + 4 * id), J = 0.032 * span * hot;
-          const s0 = (hash(id, 1) - 0.5) * span * 1.2, s1 = (hash(id, 2) - 0.25) * span * 0.5 * side, lx = c0.at[0] + ux * s0 - um * s1 + J * jx, lm = c0.at[1] + um * s0 + ux * s1 + J * jz, ly = Math.max(size * 0.7, size + high * hash(id, 3) ** 1.3 + J * jy) + rip * field(O1, lx, lm) + LIFT(1);
+          const jx = Math.sin(1.7 * w * t + id) + 0.5 * Math.sin(3.9 * w * t + 2 * id), jz = Math.cos(1.9 * w * t + 5 * id) + 0.5 * Math.sin(3.5 * w * t + 4 * id), J = 0.032 * span * hot;
+          const s0 = (hash(id, 1) - 0.5) * span * 1.2, s1 = (hash(id, 2) - (edge ? -0.12 : 0.4)) * span * (edge ? 0.6 : 0.8) * side, lx = c0.at[0] + ux * s0 - um * s1 + J * jx, lm = c0.at[1] + um * s0 + ux * s1 + J * jz, sz = size * a * (qk ? lerp(0.78, 0.7, near) : kind === "atom" ? (k ? 0.3 : 0.62) : kind === "star" ? 0.34 * (0.6 + 0.8 * hash(id, 34)) * (1 - 0.8 * born) : 1), ly = sz * 0.5 + rip * field(O1, lx, lm) + LIFT(1);
           // tight, each keeps moving inside its group: a ring of n, tipped, or (four) the corners of a tetrahedron
           const R0 = size * (n > 1 ? 0.6 : 0) * (qk ? 1 + 0.1 * Math.sin(5 * t + 2 * k + g) : kind === "atom" ? (k ? 1.5 : 0) : kind === "star" ? 0.5 : 0.9), q = kind === "star" ? [hash(id, 31) - 0.5, hash(id, 32) - 0.5, hash(id, 33) - 0.5].map(v => 2 * v) : kind === "atom" ? [Math.cos(5 * t + g), Math.sin(5 * t + g) * Math.sin(tilt), Math.sin(5 * t + g) * Math.cos(tilt)] : n === 4 && k === 3 ? [0, 1, 0] : [Math.cos(ang), n === 4 ? -0.33 : Math.sin(ang) * Math.sin(tilt), Math.sin(ang) * (n === 4 ? 1 : Math.cos(tilt))];
-          const x = lerp(lx, cx + R0 * q[0], near), y = lerp(ly, cy + R0 * q[1], near), z = -lerp(lm, cm3 + R0 * q[2], near), rgb = rgbs[k % rgbs.length], sz = size * a * (qk ? lerp(0.78, 0.7, near) : kind === "atom" ? (k ? 0.3 : 0.62) : kind === "star" ? 0.34 * (0.6 + 0.8 * hash(id, 34)) * (1 - 0.8 * born) : 1);
+          const x = lerp(lx, cx + R0 * q[0], near), y = lerp(ly, cy + R0 * q[1], near), z = -lerp(lm, cm3 + R0 * q[2], near), rgb = rgbs[k % rgbs.length];
           parts.ball(x, y, z, sz, rgb, glow, id); pts.push([x, y, z, rgb, id]); if (kind === "bond") parts.skin(x, y, z, size * 1.75, rgb, 0.7 * a, id); if (glow > 0.3 && !(kind === "star" && k % 4)) shine(x, y, z, size * 1.5, rgb, 1.5 * glow * a * (1 - 0.45 * near)); }
         const mid = [0, 1, 2].map(i => pts.reduce((v, p) => v + p[i], 0) / n);
         if (qk) { const spread = Math.max(...pts.map(p => Math.hypot(p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]))), pull = clamp((near - 0.12) / 0.3) * clamp(2.2 - spread / (size * 5));   // the strong force's strings: they show as the three come within reach
@@ -281,8 +289,9 @@ export function createChart3D() {
     // the soup: sparks in the air, everywhere at once, quick while it is hot
     { let q = null, k = 0, fly = 0; for (const c of P.soup) { if (c.time > t) break; if (c.soup3.free) { const d = t - c.time; fly = 0.16 * (d - 1.2 * (1 - Math.exp(-d / 1.2))); } k = lerp(k, c.soup3.k ?? 1, ease((t - c.time) / (c.dur ?? 2.5))); q = { ...q, ...c.soup3 }; }
       if (q && k > 0.01) { const sp = q.span || 4, HOT = [LIN([255, 225, 170]), LIN([170, 200, 255]), LIN([255, 150, 210]), LIN([190, 255, 230])];
-        for (let i = 0; i < (q.n || 900); i++) { const v = 0.4 + hash(i, 25), wrap = (x) => x - Math.floor(x), X = wrap(hash(i, 21) + (0.018 * t + fly) * v * (i % 2 ? 1 : -1)), Z = wrap(hash(i, 22) + (0.018 * t + fly * 0.7) * v * (i % 3 ? 1 : -1)), Yh = hash(i, 23), ed = Math.sin(Math.PI * X) * Math.sin(Math.PI * Z);
-          const x = q.at[0] + (X - 0.5) * sp, m = q.at[1] + (Z - 0.5) * sp, y = 0.36 * sp * Yh * Yh + 0.02 * sp + 0.012 * sp * Math.sin(2.1 * v * t + i) + rip * field(O1, x, m);
+        for (let i = 0; i < (q.n || 900); i++) { const v = 0.4 + hash(i, 25), wrap = (x) => x - Math.floor(x), X = wrap(hash(i, 21) + (0.018 * t + fly) * v * (i % 2 ? 1 : -1)), Z = wrap(hash(i, 22) + (0.018 * t + fly * 0.7) * v * (i % 3 ? 1 : -1)), ed = Math.sin(Math.PI * X) * Math.sin(Math.PI * Z);
+          const x = q.at[0] + (X - 0.5) * sp, m = q.at[1] + (Z - 0.5) * sp, y = 0.003 * sp + rip * field(O1, x, m) + LIFT(1);
+          if (m < CO - x || m > x + BH) continue;   // (no field out there to sit on)
           parts.spark(x, y, -m, sp * 0.0032 * (0.5 + hash(i, 24)), HOT[i % 4], 2.2 * k * Math.min(1, 3 * ed) * (0.6 + 0.4 * Math.sin(3 * v * t + 7 * i))); } } }
 
     // ---- the objects, standing over their places: each drawn on its own card, the card in the scene
@@ -291,7 +300,7 @@ export function createChart3D() {
     for (const [name, st] of P.objs) { let a = 0, o = {}, sz = 0; for (const s of st) { if (s.t > t) break; const a0 = a; a = lerp(a, s.on ? 1 : 0, ease((t - s.t) / 0.7)); if (s.on) { o = s; sz = a0 > 0.02 ? lerp(sz, s.size || 74, ease((t - s.t) / 2)) : s.size || 74; } } if (a < 0.02) continue;
       const ob = OBJ.get(name.toLowerCase()); if (!ob) continue;
       const bob = rip * field(O1, ob.logR, ob.logM) + LIFT(1), at = proj(ob.logR, bob, -ob.logM); if (at[2] > 1 || at[2] < -1) continue;
-      const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = sz * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.56, [x, y] = proj(ob.logR, y3, -ob.logM);
+      const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = sz * (TALL ? 1.7 : 1) * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.45, [x, y] = proj(ob.logR, y3, -ob.logM);
       shown.push({ name, ob, a, x, y, px, dC: zv, wide, y3, above: o.above, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
     shown.sort((p, q) => q.dC - p.dC);
     if (hopfR && shown.some(s => HOPF[s.name.toLowerCase()])) hopfR.resize(Math.min(768, Math.ceil(Math.max(...shown.map(s => s.px * w / 720)) / 64) * 64));
@@ -313,11 +322,11 @@ export function createChart3D() {
     parts.end(); S.uNL.value = nl;
     lens.draw(scene, cam, { t, focus: dist, dof: P.lens(t) * (0.35 + 0.65 * clamp(1.6 - Math.log10(dist))), bloom: 0.075 + 0.05 * hk, vig: 0.55 });
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy"; ctx.drawImage(cv, 0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.scale(w / 720, w / 720);
-    const text = (txt, x, y, rgb = [255, 255, 255], px = 20, a = 1, align = "center") => { if (a < 0.02) return; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.22;
+    const text = (txt, x, y, rgb = [255, 255, 255], px = 20, a = 1, align = "center") => { if (a < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.22;
       ctx.strokeStyle = `rgba(0,0,0,${0.7 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb.map(Math.round)},${a})`; ctx.fillText(txt, x, y); };
     for (const s of shown) { const isHl = hlNow && hlNow.hl3.toLowerCase() === s.name.toLowerCase(), hu = isHl ? t - hlNow.time : 0;
       if (isHl) { const cl = 1 - ease(hu / 0.9), rr = s.px * (0.62 + 1.4 * cl), pulse = 0.75 + 0.25 * Math.sin(3 * hu); ctx.strokeStyle = `rgba(255,214,102,${(1 - 0.4 * cl) * pulse})`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(s.x, s.y, rr, 0, TAU); ctx.stroke(); }
-      if (s.label) text(s.label, s.x, s.above ? s.y - s.px * 0.5 - (isHl ? 16 : 6) : s.y + s.px * 0.5 + (isHl ? 30 : 18), isHl ? [255, 214, 102] : [235, 238, 245], isHl ? lerp(17, 27, ease(hu / 0.5)) : 15, s.a); }
+      if (s.label) text(s.label, s.x, s.above ? s.y - s.px * 0.5 - (isHl ? 16 : 6) * TX : s.y + s.px * 0.5 + (isHl ? 30 : 18) * TX, isHl ? [255, 214, 102] : [235, 238, 245], isHl ? lerp(17, 27, ease(hu / 0.5)) : 15, s.a); }
 
     // ---- words at places on the chart
     { let L = null, nx = null; for (const c of P.labels) { if (c.time > t) { nx = c; break; } L = c; }
@@ -325,13 +334,13 @@ export function createChart3D() {
         for (const q of L.label3) { const [x, y, z] = proj(q.at[0], 0, -q.at[1]); if (z < 1) text(q.txt, x + (q.dx || 0), y + (q.dy ?? -14), q.rgb, q.px || 19, a, q.align || "center"); } } }
 
     // ---- the density of the moment, in the corner: it only ever goes down
-    { const a = P.rho(t); if (a > 0.02) { const e = Math.round(front), sup = String(e).replace("-", "−");
-      text("DENSITY OF THE UNIVERSE", 26, 34, [170, 178, 195], 9.5, a, "left"); text("10", 26, 58, [255, 255, 255], 20, a, "left"); text(sup, 50, 50, [255, 255, 255], 12.5, a, "left"); const sw = ctx.measureText(sup).width; text("g/cm³", 50 + sw + 7, 58, [255, 255, 255], 20, a, "left"); } }
+    { const a = P.rho(t); if (a > 0.02) { const e = Math.round(front), sup = String(e).replace("-", "−"), X = TALL ? 40 : 26, Y = TALL ? 118 : 34, q = (v) => v * TX;
+      text("DENSITY OF THE UNIVERSE", X, Y, [170, 178, 195], TALL ? 11.5 : 9.5, a, "left"); text("10", X, Y + q(24), [255, 255, 255], 20, a, "left"); text(sup, X + q(24), Y + q(16), [255, 255, 255], 12.5, a, "left"); const sw = ctx.measureText(sup).width; text("g/cm³", X + q(24) + sw + q(7), Y + q(24), [255, 255, 255], 20, a, "left"); } }
 
     // ---- the opening: one dot, then all white
     const dot = P.dot(t), wh = P.white(t);
     if (dot > 0.01) { const g = ctx.createRadialGradient(360, HH / 2, 0, 360, HH / 2, 26); g.addColorStop(0, `rgba(255,255,255,${dot})`); g.addColorStop(0.2, `rgba(255,255,255,${0.9 * dot})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(330, HH / 2 - 30, 60, 60); }
-    if (wh > 0.01) { ctx.fillStyle = `rgba(255,255,255,${wh})`; ctx.fillRect(0, 0, 720, HH); }
+    drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     ctx.restore(); return true;
   } };
 }
