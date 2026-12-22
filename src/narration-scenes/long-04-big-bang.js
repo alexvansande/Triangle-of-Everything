@@ -30,7 +30,7 @@ export default {
     { at: "drop that picture", pre3: { drop: 1, dur: 1.9 } },
     { at: "think about infinity", pre3: { all: 1, dur: 2 } },
     { at: "Imagine everything", pre3: { one: 1, dur: 5.6 } },
-    { at: "all particles", white3: 1, dur: 1 },
+    { at: "forces, all particles", white3: 1, dur: 0.8 },
     { at: "It has always", pre3: { clock: 1, dur: 1 } },
     { at: "time hasn't been", pre3: { noclock: 1, dur: 1.6 } },
     { at: "It's infinite", pre3: { clockout: 1, dur: 0.6 } },
