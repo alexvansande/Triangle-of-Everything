@@ -48,7 +48,7 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
     for (let i = -14; i <= 14; i++) { const u = AU + i * STEP, stag = Math.abs(u - 5) / 60; hl(u, ease(h * 2.2 - stag), 0.42 * faint * gone); hl(u + STEP / 2, ease(more * 2.5 - stag - 0.3 * ((i * 7) & 1)), 0.26 * faint * gone); }
     // time: upright lines, one to each ten powers of ten of density, the first at the Planck density
     for (let i = 0; i < 26; i++) { const rho = i ? 90 - 10 * i : RHO0, x = X(rho), k = ease(v * 1.5 - Math.abs(x - 360) / 1500) * (rho < -31 ? 1 - time : 1); if (x < -5 || x > 725 || k <= 0) continue;
-      const y0 = HH / 2 * (1 - k); ctx.fillStyle = `rgba(${INK},${lerp(0.42, 0.16, bh)})`; ctx.fillRect(x - 0.9, y0, 1.8, HH - 2 * y0); }
+      const y0 = HH / 2 * (1 - k), key = i % 3 ? 0 : dens * (1 - bh), wd = lerp(1.8, 3.6, key); ctx.fillStyle = `rgba(${INK},${lerp(lerp(0.42, lerp(0.26, 0.95, key), i % 3 ? dens : 1), 0.16, bh)})`; ctx.fillRect(x - wd / 2, y0, wd, HH - 2 * y0); }   // (once they have names, the named ones, one in three, are the dark ones)
     // size and mass, the chart's own axes: slanted here
     const axes = g("axes"), off = 6.2;
     if (axes > 0.01) { const o = [AP[0] - off, AP[1] - off], al = 0.4 * axes, reach = 62 * ease(axes), sE = C(o[0] + reach, o[1]), mE = C(o[0], o[1] + reach), O0 = C(...o), aS = Math.atan2(sE[1] - O0[1], sE[0] - O0[0]), aM = Math.atan2(mE[1] - O0[1], mE[0] - O0[0]);
@@ -78,8 +78,8 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
   // each density written along its line
   const fit = clamp((sc * 10 / Q - 14) / 24);   // closer lines, smaller words
   // above the corner on the white sheet; once the limits are drawn, at the foot of each line, in the dark under Compton's
-  if (dens > 0.01) for (let i = 1; i < 13; i++) { const rho = 90 - 10 * i, x = X(rho); if (x > 740 || x < 0) continue; const foot = co > 0.9, y = foot ? P(AU - (vOf(rho) - AV) / 2, vOf(rho))[1] + 14 : 565, al = ease(dens * 2.2 - i * 0.1);
-    ctx.save(); ctx.translate(x + (foot ? 6 : -6), y); ctx.rotate(-Math.PI / 2); rich(ctx, `10^{${String(rho).replace("-", "−")}} g/cm³`, lerp(17, 25, fit), foot ? PALE : INK, al * 0.9, { align: foot ? "right" : "left" }); ctx.restore(); }
+  if (dens > 0.01) for (let i = 3; i < 13; i += 3) { const rho = 90 - 10 * i, x = X(rho); if (x > 740 || x < 0) continue; const foot = co > 0.9, y = foot ? P(AU - (vOf(rho) - AV) / 2, vOf(rho))[1] + 14 : 565, al = ease(dens * 2.2 - i * 0.1);
+    ctx.save(); ctx.translate(x + (foot ? 6 : -6), y); ctx.rotate(-Math.PI / 2); rich(ctx, `10^{${String(rho).replace("-", "−")}} g/cm³`, lerp(22, 32, fit), foot ? PALE : INK, al * 0.9, { align: foot ? "right" : "left" }); ctx.restore(); }
   // time, along the top
   if (time > 0.01) { const y = 178, x0 = ax, x1 = X(TODAY), k = ease(time), xe = lerp(x0, x1, k), ut = uAt(y), dAt = (x) => dark(ut, AV + (x - ax) / sc), a = clamp(time * 4), px = lerp(17, 23, fit);
     const css = (x) => `rgba(${tone(dAt(x)).map(Math.round)},${a})`, xb = clamp(ax + (ut - AU) / 2 * sc, x0, xe);   // (it can cross the black hole line: dark on the white side, pale on the black)

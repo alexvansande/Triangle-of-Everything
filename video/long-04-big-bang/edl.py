@@ -19,7 +19,7 @@ EDL = [
  ("rec107","one", 52.04, 53.44, {}),   # And the first thing to come out is not light: (the second try; the first said "time and space")
  ("rec107","one", 54.66, 55.18, {"gap": 0.35}),   # it's space
  ("rec107","one", 56.00, 56.00, {"gap": 0.35}),   # and time.
- ("rec107","density", 58.66, 60.82, {}),   # Space is being created everywhere, all the time.
+ ("rec107","density", 58.66, 60.82, {"s": 58.40}),   # Space is being created everywhere, all the time. (start set by hand: the snap took the closure of the "p" for the silence and lost the "s")
  ("rec107","density", 61.88, 65.06, {}),   # So the history of the universe is really a history of density going down, (the FIRST try: the second stumbles)
  ("rec107","density", 73.78, 75.42, {"gap": 0.3}),   # as the universe expands and cools down.
  ("rec107","planck", 81.44, 85.48, {}),   # So let's start at an incomprehensible density. And I mean that literally. (the third try)
@@ -55,7 +55,7 @@ EDL = [
  ("rec107","chart", 232.00, 233.76, {"gap": 0.3}),   # condensing like droplets in the rain.
  ("rec107","chart", 246.88, 249.76, {}),   # Each one stays on the density line where it formed the first time. (the fourth try)
  ("rec107","stars", 258.74, 261.08, {}),   # And inside the stars that game will run again in reverse. (the third try)
- ("rec107","stars", 262.28, 268.66, {}),   # Gravity will be crushing atoms together and forging new elements. They will explode, mix and condense into planets.
+ ("rec107","stars", 262.28, 268.66, {"e": 269.42}),   # Gravity will be crushing atoms together and forging new elements. They will explode, mix and condense into planets.
  ("rec107","life", 275.44, 276.36, {}),   # And on at least one of them, (the fourth try)
  ("rec107","life", 277.10, 278.04, {}),   # the chemistry will become life,
  ("rec107","life", 278.98, 282.98, {}),   # and some of that life is looking back at the sky, wondering how it all came about.

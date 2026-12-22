@@ -35,3 +35,9 @@ stumbles) and "They keep their density whenever the force holding them together 
 **Right**: the density going down as the universe expands and cools; size losing its meaning past the quantum line; the
 theories failing at the corner; fields and ripples; force against heat; quarks, nuclei, atoms, light set free, molecules,
 gravity; stars forging new elements; planets after the stars.
+
+## Clipped consonants (found by the author, 2026-12-22: "'space' seems like 'pace'")
+
+The cut, not the recording: the start of "Space is being created" snapped to the closure of the "p" and left out 170 ms of
+"s"; the end of "condense into planets" lost its last "s" the same way. Both set by hand in the EDL (`s`, `e`). To check a
+cut: any 40 ms or more over 4 kHz within 0.35 s outside a clip's start or end that no other clip holds.

@@ -99,11 +99,11 @@ export function makeParticles(NB) {
     vertexShader: V3.replace("vec4(position, 1.0)", "vec4(position * vec3(1.0 - 0.35 * cos(3.14159 * position.y), 1.0, 1.0 - 0.35 * cos(3.14159 * position.y)), 1.0)"),
     fragmentShader: `varying vec3 vN, vV, vC, vP; varying vec2 vF; uniform float uT; ${FADE}
       void main() { float nv = abs(dot(normalize(vN), normalize(vV))), run = 0.7 + 0.5 * sin(26.0 * vP.y - 9.0 * uT + vF.y * 6.0); gl_FragColor = vec4(mix(vC, vec3(1.0), 0.5 * (0.5 + vP.y)) * (0.25 + 1.5 * nv * nv) * run * vF.x * fade(vV), 0.0); }` }));
-  const skins = inst(new THREE.IcosahedronGeometry(0.5, 6), 400, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, ...add, vertexShader: V3,
+  const skins = inst(new THREE.IcosahedronGeometry(0.5, 5), 1400, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, ...add, vertexShader: V3,
     fragmentShader: `varying vec3 vN, vV, vC, vP; varying vec2 vF; uniform float uT; ${FADE} ${NOISE}
       void main() { float nv = max(dot(normalize(vN), normalize(vV)), 0.0), fr = pow(1.0 - nv, 2.2), s = fbm(vP * 5.0 + vF.y * 9.0 + vec3(0.3 * uT)); gl_FragColor = vec4(vC * vF.x * (0.05 + 0.75 * fr * (0.5 + s)) * smoothstep(0.0, 0.12, nv) * fade(vV), 0.0); }` }));
   // sparks: soft points, sized in the world
-  const NS = 2400, sg = new THREE.BufferGeometry(), sp = new THREE.BufferAttribute(new Float32Array(NS * 3), 3), sc = new THREE.BufferAttribute(new Float32Array(NS * 4), 4); sg.setAttribute("position", sp); sg.setAttribute("aC", sc);
+  const NS = 5200, sg = new THREE.BufferGeometry(), sp = new THREE.BufferAttribute(new Float32Array(NS * 3), 3), sc = new THREE.BufferAttribute(new Float32Array(NS * 4), 4); sg.setAttribute("position", sp); sg.setAttribute("aC", sc);
   const su = { uFog: u.uFog, uPx: { value: 1 }, uFoc: { value: 1 } };
   const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: su, ...add,
     vertexShader: `attribute vec4 aC; varying vec3 vC; uniform float uPx, uFoc; ${FADE} void main() { vec4 q = modelViewMatrix * vec4(position, 1.0); float z = -q.z, s = aC.w * uPx / z, b = uPx * 0.010 * abs(1.0 - uFoc / z), r = s + b; gl_PointSize = clamp(r, 1.5, 90.0); vC = aC.rgb * min(1.0, (s * s) / (r * r) * 2.0) * fade(q.xyz) * smoothstep(0.02, 0.2, z / uFoc); gl_Position = projectionMatrix * q; }`,
@@ -116,7 +116,7 @@ export function makeParticles(NB) {
     begin() { balls.n = strings.n = skins.n = ns = 0; },
     ball(x, y, z, d, rgb, glow, id) { if (balls.n >= NB) return; Q.identity(); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, id * 2.4), S.setScalar(d)); put(balls, rgb, glow, id); },
     string(a, b, d, rgb, k, id) { if (strings.n >= NB || k < 0.01) return; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = D.length(); if (l < 1e-6) return; Q.setFromUnitVectors(Y, D.divideScalar(l)); M.compose(P.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Q, S.set(d, l, d)); put(strings, rgb, k, id); },
-    skin(x, y, z, d, rgb, k, id) { if (skins.n >= 400 || k < 0.004) return; M.compose(P.set(x, y, z), Q.identity(), S.setScalar(d)); put(skins, rgb, k, id); },
+    skin(x, y, z, d, rgb, k, id) { if (skins.n >= 1400 || k < 0.004) return; M.compose(P.set(x, y, z), Q.identity(), S.setScalar(d)); put(skins, rgb, k, id); },
     spark(x, y, z, d, rgb, k) { if (ns >= NS || k < 0.004) return; sp.setXYZ(ns, x, y, z); sc.setXYZW(ns, rgb[0] * k, rgb[1] * k, rgb[2] * k, d); ns++; },
     end() { for (const k of [balls, strings, skins]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; k.A.aRgb.needsUpdate = k.A.aFx.needsUpdate = true; } sg.setDrawRange(0, ns); sp.needsUpdate = sc.needsUpdate = true; sparks.visible = ns > 0; } };
 }
