@@ -84,15 +84,15 @@ export function makeParticles(NB) {
   const V3 = `attribute vec3 aRgb; attribute vec2 aFx; varying vec3 vN, vV, vC, vP, vK; varying vec2 vF; uniform vec3 uKey;
     void main() { vec4 q = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vV = -q.xyz; vN = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal); vC = aRgb; vF = aFx; vP = position; vK = normalize(mat3(viewMatrix) * uKey); gl_Position = projectionMatrix * q; }`;
   // a ball: aFx = (glow 0..1, its own number). Glowing, it is light held in a skin; not glowing, a lit solid
-  const balls = inst(new THREE.IcosahedronGeometry(0.5, 5), NB, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, transparent: true, blending: THREE.NoBlending,   // (transparent only so that it is drawn after the ground)
-    vertexShader: V3,
-    fragmentShader: `varying vec3 vN, vV, vC, vP, vK; varying vec2 vF; uniform float uT, uHeat; uniform vec3 uHot; ${FADE} ${NOISE}
+  const balls = inst(new THREE.IcosahedronGeometry(0.5, 5), NB, { aRgb: 3, aFx: 2, aA: 1 }, new THREE.ShaderMaterial({ uniforms: u, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,   // (aA: how much of what is behind it a ball hides)
+    vertexShader: V3.replace("attribute vec3 aRgb;", "attribute vec3 aRgb; attribute float aA; varying float vA;").replace("vF = aFx;", "vF = aFx; vA = aA;"),
+    fragmentShader: `varying float vA; varying vec3 vN, vV, vC, vP, vK; varying vec2 vF; uniform float uT, uHeat; uniform vec3 uHot; ${FADE} ${NOISE}
       void main() { vec3 n = normalize(vN), v = normalize(vV); float nv = max(dot(n, v), 0.0), fr = pow(1.0 - nv, 2.5), g = vF.x;
         float s = fbm(vP * 5.0 + vF.y * 17.0 + vec3(0.0, 0.5 * uT, 0.0)), s2 = fbm(vP * 9.0 + 3.0 * s - vec3(0.4 * uT, 0.0, vF.y)), veins = pow(1.0 - abs(2.0 * s2 - 1.0), 9.0);
         float dif = max(dot(n, vK), 0.0), sp = pow(max(dot(n, normalize(vK + v)), 0.0), 70.0);
         vec3 solid = vC * (0.10 + 0.95 * dif) * (0.75 + 0.5 * s) + sp * 0.9 + fr * (vC * 0.5 + uHot * uHeat * 0.6);
         vec3 light = vC * (0.16 + 0.75 * s * s * nv + 1.9 * fr) + mix(vC, vec3(1.0), 0.18) * (0.8 * veins * nv + 0.5 * pow(nv, 9.0)) + sp * 0.8;
-        gl_FragColor = vec4(mix(solid, light, g) * fade(vV), 1.0); }` }));
+        gl_FragColor = vec4(mix(solid, light, g) * fade(vV) * vA, vA); }` }));
   // strings (aFx.x their strength) and skins (aFx.x, and aFx.y > 0.5 for a skin): light only
   const add = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
   const strings = inst(new THREE.CylinderGeometry(0.5, 0.5, 1, 12, 10, true), NB, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, ...add,
@@ -111,12 +111,13 @@ export function makeParticles(NB) {
   sparks.frustumCulled = false; [balls.o, strings.o, skins.o, sparks].forEach((o, i) => { o.renderOrder = [3, 5, 6, 7][i]; });
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
   const put = (k, rgb, fx, id) => { const i = k.n++; k.o.setMatrixAt(i, M); k.A.aRgb.setXYZ(i, rgb[0], rgb[1], rgb[2]); k.A.aFx.setXY(i, fx, id); };
-  let ns = 0;
+  let ns = 0, al = 1;
   return { meshes: [balls.o, strings.o, skins.o, sparks], u, su,
-    begin() { balls.n = strings.n = skins.n = ns = 0; },
-    ball(x, y, z, d, rgb, glow, id) { if (balls.n >= NB) return; Q.identity(); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, id * 2.4), S.setScalar(d)); put(balls, rgb, glow, id); },
-    string(a, b, d, rgb, k, id) { if (strings.n >= NB || k < 0.01) return; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = D.length(); if (l < 1e-6) return; Q.setFromUnitVectors(Y, D.divideScalar(l)); M.compose(P.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Q, S.set(d, l, d)); put(strings, rgb, k, id); },
-    skin(x, y, z, d, rgb, k, id) { if (skins.n >= 1400 || k < 0.004) return; M.compose(P.set(x, y, z), Q.identity(), S.setScalar(d)); put(skins, rgb, k, id); },
-    spark(x, y, z, d, rgb, k) { if (ns >= NS || k < 0.004) return; sp.setXYZ(ns, x, y, z); sc.setXYZW(ns, rgb[0] * k, rgb[1] * k, rgb[2] * k, d); ns++; },
-    end() { for (const k of [balls, strings, skins]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; k.A.aRgb.needsUpdate = k.A.aFx.needsUpdate = true; } sg.setDrawRange(0, ns); sp.needsUpdate = sc.needsUpdate = true; sparks.visible = ns > 0; } };
+    alpha(a) { al = a; },   // for all that is drawn from here on
+    begin() { al = 1; balls.n = strings.n = skins.n = ns = 0; },
+    ball(x, y, z, d, rgb, glow, id) { if (balls.n >= NB) return; Q.identity(); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, id * 2.4), S.setScalar(d)); balls.A.aA.setX(balls.n, al); put(balls, rgb, glow, id); },
+    string(a, b, d, rgb, k, id) { if (strings.n >= NB || k < 0.01) return; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = D.length(); if (l < 1e-6) return; Q.setFromUnitVectors(Y, D.divideScalar(l)); M.compose(P.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Q, S.set(d, l, d)); put(strings, rgb, k * al, id); },
+    skin(x, y, z, d, rgb, k, id) { if (skins.n >= 1400 || k < 0.004) return; M.compose(P.set(x, y, z), Q.identity(), S.setScalar(d)); put(skins, rgb, k * al, id); },
+    spark(x, y, z, d, rgb, k) { if (ns >= NS || k < 0.004) return; sp.setXYZ(ns, x, y, z); sc.setXYZW(ns, rgb[0] * k * al, rgb[1] * k * al, rgb[2] * k * al, d); ns++; },
+    end() { for (const k of [balls, strings, skins]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; for (const a of Object.values(k.A)) a.needsUpdate = true; } sg.setDrawRange(0, ns); sp.needsUpdate = sc.needsUpdate = true; sparks.visible = ns > 0; } };
 }

@@ -24,23 +24,27 @@ export function tracks(cues, key) { const by = {};
   return { any: cues.some(c => c[key]), at: (k, t, d0 = 0) => { let v = d0; for (const s of by[k] || []) { if (s.t > t) break; v = lerp(v, s.to, ease((t - s.t) / s.dur)); } return v; } }; }
 
 // the camera's distance when it passes a density, so the particles there look the same size as everywhere
-const ZOOM = [[27, 4], [14, 5], [6, 8], [0, 13], [-6, 17], [-40, 19]];
+const ZOOM = [[36, 3.6], [27, 4], [14, 5], [6, 8], [0, 13], [-6, 17], [-40, 19]];
 export function scaleAt(rho) { if (rho >= ZOOM[0][0]) return ZOOM[0][1]; for (let i = 1; i < ZOOM.length; i++) if (rho >= ZOOM[i][0]) { const [a, da] = ZOOM[i - 1], [b, db] = ZOOM[i]; return da * (db / da) ** ((a - rho) / (a - b)); } return ZOOM.at(-1)[1]; }
 
 // ---- where they are: columns along the lines of density, from the Compton line up
-const STEP = 0.074, SEEDS = [["proton", -13.06, -23.78], ["hydrogen", -8.28, -23.78], ["helium", -8.52, -23.18]];
-function people() { const G = []; let v = -(27 + K43) / Q, col = 0; const end = (21.5 - K43) / Q;
-  while (v < end) { const rho = -v * Q - K43, D = scaleAt(rho), s = STEP * D, c = rho + K43, r0 = (CO - c) / 4, m0 = CO - r0, top = Math.min(2.5 * D, Math.hypot((BH - c) / 2 - r0, (BH - c) / 2 + BH - m0));
-    for (let row = 0; (row + 0.6) * s < top; row++) { const id = G.length, u = (row + 0.6 + 0.5 * (col & 1) + 0.34 * (hash(id, 1) - 0.5)) * s, w = 0.34 * (hash(id, 2) - 0.5) * s;
-      G.push({ id, col, row, D, r: r0 + (u + 3 * w) / Q, m: m0 + (3 * u - w) / Q, h: hash(id, 3), n: hash(id, 4) < 0.14 }); }   // (seven protons to a neutron)
-    v += s; col++; }
+// Up a line of density everything grows: twice the size every half a view, seven times at most, so each line is a band of
+// its own, small things at the Compton line and large ones above (the author, 2026-12-22: "make the size of the elements
+// in the theather larger as they go up the line so we can feel that there are different density bands")
+const STEP = 0.074, SEEDS = [["proton", -13.06, -23.78], ["hydrogen", -8.28, -23.78], ["helium", -8.52, -23.18]], GROW = (u, D) => Math.min(7, 2 ** (u / (0.5 * D)));
+function people() { const G = []; let v = -(36 + K43) / Q, col = 0; const end = (21.5 - K43) / Q;
+  while (v < end) { const rho = -v * Q - K43, D0 = scaleAt(rho), c = rho + K43, r0 = (CO - c) / 4, m0 = CO - r0, top = Math.min(3 * D0, Math.hypot((BH - c) / 2 - r0, (BH - c) / 2 + BH - m0));
+    for (let u0 = 0.6 * STEP * D0, L = -1, row = 0; u0 < top; row++) { const F = GROW(u0, D0), D = D0 * F, s = STEP * D, l = Math.floor(Math.log2(F) + 1e-6); if (l !== L) { L = l; row = 0; }
+      if (col % 2 ** L === 0) { const id = G.length, cc = col / 2 ** L, u = u0 + (0.5 * (cc & 1) + 0.34 * (hash(id, 1) - 0.5)) * s, w = 0.34 * (hash(id, 2) - 0.5) * s; G.push({ id, col: cc, row, L, D, r: r0 + (u + 3 * w) / Q, m: m0 + (3 * u - w) / Q, h: hash(id, 3), n: hash(id, 4) < 0.14 }); }   // (seven protons to a neutron)
+      u0 += s; }
+    v += STEP * D0; col++; }
   // helium: one block of four in four, so that twelve in sixteen stay hydrogen, as the universe did
-  const at = new Map(G.map(g => [g.col + "," + g.row, g]));
-  for (const g of G) { const bc = g.col >> 1, br = g.row >> 1; if ((bc + 2 * br) % 4 !== 1) continue; const L = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => at.get(`${2 * bc + i},${2 * br + j}`)); if (L.some(x => !x)) continue; g.block = L[0].id; g.k = L.indexOf(g); g.c = [L.reduce((a, x) => a + x.r, 0) / 4, L.reduce((a, x) => a + x.m, 0) / 4]; }
+  const at = new Map(G.map(g => [g.L + ":" + g.col + "," + g.row, g]));
+  for (const g of G) { const bc = g.col >> 1, br = g.row >> 1; if ((bc + 2 * br) % 4 !== 1) continue; const L = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => at.get(`${g.L}:${2 * bc + i},${2 * br + j}`)); if (L.some(x => !x)) continue; g.block = L[0].id; g.k = L.indexOf(g); g.c = [L.reduce((a, x) => a + x.r, 0) / 4, L.reduce((a, x) => a + x.m, 0) / 4]; }
   for (const [name, r, m] of SEEDS) { let b = null, bd = 9; for (const g of G) { if (g.seed || (name === "helium") !== (g.block === g.id)) continue; const d = Math.hypot((g.c?.[0] ?? g.r) - r, (g.c?.[1] ?? g.m) - m); if (d < bd) { bd = d; b = g; } }
     if (name === "helium") for (const g of G) { if (g.block === b.id) g.c = [r, m], g.seed = name; } else { b.r = r; b.m = m; b.seed = name; b.n = false; } }
   // pairs that will bond: neighbours along a column, both hydrogen
-  for (const g of G) if (g.block == null && !g.seed && g.mate == null) { const o = at.get(`${g.col},${g.row + 1}`); if (o && o.block == null && !o.seed && o.mate == null && hash(g.id, 9) < 0.75) { g.mate = o; o.mate = g; } }
+  for (const g of G) if (g.block == null && !g.seed && g.mate == null) { const o = at.get(`${g.L}:${g.col},${g.row + 1}`); if (o && o.block == null && !o.seed && o.mate == null && hash(g.id, 9) < 0.75) { g.mate = o; o.mate = g; } }
   return G; }
 
 // ---- the shape of the sheet beyond its waves: dents under what sits on it, rings running out from what is new
@@ -69,7 +73,8 @@ export function makeTheater(cues) { const T = tracks(cues, "th3"); if (T.any) G 
       S.list.push({ o, x, m, k, nuc, bond, trio: late(S.trio, o.seed ? 0.35 : o.h), atom: late(S.atom, o.seed ? 0.3 : hash(o.block ?? o.id, 8)) }); }
     return S; }
   function dents(S, B) { if (S.dent < 0.001) return; for (const e of S.list) { if (e.o.k && e.nuc > 0.5) continue; const D = e.o.D, w = lerp(0.62 * S.p, 0.5 * S.a, e.atom) * D * (e.o.k === 0 ? 1.25 : 1); B.dent(e.x, e.m, Math.max(w, 0.012 * D), S.dent * D * e.k * e.trio * (e.o.k === 0 && e.nuc > 0.5 ? 1.7 : 1)); } }
-  function draw(S, t, parts, lift, shine, dist) { const hot = 1;
+  function draw(S, t, parts, lift, shine) { parts.alpha(0.5);   // (half there: what is real on the chart is what is solid)
+
     for (const e of S.list) { const { o, k } = e, D = o.D, id = o.id, y0 = lift(e.x, e.m), ps = S.p * D * k, sk = o.n ? NEU : PRO, tight = e.trio;
       // the quarks: loose, then three by three
       const qk = 1 - S.solid; let mx = e.x, mm = e.m, my = y0 + ps * 0.5;
@@ -88,13 +93,13 @@ export function makeTheater(cues) { const T = tracks(cues, "th3"); if (T.any) G 
       if (tight > 0.6 && S.p > 0.03 && qk > 0.5) shine(mx, my, -mm, ps * 1.1, sk, 0.6 * tight * k);
       // light: white dots everywhere, knocked about; free, they run straight and are gone
       if (S.light > 0.02) for (let i = 0; i < 3; i++) { const j = id * 5 + i, an = TAU * hash(j, 31), v = 0.5 + hash(j, 32), fl = S.free * v * 1.5 * D, wob = 0.03 * D * (1 - clamp(S.free * 4)), x = o.r + (hash(j, 33) - 0.5) * STEP * D * 1.6 + wob * (Math.sin(4.1 * v * t + j) + 0.5 * Math.sin(9.3 * v * t + 2 * j)) + fl * Math.cos(an), m = o.m + (hash(j, 34) - 0.5) * STEP * D * 1.6 + wob * (Math.cos(3.7 * v * t + 3 * j) + 0.5 * Math.cos(8.1 * v * t + j)) + fl * Math.sin(an);
-          if (m < CO - x || m > x + BH || rhoAt(x, m) < S.front) continue; parts.spark(x, lift(x, m) + 0.012 * D + 0.25 * fl, -m, 0.0085 * D * (0.7 + 0.6 * v), WHITE, 2.6 * S.light * k * (0.75 + 0.25 * Math.sin(6 * v * t + j))); } } }
+          if (m < CO - x || m > x + BH || rhoAt(x, m) < S.front) continue; parts.spark(x, lift(x, m) + 0.012 * D + 0.25 * fl, -m, 0.0085 * D * (0.7 + 0.6 * v), WHITE, 2.6 * S.light * k * (0.75 + 0.25 * Math.sin(6 * v * t + j))); } } parts.alpha(1); }
   return { plan, dents, draw }; }
 
 // ---- the icons: what is new, at its true place; it flashes, a ring closes on it, the sheet ripples, and it stays the
 // same size while everything round it goes on shrinking. Cue icon3: { id, r, m, kind, size, label, sub, side, off }
 export function readIcons(cues) { const by = new Map(); for (const c of cues.filter(c => c.icon3).sort((a, b) => a.time - b.time)) for (const q of [c.icon3].flat()) (by.get(q.id) || by.set(q.id, []).get(q.id)).push({ t: c.time, ...q }); return by; }
-export function iconsAt(by, t) { const L = []; for (const [id, st] of by) { if (st[0].t > t) continue; let o = {}, sz = 0, a = 1, lab = 1; for (const s of st) { if (s.t > t) break; sz = o.id ? lerp(sz, s.size ?? sz, ease((t - s.t) / (s.dur ?? 1.6))) : s.size ?? 90; if (s.off) a = 1 - ease((t - s.t) / 0.8); if (s.quiet) lab = 1 - ease((t - s.t) / 0.6); o = { ...o, ...s }; } if (a > 0.01) L.push({ ...o, id, age: t - st[0].t, a, lab, px: sz }); } return L; }
+export function iconsAt(by, t) { const L = []; for (const [id, st] of by) { if (st[0].t > t) continue; let o = {}, sz = 0, a = 1, lab = 1; for (const s of st) { if (s.t > t) break; sz = o.id ? lerp(sz, s.size ?? sz, ease((t - s.t) / (s.dur ?? 1.6))) : s.size ?? 90; if (s.off) a = 1 - ease((t - s.t) / 0.8); if (s.quiet === 0) lab = ease((t - s.t) / 0.6); else if (s.quiet) lab = 1 - ease((t - s.t) / 0.6); o = { ...o, ...s }; } if (a > 0.01) L.push({ ...o, id, age: t - st[0].t, a, lab, px: sz }); } return L; }
 export function drawIcon(ic, t, parts, shine) { const { r: x, y3: y, m, wide: w, age, a, kind } = ic, z = -m, fl = Math.exp(-age * 2.6) * clamp(age / 0.12), up = ease(age / 0.25), W = w * (kind === "top" ? 1 : up) * a;
   const mixw = (c, k) => c.map(v => lerp(v, 1.6, k));
   if (kind === "top") { parts.ball(x, y, z, W * 0.8, mixw(RGBQ[0], fl * 0.7), 0.25, 901); parts.skin(x, y, z, W * (1 + 0.5 * fl), RGBQ[0], 0.7 + 4 * fl, 901); shine(x, y, z, W * 1.2, RGBQ[0], 1.2 + 6 * fl); }
@@ -110,7 +115,7 @@ export function drawIcon(ic, t, parts, shine) { const { r: x, y3: y, m, wide: w,
 const UNITS = [[0, "seconds"], [Math.log10(60), "minutes"], [Math.log10(3600), "hours"], [Math.log10(86400), "days"], [7.499, "years"], [10.499, "thousand years"], [13.499, "million years"], [16.499, "billion years"]];
 const EN = ["eV", "keV", "MeV", "GeV", "TeV", "PeV"], energy = (e) => { const g = e + 9, k = Math.floor(g / 3); return EN[k] ? `${10 ** (g - 3 * k)} ${EN[k]}` : null; };
 const sup = (n) => String(n).replace("-", "−");
-export function drawHud(ctx, H, { t, front, proj, HH, crestX }) { const a = H.at("on", t); if (a < 0.01) return; const low = H.at("low", t, 1) * a, F = (px, w = 700) => { ctx.font = `${w} ${px}px Inter, sans-serif`; };
+export function drawHud(ctx, H, { t, front, proj, dist, crest }) { const a = H.at("on", t); if (a < 0.01) return; const low = H.at("low", t, 1) * a, F = (px, w = 700) => { ctx.font = `${w} ${px}px Inter, sans-serif`; };
   ctx.save(); ctx.lineJoin = "round";
   const word = (s, x, y, px, rgb, al, align = "left", w = 600) => { if (al < 0.02) return; F(px, w); ctx.textAlign = align; ctx.lineWidth = px * 0.24; ctx.strokeStyle = `rgba(0,0,0,${0.75 * al})`; ctx.strokeText(s, x, y); ctx.fillStyle = `rgba(${rgb},${al})`; ctx.fillText(s, x, y); };
   // one wheel: p a number whose whole part is the digit showing, its fraction how far it has turned to the next
@@ -126,15 +131,14 @@ export function drawHud(ctx, H, { t, front, proj, HH, crestX }) { const a = H.at
     ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.moveTo(xm, y + 4); ctx.lineTo(xm - 10, y - 14); ctx.lineTo(xm + 10, y - 14); ctx.fill();
     ctx.globalAlpha = a; plate(xm - W2 / 2 - 8, y + 16, W2 + 16, 58, "255,214,102"); const X = xm - W2 / 2 + 6, Y = y + 24;
     if (lt < 0) sci(lt, X, Y, "s"); else { let u = 0; while (u + 1 < UNITS.length && lt >= UNITS[u + 1][0]) u++; const V = Math.min(10 ** (lt - UNITS[u][0]), 999), D3 = 3; let x = X; const f = V - Math.floor(V), ds = [Math.floor(V / 100), Math.floor(V / 10), V], one = V % 10; x = wheel(x, Y, ds[0], V < 100); x = wheel(x, Y, ds[1] + (one > 9 ? one - 9 : 0), V < 9); x = wheel(x, Y, one); word(UNITS[u][1], x + 9, Y + 31, UNITS[u][1].length > 9 ? 21 : 25, "235,238,245", a); } ctx.globalAlpha = 1; }
-  // density, on the edge of the wave (held at the frame's side once the wave has left it)
-  { const W2 = 262, out = crestX == null || crestX > 700, y = 262, x = clamp((crestX ?? 720) + 14, 40, 720 - W2 - 34), xe = crestX ?? 720; ctx.globalAlpha = a; if (!out) { ctx.strokeStyle = `rgba(255,255,255,0.8)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xe, y + 29); ctx.lineTo(x, y + 29); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(xe, y + 29, 6, 0, 7); ctx.fill(); }
-    plate(x, y, W2, 58, "255,255,255"); word(out ? "DENSITY →" : "DENSITY", x + 4, y - 10, 19, "226,231,245", 1, "left", 700); sci(front, x + 12, y + 8, "g/cm³"); ctx.globalAlpha = 1; }
-  // size and energy, passing by
-  if (low > 0.02) { const at = (r) => { const p = proj(r, 0, -(CO - r)); return p[2] < 1 ? p[0] : null; }, y1 = 962, y2 = 1034; ctx.fillStyle = `rgba(3,4,10,${0.62 * low})`; ctx.fillRect(0, y1 - 42, 720, 134);
-    for (const [y, name, px, txt] of [[y1, "SIZE", (n) => n, (n) => `10^${n} cm`], [y2, "MASS, AS ENERGY", (n) => CO - (n - 23.749), energy]]) { ctx.strokeStyle = `rgba(226,231,245,${0.7 * low})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(720, y); ctx.stroke();
-      const lo = y === y1 ? -20 : -8, hi = y === y1 ? 2 : 6, gap = Math.abs((at(px(1)) ?? 0) - (at(px(0)) ?? 0)), tight = false;
-      for (let n = lo; n <= hi; n++) { for (let s = 1; s < 10; s++) { const x = at(px(n + Math.log10(s))); if (x == null || x < -60 || x > 780) continue; const x9 = at(px(n + 1)); if (s > 1 && Math.abs(x9 - at(px(n))) < 150 && s !== 5) continue; const L = s === 1 ? 11 : 5; ctx.beginPath(); ctx.moveTo(x, y - L); ctx.lineTo(x, y + (s === 1 ? 4 : 0)); ctx.stroke();
-          if (s === 1) { const q = txt(n); if (!q) continue; const e = clamp(Math.min(x - 40, 690 - x) / 50) * low; if (q.startsWith("10^")) { F(23); const w0 = ctx.measureText("10").width; word("10", x - 40, y + 30, 23, "255,255,255", e); word(sup(n), x - 40 + w0 + 1, y + 20, 16, "255,255,255", e, "left", 700); F(16, 700); const w1 = ctx.measureText(sup(n)).width; word("cm", x - 40 + w0 + w1 + 7, y + 30, 21, "200,208,224", e); } else word(q, x, y + 30, 23, "255,255,255", e, "center"); } } }
-      word(name, 680, y - 16, 18, "170,180,205", low, "right", 700); } }
+  // density, on the edge of the wave (held at the frame's side once the wave is out of it)
+  { const W2 = 262, out = !crest, y = clamp((crest?.[1] ?? 238) + 44, 282, 985), x = 720 - W2 - 34; ctx.globalAlpha = a; if (!out) { const [xe, ye] = crest; ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xe, ye); ctx.lineTo(clamp(xe, x + 20, x + W2 - 20), y); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(xe, ye, 6, 0, 7); ctx.fill(); }
+    plate(x, y, W2, 58, "255,255,255"); word("DENSITY", x + 4, out ? y - 10 : y + 80, 19, "226,231,245", 1, "left", 700); sci(front, x + 12, y + 8, "g/cm³"); ctx.globalAlpha = 1; }
+  // size and energy, standing along the Compton line, on its dark side: they go by as the camera does
+  if (low > 0.02) { const L = [], put = (r, kind, s) => { const p = proj(r, 0, -(CO - r)); if (p[2] > 1 || p[2] < -1 || p[0] < 20 || p[0] > 800 || p[1] < 235 || p[1] > 1075) return; const q = proj(r - 0.03 * dist, 0, -(CO - r - 0.03 * dist)); L.push({ p, q, kind, s, z: p[1] }); };
+    for (let n = -20; n <= 2; n++) put(n, 0, n); for (let e = -8; e <= 7; e++) if (energy(e)) put(CO + 23.749 - e, 1, energy(e));
+    L.sort((x, y) => y.z - x.z); let last = 1e9; for (const k of L) { const gap = clamp((last - k.z - 24) / 14); if (gap <= 0) continue; last = k.z; const col = k.kind ? "255,190,110" : "130,215,255", al = low * gap * clamp((k.p[1] - 235) / 60) * clamp((1075 - k.p[1]) / 40), px = lerp(16, 25, (k.z - 260) / 600), x = k.q[0] - 8, y = k.q[1] + px * 0.35;
+      ctx.strokeStyle = `rgba(${col},${al})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(k.p[0], k.p[1]); ctx.lineTo(k.q[0], k.q[1]); ctx.stroke();
+      if (k.kind) word(k.s, x, y, px, col, al, "right"); else { word("cm", x, y, px * 0.9, col, al, "right"); F(px * 0.9, 600); let w = ctx.measureText("cm").width + 5; F(px * 0.68, 700); word(sup(k.s), x - w, y - px * 0.4, px * 0.68, col, al, "right", 700); w += ctx.measureText(sup(k.s)).width + 1; word("10", x - w, y, px, col, al, "right"); } }
+    word("SIZE", 40, 1046, 19, "130,215,255", low, "left", 700); word("ENERGY", 40, 1072, 19, "255,190,110", low, "left", 700); }
   ctx.restore(); }
-export const HUD_Y = [962, 1034];
