@@ -26,8 +26,8 @@ https://creativecommons.org/licenses/by/4.0/
 | # | Track | Used in | File | Length |
 |---|---|---|---|---|
 | 1 | Fretless | (tried on short-06: too dancy) | `Fretless.mp3` | 5:36 |
-| 2 | Immersed | short-03-stars, long-04-big-bang | `Immersed.mp3` | 4:09 |
-| 3 | Dreamer | short-00-powers-of-ten, short-12-forces-melt (before: retired-02-density) | `Dreamer.mp3` | 3:24 |
+| 2 | Immersed | short-03-stars | `Immersed.mp3` | 4:09 |
+| 3 | Dreamer | short-00-powers-of-ten, short-12-forces-melt, long-04-big-bang (before: retired-02-density) | `Dreamer.mp3` | 3:24 |
 | 4 | Promises to Keep | | `Promises to Keep.mp3` | 5:04 |
 | 5 | Fresh Air | short-05-hubble-sphere | `Fresh Air.mp3` | 4:54 |
 | 6 | Soaring | short-02-up-the-line | `Soaring.mp3` | 6:20 |

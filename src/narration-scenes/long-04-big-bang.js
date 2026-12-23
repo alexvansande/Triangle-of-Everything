@@ -32,7 +32,7 @@ const back = (r, m, d, x = 0.075, y = 0.24) => ({ r: r - x * d * FB[1] + y * d *
 const line = (r, d, x, y) => back(r, -37.45 - r, d, x, y);   // a place on the Compton line
 
 export default {
-  backing: "Immersed",
+  backing: "Dreamer",   // (the author, 2026-12-23: "use Dreamer")
   title: "The Big Bang as a cooldown",
   blurb: "",
   chart3d: true,
