@@ -322,3 +322,7 @@ White lines and dots on black, the key word in yellow, no more than three moving
 - **Electrons at half strength** until the nuclei catch them (`fs3: { sea }`); then full.
 - **An atom is wider than one cell of the grid and narrower than one and a half**, so that it is plain why the atoms part
   when the lines double.
+- **The Big Bang's last part stands square to the chart** (from "inside the stars"): size across, mass up, still seen from
+  above. One turn, and no other after it.
+- **A line with more room round it than the rest** (another take) is met by the music: its echo swells as the line starts
+  and is gone as the next begins (`backing: { track, echo: { from, to, gain } }`, scripts/narration-sound.py).

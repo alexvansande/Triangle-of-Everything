@@ -500,7 +500,7 @@ def lufs(x):
 # ---------- backing track: a real piece of music under the whole take ----------
 # Kevin MacLeod's tracks (incompetech.com, CC BY 4.0; video/music/CREDITS.md,
 # fetched by video/music/fetch.sh). The scene names one: backing: "Dreamer" or
-# { track, offset (s into the track), delay (s into the take before it starts), gain (dB), loop }. It sits about 9 LU under the
+# { track, offset (s into the track), delay (s into the take before it starts), gain (dB), loop, echo: { from, to, gain } }. It sits about 9 LU under the
 # voice on its own (about 19 dB under it while it talks, ducked 8 dB), fades in over 2 s and
 # out over the last 3, and steps aside for cue music (out 2 s before, back after;
 # after a "cut", a few seconds later).
@@ -572,7 +572,25 @@ if bk:
     talk_k = np.clip((20 * np.log10(follower(voice, 0.08, 0.5) + 1e-9) + 48) / 18, 0, 1)
     duck = db(-8 * np.concatenate([talk_k, np.zeros(M - N)]))
     level = db(lufs(voice[None]) - 9 - lufs(trk[:, int(dly * SR):N]) + bk.get("gain", 0))
-    music += trk * g * duck * level
+    bus = trk * g * duck * level
+    # echo: { from, to, gain } (phrases of the take): the music goes off into a large room as the line `from` starts and is
+    # back as it was soon after `to` does (the author, 2026-12-23: "temporarily increase echo on the music as we go inside to
+    # match the voice and then everything is normal again")
+    if bk.get("echo"):
+        ec = bk["echo"]; norm = lambda s: "".join(c for c in s.lower() if c.isalnum()); W = [norm(w[0]) for w in take["words"]]
+        def said(phrase):
+            q = [norm(w) for w in phrase.split()]
+            for i in range(len(W) - len(q) + 1):
+                if W[i:i + len(q)] == q: return take["words"][i][1]
+            sys.exit(f"  echo: \"{phrase}\" is not said in this take")
+        e0, e1 = said(ec["from"]), said(ec["to"]); soft = lambda u: (lambda v: v * v * (3 - 2 * v))(np.clip(u, 0, 1))
+        w = soft((k - e0 + 1.0) / 2.0) * (1 - soft((k - e1 + 0.4) / 2.6))
+        tosend = trk * g * db(-5 * np.concatenate([talk_k, np.zeros(M - N)])) * level * w; far = np.zeros_like(tosend)
+        for i in range(6):                                              # repeats, then the hall round them
+            d = I(0.41 * i); far[:, d:] += tosend[:, :M - d] * 0.72 ** i
+        bus = bus * (1 - 0.45 * w) + np.stack([fft_convolve(far[c], HALL[c])[:M] for c in range(2)]) * db(ec.get("gain", 0)) * (0.15 + 0.85 * (1 - soft((k - e1) / 4.0)))
+        done.append(f"echo on the music {e0 - 1:.1f}–{e1 + 2.2:.1f} s")
+    music += bus
     done.append(f"backing \"{bk['track']}\"")
 
 wet = [fft_convolve(send, ROOM[c])[:M] * db(-8) for c in range(2)]
