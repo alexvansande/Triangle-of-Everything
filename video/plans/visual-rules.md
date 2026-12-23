@@ -307,3 +307,13 @@ White lines and dots on black, the key word in yellow, no more than three moving
   (the author, 2026-12-23, on the stellar cycle: "dont rotate the camera so much").
 - **Gravity**: shallow hollows, small things close to the sheet, one slow camera, no loose balls. The gas is dots that run
   into threads (`cloud3`, `stars3`, src/narr-gas.js).
+
+## One side axis, space made on the grid, ages (the author, 2026-12-23)
+- **Energy or mass, never both.** The chart shows energy at the left (particles) or mass at the right (objects), one at a
+  time, with size along the foot (`axes3: { side: 0 | 1 }`, `src/narr-axes.js`). In the Big Bang the axes come in with
+  "And I mean that literally", as the grid is drawn.
+- **The universe expands by making space.** Before each new kind of particle every line of the grid becomes two, the two
+  move apart, and the empty space between them fills with a grid of its own. Particles stay in their old cells and are
+  carried apart; nothing drifts by a continuous zoom (`fs3: { sp }`, `src/narr-fieldsim.js`).
+- **How long ago.** In a recap on the chart, the first time an object appears its name has how long ago the first of its
+  kind was made under it (`ages3`).

@@ -26,6 +26,7 @@ function rich(ctx, str, px, rgb, a, { align = "left", weight = 600, halo = null 
   let x = align === "center" ? -w / 2 : align === "right" ? -w : 0; ctx.textAlign = "left"; ctx.lineJoin = "round";
   for (const p of parts) { font(p); const y = p.up ? -px * 0.38 : 0; if (halo) { ctx.lineWidth = px * 0.3; ctx.strokeStyle = `rgba(${halo},${a})`; ctx.strokeText(p.s, x, y); } ctx.fillStyle = `rgba(${rgb.map(Math.round)},${a})`; ctx.fillText(p.s, x, y); x += p.w; } }
 
+const NUMS = false;   // the numbers are on the axes at the frame's edges (src/narr-axes.js; the author, 2026-12-23), not along the lines
 let LAYER = null;   // the white sheet is drawn whole on its own canvas, then laid over the chart: fading, nothing under it on the sheet shows through
 export function drawOpening(out, proj, O, { t, HH, white, front }) {
   if (!O.any) { if (white > 0.01) { out.fillStyle = `rgba(255,255,255,${white})`; out.fillRect(0, 0, 720, HH); } return; }
@@ -57,7 +58,7 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
       const put = (p, an, dx, dy, s, px, rgb, a, o2) => { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(an); ctx.translate(dx, dy); rich(ctx, s, px, rgb, a, { ...o2, halo: "255,255,255" }); ctx.restore(); }, SZ = [0, 104, 178], EN = [178, 84, 0];
       for (let i = 1; i <= 12; i++) for (const sg of [1, -1]) { const al = clamp((run - i * 5) / 6 + 0.4) * (sg > 0 ? 1 : 0.45) * axes; if (al < 0.02) continue; const e = lerp(0, Z, clamp((run - i * 5) / 20 + 0.3));
           seg(C(AP[0] + sg * i * 5, AP[1] - e), C(AP[0] + sg * i * 5, AP[1] + e), 1, SZ, 0.4 * al, 1.8); seg(C(AP[0] - e, AP[1] - sg * i * 5), C(AP[0] + e, AP[1] - sg * i * 5), 1, EN, 0.4 * al, 1.8);
-          if (sg > 0 && off > 0.02) { if (i % 2) put(C(AP[0] + i * 5, AP[1]), aS, 6, -9, `10^{${String(Math.round(-32.8 + i * 5)).replace("-", "−")}} cm`, 24, SZ, 0.95 * al * off * wide); put(C(AP[0], AP[1] - i * 5), aS, 8, -9, `10^{${String(19 - i * 5).replace("-", "−")}} GeV`, 24, EN, 0.95 * al * off * wide); } }
+          if (NUMS && sg > 0 && off > 0.02) { if (i % 2) put(C(AP[0] + i * 5, AP[1]), aS, 6, -9, `10^{${String(Math.round(-32.8 + i * 5)).replace("-", "−")}} cm`, 24, SZ, 0.95 * al * off * wide); put(C(AP[0], AP[1] - i * 5), aS, 8, -9, `10^{${String(19 - i * 5).replace("-", "−")}} GeV`, 24, EN, 0.95 * al * off * wide); } }
       const mL = C(AP[0], AP[1]), eL = [C(AP[0], AP[1] - Z), C(AP[0], AP[1] + Z)], eE = [C(AP[0] - Z, AP[1]), C(AP[0] + Z, AP[1])]; for (const [q, k, c] of [[eL, k1, SZ], [eE, k2, EN]]) { seg(mL, q[0], k, c, axes, 5); seg(mL, q[1], k, c, axes, 5); }
       put(C(AP[0], AP[1] + 9), aM, 0, 38, "Planck length", 32, SZ, ease(k1 * 2 - 1) * axes * off, { weight: 700, align: "center" }); put(C(AP[0] + 13, AP[1]), aS, 0, 38, "Planck energy", 32, EN, ease(k2 * 2 - 1) * axes * off, { weight: 700, align: "center" }); }
     // the first line

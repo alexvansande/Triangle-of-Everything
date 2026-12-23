@@ -31,6 +31,12 @@ const YB = -27, FB = [Math.sin(YB * Math.PI / 180), Math.cos(YB * Math.PI / 180)
 const back = (r, m, d, x = 0.075, y = 0.24) => ({ r: r - x * d * FB[1] + y * d * FB[0], m: m + x * d * FB[0] + y * d * FB[1], d, yaw: YB, pitch: 40 });
 const line = (r, d, x, y) => back(r, -37.45 - r, d, x, y);   // a place on the Compton line
 
+// how long ago the first of each was made (the author, 2026-12-23: "under each object name we could add a label of how long
+// ago they were created"). The universe is 13.79 billion years old: quarks, protons and atoms are from its first 380,000
+// years; the first stars some 150 million years in, the earliest galaxies seen some 290 million; oldest sure traces of
+// bacteria 3.5 billion, amoebas' shells 750 million, Homo sapiens at Jebel Irhoud 300,000, Khufu's pyramid about 2600 BC
+const BIL = (n) => `${n} billion years ago`, AGES = { Quarks: BIL(13.8), Protons: BIL(13.8), Atoms: BIL(13.8), Stars: BIL(13.6), Galaxies: BIL(13.5), Sun: BIL(4.6), Jupiter: BIL(4.6), Earth: BIL(4.5), Moon: BIL(4.5), Bacterium: BIL(3.5), Amoeba: "750 million years ago", Human: "300,000 years ago", "Great Pyramid": "4,600 years ago", "COVID Virus": "2019", "COVID virus": "2019" };
+
 export default {
   backing: "Dreamer",   // (the author, 2026-12-23: "use Dreamer")
   title: "The Big Bang as a cooldown",
@@ -66,14 +72,14 @@ export default {
     { at: "a history of density", open3: { dens: 1, dur: 3 } },
     // ---- the first line: the Planck density, and where it sits on the axes of size and mass
     { at: "So let's start", open3: { planck: 1, dur: 1.8 }, cam3: { ...uv(-13, -26), d: 74, dur: 3.6 } },
-    { at: "density. And I mean", open3: { axes: 1, dens: 0, dur: 3 } },
+    { at: "density. And I mean", axes3: { on: 1, side: 0, dur: 2.2 }, open3: { axes: 1, dens: 0, dur: 3 } },
     // ---- the two limits, each drawn on those axes; past each, nothing
     { at: "According to relativity", open3: { bh: 1, dur: 4.6 }, cam3: { ...uv(-3, -10.5), d: 92, dur: 5.5 } },
     { at: "to relativity, anything", open3: { dens: 0, dur: 0.8 } },
     { at: "According to quantum mechanics", open3: { co: 1, dur: 4.6 } },
     // (the triangle's third side is never drawn or cut here: "it's distracting and we should be only focusing on the
     // beginning of the universe anyway", the author, 2026-12-23: the white runs on out of the frame, and the camera stays near)
-    { at: "Where the two lines", axes3: { on: 1, dur: 1.6 }, open3: { apex: 1, quiet: 1, axes: 0, time: 0, dur: 1.2 }, cam3: { ...uv(-11, -19.6), d: 72, dur: 5 } },
+    { at: "Where the two lines", open3: { apex: 1, quiet: 1, axes: 0, time: 0, dur: 1.2 }, cam3: { ...uv(-11, -19.6), d: 72, dur: 5 } },
     { at: "But anyway", open3: { apex: 0, time: 1, dens: 1, dur: 2 }, cam3: { ...uv(-4, -16.6), d: 94, dur: 4 }, ground3: 1, wake3: 1, ahead3: 0, lines3: { front: { to: 1, dur: 0.1, w: 1.2 }, bh: { to: 1, dur: 0.1, grow: 1 }, compton: { to: 1, dur: 0.1, grow: 1 } } },
     // ---- space is made: the line of the moment's density runs down the chart; as it cools the white lets the colours through
     // (from here the triangle goes back into the dark, the author, 2026-12-23; the moment's line stays, and the fields come out of it)
@@ -99,43 +105,53 @@ export default {
     { at: "This one is", hud3: { on: 1, low: 0, dur: 1.2 }, front3: 27.85, dur: 1.4, rail3: { on: 1, dur: 1.3 } },
     { at: "one is a quark", flabel3: { of: "hero", txt: "Quark", pin: { kind: "quark", name: "Top quark", k: 1.86e15 } }, fs3: { hero: 0.6, flat: 0.7, dur: 1.6 }, fcam3: { x: 0, y: 0.7, d: 5.6, yaw: 2, pitch: 46, dur: 2.2 } },
     // ---- the ball pit, one ball deep, lying nearly flat, over fields that move as one again; then all thins
-    { at: "So for now", flabel3: null, fs3: { crowd: 1, own: 0, hero: 0, heat: 0.6, follow: 0, rain: 1, flat: 0.28, dur: 2.2 }, front3: 21, dur: 4.4, fcam3: { x: 0, y: 1, d: 6, yaw: 0, pitch: 58, dur: 3 } },
-    { at: "as everything thins", fs3: { q: 0.31, e: 0.16, l: 0.15, gz: -1.0, gain: 0.55, flat: 0.2, dur: 8.6 }, front3: 16.6, dur: 9, fcam3: { x: 0, y: 1.1, d: 8.2, yaw: -4, pitch: 62, dur: 9.4 } },
+    { at: "So for now", flabel3: null, fs3: { crowd: 1, cells: 1, own: 0, hero: 0, heat: 0.6, follow: 0, rain: 1, flat: 0.28, dur: 2.2 }, front3: 21, dur: 4.4, fcam3: { x: 0, y: 1, d: 6, yaw: 0, pitch: 58, dur: 3 } },
+    // space is made, and only then: every line of the grid becomes two, a new cell opens between them, and what is in the old
+    // cells stays in them and is carried apart (the author, 2026-12-23: "expanding by creating more space and making new
+    // particles this way"). `sp` counts the times: 1 quarks, 2 nuclei, 3 atoms, 4 molecules; what is drawn halves with it.
+    // `dip`: the electrons go with their cells first, then run into the new ones
+    { at: "as everything thins", fs3: { sp: 1, q: 0.31, dur: 3.4 }, front3: 16.6, dur: 9, fcam3: { x: 0, y: 0.7, d: 5.0, yaw: -2, pitch: 60, dur: 3.6 } },
+    { at: "as everything thins", fs3: { e: 0.16, l: 0.15, gain: 0.8, flat: 0.2, dur: 4 } },
+    { at: "as everything thins", fs3: { dip: 0.5, dur: 2.6 } },
     // what is held together does not thin: three by three they stay touching while the rest draws apart. The forces as the
     // Dance of the Forces has them: yellow arrows pull in, blue ones push apart
     { at: "thins out, some", fs3: { trio: 1, strong: 1, dur: 0.6 } },
+    { at: "things stay behind", offset: 0.5, fs3: { dip: 0, dur: 2.2 }, fcam3: { x: 0, y: 1.0, d: 7.6, yaw: -4, pitch: 62, dur: 6 } },
     { at: "They keep their", fs3: { push: 0.9, dur: 1.2 } },
-    { at: "First is the quarks", fs3: { q: 0.28, gz: -1.3, heat: 0.45, rain: 0.8, dur: 6 }, front3: 15.05, dur: 3, fcam3: { x: 0, y: 0.7, d: 6.6, yaw: 3, pitch: 60, dur: 4 } },
+    { at: "First is the quarks", fs3: { q: 0.29, heat: 0.45, rain: 0.8, dur: 6 }, front3: 15.05, dur: 3, fcam3: { x: 0, y: 0.7, d: 6.6, yaw: 3, pitch: 60, dur: 4 } },
     { at: "protons and neutrons like", flabel3: { of: "hero", txt: "Proton", sub: "held by the strong force", pin: { kind: "proton", name: "Proton", k: 1.8e12, wait: 1.2 } } },
     // and the three balls press into one another and become the one three-coloured proton (the author, 2026-12-23: "we can
     // squish the 3 colored quark balls into our little 3 color squished proton")
     { at: "protons and neutrons like", offset: -1.3, fs3: { solid: 1, dur: 2.6 } },
     // ---- the same again: out, thinner, and some protons and neutrons stay together
-    { at: "Then again", flabel3: null, fs3: { nuc: 1, p: 0.44, q: 0.22, e: 0.15, l: 0.14, gz: -2.2, dur: 3.4 }, front3: 1.13, dur: 3.3, fcam3: { x: 0.5, y: 1.1, d: 9.4, yaw: -3, pitch: 62, dur: 4 } },
+    { at: "Then again", flabel3: null, fs3: { sp: 2, p: 0.28, q: 0.145, dur: 3 }, front3: 1.13, dur: 3.3, fcam3: { x: 0.6, y: 0.8, d: 5.0, yaw: -3, pitch: 60, dur: 3 } },
+    { at: "Then again", fs3: { nuc: 1, e: 0.15, l: 0.14, dur: 3 } },
+    { at: "Then again", fs3: { dip: 0.5, dur: 2.2 } },
+    { at: "Then again", offset: 2.2, fs3: { dip: 0, dur: 2.2 } },
     { at: "the first atomic nuclei", flabel3: { of: "helium", txt: "Nucleus", pin: { kind: "nucleus", name: "Helium nucleus", k: 1e9, wait: 0.7 } } },
     // ---- and the electrons: shell against shell, as close as they go
-    { at: "And then again", flabel3: null, fs3: { strong: 0, push: 0, dur: 1 } , fcam3: { x: 0.55, y: 0.9, d: 9.2, yaw: 0, pitch: 62, dur: 1.8 } },
-    { at: "then again the nucleus", fs3: { p: 0.36, e: 0.14, l: 0.12, ring: 0.57, em: 1, heat: 0.3, rain: 0.6, dur: 1.4 } },
+    { at: "And then again", flabel3: null, fs3: { strong: 0, push: 0, lod: 1, dur: 1.4 }, fcam3: { x: 0.6, y: 0.9, d: 7.6, yaw: 0, pitch: 62, dur: 1.8 } },
+    { at: "then again the nucleus", fs3: { p: 0.32, e: 0.14, l: 0.12, ring: 0.57, em: 1, heat: 0.3, rain: 0.6, dur: 1.4 } },
     { at: "the nucleus catches", front3: -20.508, dur: 3.3, fs3: { atom: 1, dur: 0.1 } },
     // (what is stuck together stays as it is, and all else, the grid with it, opens out from between: the camera goes in as
     // the atoms shrink against the room they have, so that on the frame they keep their size)
-    { at: "the nucleus catches", offset: 0.2, fs3: { ring: 0.36, p: 0.25, e: 0.09, dur: 5.6 }, fcam3: { x: 0.4, y: 0.75, d: 7.3, yaw: 2, pitch: 60, dur: 4.6 } },
+    { at: "the nucleus catches", offset: 0.2, fs3: { sp: 3, ring: 0.285, p: 0.18, e: 0.07, dur: 4.6 }, fcam3: { x: 0.33, y: 0.78, d: 5.6, yaw: 2, pitch: 60, dur: 4.6 } },
     { at: "hydrogen and helium", flabel3: [{ of: "hero", txt: "Hydrogen", side: "down", pin: { kind: "hydrogen", name: "Hydrogen", k: 3000, under: true, wait: 0.8 } }, { of: "helium", txt: "Helium", pin: { kind: "helium", name: "Helium", k: 5000, lane: 1, wait: 1.7 } }] },
     // ---- nothing is left in the light's way
-    { at: "Now with the free", flabel3: null, fs3: { em: 0, dur: 1 }, fcam3: { x: 0.35, y: 0.8, d: 7.1, yaw: -4, pitch: 60, dur: 6.6 } },
+    { at: "Now with the free", flabel3: null, fs3: { em: 0, dur: 1 }, fcam3: { x: 0.12, y: 0.65, d: 5.6, yaw: -4, pitch: 60, dur: 6.6 } },
     // (the shells push once they have parted: until then the threads between them are what there is to see)
     { at: "Now with the free", offset: 0.1, fs3: { shells: 0.9, dur: 1 } },
     { at: "light runs free", fs3: { free: 1, dur: 0.1 } },
     // ---- the atoms were packed; they thin out, and some stay in pairs. (H₂, the one the first stars needed: it is what let the gas cool. The very first molecule was helium hydride, a little earlier)
-    { at: "And again", front3: -21.93, dur: 2.6, fs3: { mol: 1, shells: 0, em: 1, ring: 0.27, p: 0.18, e: 0.06, heat: 0.25, rain: 0.45, dur: 4 }, fcam3: { x: -0.2, y: 0.7, d: 7.4, yaw: 2, pitch: 60, dur: 4.2 }, cam3: { r: -8.28, m: -22, d: 5, yaw: UP, pitch: 60, dur: 0.1 } },
+    { at: "And again", front3: -21.93, dur: 2.6, fs3: { mol: 1, shells: 0, em: 1, sp: 4, ring: 0.1425, p: 0.09, e: 0.03, heat: 0.2, rain: 0.45, dur: 3.2 }, fcam3: { x: -0.16, y: 0.35, d: 3.4, yaw: 2, pitch: 60, dur: 3.2 }, cam3: { r: -8.28, m: -22, d: 5, yaw: UP, pitch: 60, dur: 0.1 } },
     { at: "first molecules", flabel3: { of: "mol", txt: "Molecule", pin: { kind: "h2", name: "Hydrogen molecule", lane: 1, k: 1000, wait: 0.6 } } },
     // ---- gravity (the author, 2026-12-23): straight back from the atoms until they are dots, and the dots a gas that runs
     // into threads; the same gas, point for point, over the chart (black, a grid: "a more classic spacetime diagram"), falls
     // together into the first star; then stars light one after the other and fill the top of the chart. No loose balls, shallow hollows, small things close to the sheet, one slow camera
-    { at: "And at last", flabel3: null, fs3: { em: 0, gz: -3.8, gain: 0.2, rain: 0.2, dur: 2 }, cloud3: { on: 1, web: 0, dur: 0.6 }, fcam3: { x: 0, y: 3, d: 150, yaw: 0, pitch: 58, dur: 2.7 }, front3: -25.6, dur: 4.6, grid3: 0.55, ahead3: 0.9, ripple3: 0.25, wake3: 0, lines3: { bh: { to: 1, dur: 0.1 }, compton: { to: 1, dur: 0.1 } }, cam3: { r: 12.6, m: 34.6, d: 14, yaw: 0, pitch: 58, dur: 0.1 } },
+    { at: "And at last", flabel3: null, fs3: { em: 0, cells: 0, gz: -3.8, gain: 0.2, rain: 0.2, dur: 2 }, cloud3: { on: 1, web: 0, dur: 0.6 }, fcam3: { x: 0, y: 3, d: 150, yaw: 0, pitch: 58, dur: 2.7 }, front3: -25.6, dur: 4.6, grid3: 0.55, ahead3: 0.9, ripple3: 0.25, wake3: 0, lines3: { bh: { to: 1, dur: 0.1 }, compton: { to: 1, dur: 0.1 } }, cam3: { r: 12.6, m: 34.6, d: 14, yaw: 0, pitch: 58, dur: 0.1 } },
     { at: "last, the weakest", ground3: 0.1, dur: 0.5, cloud3: { web: 1, dur: 3.2 } },
     { at: "Gravity gathers", fs3: { on: 0, dur: 0.9 } },
-    { at: "gathers all that", axes3: { on: 1, dur: 1.2 }, stars3: { C: [12.6, 34.32], k: 0.09333, list: STARS } },
+    { at: "gathers all that", axes3: { on: 1, side: 1, dur: 1.2 }, stars3: { C: [12.6, 34.32], k: 0.09333, list: STARS } },
     { at: "that gas into", offset: 0.1, objs3: { "Blue Supergiant": { size: 34, label: "First stars", above: true } }, boom3: { r: 12.24, m: 34.7, k: 0.3 } },
     { at: "gas into galaxies", offset: 0, dust3: { stars: 1.3, big: 1.5, dur: 0.1 }, ground3: 0.7, dur: 2.5, cam3: { r: 15.4, m: 37.4, d: 41, yaw: 0, pitch: 58, dur: 2.6 } },
     { at: "gas into galaxies", offset: -0.05, dust3: { born: 0, dur: 0.01 } },
@@ -147,15 +163,16 @@ export default {
     // this time we follow the density line expanding but keep the origin in view as we zoom out and we highlight the objects
     // condensed out of the density line either right as it passes or a few seconds later when the clock reaches the correct
     // moment"): the clock and the line run back to the first corner; a burst; then out, everything at its own time
-    { at: "So as the universe goes down", offset: 0.35, sweep3: SWEEP.map(([s, f]) => [s - 0.35, f]), rail3: { on: 0, dur: 0.6 }, ahead3: 0, wake3: 1, ground3: 1, ripple3: 0.35, grid3: 0.4, dur: 1, dust3: { stars: 0, big: 1, dur: 0.6 }, cloud3: { on: 0, dur: 0.6 }, all3: { galaxy: 0, star1: 0, small: 0, dur: 0.6 }, objs3: { "Blue Supergiant": false }, cam3: { ...corner(26), dur: 1 } },
+    { at: "So as the universe goes down", offset: 0.35, axes3: { side: 0, dur: 1 }, ages3: AGES, sweep3: SWEEP.map(([s, f]) => [s - 0.35, f]), rail3: { on: 0, dur: 0.6 }, ahead3: 0, wake3: 1, ground3: 1, ripple3: 0.35, grid3: 0.4, dur: 1, dust3: { stars: 0, big: 1, dur: 0.6 }, cloud3: { on: 0, dur: 0.6 }, all3: { galaxy: 0, star1: 0, small: 0, dur: 0.6 }, objs3: { "Blue Supergiant": false }, cam3: { ...corner(26), dur: 1 } },
     { at: "So as the universe goes down", offset: 1.45, boom3: { r: -32.79, m: -4.66, k: 0.45 }, dust3: { born: 0, dur: 0.01 } },
     ...SWEEP.slice(3).map(([s], i) => ({ at: "So as the universe goes down", offset: SWEEP[i + 2][0], cam3: { ...corner(BACK[i]), dur: s - SWEEP[i + 2][0] } })),
     { at: "So as the universe goes down", offset: 3.1, icon3: { id: "top", kind: "top", r: -15.94, m: -21.51, size: 40, label: "Quarks", lp: 17, side: "left" } },
     { at: "So as the universe goes down", offset: 4.0, icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.777, size: 40, label: "Protons", lp: 17, side: "down" } },
     { at: "So as the universe goes down", offset: 6.7, icon3: { id: "hydrogen", kind: "atom", r: -8.28, m: -23.777, size: 40, label: "Atoms", lp: 17, side: "right" } },
-    { at: "So as the universe goes down", offset: 7.7, objs3: { "Blue Supergiant": { size: 26, label: "Stars" } }, hl3: "Blue Supergiant", dust3: { stars: 1.4, dur: 0.1 } },
+    { at: "So as the universe goes down", offset: 7.5, axes3: { side: 1, dur: 0.5 } },
+    { at: "So as the universe goes down", offset: 7.7, objs3: { "Blue Supergiant": { size: 26, label: "Stars", left: true } }, hl3: "Blue Supergiant", dust3: { stars: 1.4, dur: 0.1 } },
     { at: "So as the universe goes down", offset: 7.75, dust3: { born: 1, dur: 3 }, front3: -28.6, dur: 1 },
-    { at: "So as the universe goes down", offset: 8.7, objs3: { "Milky Way": { size: 26, label: "Galaxies", above: true } }, hl3: "Milky Way" },
+    { at: "So as the universe goes down", offset: 8.7, objs3: { "Milky Way": { size: 26, label: "Galaxies", left: true } }, hl3: "Milky Way" },
     { at: "So as the universe goes down", offset: 10.2, hl3: null, ahead3: 1, dur: 1, lines3: { edge: { to: 1, dur: 1 } } },
     // ---- the game in reverse: down into the stars themselves, every one the catalogue has, and the gas that goes round
     // between them (src/narr-stardust.js): a cloud falls together into a star, the star swells, bursts, and its gas joins others
