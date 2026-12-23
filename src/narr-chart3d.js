@@ -38,7 +38,7 @@
 //   open3: { h, v, more, dens, time, planck, axes, bh, co, ru, apex, paint: 0..1 …, dur }   what is drawn on the white
 //           (src/narr-chart3d-open.js), seen from straight above, density lines upright.   wake3: 0..1 the white light
 //           behind the front, brightest at its edge.
-//   rail3 (narr-rails.js): the rulers at the sides; cloud3, stars3 (narr-gas.js): the gas and the first stars.
+//   rail3 (narr-rails.js): the thermometer at the side; sweep3: the density line back to the start and out again; cloud3, stars3 (narr-gas.js): the gas and the first stars.
 //   dust3, gas3: the catalogue's dots and the gas round the stars' cycle (src/narr-stardust.js).
 //   th3, icon3, hud3: the theater, its icons and its counters (src/narr-chart3d-theater.js).   pre3: the first half minute
 //           (src/narr-chart3d-pre.js).   drop3: { r, m, size, k, tall }  rings running out from a place, a drop at their middle.
@@ -223,7 +223,8 @@ export function createChart3D() {
     for (const c of all) if (c.objs3) for (const [name, v] of Object.entries(c.objs3)) (objs.get(name) || objs.set(name, []).get(name)).push({ t: c.time, on: !!v, ...(typeof v === "object" ? v : {}) });
     const clumps = new Map();
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
-    return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
+    const sw = all.find(c => c.sweep3), F0 = track(all, "front3", 93.7, 4), SW = sw && { t0: sw.time, t1: sw.time + sw.sweep3.at(-1)[0], at: pathOf(sw.sweep3.map(([d, v]) => ({ t: sw.time + d, v: [v] }))) };   // sweep3: [[s after the cue, density] …]: the density line goes back to the start and runs out again
+    return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
       fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
@@ -235,7 +236,7 @@ export function createChart3D() {
     if (cv.width !== w || cv.height !== h) R.setSize(w, h, false); lens.size(w, h);
     const fsOn = P.fs ? P.fs.on(t) : 0; if (fsOn < 0.999) drawChart(ctx, w, h, t, HH, TALL, TX);
     PROJ = fsOn < 0.999 ? PROJ : null; let N = null; if (fsOn > 0.001) N = drawFields(ctx, w, h, t, HH, TX, fsOn);
-    const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, cr: PROJ?.cr }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: rail }); ctx.restore(); }
+    const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
     return true;
   } };
 
@@ -255,7 +256,7 @@ export function createChart3D() {
     cam.position.set(cr - f[0] * dist * Math.cos(ps), dist * Math.sin(ps), -cm - f[2] * dist * Math.cos(ps));
     cam.up.set(f[0] * 0.02, 1, f[2] * 0.02).normalize(); cam.lookAt(cr, 0, -cm); cam.updateMatrixWorld();
     const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * HH / 2, V.z]; };
-    PROJ = { cr, proj: (() => { const M = cam.matrixWorldInverse.clone(), Q = cam.projectionMatrix.clone(), U = new THREE.Vector3(); return (x, y, z) => { U.set(x, y, z).applyMatrix4(M).applyMatrix4(Q); return [(U.x + 1) * 360, (1 - U.y) * HH / 2, U.z]; }; })() };
+    PROJ = { proj: (() => { const M = cam.matrixWorldInverse.clone(), Q = cam.projectionMatrix.clone(), U = new THREE.Vector3(); return (x, y, z) => { U.set(x, y, z).applyMatrix4(M).applyMatrix4(Q); return [(U.x + 1) * 360, (1 - U.y) * HH / 2, U.z]; }; })() };
     const front = P.front(t), rip = P.ripple(t), sep = P.layers(t);
     // the four sheets, top to bottom: cyan, magenta, yellow, black; apart, each ripples on its own
     const fine = P.fine(t), LIFT = (k) => (1.5 - k) * 0.15 * dist * sep * P.liftK(t), own = P.own(t) < 0 ? sep : P.own(t), OK = [0, 1, 2, 3].map(k => octaves(t + k * own * 0.6, dist * fine, k * 2.1 * own, 1 + 0.35 * own * (1.5 - k))), O1 = OK[1];
@@ -275,7 +276,7 @@ export function createChart3D() {
       if (q && (k > 0.005 || tall > 0.005)) { const s = Math.max(q.size, 0.11 * dist), a = t - t0;   // (from afar the rings are as wide as can be seen; closing in, they keep their size)
         bumps.wave((d) => { const x = d / s, edge = clamp((a * 1.5 + 0.2 - x) / 0.6); return s * (k * 0.12 * edge * Math.cos(TAU * (x - 0.95 * a)) * Math.exp(-x / 2.4) + tall * (0.62 * Math.exp(-x * x * 11) - 0.13 * Math.exp(-((x - 0.62) ** 2) * 14))); }, q.r, q.m); } }
     for (const c of P.booms) { const a = t - c.time; if (a < 0 || a > 5) continue; const D = dist, R1 = 0.3 * D * a, w = 0.05 * D, A = (c.boom3.k ?? 1) * 0.03 * D * Math.exp(-a * 0.9) * clamp(a / 0.1); bumps.wave((d) => { const q = (d - R1) / w; return Math.abs(q) > 3 ? 0 : A * Math.cos(2.6 * q) * Math.exp(-q * q); }, c.boom3.r, c.boom3.m); }
-    const SK = P.cloud?.stars, WELL = SK ? SK.list.map(s => ease((t - s.t + 1.5) / 1.9) * clamp((60 - dist) / 30)) : []; if (SK) SK.list.forEach((s, i) => { if (WELL[i] > 0.01) bumps.dent(s.r, s.m, (i ? 0.3 : 0.7), (i ? 0.045 : 0.2) * WELL[i]); });   // (shallow: "dont make the spacetime holes too deep")
+    const SK = P.cloud?.stars, WELL = SK ? SK.list.map(s => ease((t - s.t + 1.5) / 1.9) * clamp((60 - dist) / 30) * (P.sweep ? 1 - ease((t - P.sweep.t0) / 0.7) : 1)) : []; if (SK) SK.list.forEach((s, i) => { if (WELL[i] > 0.01) bumps.dent(s.r, s.m, (i ? 0.3 : 0.7), (i ? 0.045 : 0.2) * WELL[i]); });   // (shallow: "dont make the spacetime holes too deep")
     bumps.end(); { const b = bumps.box(); S.uBox.value.set(...b); SHEETS.forEach(({ u }, k) => { u.uBK.value = !bumps.on ? 0 : lerp(1, k ? 0.12 : 1, clamp(sep / 0.15)); }); }
     const LIFTB = (k, x, m) => bumps.on ? bumps.at(x, m) * lerp(1, k ? 0.12 : 1, clamp(sep / 0.15)) : 0, sitY = (x, m) => rip * field(O1, x, m) + LIFT(1) + LIFTB(1, x, m);
 
@@ -283,6 +284,7 @@ export function createChart3D() {
     let nt = 0; const rad = 0.0021 * dist;
     for (const [id, st] of P.lines) { const Ln = lineOf(id, front); if (!Ln) continue;
       let amt = 0, o = {}; for (const s of st) { if (s.t > t) break; amt = lerp(amt, s.to, ease((t - s.t) / s.dur)); o = s; }
+      if (P.sweep && (id === "bh" || id === "compton") && t > P.sweep.t0) { const e = rhoEnds(front)[id === "bh" ? 0 : 1], full = (Ln.b[0] - Ln.a[0]), k = Math.max(0, (e[0] - Ln.a[0]) / full); amt = Math.min(amt, lerp(k, 1, ease((t - P.sweep.t1) / 0.8)) + (1 - ease((t - P.sweep.t0) / 0.3))); }   // (the two limits grow with it)
       const dx = Ln.b[0] - Ln.a[0], dm = Ln.b[1] - Ln.a[1], len = Math.hypot(dx, dm), ux = dx / (len || 1), um = dm / (len || 1), rgb = o.rgb || Ln.rgb, wd = (o.w ?? Ln.w ?? 1) * rad;
       // the stretch near the camera, finely; the rest of the line in the same samples, coarser
       const sC = clamp((cr - Ln.a[0]) * ux + (cm - Ln.a[1]) * um, 0, len), s1 = len * amt, c0 = Math.min(sC, s1), REACH = 14 * dist;
@@ -299,7 +301,7 @@ export function createChart3D() {
     if (P.cloud) P.cloud.draw({ t, h, fov: cam.fov * RAD, fog: 2.7 * dist + 3 * (SK.k), map: [...SK.C, SK.k], clip: clamp((t - SK.t0) / 1.2), well: [SK.list[0].r, SK.list[0].m, 0.7, 0.2 * WELL[0]] });
     // ---- the clumps: loose in the air over the line, then gathered n by n up there, each group falling to its place
     parts.begin();
-    if (SK) SK.list.forEach((s, i) => { const age = t - s.t; if (age < 0) return; const f = Math.exp(-age * 3.2) * clamp(age / 0.06), on = clamp(age / 0.15) * clamp((90 - dist) / 40); parts.spark(s.r, sitY(s.r, s.m) + 0.006 * dist, -s.m, dist * ((i ? 0.0095 : 0.03) + 0.035 * f), s.rgb, on * (1.1 + 2.5 * f)); });
+    if (SK) SK.list.forEach((s, i) => { const age = t - s.t; if (age < 0) return; const f = Math.exp(-age * 3.2) * clamp(age / 0.06), on = clamp(age / 0.15) * clamp((90 - dist) / 40) * (P.sweep ? 1 - ease((t - P.sweep.t0) / 0.7) : 1); parts.spark(s.r, sitY(s.r, s.m) + 0.006 * dist, -s.m, dist * ((i ? 0.0095 : 0.03) + 0.035 * f), s.rgb, on * (1.1 + 2.5 * f)); });
     for (const st of P.clumps.values()) { if (st[0].t > t) continue; const c0 = st[0]; let u = 0, a = ease((t - c0.t) / 1.6);
       for (const s of st) { if (s.t > t) break; if (s.u != null) u = lerp(u, s.u, (t - s.t) / s.dur); if (s.out) a *= 1 - ease((t - s.t) / s.dur); }
       const n = c0.n || 3, G = c0.groups || 7, span = c0.span || 4, size = c0.size || span / 26, rgbs = (c0.rgb || [[255, 90, 90], [90, 220, 120], [90, 140, 255]]).map(LIN), kind = c0.kind, qk = kind === "quark", glow = c0.glow ?? (qk ? 1 : kind ? 0.8 : 0.45), side = c0.side ?? 1;
@@ -419,7 +421,7 @@ export function createChart3D() {
     if (P.hud.any && P.hud.at("on", t) > 0.01) { let crest = null; const Ln = lineOf("front", front); { let best = 1e9; for (let i = 0; i <= 400; i++) { const e = i / 400, r = Ln.b[0] + (Ln.a[0] - Ln.b[0]) * e * e, m = Ln.b[1] + (Ln.a[1] - Ln.b[1]) * e * e, p = proj(r, sitY(r, m), -m); if (p[2] > 1 || p[2] < -1 || p[0] < 0 || p[0] > 712 || p[1] < 270 || p[1] > 1070) continue; const d = Math.hypot(p[0] - 640, p[1] - 800); if (d < best) { best = d; crest = p; } } } PROJ.crest = crest;
       const low = P.hud.at("on", t) * P.hud.at("low", t, 1); for (const ic of ICONS) { if (!ic.read || ic.zv < 0) continue; const a = 0.8 * low * ic.a * ease((ic.age - 0.5) / 0.6); if (a < 0.02) continue; const k = ease((ic.age - 0.5) / 1.1), g0 = proj(ic.r, sitY(ic.r, ic.m), -ic.m);   // along the chart's own grid to the scale on the Compton line
         for (const [r, col] of [[ic.r, "130,215,255"], [CO - ic.m, "255,190,110"]]) { const cp = proj(r, sitY(r, CO - r), -(CO - r)); if (cp[2] > 1) continue; ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 2.6; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(lerp(g0[0], cp[0], k), lerp(g0[1], cp[1], k)); ctx.stroke(); ctx.setLineDash([]); if (k > 0.98) { ctx.fillStyle = `rgba(${col},${a})`; ctx.beginPath(); ctx.arc(cp[0], cp[1], 6, 0, TAU); ctx.fill(); } } }
-      if (!(P.rails?.on(t) > 0.004)) drawHud(ctx, P.hud, { t, front, proj, dist, crest }); }
+      if (!(P.rails?.on(t) > 0.004)) drawHud(ctx, P.hud, { t, front, proj, dist, crest, row: P.sweep && t > P.sweep.t0 ? 1 : 0 }); }
     drawPre(ctx, P.pre, { t, HH });
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     drawPre(ctx, P.pre, { t, HH, late: true });
