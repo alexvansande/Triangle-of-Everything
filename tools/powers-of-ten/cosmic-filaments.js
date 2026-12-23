@@ -16,13 +16,18 @@ const F_WEB=.14,F_FADE=.168,webFade=r=>{const t=Math.max(0,Math.min(1,(r-F_WEB)/
 // built once: the brush, the grain and the knot galaxies (knot-galaxies.js) share the strands and
 // the nodes they meet at (strands.nodes, with each node's shell radius)
 let built=null;
-export function buildFilaments(){
+function finish(steps){
+ let next;do{next=steps.next()}while(!next.done);return next.value;
+}
+export function buildFilaments(){return built||finish(filamentSteps())}
+export function* filamentSteps(){
  if(built)return built;
  const r=rng(8701),strands=[],knots=[];
  for(const [count,radius]of [[160,.006],[180,.045],[240,F_FADE]]){
   const nodes=[];while(nodes.length<count){const p=[r()*2-1,r()*2-1,r()*2-1];if(Math.hypot(...p)<1)nodes.push(p.map(v=>v*radius));}
   for(const p of nodes)knots.push({p,radius,fade:webFade(Math.hypot(...p))});
-  const edges=new Set();nodes.forEach((p,i)=>{
+  const edges=new Set();for(const [i,p] of nodes.entries()){
+   yield;
    const neighbours=nodes.map((q,j)=>({j,d:Math.hypot(...p.map((v,k)=>v-q[k]))})).filter(q=>q.j!==i).sort((a,b)=>a.d-b.d).slice(0,4);
    for(const {j}of neighbours){const key=[Math.min(i,j),Math.max(i,j)].join(':');if(edges.has(key))continue;edges.add(key);const q=nodes[j],length=Math.hypot(...p.map((v,k)=>v-q[k])),bend=[r()-.5,r()-.5,r()-.5];
     // Hyperspirograph brush: independent rough passes plus correlated,
@@ -39,8 +44,8 @@ export function buildFilaments(){
      strands.push({pts,brush,radius,length,fade,colour:base.map((c,k)=>Math.round(c+([255,120,100][k]-c)*(1-fade)))});
     }
    }
-  });
- }strands.nodes=knots;return built=strands;
+  }
+ }strands.nodes=knots;return built||(built=strands);
 }
 export {webFade};
 export function filamentBrush(){
@@ -59,9 +64,10 @@ export function filamentBrush(){
 
 // Fine galaxies/density grains surrounding the same curved 3D centre lines.
 // Fixed seeds prevent texture crawling as the camera moves.
-export function buildFilamentGrain(strands){
+export function buildFilamentGrain(strands){return finish(grainSteps(strands))}
+export function* grainSteps(strands){
  const random=rng(53491),points=[];
- for(const line of strands){if(line.brush!==0)continue;
+ for(const line of strands){if(line.brush!==0)continue;yield;
   for(let i=0;i<line.pts.length-1;i++){
    const u=i/(line.pts.length-1),envelope=.2+.8*Math.sin(u*Math.PI),p=line.pts[i];
    for(let j=0;j<7;j++){

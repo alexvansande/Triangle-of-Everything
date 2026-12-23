@@ -8939,6 +8939,21 @@ if (_shadowPicsHeld) {
   if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
 }
 
+// Only prepare the nearby outer shell after the initial camera settles.
+// A cold miss still uses the synchronous path, with the original live image.
+if (!IN_VIDEO && !NARR_PREVIEW && new URLSearchParams(location.search).get("cmb3d") !== "0") {
+ const warm = () => {
+  if (document.hidden || !_iconsEnabled || _zooming) return;
+  const o = OBJECTS.find(o => o.slug === 'our-universe');
+  if (!o || Math.abs(px(o.logR)-cw/2) > cw*2 || Math.abs(py(o.logM)-ch/2) > ch*3) return;
+  import('./event-horizon-object.js').then(m => m.prepareHorizon()).catch(() => {});
+ };
+ setTimeout(() => {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
+  else warm();
+ }, 650);
+}
+
 // Deferred loading, triggered by the user rather than by a timer: a visitor
 // who only looks at the overview never downloads the descriptions, the
 // off-screen icons, or the catalogue dust.
