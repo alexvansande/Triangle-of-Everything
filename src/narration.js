@@ -834,6 +834,7 @@ export async function startNarration(app) {
   const elements = makeElements({ cues, d3, sx: (r) => sx(r), sy: (m) => sy(m), size: () => ({ w: layer.clientWidth, h: layer.clientHeight }), layer,
     root: nsvg.insert("g", ".narr-hl").attr("class", "narr-els"), defs: nsvg.append("defs") });
   const capEl = document.getElementById("narr-caption");
+  if (SCENE.captionBottom && WIDE === 1) capEl.style.bottom = SCENE.captionBottom;   // (a scene with an axis along the foot)
 
   // ---------- photo cutaways ----------
   // { at, photo: "m87" | ["hyperion", "vesta", …], caption: "what · who · when", labels?: […],

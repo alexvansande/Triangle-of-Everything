@@ -102,22 +102,52 @@ export function makeParticles(NB) {
   const skins = inst(new THREE.IcosahedronGeometry(0.5, 5), 1400, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, ...add, vertexShader: V3,
     fragmentShader: `varying vec3 vN, vV, vC, vP; varying vec2 vF; uniform float uT; ${FADE} ${NOISE}
       void main() { float nv = max(dot(normalize(vN), normalize(vV)), 0.0), fr = pow(1.0 - nv, 2.2), s = fbm(vP * 5.0 + vF.y * 9.0 + vec3(0.3 * uT)); gl_FragColor = vec4(vC * vF.x * (0.05 + 0.75 * fr * (0.5 + s)) * smoothstep(0.0, 0.12, nv) * fade(vV), 0.0); }` }));
+  // nucleons: the twisted three-lobed die of the other videos and of the atom lab's nuclei (src/narr-diagrams.js protonDice,
+  // public/hopf/atom-cloud.js), red, green and blue with a bright seam; a neutron is the same ball in grey. aN = (how far it
+  // is squished: 0 three balls just pressed together, 1 the die; grey; -1 where its colours run the other way; alpha)
+  const DIE = `const float TH = 2.0943951; float die(vec3 p, float s, float w, float g) { float sx = sqrt(max(0.0, 1.0 - p.z * p.z)); return 1.0 + mix(0.36, mix(0.13, 0.07, g), s) * cos(3.0 * (atan(p.y, p.x) * w - 2.1 * s * p.z)) * pow(sx, 1.5) - 0.10 * (1.0 - s) * p.z * p.z; }`;
+  const nucs = inst(new THREE.IcosahedronGeometry(1, 14), 900, { aN: 4 }, new THREE.ShaderMaterial({ uniforms: u, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: `attribute vec4 aN; varying vec3 vN, vV, vP, vK; varying vec4 vA; uniform vec3 uKey; ${DIE}
+      void main() { vec3 p = normalize(position), a = normalize(abs(p.z) < 0.9 ? cross(p, vec3(0, 0, 1)) : cross(p, vec3(1, 0, 0))), b = cross(p, a); float e = 0.03; vec3 p1 = normalize(p + e * a), p2 = normalize(p + e * b); vec3 q0 = p * die(p, aN.x, aN.z, aN.y), q1 = p1 * die(p1, aN.x, aN.z, aN.y), q2 = p2 * die(p2, aN.x, aN.z, aN.y); vec3 n = normalize(cross(q1 - q0, q2 - q0));
+        vP = p; vA = aN; vec4 q = modelViewMatrix * instanceMatrix * vec4(q0 * 0.5, 1.0); vV = -q.xyz; vN = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * n); vK = normalize(mat3(viewMatrix) * uKey); gl_Position = projectionMatrix * q; }`,
+    fragmentShader: `varying vec3 vN, vV, vP, vK; varying vec4 vA; ${FADE} ${DIE}
+      void main() { vec3 p = normalize(vP), n = normalize(vN), v = normalize(vV); if (dot(n, v) < 0.0) n = -n; float U = mod((atan(p.y, p.x) * vA.z - 2.1 * vA.x * p.z) / TH + 0.5 * (1.0 - vA.x), 3.0), f = fract(U), w = max(fwidth(vP.x) + fwidth(vP.y), 0.004), seam = smoothstep(0.045 + w, 0.0, min(f, 1.0 - f)) * smoothstep(1.0, 0.8, abs(p.z));
+        vec3 c = U < 1.0 ? vec3(1.0, 0.022, 0.022) : U < 2.0 ? vec3(0.022, 0.76, 0.08) : vec3(0.038, 0.17, 1.0); c = mix(c, vec3(0.50, 0.53, 0.62), vA.y);
+        float dif = max(dot(n, vK), 0.0), sp = pow(max(dot(n, normalize(vK + v)), 0.0), 40.0), rim = pow(1.0 - max(dot(n, v), 0.0), 2.0); vec3 L = c * (0.20 + 1.05 * dif) + 0.55 * sp + c * 0.45 * rim; L = mix(L, vec3(1.0), 0.42 * seam);
+        gl_FragColor = vec4(L * fade(vV) * vA.w, vA.w); }` }));
+  // atoms as the atom lab has them: a cloud of dots, each a place the electron is, going round its nucleus. aC place and
+  // radius; aE where the electron came in from, and how far it has spread into the cloud (0..1); aH colour and strength
+  const ND = 620, NCL = 420, cg = new THREE.InstancedBufferGeometry(), cp = new Float32Array(ND * 3), cs = new Float32Array(ND * 4), rn = (i, j) => { const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < ND; i++) { const z = 2 * rn(i, 1) - 1, a = 6.2832 * rn(i, 2), q = Math.sqrt(1 - z * z), skin = rn(i, 3) < 0.66, r = skin ? 0.93 + 0.16 * (rn(i, 4) + rn(i, 5) - 1) : 0.28 + 0.62 * Math.sqrt(rn(i, 4)); cp.set([r * q * Math.cos(a), r * q * Math.sin(a), r * z], 3 * i); const z2 = 2 * rn(i, 6) - 1, b = 6.2832 * rn(i, 7), q2 = Math.sqrt(1 - z2 * z2); cs.set([q2 * Math.cos(b), q2 * Math.sin(b), z2, (0.7 + 0.9 * rn(i, 8)) / Math.max(0.5, r)], 4 * i); }
+  cg.setAttribute("position", new THREE.BufferAttribute(cp, 3)); cg.setAttribute("aS", new THREE.BufferAttribute(cs, 4)); const cA = {}; for (const k of ["aC", "aE", "aH"]) cg.setAttribute(k, cA[k] = new THREE.InstancedBufferAttribute(new Float32Array(NCL * 4), 4)); cg.instanceCount = 0;
+  const cu = { uFog: u.uFog, uT: u.uT, uPx: { value: 1 }, uFoc: { value: 1 } };
+  const cloudPts = new THREE.Points(cg, new THREE.ShaderMaterial({ uniforms: cu, ...add,
+    vertexShader: `attribute vec4 aS, aC, aE, aH; varying vec3 vC; uniform float uPx, uFoc, uT; ${FADE}
+      void main() { float id = aC.x * 0.0 + float(gl_VertexID) * 0.618, g = smoothstep(0.0, 0.45, aE.w * 1.45 - fract(id)); vec3 k = aS.xyz, p = position; float a = aS.w * (uT * 1.5 + aH.w * 0.0) , c = cos(a), s = sin(a); p = p * c + cross(k, p) * s + k * dot(k, p) * (1.0 - c);
+        vec3 w = aC.xyz + mix(aE.xyz, p * aC.w, g); vec4 q = modelViewMatrix * vec4(w, 1.0); float z = -q.z, R = aC.w * uPx / z, d = clamp(0.034 * R, 1.6 * uPx / 1500.0, 7.0 * uPx / 1500.0), few = clamp(R / 34.0 * 1500.0 / uPx, 0.12, 1.0); float near = 0.5 + 0.5 * dot(normalize(q.xyz - (modelViewMatrix * vec4(aC.xyz, 1.0)).xyz + 1e-5), vec3(0.0, 0.0, 1.0));
+        gl_PointSize = d; vC = aH.rgb * aH.w * (0.7 + 1.3 * near) * mix(2.2, 1.0, g) * fade(q.xyz); gl_Position = projectionMatrix * q; if (fract(id * 7.31) > few || aE.w <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.45, d), 0.0); }` })); cloudPts.frustumCulled = false; let nc = 0;
   // sparks: soft points, sized in the world
   const NS = 5200, sg = new THREE.BufferGeometry(), sp = new THREE.BufferAttribute(new Float32Array(NS * 3), 3), sc = new THREE.BufferAttribute(new Float32Array(NS * 4), 4); sg.setAttribute("position", sp); sg.setAttribute("aC", sc);
   const su = { uFog: u.uFog, uPx: { value: 1 }, uFoc: { value: 1 } };
   const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: su, ...add,
     vertexShader: `attribute vec4 aC; varying vec3 vC; uniform float uPx, uFoc; ${FADE} void main() { vec4 q = modelViewMatrix * vec4(position, 1.0); float z = -q.z, s = aC.w * uPx / z, b = uPx * 0.010 * abs(1.0 - uFoc / z), r = s + b; gl_PointSize = clamp(r, 1.5, 90.0); vC = aC.rgb * min(1.0, (s * s) / (r * r) * 2.0) * fade(q.xyz) * smoothstep(0.02, 0.2, z / uFoc); gl_Position = projectionMatrix * q; }`,
     fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, k = exp(-d * d * 4.5) - 0.011; if (k <= 0.0) discard; gl_FragColor = vec4(vC * k, 0.0); }` }));
-  sparks.frustumCulled = false; [balls.o, strings.o, skins.o, sparks].forEach((o, i) => { o.renderOrder = [3, 5, 6, 7][i]; });
-  const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
+  sparks.frustumCulled = false; nucs.o.renderOrder = 3.5; cloudPts.renderOrder = 6.5; [balls.o, strings.o, skins.o, sparks].forEach((o, i) => { o.renderOrder = [3, 5, 6, 7][i]; });
+  const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
   const put = (k, rgb, fx, id) => { const i = k.n++; k.o.setMatrixAt(i, M); k.A.aRgb.setXYZ(i, rgb[0], rgb[1], rgb[2]); k.A.aFx.setXY(i, fx, id); };
-  let ns = 0, al = 1;
-  return { meshes: [balls.o, strings.o, skins.o, sparks], u, su,
+  let ns = 0, al = 1; const Q2 = new THREE.Quaternion(), E3 = new THREE.Euler(), LAY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), Z = new THREE.Vector3(0, 0, 1);
+  return { meshes: [balls.o, nucs.o, strings.o, skins.o, cloudPts, sparks], u, su,
     alpha(a) { al = a; },   // for all that is drawn from here on
-    begin() { al = 1; balls.n = strings.n = skins.n = ns = 0; },
+    begin() { al = 1; balls.n = strings.n = skins.n = nucs.n = nc = ns = 0; },
+    // a proton (grey 1: a neutron), d across. From three balls lying flat round it, the first at `ang`, `sq` 0, to the die, tumbling, 1; squash: wider and flatter
+    nucleon(x, y, z, d, { id = 0, sq = 1, ang = 0, flip = 1, grey = 0, squash = 0 } = {}) { if (nucs.n >= 900 || d <= 0 || al < 0.004) return; const t = u.uT.value, s = Math.min(1, Math.max(0, sq)); Q.copy(LAY).multiply(Q2.setFromAxisAngle(Z, ang)); E3.set(1.05 + 0.35 * Math.sin(0.5 * t + id * 1.7) + id * 0.9, 0.5 * t + id * 2.4, 0.9 * t + id * 1.3); Q.slerp(Q2.setFromEuler(E3), s);
+      M.compose(P.set(0, 0, 0), Q, S.setScalar(d)); if (squash) M.premultiply(M2.makeScale(1 + squash, 1 - squash * 1.3, 1 + squash)); M.setPosition(x, y, z); nucs.A.aN.setXYZW(nucs.n, s, grey, flip, al); nucs.o.setMatrixAt(nucs.n++, M); },
+    // an electron cloud of radius R; from: where its electron came from (relative), g: how far it has spread
+    cloud(x, y, z, R, rgb, k, g = 1, from = [0, 0, 0]) { if (nc >= NCL || k * al < 0.004 || g <= 0) return; cA.aC.setXYZW(nc, x, y, z, R); cA.aE.setXYZW(nc, from[0], from[1], from[2], g); cA.aH.setXYZW(nc++, rgb[0], rgb[1], rgb[2], k * al); },
     ball(x, y, z, d, rgb, glow, id) { if (balls.n >= NB) return; Q.identity(); M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, id * 2.4), S.setScalar(d)); balls.A.aA.setX(balls.n, al); put(balls, rgb, glow, id); },
     string(a, b, d, rgb, k, id) { if (strings.n >= NB || k < 0.01) return; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = D.length(); if (l < 1e-6) return; Q.setFromUnitVectors(Y, D.divideScalar(l)); M.compose(P.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Q, S.set(d, l, d)); put(strings, rgb, k * al, id); },
     skin(x, y, z, d, rgb, k, id) { if (skins.n >= 1400 || k < 0.004) return; M.compose(P.set(x, y, z), Q.identity(), S.setScalar(d)); put(skins, rgb, k * al, id); },
     spark(x, y, z, d, rgb, k) { if (ns >= NS || k < 0.004) return; sp.setXYZ(ns, x, y, z); sc.setXYZW(ns, rgb[0] * k * al, rgb[1] * k * al, rgb[2] * k * al, d); ns++; },
-    end() { for (const k of [balls, strings, skins]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; for (const a of Object.values(k.A)) a.needsUpdate = true; } sg.setDrawRange(0, ns); sp.needsUpdate = sc.needsUpdate = true; sparks.visible = ns > 0; } };
+    end() { cu.uPx.value = su.uPx.value; cg.instanceCount = nc; cloudPts.visible = nc > 0; for (const a of Object.values(cA)) a.needsUpdate = true; for (const k of [balls, strings, skins, nucs]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; for (const a of Object.values(k.A)) a.needsUpdate = true; } sg.setDrawRange(0, ns); sp.needsUpdate = sc.needsUpdate = true; sparks.visible = ns > 0; } };
 }

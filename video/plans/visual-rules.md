@@ -294,6 +294,11 @@ White lines and dots on black, the key word in yellow, no more than three moving
   frame as it cools. (Mass and size rulers beside it were too much: the author, 2026-12-23.)
 - **Telling the whole history again**: run the clock and the density line back to the first corner and out again
   (`sweep3`), that corner always in the frame, each thing lighting up when the clock reaches its moment.
+- **The Chart always has its axes** (`axes3`, src/narr-axes.js): size along the foot (wavelength for particles), energy at the
+  left for what is lighter than the Planck mass, mass at the right for what is heavier; the ticks lean as the chart's lines
+  do, the captions sit above them, and what is new on the chart is read on both (the author, 2026-12-23).
+- **Particles look the same in every video**: the three-coloured twisted proton (grey neutron) and the atom as a cloud of
+  moving dots, as in the atom lab. Three quark balls squish into the proton.
 - **Keep the camera's direction fixed** once the chart is on screen: only pan and zoom, the sheet leaning back a little
   (the author, 2026-12-23, on the stellar cycle: "dont rotate the camera so much").
 - **Gravity**: shallow hollows, small things close to the sheet, one slow camera, no loose balls. The gas is dots that run

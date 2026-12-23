@@ -1,0 +1,62 @@
+// The chart's own axes at the frame's edges (the author, 2026-12-23: "whenever we show The Chart keep an axis on the
+// bottom for size, on the left for energy (for particles) and on the bottom (wavelength for particle) or on the right for
+// mass (for objects above a planck mass when we dont show energy) … all aligned on the bottom but with the tick actually
+// inclined to match the angle of the axis coming in"). Every tick is where a line of one size, or of one mass, leaves the
+// frame, and leans as that line does, from whatever side the camera looks.
+//   axes3: { on: 0..1, dur }     what has just been put on the chart is read on both, for two seconds
+import { tracks } from "./narr-chart3d-theater.js";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, u) => a + (b - a) * clamp(u), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const PLANCK = -4.66, EV = 32.749, CY = "130,215,255", OR = "255,190,110";   // log10 g; 1 g is 10^32.749 eV
+const SUP = (n) => String(n).replace(/[-0-9]/g, (c) => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]);
+const pick = (L, U) => { let u = U[0]; for (const q of U) if (L >= (q[3] ?? q[0]) - 0.003) u = q; return u; };
+const num = (v) => v >= 1e3 ? Math.round(+v.toPrecision(2)).toLocaleString("en-US") : String(+v.toPrecision(2));
+const say = (L, U) => { const u = pick(L, U), n = num(10 ** (L - u[0])); return `${n} ${n === "1" ? u[1].replace(/^(ton|Sun|Earth)s$/, "$1") : u[1]}`; };
+const LEN = [[-13, "fm"], [-10, "pm"], [-7, "nm"], [-4, "µm"], [-1, "mm"], [2, "m"], [5, "km"], [11, "M km"], [13.175, "AU", 0, 12.4], [17.976, "ly", 0, 17.4], [23.976, "M ly"], [26.976, "B ly"]];
+const ENE = [[-3, "meV"], [0, "eV"], [3, "keV"], [6, "MeV"], [9, "GeV"], [12, "TeV"], [15, "PeV"], [18, "EeV"]];
+const WGT = [[-6, "µg"], [-3, "mg"], [0, "g"], [3, "kg"], [6, "tons"], [12, "M tons"], [15, "B tons"], [18, "T tons"], [27.776, "Earths", 0, 26.4], [33.299, "Suns", 0, 31.8], [39.299, "M Suns"], [42.299, "B Suns"], [45.299, "T Suns"]];
+export const sizeOf = (r) => r < -15 ? `10${SUP(Math.round(r - 2))} m` : say(r, LEN), energyOf = (m) => m + EV > 20.5 ? `10${SUP(Math.round(m + EV))} eV` : say(m + EV, ENE), massOf = (m) => say(m, WGT);
+// [where, words, rank]: the first ranks are there from afar, the others come in as there is room
+const rank = (n, a, b) => n % a === 0 ? 0 : n % b === 0 ? 1 : 2;
+const SIZE = [], ENERGY = [], MASS = [];
+for (let n = -34; n <= 12; n++) SIZE.push([n, sizeOf(n), n < -15 ? (n % 6 === -4 ? 0 : n % 3 === -1 ? 1 : 2) : (n + 10) % 6 === 0 ? 0 : (n + 10) % 3 === 0 ? 1 : 2]);
+for (const [k, r] of [[13.175, 1], [14.175, 2], [15.175, 1], [16.175, 2], [17.976, 0], [18.976, 2], [19.976, 2], [20.976, 1], [21.976, 2], [22.976, 2], [23.976, 0], [24.976, 2], [25.976, 2], [26.976, 1]]) SIZE.push([k, sizeOf(k), r]);
+for (let e = -6; e <= 28; e++) ENERGY.push([e - EV, energyOf(e - EV), rank(e, 6, 3)]);
+for (let n = -4; n <= 21; n++) MASS.push([n, massOf(n), rank(n, 6, 3)]);
+for (const [k, s, r] of [[25.87, "Moon", 2], [27.776, "Earth", 0], [30.278, "Jupiter", 1], [33.299, "Sun", 0], [34.299, "10 Suns", 2], [35.299, "100 Suns", 2], [36.299, "1,000 Suns", 1], [37.299, "10k Suns", 2], [38.299, "100k Suns", 2], [39.299, "1M Suns", 0], [42.299, "1B Suns", 1], [45.299, "1T Suns", 0], [48.299, "10¹⁵ Suns", 1], [51.299, "10¹⁸ Suns", 0], [54.299, "10²¹ Suns", 1]]) MASS.push([k, s, r]);
+for (const q of SIZE) if ([-28, -10, 2, 17.976].includes(q[0])) q[2] = -1;   // (the few that stay when the whole chart is in view)
+// how far each is from the nearest of its own rank or a higher one
+for (const L of [SIZE, ENERGY, MASS]) for (const q of L) q.gap = Math.min(99, ...L.filter(o => o !== q && o[2] <= q[2]).map(o => Math.abs(o[0] - q[0])));
+
+export function makeAxes(cues) { const T = tracks(cues, "axes3"); if (!T.any) return null;
+  return { on: (t) => T.at("on", t), draw(c, { t, HH, proj, cr, cm, dist, temp = 0, news = [] }) { const on = T.at("on", t); if (on < 0.004 || !proj) return;
+    const FY = 1176, XL = 80, XR = 626, TOP = 296, LOW = 1052, h = 0.12 * dist;
+    const word = (s, x, y, px, rgb, al, align = "left", w = 600) => { if (al < 0.02) return; c.font = `${w} ${px}px Inter, sans-serif`; c.textAlign = align; c.lineJoin = "round"; c.lineWidth = px * 0.24; c.strokeStyle = `rgba(0,0,0,${0.8 * al})`; c.strokeText(s, x, y); c.fillStyle = `rgba(${rgb},${al})`; c.fillText(s, x, y); };
+    const stroke = (x0, y0, x1, y1, rgb, al, w = 2, dash) => { if (al < 0.01) return; c.strokeStyle = `rgba(${rgb},${al})`; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); };
+    // where the line of one size (or one mass) meets an edge, and how it leans there
+    const sizeAt = (r) => { const a = proj(r, 0, -(cm - h)), b = proj(r, 0, -(cm + h)); if (a[2] > 1 || b[2] > 1 || Math.abs(b[1] - a[1]) < 1e-6) return null; const k = (b[0] - a[0]) / (b[1] - a[1]), l = Math.hypot(k, 1); return { x: a[0] + k * (FY - a[1]), y: FY, ux: -k / l, uy: -1 / l }; };
+    const massAt = (m, X) => { const a = proj(cr - h, 0, -m), b = proj(cr + h, 0, -m); if (a[2] > 1 || b[2] > 1 || Math.abs(b[0] - a[0]) < 1e-6) return null; const k = (b[1] - a[1]) / (b[0] - a[0]), l = Math.hypot(1, k), s = X < 360 ? 1 : -1; return { x: X, y: a[1] + k * (X - a[0]), ux: s / l, uy: s * k / l }; };
+    const read = (L, at, along, need, lim) => { const p0 = at(L === SIZE ? cr : cm), p1 = at((L === SIZE ? cr : cm) + 1); if (!p0 || !p1) return []; const s = Math.abs(along(p1) - along(p0)), out = []; for (const q of L) { const p = at(q[0]); if (!p) continue; const al = clamp((q.gap * s - need * (q[2] < 0 ? 0.7 : 1)) / (0.35 * need)) * lim(p, q[0]); out.push({ p, al, s: q[1], r: q[2], tick: lim(p, q[0]) * clamp((q.gap * s - 11) / 6) }); } return out; };
+    const E = temp > 0.5 ? [] : read(ENERGY, (m) => massAt(m, XL), (p) => p.y, 27, (p, m) => clamp((p.y - TOP - 14) / 24) * clamp((LOW - p.y) / 24) * clamp((PLANCK + 0.4 - m) / 0.8) * (1 - 2 * temp));
+    const M = read(MASS, (m) => massAt(m, XR), (p) => p.y, 27, (p, m) => clamp((p.y - TOP - 14) / 24) * clamp((LOW - p.y) / 24) * clamp((m - PLANCK + 0.4) / 0.8));
+    const sum = (L) => clamp(L.reduce((a, q) => a + q.al, 0) / 1.5), eK = on * sum(E), mK = on * sum(M), x0 = lerp(lerp(14, XL, eK), 138, 2 * temp), x1 = lerp(706, XR, mK);
+    const S = read(SIZE, sizeAt, (p) => p.x, 64, (p) => clamp((p.x - x0 - 14) / 22) * clamp((x1 + 20 - p.x) / 22));
+    // (a number that is read out clears the ones next to it)
+    const L = news.filter(q => q.age >= 0 && q.age < 2.8).sort((a, b) => a.age - b.age).slice(0, 2), clearing = (q, at, along, room) => { if (!L[0]) return 1; const k = ease((L[0].age - 0.45) / 0.35) * (1 - ease((L[0].age - 2.1) / 0.6)), p = at(L[0]); return p ? 1 - k * clamp((room - Math.abs(along(p) - along(q.p))) / 12) : 1; };
+    for (const q of S) q.al *= clearing(q, (o) => sizeAt(o.r), (p) => p.x, 88); for (const q of M) q.al *= clearing(q, (o) => o.m > PLANCK && massAt(o.m, XR), (p) => p.y, 34); for (const q of E) q.al *= clearing(q, (o) => o.m < PLANCK && massAt(o.m, XL), (p) => p.y, 34);
+    // the strips they are written on
+    const strip = (x, y, w, hh, al, gx0, gy0, gx1, gy1) => { const g = c.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, `rgba(4,6,14,${0.86 * al})`); g.addColorStop(0.8, `rgba(4,6,14,${0.74 * al})`); g.addColorStop(1, `rgba(4,6,14,${0.6 * al})`); c.fillStyle = g; c.fillRect(x, y, w, hh); };
+    strip(0, FY, 720, HH - FY, on, 0, HH, 0, FY); const side = (x, w, al) => { if (al < 0.01) return; const g = c.createLinearGradient(0, TOP - 80, 0, TOP + 10); g.addColorStop(0, "rgba(4,6,14,0)"); g.addColorStop(1, `rgba(4,6,14,${0.8 * al})`); c.fillStyle = g; c.fillRect(x, TOP - 80, w, FY - TOP + 80); }; side(0, XL, eK); side(XR, 720 - XR, mK);
+    stroke(x0 === 138 ? 138 : 0, FY, 720, FY, CY, 0.8 * on, 2.2); stroke(XL, TOP - 26, XL, FY, OR, 0.8 * eK, 2.2); stroke(XR, TOP - 26, XR, FY, OR, 0.8 * mK, 2.2);
+    const tick = (q, rgb, a) => { const L = q.r === 2 ? 15 : 30, al = a * Math.max(q.al, 0.4 * q.tick); stroke(q.p.x, q.p.y, q.p.x + q.p.ux * L, q.p.y + q.p.uy * L, rgb, al, q.al > 0.3 ? 2.6 : 1.6); if (q.al > 0.02) stroke(q.p.x + q.p.ux * L, q.p.y + q.p.uy * L, q.p.x + q.p.ux * (L + 60), q.p.y + q.p.uy * (L + 60), rgb, 0.16 * a * q.al, 1.4); };
+    const fit = (s, x, y, room, rgb, al, align) => { let f = 17; c.font = `600 ${f}px Inter, sans-serif`; const w = c.measureText(s).width; if (w > room) f *= room / w; word(s, x, y, f, rgb, al, align); };
+    for (const q of S) { tick(q, CY, on); fit(q.s, q.p.x, FY + 25, 86, CY, on * q.al, "center"); }
+    for (const q of E) { tick(q, OR, on); fit(q.s, XL - 8, q.p.y + 6, XL - 12, OR, on * q.al, "right"); }
+    for (const q of M) { tick(q, OR, on); fit(q.s, XR + 8, q.p.y + 6, 720 - XR - 12, OR, on * q.al, "left"); }
+    word("ENERGY", XL - 8, TOP - 34, 16, OR, eK, "right", 700); word("MASS", XR + 8, TOP - 34, 16, OR, mK, "left", 700);
+    const eS = eK / on, mS = mK / on; for (const [s, a] of [["WAVELENGTH", eS * (1 - mS)], ["SIZE", 1 - eS], ["SIZE · WAVELENGTH", eS * mS]]) word(s, 360, FY + 56, 17, CY, on * a, "center", 700);
+    // what is new on the chart, read on both: the lines it stands on, out to the edges, and its numbers there
+    L.forEach((q, i) => { const al = on * ease(q.age / 0.3) * (1 - ease((q.age - 2.1) / 0.6)) * (i ? 1 - ease(L[0].age / 0.3) : 1); if (al < 0.02) return; const o = proj(q.r, 0, -q.m), a = sizeAt(q.r), part = q.m < PLANCK, b = part && temp > 0.02 ? null : massAt(q.m, part ? XL : XR); if (o[2] > 1) return; const k = ease(q.age / 0.7), kv = ease((q.age - 0.45) / 0.35);
+      const pill = (s, x, y, rgb, align) => { c.font = "700 20px Inter, sans-serif"; const w = c.measureText(s).width + 18; x = align === "left" ? x : align === "right" ? x - w : x - w / 2; x = clamp(x, 5, 715 - w); const v = al * kv; if (v < 0.02) return; c.fillStyle = `rgba(6,8,16,${0.96 * v})`; c.strokeStyle = `rgba(${rgb},${v})`; c.lineWidth = 2; c.beginPath(); c.roundRect(x, y - 17, w, 34, 9); c.fill(); c.stroke(); c.textAlign = "left"; c.fillStyle = `rgba(${rgb},${v})`; c.fillText(s, x + 9, y + 7); };
+      if (a && a.x > x0 - 6 && a.x < x1 + 60) { stroke(o[0], o[1], lerp(o[0], a.x, k), lerp(o[1], FY, k), CY, 0.85 * al, 2.2, [8, 7]); pill(sizeOf(q.r), a.x, FY + 20, CY, "center"); }
+      if (b && b.y > TOP - 20 && b.y < FY - 30) { stroke(o[0], o[1], lerp(o[0], b.x, k), lerp(o[1], b.y, k), OR, 0.85 * al, 2.2, [8, 7]); pill(part ? energyOf(q.m) : massOf(q.m), part ? 5 : 715, b.y, OR, part ? "left" : "right"); } });
+  } }; }
