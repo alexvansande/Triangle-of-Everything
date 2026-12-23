@@ -317,3 +317,8 @@ White lines and dots on black, the key word in yellow, no more than three moving
   carried apart; nothing drifts by a continuous zoom (`fs3: { sp }`, `src/narr-fieldsim.js`).
 - **How long ago.** In a recap on the chart, the first time an object appears its name has how long ago the first of its
   kind was made under it (`ages3`).
+- **No panels behind the chart's axes.** They are white on dark and black on white, turning where the ground behind them
+  does. The Planck length, energy (with its temperature) and mass are marked on them whenever they are in the frame.
+- **Electrons at half strength** until the nuclei catch them (`fs3: { sea }`); then full.
+- **An atom is wider than one cell of the grid and narrower than one and a half**, so that it is plain why the atoms part
+  when the lines double.

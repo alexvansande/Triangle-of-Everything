@@ -74,7 +74,7 @@ export default {
     { at: "So let's start", open3: { planck: 1, dur: 1.8 }, cam3: { ...uv(-13, -26), d: 74, dur: 3.6 } },
     { at: "density. And I mean", axes3: { on: 1, side: 0, dur: 2.2 }, open3: { axes: 1, dens: 0, dur: 3 } },
     // ---- the two limits, each drawn on those axes; past each, nothing
-    { at: "According to relativity", open3: { bh: 1, dur: 4.6 }, cam3: { ...uv(-3, -10.5), d: 92, dur: 5.5 } },
+    { at: "According to relativity", open3: { bh: 1, dur: 4.6 }, cam3: { ...uv(-3, -14.1), d: 108, dur: 5.5 } },
     { at: "to relativity, anything", open3: { dens: 0, dur: 0.8 } },
     { at: "According to quantum mechanics", open3: { co: 1, dur: 4.6 } },
     // (the triangle's third side is never drawn or cut here: "it's distracting and we should be only focusing on the
@@ -131,19 +131,21 @@ export default {
     { at: "the first atomic nuclei", flabel3: { of: "helium", txt: "Nucleus", pin: { kind: "nucleus", name: "Helium nucleus", k: 1e9, wait: 0.7 } } },
     // ---- and the electrons: shell against shell, as close as they go
     { at: "And then again", flabel3: null, fs3: { strong: 0, push: 0, lod: 1, dur: 1.4 }, fcam3: { x: 0.6, y: 0.9, d: 7.6, yaw: 0, pitch: 62, dur: 1.8 } },
-    { at: "then again the nucleus", fs3: { p: 0.32, e: 0.14, l: 0.12, ring: 0.57, em: 1, heat: 0.3, rain: 0.6, dur: 1.4 } },
+    { at: "then again the nucleus", fs3: { sea: 1, p: 0.32, e: 0.14, l: 0.12, ring: 0.57, em: 1, heat: 0.3, rain: 0.6, dur: 1.4 } },
     { at: "the nucleus catches", front3: -20.508, dur: 3.3, fs3: { atom: 1, dur: 0.1 } },
     // (what is stuck together stays as it is, and all else, the grid with it, opens out from between: the camera goes in as
-    // the atoms shrink against the room they have, so that on the frame they keep their size)
-    { at: "the nucleus catches", offset: 0.2, fs3: { sp: 3, ring: 0.285, p: 0.18, e: 0.07, dur: 4.6 }, fcam3: { x: 0.33, y: 0.78, d: 5.6, yaw: 2, pitch: 60, dur: 4.6 } },
+    // the atoms shrink against the room they have, so that on the frame they keep their size. An atom is a cell and a quarter wide (the author, 2026-12-23: "larger than
+    // one grid but smaller than 1.5 so that we can clearly see why it separates when it doubles"): 2.1 × ring = 1.3 cells.
+    // `sea`: how strong the electrons are; half as strong until they are what it is about)
+    { at: "the nucleus catches", offset: 0.2, fs3: { sp: 3, ring: 0.39, p: 0.2, e: 0.1, dur: 4.6 }, fcam3: { x: 0.33, y: 0.78, d: 5.6, yaw: 2, pitch: 60, dur: 4.6 } },
     { at: "hydrogen and helium", flabel3: [{ of: "hero", txt: "Hydrogen", side: "down", pin: { kind: "hydrogen", name: "Hydrogen", k: 3000, under: true, wait: 0.8 } }, { of: "helium", txt: "Helium", pin: { kind: "helium", name: "Helium", k: 5000, lane: 1, wait: 1.7 } }] },
     // ---- nothing is left in the light's way
-    { at: "Now with the free", flabel3: null, fs3: { em: 0, dur: 1 }, fcam3: { x: 0.12, y: 0.65, d: 5.6, yaw: -4, pitch: 60, dur: 6.6 } },
+    { at: "Now with the free", flabel3: null, fs3: { em: 0, dur: 1 }, fcam3: { x: 0.02, y: 0.65, d: 5.8, yaw: -4, pitch: 60, dur: 6.6 } },
     // (the shells push once they have parted: until then the threads between them are what there is to see)
     { at: "Now with the free", offset: 0.1, fs3: { shells: 0.9, dur: 1 } },
     { at: "light runs free", fs3: { free: 1, dur: 0.1 } },
     // ---- the atoms were packed; they thin out, and some stay in pairs. (H₂, the one the first stars needed: it is what let the gas cool. The very first molecule was helium hydride, a little earlier)
-    { at: "And again", front3: -21.93, dur: 2.6, fs3: { mol: 1, shells: 0, em: 1, sp: 4, ring: 0.1425, p: 0.09, e: 0.03, heat: 0.2, rain: 0.45, dur: 3.2 }, fcam3: { x: -0.16, y: 0.35, d: 3.4, yaw: 2, pitch: 60, dur: 3.2 }, cam3: { r: -8.28, m: -22, d: 5, yaw: UP, pitch: 60, dur: 0.1 } },
+    { at: "And again", front3: -21.93, dur: 2.6, fs3: { mol: 1, shells: 0, em: 1, sp: 4, ring: 0.195, p: 0.1, e: 0.04, heat: 0.2, rain: 0.45, dur: 3.2 }, fcam3: { x: -0.24, y: 0.35, d: 4.0, yaw: 2, pitch: 60, dur: 3.2 }, cam3: { r: -8.28, m: -22, d: 5, yaw: UP, pitch: 60, dur: 0.1 } },
     { at: "first molecules", flabel3: { of: "mol", txt: "Molecule", pin: { kind: "h2", name: "Hydrogen molecule", lane: 1, k: 1000, wait: 0.6 } } },
     // ---- gravity (the author, 2026-12-23): straight back from the atoms until they are dots, and the dots a gas that runs
     // into threads; the same gas, point for point, over the chart (black, a grid: "a more classic spacetime diagram"), falls
