@@ -27,6 +27,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 import { makeParticles } from "./narr-chart3d-look.js";
 import { pathOf } from "./narr-chart3d.js";
 import { tracks } from "./narr-chart3d-theater.js";
+import { makeGas } from "./narr-gas.js";
 
 const L = 48, N = 320, DX = L / N, DT = 1 / 60, TAU = Math.PI * 2, RAD = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, u) => a + (b - a) * clamp(u), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -89,7 +90,7 @@ export function makeFieldSim(cues) {
       take({ id: 1, x: s.hg.x + 1.35, y: s.hg.y + 1.0 }); for (const g of seeds) if (s.blocks.length < want && !g.block && g !== s.hg && !s.blocks.some(b => Math.hypot(b.g[0].x - g.x, b.g[0].y - g.y) < 2.6)) take(g); }
     if (t >= TA && !s.done.atom) { s.done.atom = 1; const free = s.B.filter(b => b.kind === "e"), nu = s.nuclei = [...s.blocks, ...s.G.filter(g => !g.block)]; nu.sort((a, b) => (b === s.hg) - (a === s.hg) || (b.g ? 1 : 0) - (a.g ? 1 : 0));
       for (const n of nu) for (let i = 0; i < (n.g ? 2 : 1); i++) { const q = near(free, n.x, n.y, 1, o => !o.nuc)[0]; if (!q) break; q[1].nuc = n; q[1].t0 = TA + 0.3 + 1.9 * hash(q[1].id, 10); n.el.push(q[1]); } }
-    if (t >= TM && !s.done.mol) { s.done.mol = 1; const pair = (a, b) => { a.mate = b; b.mate = a; a.tm = b.tm = TM + 0.1 + 1.4 * hash(a.id, 13) * (a === s.hg ? 0 : 1); }; const he = near(s.blocks, s.hg.x, s.hg.y, 1, () => true)[0]; if (he) { pair(s.hg, he[1]); s.hhe = he[1]; } const H = s.nuclei.filter(n => !n.g); for (const h of H) { if (h.mate || hash(h.id, 71) > 0.55) continue; const q = near(H, h.x, h.y, 1, o => o !== h && !o.mate)[0]; if (q && q[0] < 2.3) pair(h, q[1]); } }
+    if (t >= TM && !s.done.mol) { s.done.mol = 1; const pair = (a, b) => { a.mate = b; b.mate = a; a.tm = b.tm = TM + 0.1 + 1.4 * hash(a.id, 13) * (a === s.hg ? 0 : 1); }; const H = s.nuclei.filter(n => !n.g), h2 = near(H, s.hg.x, s.hg.y, 1, o => o !== s.hg)[0]; if (h2) { pair(s.hg, h2[1]); s.hhe = h2[1]; } for (const h of H) { if (h.mate || hash(h.id, 71) > 0.55) continue; const q = near(H, h.x, h.y, 1, o => o !== h && !o.mate)[0]; if (q && q[0] < 2.3) pair(h, q[1]); } }
   }
   const diam = (b, t) => T.at(b.kind === "q" ? "q" : b.kind === "e" ? "e" : "l", t);
   const centre = (o, L0) => { let x = 0, y = 0, vx = 0, vy = 0; for (const b of L0) { x += b.x; y += b.y; vx += b.vx; vy += b.vy; } const n = L0.length; o.px = o.x; o.py = o.y; o.x = x / n; o.y = y / n; o.vx = vx / n; o.vy = vy / n; };
@@ -136,7 +137,7 @@ export function makeFieldSim(cues) {
           float body = 0.004 + 0.05 * sp + 0.028 * fr * smoothstep(0.02, 0.5, length(vG)) + 0.030 * smoothstep(0.15, 0.9, vH);
           vec3 c = uF == 0 ? vec3(1.0, 0.035, 0.03) : uF == 1 ? vec3(0.03, 1.0, 0.06) : vec3(0.05, 0.10, 1.0); float fog = exp(-vd * vd / (uFog * uFog));
           gl_FragColor = vec4(c * (I * (0.62 + 0.9 * smoothstep(0.1, 0.8, vH)) + body) * uGain * fog, 0.0); }` })); o.frustumCulled = false; o.renderOrder = -10 + f; scene.add(o); }
-    scene.add(...parts.meshes);
+    scene.add(...parts.meshes); const gas = makeGas(scene, cues);
     // flat on the sheet: an atom's ring of light (as the Dance of the Forces draws its shells) and the forces' arrows
     const flat = (n, frag) => { const g = new THREE.PlaneGeometry(1, 1), at = {}; for (const [k, c] of [["aRgb", 3], ["aK", 3]]) g.setAttribute(k, at[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * c), c)); const o = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ uniforms: { uFog: parts.u.uFog }, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         vertexShader: `attribute vec3 aRgb, aK; varying vec3 vC, vK; varying vec2 vU; varying float vD; uniform float uFog; void main() { vU = uv - 0.5; vC = aRgb; vK = aK; vec4 q = modelViewMatrix * instanceMatrix * vec4(position, 1.0); float d = length(q.xyz) / uFog; vD = exp(-d * d); gl_Position = projectionMatrix * q; }`, fragmentShader: `varying vec3 vC, vK; varying vec2 vU; varying float vD; ${frag}` }), n); o.frustumCulled = false; o.count = 0; scene.add(o); return { o, at, n: 0, N: n }; };
@@ -144,13 +145,13 @@ export function makeFieldSim(cues) {
     const lay = (k, x, y, z, an, lx, lz, rgb, al, len, wid) => { if (k.n >= k.N || al < 0.01) return; const c = Math.cos(an), s = Math.sin(an); qm.set(c * lx, s * lz, 0, x, 0, 0, 1, y, -s * lx, c * lz, 0, z, 0, 0, 0, 1); k.o.setMatrixAt(k.n, qm); k.at.aRgb.setXYZ(k.n, ...rgb); k.at.aK.setXYZ(k.n, al, len, wid); k.n++; };
     const flats = { begin() { rings.n = arrows.n = 0; }, ring(x, y, z, R, rgb, al) { lay(rings, x, y, z, 0, 2.6 * R, 2.6 * R, rgb, al, 0, 0); },
       arrow(x0, y0, x1, y1, h, wd, rgb, al) { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); if (l > 0.02) lay(arrows, (x0 + x1) / 2, h, -(y0 + y1) / 2, Math.atan2(dy, dx), l, wd, rgb, al, l, wd); }, end() { for (const k of [rings, arrows]) { k.o.count = k.n; k.o.visible = k.n > 0; k.o.instanceMatrix.needsUpdate = true; k.at.aRgb.needsUpdate = k.at.aK.needsUpdate = true; } } };
-    return { scene, parts, data, tex, SH, flats }; }
+    return { scene, parts, data, tex, SH, flats, gas }; }
 
   const cams = cues.filter(c => c.fcam3).sort((a, b) => a.time - b.time), keys = []; { let last = null; const vec = (k) => [k.x, k.y, Math.log(k.d), k.yaw, k.pitch]; for (const c of cams) { const k = { x: 0, y: 0, d: 20, yaw: 0, pitch: 40, ...(last || {}), ...c.fcam3 }; if (last) keys.push({ t: c.time, v: vec(last) }); keys.push({ t: last ? c.time + (c.fcam3.dur ?? 3) : c.time, v: vec(k) }); last = k; } } const path = pathOf(keys);
   const names = cues.filter(c => c.flabel3).flatMap(c => [c.flabel3].flat().map(q => ({ t: c.time, ...q }))), hush = cues.filter(c => "flabel3" in c).map(c => c.time);
   return {
     on: (t) => T.at("on", t), at: T.at,
-    draw({ R, lens, cam, w, h, HH, t }) { const s = to(t), f = s.f, Z = three ||= build(), { parts, SH, flats } = Z, flat = T.at("flat", t, 1), mixp = (o) => [lerp(o.px, o.x, f), lerp(o.py, o.y, f)];
+    draw({ R, lens, cam, w, h, HH, t }) { const s = to(t), f = s.f, Z = three ||= build(), { parts, SH, flats } = Z, flat = T.at("flat", t, 1), FAR = 1 - ease((path(t)[2] - 3.1) / 0.9), mixp = (o) => [lerp(o.px, o.x, f), lerp(o.py, o.y, f)];
       for (let p = 0; p < N * N; p++) for (let c = 0; c < 3; c++) Z.data[p * 4 + c] = s.pu[c][p] + (s.u[c][p] - s.pu[c][p]) * f; Z.tex.needsUpdate = true;
       const [cx, cy, ld, yaw, pitch] = path(t), d = Math.exp(ld), ps = pitch * RAD, ys = yaw * RAD, F = [Math.sin(ys), 0, -Math.cos(ys)], hp = heroAt(t), fol = clamp(T.at("follow", t)), X = cx + hp[0] * fol, Y = cy + hp[1] * fol;
       cam.near = d * 0.03; cam.far = d * 30; cam.updateProjectionMatrix(); cam.position.set(X - F[0] * d * Math.cos(ps), d * Math.sin(ps), -Y - F[2] * d * Math.cos(ps)); cam.up.set(F[0] * 0.02, 1, F[2] * 0.02).normalize(); cam.lookAt(X, 0, -Y); cam.updateMatrixWorld();
@@ -158,13 +159,13 @@ export function makeFieldSim(cues) {
       parts.u.uT.value = t; parts.u.uFog.value = fog; parts.u.uHeat.value = 0; parts.su.uPx.value = h / (2 * Math.tan(cam.fov * RAD / 2)); parts.su.uFoc.value = d; parts.begin();
       const H = (c, x, y) => flat * lerp(sample(s.pu[c], x, y), sample(s.u[c], x, y), f), mean = (x, y) => (H(0, x, y) + H(1, x, y) + H(2, x, y)) / 3, solid = T.at("solid", t), dp = T.at("p", t);
       const RING = T.at("ring", t, 0.42), SHELL = LIN([110, 190, 255]).map(v => v * 1.15);
-      for (const b of s.B) { const u = ease((t - b.born) / 1.1); if (u <= 0) continue; parts.alpha(u); const D = diam(b, t), [x, y] = mixp(b), lost = b.kind === "q" && s.done.trio && !b.g ? 1 - ease((t - TT - 0.5 - 2.5 * hash(b.id, 17)) / 0.8) : 1; if (D * lost < 0.004) continue;   // (those left without partners go out, as nearly all did)
+      for (const b of s.B) { const u = ease((t - b.born) / 1.1); if (u <= 0 || FAR < 0.01) continue; parts.alpha(u * FAR); const D = diam(b, t), [x, y] = mixp(b), lost = b.kind === "q" && s.done.trio && !b.g ? 1 - ease((t - TT - 0.5 - 2.5 * hash(b.id, 17)) / 0.8) : 1; if (D * lost < 0.004) continue;   // (those left without partners go out, as nearly all did)
         const yy = (b.kind === "q" ? H(b.f, x, y) : mean(x, y)) + D * lerp(-0.46, 0.2, ease((t - TS) / 2.5));   // (it was there all along, pushing the sheet up from under: the sheet's light goes, and it shows)
         if (b.kind === "q") { const sh = 1 - solid; if (D * sh * lost > 0.004) parts.ball(x, yy, -y, D * lerp(1, 0.55, solid) * lost, solid > 0 ? b.g ? QRGB[b.f].map((c, i) => lerp(c, (b.g.n ? NEU : PRO)[i], solid * 0.7)) : QRGB[b.f] : QRGB[b.f], 0.5, b.id); }
         else if (b.kind === "e") { if (s.done.atom && !b.nuc) { const k = 1 - ease((t - TA - 1) / 1.5); if (k > 0.02) parts.ball(x, yy, -y, D * k, ELE, 0.6, b.id); continue; } parts.ball(x, yy, -y, D, ELE, 0.6, b.id);
-          if (b.nuc && t > b.t0 && !(b.nuc.g && b.nuc.el[1] === b)) { const [nx, ny] = mixp(b.nuc), lit = ease((t - b.t0 - 0.3) / 1.4); flats.ring(nx, mean(nx, ny) + dp * 0.25, -ny, RING, SHELL, lit); } }
+          if (b.nuc && t > b.t0 && !(b.nuc.g && b.nuc.el[1] === b)) { const [nx, ny] = mixp(b.nuc), lit = ease((t - b.t0 - 0.3) / 1.4); flats.ring(nx, mean(nx, ny) + dp * 0.25, -ny, RING, SHELL, lit * FAR); } }
         else { const out = t > TF && b.fly ? clamp((t - b.fly[2]) / 0.6) : 0; if (Math.abs(x) > 26 || Math.abs(y) > 34) continue; parts.ball(x, yy + 0.25 * out, -y, D, WHITE, lerp(0.35, 1, out), b.id); if (D < 0.4) parts.spark(x, yy + 0.25 * out, -y, 0.34 * clamp(D / 0.12, 0.6, 1.6), WHITE, lerp(0.22, 0.8, out)); if (out > 0) for (let i = 1; i < 18; i++) parts.spark(x - b.fly[0] * 0.045 * i, yy + 0.25 * out, -(y - b.fly[1] * 0.045 * i), 0.12, WHITE, 0.45 * out * (1 - i / 18)); } }
-      parts.alpha(1);
+      parts.alpha(FAR);
       // the forces, as in the Dance of the Forces: a pair of arrows on the line between two things, in from both ends when
       // they pull, out from the middle when they push; near the middle of the frame only, so that they can be read
       { const KS = T.at("strong", t), KP = T.at("push", t), KE = T.at("em", t), REACH = 0.36 * d, seen = (x, y) => clamp((REACH - Math.hypot((x - X) * 1.35, y - Y)) / (0.22 * REACH)), YEL = LIN([255, 213, 74]).map(v => 1.5 * v), BLU = LIN([150, 205, 255]).map(v => 1.1 * v), PUR = LIN([190, 150, 255]).map(v => 1.35 * v), hy = 0.16, beat = 0.5 + 0.5 * Math.sin(2.4 * t), WD = 0.0165 * d;
@@ -181,9 +182,10 @@ export function makeFieldSim(cues) {
         if (T.at("shells", t) > 0.01 && s.nuclei) near2(s.nuclei, 1.9, (a, b) => { if (a.mate === b || hash(a.id * 17 + b.id * 3, 73) > 0.4) return; pair(...P2(a), RING, ...P2(b), RING, 1, BLU, T.at("shells", t), LQ); }); }
       flats.end();
       if (solid > 0.02) for (const g of s.G) { const [x, y] = mixp(g), D = dp * ease(solid * 1.3); parts.ball(x, mean(x, y) + D * 0.2, -y, D, g.n ? NEU : PRO, 0.45, 5000 + g.id); }
-      parts.end(); lens.draw(Z.scene, cam, { t, focus: d, dof: 0.2, bloom: 0.10, vig: 0.6 });
+      parts.end(); if (Z.gas) Z.gas.draw({ t, h, fov: cam.fov * RAD, fog, map: [0, 0, 1], near: 1 - FAR }); lens.draw(Z.scene, cam, { t, focus: d, dof: 0.2, bloom: 0.10, vig: 0.6 });
       // where the named things are on the frame
-      const V = new THREE.Vector3(), put = (o, D) => { const [x, y] = mixp(o); V.set(x, (t < TS + 1 ? H(0, x, y) : mean(x, y)) + D * lerp(-0.46, 0.2, ease((t - TS) / 2.5)) * (s.done.atom ? 0 : 1), -y).project(cam); const p = [(V.x + 1) * 360, (1 - V.y) * HH / 2]; const e = Math.tan(cam.fov * RAD / 2), z = -new THREE.Vector3(x, 0, -y).applyMatrix4(cam.matrixWorldInverse).z; return [...p, D * HH / (2 * z * e)]; }, out = [];
-      for (const q of names) { const end = hush.find(x => x > q.t + 0.01) ?? 1e9, a = ease((t - q.t) / 0.45) * (1 - ease((t - end + 0.1) / 0.35)); if (a < 0.02) continue; const ob = q.of === "helium" ? s.blocks[0] : q.of === "neutron" ? s.G.find(g => g.n) : s.hg || s.hero; if (!ob) continue; const atom = s.done.atom && t > TA + 1, mol = q.of === "mol" && s.hhe; const D = atom ? 2 * T.at("ring", t, 0.42) : s.hg && t > TT + 1.5 ? 2 * T.at("q", t) * (1 - solid) + dp * solid * (q.of === "helium" ? 2 : 1) : T.at("q", t); const at = mol ? { px: (s.hg.px + s.hhe.px) / 2, py: (s.hg.py + s.hhe.py) / 2, x: (s.hg.x + s.hhe.x) / 2, y: (s.hg.y + s.hhe.y) / 2 } : ob; const [x, y, px] = put(at, D * (mol ? 1.7 : 1)); out.push({ ...q, a, x, y, px, age: t - q.t }); }
+      const V = new THREE.Vector3(), put = (o, D) => { const [x, y] = mixp(o); V.set(x, (t < TS + 1 ? H(0, x, y) : mean(x, y)) + D * lerp(-0.46, 0.2, ease((t - TS) / 2.5)) * (s.done.atom ? 0 : 1), -y).project(cam); const p = [(V.x + 1) * 360, (1 - V.y) * HH / 2]; const e = Math.tan(cam.fov * RAD / 2), z = -new THREE.Vector3(x, 0, -y).applyMatrix4(cam.matrixWorldInverse).z; return [...p, D * HH / (2 * z * e)]; }, out = [], PINS = [];
+      for (const q of names) { const end = hush.find(x => x > q.t + 0.01) ?? 1e9, a = ease((t - q.t) / 0.45) * (1 - ease((t - end + 0.1) / 0.35)) * (q.pin ? 1 - ease((t - q.t - (q.pin.wait ?? 0.9)) / 0.3) : 1); if (a < 0.02 && !(q.pin && t > q.t)) continue; const ob = q.of === "helium" ? s.blocks[0] : q.of === "neutron" ? s.G.find(g => g.n) : s.hg || s.hero; if (!ob) continue; const atom = s.done.atom && t > TA + 1, mol = q.of === "mol" && s.hhe; const D = atom ? 2 * T.at("ring", t, 0.42) : s.hg && t > TT + 1.5 ? 2 * T.at("q", t) * (1 - solid) + dp * solid * (q.of === "helium" ? 2 : 1) : T.at("q", t); const at = mol ? { px: (s.hg.px + s.hhe.px) / 2, py: (s.hg.py + s.hhe.py) / 2, x: (s.hg.x + s.hhe.x) / 2, y: (s.hg.y + s.hhe.y) / 2 } : ob; const [x, y, px] = put(at, D * (mol ? 1.7 : 1)); if (q.pin) PINS.push({ ...q.pin, t: q.t, x, y, px }); if (a > 0.02) out.push({ ...q, a, x, y, px, age: t - q.t }); }
+      out.pins = PINS;
       return out; } };
 }

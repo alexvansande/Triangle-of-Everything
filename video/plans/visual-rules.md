@@ -289,3 +289,8 @@ White lines and dots on black, the key word in yellow, no more than three moving
 - **What stays together is shown by what thins**: start packed, then everything draws apart but what is held.
 - **The star cycle uses the catalogue's own dots and gas** (`dust3`, `gas3`, src/narr-stardust.js), not a few pictures on a line.
 - **While the talk is of the beginning, keep the frame on the beginning**: the triangle's third side is not drawn or cut.
+- **Going through temperatures, keep the thermometer at the side** (`rail3`, src/narr-rails.js, as "This is a temperature
+  chart"): what forms is circled, flies to its temperature and stays there, going up out of the frame as it cools; its
+  mass and size are marked on the other two rulers.
+- **Gravity**: shallow hollows, small things close to the sheet, one slow camera, no loose balls. The gas is dots that run
+  into threads (`cloud3`, `stars3`, src/narr-gas.js); each star that lights leaves its mark on the mass and size axes.
