@@ -104,14 +104,66 @@ export function strandSprites({scale=1,show=null,prepared=null}={}){
  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 vC;varying float vA,vSoft;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;
   float a=vA*mix(1.-smoothstep(.6,1.,r),exp(-4.*r*r),vSoft);gl_FragColor=vec4(vC*a,0.);}`));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){console.warn('CMB icon strands',gl.getProgramInfoLog(program));return {draw(){}};}
- const buffer=gl.createBuffer(),count=data.length/10;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ // On the fresh strand context, test the actual blend target including
+ // dithering. Every channel must retain each byte after repeated additions.
+ function roundsSmallAddsToZero(){
+  const w=256,h=16;
+  if(![gl.RED_BITS,gl.GREEN_BITS,gl.BLUE_BITS,gl.ALPHA_BITS].every(v=>gl.getParameter(v)===8))return false;
+  // The first live draw may be exactly 256 by 256. Keep the target
+  // square even when only the first sixteen rows are used by the test.
+  canvas.width=canvas.height=w;gl.viewport(0,0,w,h);
+  const probe=gl.createProgram(),b=gl.createBuffer();
+  let pos=-1,v=null,p=null;
+  try{
+   v=shader(gl.VERTEX_SHADER,'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}');
+   p=shader(gl.FRAGMENT_SHADER,'precision highp float;uniform float stepValue;void main(){float ramp=mod(floor(gl_FragCoord.x)+17.*floor(gl_FragCoord.y),256.);float a=stepValue>0.?stepValue:ramp;gl_FragColor=vec4(vec3(a/255.),0.);}');
+   gl.attachShader(probe,v);gl.attachShader(probe,p);gl.linkProgram(probe);
+   if(!gl.getProgramParameter(probe,gl.LINK_STATUS))return false;
+   gl.useProgram(probe);gl.bindBuffer(gl.ARRAY_BUFFER,b);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   pos=gl.getAttribLocation(probe,'pos');if(pos<0)return false;
+   gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+   const bytes=new Uint8Array(w*h*4);
+   const matches=()=>{
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const o=4*(y*w+x),expected=(x+17*y)%256;
+     if(bytes[o]!==expected||bytes[o+1]!==expected||bytes[o+2]!==expected||bytes[o+3]!==0)return false;
+    }
+    return true;
+   };
+   gl.drawArrays(gl.TRIANGLES,0,3);if(!matches())return false;
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   gl.uniform1f(gl.getUniformLocation(probe,'stepValue'),.49);
+   for(let i=0;i<8;i++)gl.drawArrays(gl.TRIANGLES,0,3);
+   return matches()&&!gl.isContextLost();
+  }catch{return false}finally{
+   gl.disable(gl.BLEND);
+   if(pos>=0)gl.disableVertexAttribArray(pos);
+   gl.useProgram(null);gl.deleteBuffer(b);gl.deleteProgram(probe);
+   if(v)gl.deleteShader(v);if(p)gl.deleteShader(p);
+  }
+ }
+ let upload=data;
+ if(prepared&&roundsSmallAddsToZero()){
+  const compact=new Float32Array(data.length);
+  let used=0;
+  for(let i=0;i<data.length;i+=10){
+   const peak=Math.max(data[i+3],data[i+4],data[i+5])*data[i+6];
+   if(peak>=0&&peak*255<.47)continue;
+   for(let k=0;k<10;k++)compact[used++]=data[i+k];
+  }
+  upload=compact.subarray(0,used);
+ }
+ const buffer=gl.createBuffer(),count=data.length/10,submitted=upload.length/10;
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,upload,gl.STATIC_DRAW);
  const loc=n=>gl.getUniformLocation(program,n);
  return {count,draw(ctx,size,basis,pixel){
   if(canvas.width!==size){canvas.width=canvas.height=size;}gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   for(const[name,n,off]of [['aP',3,0],['aC',3,12],['aA',1,24],['aS',1,28],['aGrow',1,32],['aSoft',1,36]]){const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,off);}
   for(const[name,v]of [['uR',basis.r],['uU',basis.u],['uN',basis.n]])gl.uniform3fv(loc(name),v);
-  gl.uniform1f(loc('uDistance'),DISTANCE);gl.uniform1f(loc('uPixel'),pixel);gl.drawArrays(gl.POINTS,0,count);
+  gl.uniform1f(loc('uDistance'),DISTANCE);gl.uniform1f(loc('uPixel'),pixel);gl.drawArrays(gl.POINTS,0,submitted);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(canvas,0,0);ctx.restore();
  }};
 }
