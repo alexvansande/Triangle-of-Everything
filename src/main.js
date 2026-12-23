@@ -215,6 +215,17 @@ const SPECTRUM_BANDS = {
   "gamma-ray": [26.5, 1], "gev-gamma-ray": [27, 1],
 };
 
+// Static catalog names recur in dust placement and shadow passes.
+const nameSlugs = new Map();
+function cachedSlug(name) {
+  const hit = nameSlugs.get(name);
+  if (hit !== undefined) return hit;
+  const slug = nameToSlug(name);
+  if (typeof name === "string" && name.length <= 256 && nameSlugs.size < 8192)
+    nameSlugs.set(name, slug);
+  return slug;
+}
+
 function nameToSlug(name) {
   return name
     .toLowerCase()
@@ -2886,6 +2897,7 @@ function drawObjects(accelerate = false) {
   lastObjectScale = currentK;
   const findClusters = accelerate ? visitPackedClusters : visitClusters;
   const reserve = accelerate ? packedPriorityCircles : priorityCircles;
+  const slugFor = accelerate ? cachedSlug : nameToSlug;
   {
     const d = vd();
     // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
@@ -2965,13 +2977,13 @@ function drawObjects(accelerate = false) {
     px, py, hidden: !_dustEnabled || _bigBangMode,
     labels: _labelsEnabled && !DUST_LABELS_OFF && !_posterLabels, fillPictures: !!_iconFill,
     iconOf: _iconsEnabled && !_posterLabels ? (name,size,cat) => {
-      const slug=nameToSlug(name);
+      const slug=slugFor(name);
       if (_atomIconsHidden && cat === "atomic" && !_iconForce?.has(name)) return null;   // the periodic table is on
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug,size) || null;
     } : null,
-    iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:nameToSlug(name),cat}),
-    imagePriorityOf: (name,cat) => spaceImagePriority(nameToSlug(name),cat),
-    roomOf: (name, cat, logR) => iconRoomMult(nameToSlug(name), cat, logR),
+    iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:slugFor(name),cat}),
+    imagePriorityOf: (name,cat) => spaceImagePriority(slugFor(name),cat),
+    roomOf: (name, cat, logR) => iconRoomMult(slugFor(name), cat, logR),
   // (a forced one shows however small: the Eiffel Tower in a 16:9 video's wider shot)
   }).filter(p => (p.r*2 >= dustIconMin() || _iconForce?.has(p.name)) && !_iconHide?.has(p.name));
   const asObj = (o) => ({ o, sx:o.sx, sy:o.sy, room:roomR(o), imagePriority:o.imagePriority, importance:o.z ?? 3, curated:0 });
@@ -3526,8 +3538,8 @@ function drawObjects(accelerate = false) {
   // a curated dot, icon or visible label.
   drawDust(lDust, {
     px, py, cw, ch, mobile: _isMobile,
-    parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: nameToSlug,
-    bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[nameToSlug(name)] || 1),
+    parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: slugFor,
+    bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[slugFor(name)] || 1),
     visibilityEpoch: _objectVisibility.epoch,
     hidden: !_dustEnabled || _bigBangMode,
     pictures: _dustPictures,
@@ -3539,16 +3551,16 @@ function drawObjects(accelerate = false) {
     // show it when there's room — not one a curated object already shows
     iconRoom: iconRoom(), iconMin: dustIconMin(),   // Settings → Icons (videos: setIconDensity)
     iconOf: _iconsEnabled && !_posterLabels ? (name, size) => {
-      const slug = nameToSlug(name);
+      const slug = slugFor(name);
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug, size) || null;
     } : null,
     // as iconSizeMult, per-object multipliers included
-    iconSizeAt: (logR, name, cat) => icoSize * iconSizeMult({logR, slug: nameToSlug(name), cat}),
-    roomOf: (name, cat, logR) => iconRoomMult(nameToSlug(name), cat, logR),
-    imagePriorityOf: (name,cat) => spaceImagePriority(nameToSlug(name),cat),
+    iconSizeAt: (logR, name, cat) => icoSize * iconSizeMult({logR, slug: slugFor(name), cat}),
+    roomOf: (name, cat, logR) => iconRoomMult(slugFor(name), cat, logR),
+    imagePriorityOf: (name,cat) => spaceImagePriority(slugFor(name),cat),
     pictureChoice: _dustPictureChoice,   // chosen with the objects' pictures, in one pass
     iconBlend: (cat) => LUMINOUS_CATS.has(cat),   // luminous: no cast shadow
-    softSpaceOf:(cat,name)=>_softSpace&&isDiffuseSpaceArt(cat,nameToSlug(name)),
+    softSpaceOf:(cat,name)=>_softSpace&&isDiffuseSpaceArt(cat,slugFor(name)),
   }, {
     // Catalogue pictures share the same hierarchy: all curated candidates
     // outrank them, not just this frame's visible winners or moving labels.
@@ -3572,11 +3584,11 @@ function drawObjects(accelerate = false) {
     // Stellar light and the transitional brown-dwarf shadow share one key.
     ...shownDots.filter(o=>o._showIcon&&STAR_BODY_FRAMES[o.slug]&&(STAR_GLOWS||BROWN_DWARFS.has(o.slug)))
       .map(o=>stellarShadowData({key:o.slug,slug:o.slug,sx:o.sx,sy:o.sy,r:icoSize*iconSizeMult(o)/2,logM:o.logM},o.color)),
-    ...dustIcons().filter(d=>STAR_BODY_FRAMES[nameToSlug(d.name)]&&(STAR_GLOWS||BROWN_DWARFS.has(nameToSlug(d.name))))
-      .map(d=>stellarShadowData({key:`dust:${d.i}`,...d,slug:nameToSlug(d.name)},"#ffd27a")),
+    ...dustIcons().filter(d=>STAR_BODY_FRAMES[slugFor(d.name)]&&(STAR_GLOWS||BROWN_DWARFS.has(slugFor(d.name))))
+      .map(d=>stellarShadowData({key:`dust:${d.i}`,...d,slug:slugFor(d.name)},"#ffd27a")),
     ...shownDots.filter(o => o._showIcon && (!iconIsLuminous(o) || SHADOWED_SCREEN_SPHERES.has(o.slug)))
       .map(o => ({ key: o.slug, sx: o.sx, sy: o.sy, r: icoSize * iconSizeMult(o) / 2, img: SHADOW_BY_SLUG[o.slug], round: SHADOW_SETTINGS_BY_SLUG[o.slug]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[o.slug]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[o.slug]?.registered || SHADOW_SETTINGS_BY_SLUG[o.slug]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[o.slug]?.anchorBase })),
-    ...dustIcons().filter(d => !d.blend || SHADOWED_SCREEN_SPHERES.has(nameToSlug(d.name))).map(d => ({ key: `dust:${d.i}`, ...d, img: SHADOW_BY_SLUG[nameToSlug(d.name)], round: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.registered || SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.anchorBase })),
+    ...dustIcons().filter(d => !d.blend || SHADOWED_SCREEN_SPHERES.has(slugFor(d.name))).map(d => ({ key: `dust:${d.i}`, ...d, img: SHADOW_BY_SLUG[slugFor(d.name)], round: SHADOW_SETTINGS_BY_SLUG[slugFor(d.name)]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[slugFor(d.name)]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[slugFor(d.name)]?.registered || SHADOW_SETTINGS_BY_SLUG[slugFor(d.name)]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[slugFor(d.name)]?.anchorBase })),
   ],new Map(projected.map(o=>[o.slug,o])));
   drawDustShadows();
   const iconShadowKeys=new Set(lShadows.selectAll('g.icon-shadow').data().map(d=>d.key));
