@@ -3537,6 +3537,7 @@ function drawObjects(accelerate = false) {
   // Dust fills whatever room the curated objects leave — it never sits on
   // a curated dot, icon or visible label.
   drawDust(lDust, {
+    invertX: accelerate ? xS.invert : null, invertY: accelerate ? yS.invert : null,
     px, py, cw, ch, mobile: _isMobile,
     parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: slugFor,
     bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[slugFor(name)] || 1),
