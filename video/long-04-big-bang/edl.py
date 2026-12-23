@@ -2,7 +2,8 @@
 # from the 418-word script (video/scripts/recording-scripts.md). The last finished try of each line, found with the CTC
 # check (scripts/narration-verbatim.py), except the two noted below. Take 2's cut: edl-rec106.py; the spoken draft's:
 # edl-rec104.py. Notes and the fact check: video/sources/2026-12-22/NOTES.md.
-SOURCES = {"rec107": "big bang take 3.m4a"}
+SOURCES = {"rec107": "big bang take 3.m4a", "rec106": "big bang take 2.aifc"}
+SOURCE_FX = {"rec106": "equalizer=f=110:t=q:w=1:g=1.5,equalizer=f=850:t=q:w=1:g=2.5"}   # (the one line from take 2, brought near take 3's sound)
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.55, ".": 0.9}
 GAPS = {"same": 0.55, "beat": 0.9}
@@ -10,7 +11,7 @@ ROOM = True
 SILENCE = {}
 EDL = [
  ("rec107","dot", 7.26, 10.48, {}),   # Most people picture the Big Bang as a dot exploding into a void.
- ("rec107","dot", 11.60, 14.28, {}),   # I want you to drop that picture and think about infinity instead.
+ ("rec106","dot", 26.62, 31.54, {"s": 28.22, "e": 32.56}),   # I want you to drop that notion and instead think about infinity. (take 2: take 3 says "drop that picture", and "picture" was just said; the author, 2026-12-23)
  ("rec107","one", 16.82, 21.72, {}),   # Imagine everything in nature as one single thing. All forces, all particles.
  ("rec107","one", 27.40, 29.64, {}),   # It has always existed because time hasn't been created yet. (the second try)
  ("rec107","one", 30.76, 31.60, {}),   # It's infinite in all directions,
@@ -43,7 +44,7 @@ EDL = [
  ("rec107","quarks", 181.96, 185.78, {}),   # The strong force clumps them into protons and neutrons, like a cloud condensing into droplets. (the second try)
  ("rec107","nuclei", 187.40, 187.44, {}),   # Then again:
  ("rec107","nuclei", 192.80, 194.94, {"gap": 0.35}),   # protons and neutrons stick into the first atomic nuclei. (the second try)
- ("rec107","atoms", 196.38, 196.54, {}),   # And then again,
+ ("rec107","atoms", 196.38, 196.54, {"e": 197.19}),   # And then again, (end set by hand: the snap cut in the middle of "again", 2026-12-23)
  ("rec107","atoms", 199.32, 200.38, {"gap": 0.35}),   # the nucleus catches the electrons. (the second try)
  ("rec107","atoms", 201.56, 203.58, {}),   # These are the first atoms, hydrogen and helium.
  ("rec107","light", 205.10, 208.54, {}),   # Now, with the free electrons gone, light runs free for the first time.

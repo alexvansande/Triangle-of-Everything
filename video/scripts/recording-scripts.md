@@ -48,7 +48,7 @@ went silent after a minute when it ran out.
 re-record, in bold: things do not sit at the density the universe had when they formed, they keep their own. It was
 "Each one stays on the density line where it formed the first time.")
 
-Most people picture the Big Bang as a dot exploding into a void. I want you to drop that picture and think about infinity instead.
+Most people picture the Big Bang as a dot exploding into a void. I want you to drop that notion and instead think about infinity.
 
 Imagine everything in nature as one single thing. All forces, all particles. It has always existed because time hasn't been created yet. It's infinite in all directions, except that length itself doesn't exist either. Then, for some reason we don't quite understand, it starts separating. And the first thing to come out is not light: it's space and time.
 

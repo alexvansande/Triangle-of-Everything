@@ -43,22 +43,23 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
     if (A < 0.999) { LAYER ||= document.createElement("canvas"); if (LAYER.width !== out.canvas.width || LAYER.height !== out.canvas.height) { LAYER.width = out.canvas.width; LAYER.height = out.canvas.height; } ctx = LAYER.getContext("2d"); ctx.setTransform(out.getTransform()); }
     ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 720, HH);
     // space: level lines, each drawn from the middle out; more of them open between the old
-    const h = g("h"), more = g("more"), v = g("v"), faint = 1 - 0.6 * g("axes"), STEP = 10 / Q, gone = 1 - Math.max(blk(bh), 0);
+    const h = g("h"), more = g("more"), v = g("v"), faint = 1 - g("axes"), STEP = 10 / Q, gone = 1 - Math.max(blk(bh), 0);
     const hl = (u, k, a) => { const y = ay + (u - AU) * uy; if (y < -5 || y > HH + 5 || k <= 0) return; ctx.fillStyle = `rgba(${INK},${a})`; ctx.fillRect(360 - 360 * k, y - 0.9, 720 * k, 1.8); };
     for (let i = -14; i <= 14; i++) { const u = AU + i * STEP, stag = Math.abs(u - 5) / 60; hl(u, ease(h * 2.2 - stag), 0.42 * faint * gone); hl(u + STEP / 2, ease(more * 2.5 - stag - 0.3 * ((i * 7) & 1)), 0.26 * faint * gone); }
     // time: upright lines, one to each ten powers of ten of density, the first at the Planck density
     for (let i = 0; i < 26; i++) { const rho = i ? 90 - 10 * i : RHO0, x = X(rho), k = ease(v * 1.5 - Math.abs(x - 360) / 1500) * (rho < -31 ? 1 - time : 1); if (x < -5 || x > 725 || k <= 0) continue;
       const y0 = HH / 2 * (1 - k), key = i % 3 ? 0 : dens * (1 - bh), wd = lerp(1.8, 3.6, key); ctx.fillStyle = `rgba(${INK},${lerp(lerp(0.42, lerp(0.26, 0.95, key), i % 3 ? dens : 1), 0.16, bh)})`; ctx.fillRect(x - wd / 2, y0, wd, HH - 2 * y0); }   // (once they have names, the named ones, one in three, are the dark ones)
-    // size and mass, the chart's own axes: slanted here
-    const axes = g("axes"), off = 6.2;
-    if (axes > 0.01) { const o = [AP[0] - off, AP[1] - off], al = 0.4 * axes, reach = 62 * ease(axes), sE = C(o[0] + reach, o[1]), mE = C(o[0], o[1] + reach), O0 = C(...o), aS = Math.atan2(sE[1] - O0[1], sE[0] - O0[0]), aM = Math.atan2(mE[1] - O0[1], mE[0] - O0[0]);
-      seg(O0, sE, 1, INK, al, 2.4); seg(O0, mE, 1, INK, al, 2.4);
-      for (let i = 1; i < reach; i++) { const L = i % 5 ? 5 : 11; for (const [p, an] of [[C(o[0] + i, o[1]), aS], [C(o[0], o[1] + i), aM]]) { const nx = -Math.sin(an) * L, ny = Math.cos(an) * L; seg([p[0] - nx, p[1] - ny], [p[0] + nx, p[1] + ny], 1, INK, al, 1.4); } }
-      const put = (p, an, dx, dy, s, px, rgb, a, o2) => { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(an); ctx.translate(dx, dy); rich(ctx, s, px, rgb, a, { ...o2, halo: "255,255,255" }); ctx.restore(); };
-      put(C(o[0] + 18.5, o[1]), aS, 0, 38, "SIZE →", 24, INK, 0.55 * axes); put(C(o[0], o[1] + 14), aM, 0, -20, "MASS →", 24, INK, 0.55 * axes);
-      const val = ease(axes * 2 - 1) * (1 - blk(bh)), pL = C(AP[0], o[1]), pM = C(o[0], AP[1]), ap = [ax, ay]; ctx.setLineDash([7, 7]); seg(ap, pL, val, RED, 0.8 * val, 2.4); seg(ap, pM, val, RED, 0.8 * val, 2.4); ctx.setLineDash([]);
-      for (const p of [pL, pM]) { ctx.fillStyle = `rgba(${RED},${val})`; ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 7); ctx.fill(); }
-      put(pL, aS, -10, 42, "Planck length", 30, RED, val, { weight: 700 }); put(pM, aM, 0, -22, "Planck energy", 30, RED, val, { weight: 700, align: "center" }); }
+    // size and energy (the author, 2026-12-23: "it's important not to have that origin point … start with a line saying
+    // Planck length, and then a line of Planck energy, and then from each we run the numbers"): two lines right across the
+    // frame, then the chart's own grid opening out from them, its numbers written along the two
+    const axes = g("axes");
+    if (axes > 0.01) { const k1 = ease(axes / 0.3), k2 = ease((axes - 0.28) / 0.3), run = 62 * ease((axes - 0.55) / 0.45), Z = 90, off = 1 - blk(bh), angOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), aS = angOf(C(AP[0], AP[1]), C(AP[0] + 5, AP[1])), aM = angOf(C(AP[0], AP[1]), C(AP[0], AP[1] - 5)), wide = clamp((sc * 5 / Q - 14) / 16);
+      const put = (p, an, dx, dy, s, px, rgb, a, o2) => { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(an); ctx.translate(dx, dy); rich(ctx, s, px, rgb, a, { ...o2, halo: "255,255,255" }); ctx.restore(); }, SZ = [0, 104, 178], EN = [178, 84, 0];
+      for (let i = 1; i <= 12; i++) for (const sg of [1, -1]) { const al = clamp((run - i * 5) / 6 + 0.4) * (sg > 0 ? 1 : 0.45) * axes; if (al < 0.02) continue; const e = lerp(0, Z, clamp((run - i * 5) / 20 + 0.3));
+          seg(C(AP[0] + sg * i * 5, AP[1] - e), C(AP[0] + sg * i * 5, AP[1] + e), 1, SZ, 0.4 * al, 1.8); seg(C(AP[0] - e, AP[1] - sg * i * 5), C(AP[0] + e, AP[1] - sg * i * 5), 1, EN, 0.4 * al, 1.8);
+          if (sg > 0 && off > 0.02) { put(C(AP[0] + i * 5, AP[1]), aS, 6, -9, `10^{${String(Math.round(-32.8 + i * 5)).replace("-", "−")}} cm`, 24, SZ, 0.95 * al * off * wide); put(C(AP[0], AP[1] - i * 5), aS, 8, -9, `10^{${String(19 - i * 5).replace("-", "−")}} GeV`, 24, EN, 0.95 * al * off * wide); } }
+      const mL = C(AP[0], AP[1]), eL = [C(AP[0], AP[1] - Z), C(AP[0], AP[1] + Z)], eE = [C(AP[0] - Z, AP[1]), C(AP[0] + Z, AP[1])]; for (const [q, k, c] of [[eL, k1, SZ], [eE, k2, EN]]) { seg(mL, q[0], k, c, axes, 5); seg(mL, q[1], k, c, axes, 5); }
+      put(C(AP[0], AP[1] + 9), aM, 0, 38, "Planck length", 32, SZ, ease(k1 * 2 - 1) * axes * off, { weight: 700, align: "center" }); put(C(AP[0] + 13, AP[1]), aS, 0, 38, "Planck energy", 32, EN, ease(k2 * 2 - 1) * axes * off, { weight: 700, align: "center" }); }
     // the first line
     const pk = g("planck"); if (pk > 0.01) { ctx.shadowColor = `rgba(${RED},0.6)`; ctx.shadowBlur = 16; seg([ax, HH / 2], [ax, -10], pk, RED, 1, 6); seg([ax, HH / 2], [ax, HH + 10], pk, RED, 1, 6); ctx.shadowBlur = 0;
       ctx.save(); ctx.translate(ax + 40, 560); ctx.rotate(-Math.PI / 2); rich(ctx, "Planck density", 38, RED, ease(pk * 2 - 1) * (1 - blk(bh)), { weight: 700, halo: "255,255,255" }); ctx.restore(); }

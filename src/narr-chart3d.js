@@ -51,6 +51,7 @@ import { NL, NOISE, heatOf, skyMesh, makeLens, makeParticles } from "./narr-char
 import { drawOpening, openTracks } from "./narr-chart3d-open.js";
 import { drawPre } from "./narr-chart3d-pre.js";
 import { makeTheater, makeBumps, tracks, readIcons, iconsAt, drawIcon, drawHud } from "./narr-chart3d-theater.js";
+import { makeFieldSim } from "./narr-fieldsim.js";
 import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
@@ -160,7 +161,7 @@ const GROUND = {
 };
 
 // keys → a path that eases through them (monotone cubic, per number)
-function pathOf(keys) { const k = keys.filter((p, i) => i === 0 || p.t > keys[i - 1].t + 1e-3), n = k.length, dim = k[0].v.length, M = k.map(() => new Array(dim).fill(0));
+export function pathOf(keys) { const k = keys.filter((p, i) => i === 0 || p.t > keys[i - 1].t + 1e-3), n = k.length, dim = k[0].v.length, M = k.map(() => new Array(dim).fill(0));
   for (let c = 0; c < dim; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((k[i + 1].v[c] - k[i].v[c]) / (k[i + 1].t - k[i].t));
     if (n > 1) { M[0][c] = d[0]; M[n - 1][c] = d[n - 2]; } for (let i = 1; i < n - 1; i++) M[i][c] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]); }
   return (T) => { if (T <= k[0].t) return k[0].v; if (T >= k[n - 1].t) return k[n - 1].v; let i = 0; while (k[i + 1].t < T) i++;
@@ -219,7 +220,7 @@ export function createChart3D() {
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
     return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
-      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), pre: tracks(all, "pre3"), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
+      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), pre: tracks(all, "pre3"), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -227,6 +228,21 @@ export function createChart3D() {
     if (!P) P = read(env.cues);
     const HH = 720 * h / w, TALL = h > w, TX = TALL ? 1.65 : 1;
     if (cv.width !== w || cv.height !== h) R.setSize(w, h, false); lens.size(w, h);
+    const fsOn = P.fs ? P.fs.on(t) : 0; if (fsOn < 0.999) drawChart(ctx, w, h, t, HH, TALL, TX);
+    if (fsOn > 0.001) drawFields(ctx, w, h, t, HH, TX, fsOn);
+    return true;
+  } };
+
+  // ---- the fields and the ball pit (narr-fieldsim.js), over the chart by `a`
+  function drawFields(ctx, w, h, t, HH, TX, a) {
+    cam.aspect = w / h; cam.fov = h > w ? 46 : 32; if (h > w) cam.setViewOffset(w, h, 0, 0.05 * h, w, h); else cam.clearViewOffset(); const front = P.front(t);
+    const N = P.fs.draw({ R, lens, cam, w, h, HH, t }); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(cv, 0, 0, w, h); ctx.globalAlpha = 1; ctx.scale(w / 720, w / 720);
+    const text = (s, x, y, rgb, px, al) => { if (al < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.24; ctx.strokeStyle = `rgba(0,0,0,${0.8 * al})`; ctx.strokeText(s, x, y); ctx.fillStyle = `rgba(${rgb},${al})`; ctx.fillText(s, x, y); };
+    for (const q of N) { const al = q.a * a, R1 = Math.max(q.px * 0.72, 22) * (1 + 1.6 * (1 - ease(q.age / 0.7))), up = q.side !== "down", y = up ? q.y - R1 - 18 - (q.sub ? 30 : 0) : q.y + R1 + 40; ctx.strokeStyle = `rgba(255,236,180,${al * 0.9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R1, 0, TAU); ctx.stroke(); text(q.txt, q.x, y, "255,214,102", 23, al); if (q.sub) text(q.sub, q.x, y + 30, "225,230,242", 13.5, al); }
+    if (P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: null });
+    ctx.restore(); }
+
+  function drawChart(ctx, w, h, t, HH, TALL, TX) {
     // ---- the camera
     const [cr, cm, cld, yaw, pitch] = P.cam(t), dist = Math.exp(cld), ps = pitch * RAD, ys = yaw * RAD, f = [Math.sin(ys), 0, -Math.cos(ys)];
     cam.aspect = w / h; cam.fov = h > w ? 46 : 32; if (h > w) cam.setViewOffset(w, h, 0, 0.05 * h, w, h); else cam.clearViewOffset(); cam.near = dist * 0.02; cam.far = dist * 40 + 400; cam.updateProjectionMatrix();
@@ -395,7 +411,7 @@ export function createChart3D() {
     drawPre(ctx, P.pre, { t, HH, pics: P.pre.any && t < 30 ? prePics() : [] });
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     drawPre(ctx, P.pre, { t, HH, pics: [], late: true });
-    ctx.restore(); return true;
-  } };
+    ctx.restore();
+  }
 }
 const HOPF_OPTS = { drift: true, flow: true, width: 1, bloom: 0.9, exposure: 1.1, core: 0.8 };

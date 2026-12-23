@@ -41,3 +41,8 @@ gravity; stars forging new elements; planets after the stars.
 The cut, not the recording: the start of "Space is being created" snapped to the closure of the "p" and left out 170 ms of
 "s"; the end of "condense into planets" lost its last "s" the same way. Both set by hand in the EDL (`s`, `e`). To check a
 cut: any 40 ms or more over 4 kHz within 0.35 s outside a clip's start or end that no other clip holds.
+
+## Re-cut, 2026-12-23
+
+- "I want you to drop that notion and instead think about infinity" comes from take 2 (rec106, 28.22-32.56 s), as the author asked: take 3 says "drop that picture" right after "picture the Big Bang". A light EQ brings it near take 3.
+- "And then again," was cut in the middle of "again" (the clip ended at 196.76 s, the second syllable starts at 196.78): the end is now set by hand at 197.19.

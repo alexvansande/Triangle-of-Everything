@@ -32,7 +32,7 @@ export default {
     // a clock with no hands, a ruler with no marks; then the white starts to come apart
     { t: 0, cam3: { ...uv(5, -12), d: 62, yaw: UP, pitch: 90 }, ripple3: 0, front3: 93.4, pre3: { burst: 0 } },
     { at: "dot exploding", pre3: { burst: 1, dur: 5 } },
-    { at: "drop that picture", pre3: { drop: 1, dur: 1.9 } },
+    { at: "drop that notion", pre3: { drop: 1, dur: 1.9 } },
     { at: "think about infinity", pre3: { all: 1, dur: 2 } },
     { at: "Imagine everything", pre3: { one: 1, dur: 5.6 } },
     { at: "forces, all particles", white3: 1, dur: 0.8 },
@@ -53,7 +53,7 @@ export default {
     { at: "a history of density", open3: { dens: 1, dur: 3 } },
     // ---- the first line: the Planck density, and where it sits on the axes of size and mass
     { at: "So let's start", open3: { planck: 1, dur: 1.8 }, cam3: { ...uv(-13, -26), d: 74, dur: 3.6 } },
-    { at: "density. And I mean", open3: { axes: 1, dur: 2.4 } },
+    { at: "density. And I mean", open3: { axes: 1, dens: 0, dur: 3 } },
     // ---- the two limits, each drawn on those axes; past each, nothing
     { at: "According to relativity", open3: { bh: 1, dur: 4.6 }, cam3: { ...uv(13.5, 9), d: 208, dur: 5.5 } },
     { at: "to relativity, anything", open3: { dens: 0, dur: 0.8 } },
@@ -64,52 +64,56 @@ export default {
     // ---- space is made: the line of the moment's density runs down the chart; as it cools the white lets the colours through
     { at: "as more space is created", front3: 30, dur: 9 },
     { at: "And as it cools", open3: { paint: 1, dur: 2.4 }, wake3: 1, dur: 1.5 },
-    // ---- the fields: the whole chart, its sheets apart; named, they ripple finely, a pond seen from far away
-    { at: "Think of the universe", open3: { time: 0, dens: 0, dur: 0.8 }, cam3: { ...uv(11, 11), d: 262, yaw: UP + 10, pitch: 50, dur: 4.4 }, layers3: 1, own3: 0, dur: 3.2, fine3: 0.2, lift3: 0.5 },
-    { at: "We call these fields", ripple3: 1.7, dur: 2, own3: 0 },   // (they stay apart; hot, their waves run in step: the author, 2026-12-22)
-    { at: "some start acting", own3: 1, dur: 2.4, ripple3: 2 },
-    { at: "we can tell them", front3: 27, dur: 2, ahead3: 0.3, wake3: 0.5 },
-    // ---- one ripple: down to the smallest quark's place, rings running out and a drop standing at their middle
-    { at: "A ripple in one", cam3: { r: -14, m: -16, d: 74, yaw: 4, pitch: 56, dur: 1.5 }, lift3: 0.35, ripple3: 1.2, dur: 1.5, drop3: { r: -15.94, m: -21.51, size: 0.5, k: 1, tall: 0, dur: 1.4 } },
-    { at: "those fields is", cam3: { ...line(-15.94, 4.6, 0, 0.08), pitch: 50, dur: 2 }, fine3: 0.7, lift3: 0.6, wake3: 0.3, ripple3: 0.45, ahead3: 0.85, dur: 2 },
-    { at: "is what we call a", drop3: { tall: 1, dur: 1.4 } },
-    { at: "This one is a quark", layers3: 0, own3: 0, dur: 1.4, ripple3: 0.4, front3: 24.7, ahead3: 0.12, cam3: { ...line(-15.94, 4, 0.02, 0.2), dur: 1.6 }, drop3: { tall: 0, k: 0.35, dur: 0.9 }, hud3: { on: 1, dur: 1.2 }, grid3: 0.9,
-      icon3: { id: "top", kind: "top", r: -15.94, m: -21.51, size: 88, label: "Top quark", sub: "an icon of the quark", sub2: "10⁻¹⁶ cm · 173 GeV", read: 1 } },
-    // ---- the theater. Dense with loose quarks and light; all of it shrinks as the camera draws back along the line
-    { at: "So for now", th3: { on: 1, light: 1, dur: 1.8 }, cam3: { ...line(-15.5, 4.1), dur: 5.5 }, front3: 20, dur: 5, drop3: { k: 0, dur: 2 }, ripple3: 0.3, fine3: 1 },
-    { at: "as everything thins", th3: { q: 0.027, dur: 9.5 }, cam3: { ...line(-14.0, 4.7), dur: 9.6 }, front3: 14.5, dur: 9 },
-    // ---- quarks into protons and neutrons; one of them stands where the chart has the proton
-    { at: "First is the quarks", icon3: { id: "top", sub: "", sub2: "", side: "right", lp: 17 }, th3: { trio: 1, dent: 0.018, dur: 4.6 }, cam3: { ...back(-13.06, -23.78, 5.2), dur: 5 }, front3: 12.4, dur: 4 },
-    { at: "protons and neutrons like", icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.78, size: 98, label: "Proton", sub: "10⁻¹³ cm · 938 MeV", read: 1 } },
-    { at: "like a cloud", th3: { p: 0.036, dur: 4.5 } },
-    // ---- nuclei
-    { at: "Then again", cam3: { ...back(-11.6, -24.2, 8), dur: 5 }, front3: 1.2, dur: 4.4, th3: { nuc: 1, dur: 4 } },
-    { at: "into the first atomic", th3: { p: 0.02, solid: 1, ele: 1, dent: 0.02, dur: 2.4 } },
-    // ---- atoms, just behind the wave: it reaches the density of their moment, 370,000 years in
-    { at: "And then again", cam3: { ...back(-8.28, -23.78, 16), dur: 5 }, front3: -20.508, dur: 5, wake3: 0.2 },
-    { at: "the nucleus catches", hud3: { low: 0, dur: 1.5 }, th3: { atom: 1, p: 0.011, dent: 0.032, dur: 3.8 } },
-    { at: "hydrogen and helium", icon3: [{ id: "hydrogen", kind: "atom", r: -8.28, m: -23.78, size: 86, label: "Hydrogen", sub: "10⁻⁸ cm", side: "down" }] },
-    { at: "helium. Now", icon3: [{ id: "helium", kind: "helium", r: -8.52, m: -23.18, size: 60, label: "Helium", side: "up" }] },
-    { at: "Now with the free", th3: { ele: 1, a: 0.036, dur: 7 }, cam3: { ...back(-8.2, -23.7, 16.8), dur: 7 } },
-    { at: "light runs free", th3: { free: 1, dur: 4.5 } },
-    { at: "for the first time", th3: { light: 0, dur: 3 } },
-    // ---- molecules: the first of all was helium hydride
-    { at: "And again", front3: -20.75, dur: 3, cam3: { ...back(-8.0, -23.3, 15.5), dur: 3.4 }, icon3: [{ id: "helium", size: 34, quiet: 1 }, { id: "hydrogen", size: 62 }] },
-    { at: "atoms bond into", th3: { mol: 1, a: 0.03, dent: 0.022, dur: 1.9 } },
-    { at: "first molecules", icon3: [{ id: "heh", kind: "bond", r: -8.02, m: -23.05, size: 84, label: "Helium hydride", sub: "the first molecule", side: "up" }, { id: "hydrogen", quiet: 1 }] },
+    // ---- the fields, a simulation (src/narr-fieldsim.js; the author, 2026-12-23): down into the middle of the chart until
+    // there is only black, and in it a grid of light, rained on; three fields that ripple as one white one
+    { at: "Think of the universe", open3: { time: 0, dens: 0, dur: 0.6 }, front3: 27, dur: 6, hud3: { low: 0, dur: 0.05 }, cam3: { r: -4, m: 0, d: 1.6, yaw: UP + 8, pitch: 62, dur: 3.2 }, fs3: { rain: 1, gz: -2.6, gain: 0, dur: 0.05 }, fcam3: { x: 0, y: 3, d: 17, yaw: 0, pitch: 50 } },
+    { at: "the universe as layers", fs3: { gz: 0, gain: 1, dur: 3 } },
+    { at: "as layers, one", fs3: { on: 1, dur: 1.3 }, fcam3: { x: 0, y: 2.5, d: 15, yaw: -6, pitch: 42, dur: 4.5 } },
+    { at: "When it's hot", fcam3: { x: 0, y: 2, d: 14, yaw: 4, pitch: 38, dur: 3 } },
+    // cooler, each goes at its own speed: red quick and loose, green thick and slow, blue stiff
+    { at: "But as they cool", fs3: { own: 0.12, ab: 1, dur: 1.2 } },
+    { at: "some start acting", fs3: { own: 1, dur: 2.2 }, fcam3: { x: 0, y: 1.5, d: 13, yaw: 12, pitch: 36, dur: 3.6 } },
+    // one crest, running: down to it; it is a particle. Then one on every crest, each in its own field's colour
+    { at: "can tell them apart", fs3: { hero: 1, follow: 1, dur: 0.8 } },
+    { at: "A ripple in one", fcam3: { x: 0, y: 0.25, d: 4.6, yaw: 6, pitch: 32, dur: 2.2 } },
+    { at: "call a particle", fs3: { pool: 1, q: 0.66, e: 0.52, l: 0.4, p: 0.56, heat: 0.25, dur: 0.05 } },
+    { at: "This one is", hud3: { on: 1, low: 0, dur: 1.2 }, front3: 24.7, dur: 1.6 },
+    { at: "one is a quark", flabel3: { of: "hero", txt: "Quark" }, fs3: { hero: 0.35, dur: 1 }, fcam3: { x: 0, y: 1.3, d: 8, yaw: 2, pitch: 40, dur: 2.2 } },
+    // ---- the ball pit, one ball deep, over fields that move as one again; dense, then the view draws back and all thins
+    { at: "So for now", flabel3: null, fs3: { crowd: 1, own: 0, hero: 0, heat: 1, follow: 0, rain: 1.25, dur: 1.6 }, front3: 20, dur: 5, fcam3: { x: 0, y: 1.6, d: 7.5, yaw: 0, pitch: 42, dur: 3 } },
+    { at: "as everything thins", fs3: { q: 0.3, e: 0.15, l: 0.15, gz: -1.3, heat: 0.7, dur: 8.6 }, front3: 14.5, dur: 9, fcam3: { x: 0, y: 2.4, d: 11.5, yaw: -5, pitch: 44, dur: 9.4 } },
+    // what is held together does not thin: three by three they stay touching while the rest draws apart
+    { at: "thins out, some", fs3: { trio: 1, dur: 0.1 } },
+    { at: "First is the quarks", fs3: { q: 0.25, gz: -1.7, heat: 0.45, rain: 0.8, dur: 6 }, front3: 12.4, dur: 4, fcam3: { x: 0, y: 1.4, d: 8.2, yaw: 3, pitch: 44, dur: 3 } },
+    { at: "protons and neutrons like", flabel3: { of: "hero", txt: "Proton" } },
+    // ---- the same again: out, thinner, and some protons and neutrons stay together
+    { at: "Then again", flabel3: null, fs3: { nuc: 1, solid: 1, p: 0.42, q: 0.24, e: 0.15, l: 0.14, gz: -2.9, dur: 3.8 }, front3: 1.2, dur: 4.4, fcam3: { x: 0, y: 2.4, d: 12, yaw: -3, pitch: 46, dur: 4 } },
+    { at: "the first atomic nuclei", flabel3: { of: "helium", txt: "Nucleus" } },
+    // ---- and the electrons
+    { at: "And then again", flabel3: null, front3: -20.508, dur: 5, fs3: { p: 0.25, e: 0.12, l: 0.12, gz: -4.6, heat: 0.3, rain: 0.6, dur: 4.6 }, fcam3: { x: 0, y: 1.9, d: 11, yaw: 4, pitch: 46, dur: 4.5 } },
+    { at: "the nucleus catches", fs3: { atom: 1, dur: 0.1 } },
+    { at: "hydrogen and helium", flabel3: [{ of: "hero", txt: "Hydrogen", side: "down" }, { of: "helium", txt: "Helium" }] },
+    // ---- nothing is left in the light's way
+    { at: "Now with the free", flabel3: null, fcam3: { x: 0, y: 2.4, d: 11.5, yaw: -4, pitch: 44, dur: 7 } },
+    { at: "light runs free", fs3: { free: 1, dur: 0.1 } },
+    // ---- thinner still, a gas; and some of it stays in pairs. The first molecule of all was helium hydride
+    { at: "And again", front3: -20.75, dur: 3, fs3: { ring: 0.32, p: 0.18, e: 0.1, gz: -5.6, heat: 0.2, rain: 0.45, dur: 3.5 }, fcam3: { x: 0, y: 1.9, d: 10.5, yaw: 2, pitch: 46, dur: 3.5 }, cam3: { r: -8.28, m: -22, d: 5, yaw: UP, pitch: 60, dur: 0.1 } },
+    { at: "atoms bond into", fs3: { mol: 1, dur: 0.1 } },
+    { at: "first molecules", flabel3: { of: "mol", txt: "Helium hydride", sub: "the first molecule" } },
     // ---- gravity: nothing on the chart that is not there yet (the author, 2026-12-22): up the same line of density there is
     // only gas; it gathers into the first stars, and they into galaxies
-    { at: "And at last", th3: { on: 0, dur: 1.6 }, front3: -25.6, dur: 4, hud3: { low: 0, dur: 1 }, grid3: 0.25, ahead3: 0.7, ripple3: 0.45, cam3: { r: 3.5, m: 9, d: 58, yaw: UP - 6, pitch: 46, dur: 3.6 }, icon3: [{ id: "heh", size: 30, quiet: 1, dur: 2 }, { id: "helium", off: 1 }, { id: "hydrogen", size: 34 }, { id: "top", size: 34, quiet: 1 }, { id: "proton", size: 34, quiet: 1 }],
-      clump3: { id: "gas", kind: "star", at: [3.5, 11], along: "rho", span: 42, groups: 9, n: 34, rgb: [[140, 170, 255], [190, 160, 255], [120, 210, 255]], size: 1.3, shine: 0.1, glow: 0.25 } },
+    { at: "And at last", flabel3: null, fs3: { on: 0, gz: -8.5, gain: 0.4, dur: 1.5 }, fcam3: { x: 0, y: 3, d: 20, yaw: 0, pitch: 56, dur: 1.8 }, front3: -25.6, dur: 4, grid3: 0.25, ahead3: 0.7, ripple3: 0.45, cam3: { r: 3.5, m: 9, d: 58, yaw: UP - 6, pitch: 46, dur: 3.6 }, clump3: { id: "gas", kind: "star", at: [3.5, 11], along: "rho", span: 42, groups: 9, n: 34, rgb: [[140, 170, 255], [190, 160, 255], [120, 210, 255]], size: 1.3, shine: 0.1, glow: 0.25 } },
     { at: "last, the weakest", clump3: { id: "stars", kind: "star", at: [12.3, 35.2], along: [3, 1], span: 11, groups: 6, n: 40, rgb: STARS, size: 1.3, shine: 0.22 } },
     { at: "Gravity gathers", clump3: { id: "stars", u: 1, dur: 3.4 }, cam3: { r: 17.5, m: 39.6, d: 35, yaw: 40, pitch: 54, dur: 3.4 } },
     { at: "gas into galaxies", all3: { galaxy: 1, star1: 1, dur: 1.4 }, clump3: { id: "stars", out: true, dur: 1.6 } },
     { at: "galaxies and stars", clump3: { id: "gas", out: true, dur: 2 } },
     // ---- the whole triangle, with what each force has left behind so far
-    { at: "So as the universe goes down", front3: -27.35, dur: 6, icon3: [{ id: "heh", off: 1 }, { id: "top", label: "Quarks", sub: "", sub2: "", lp: 15, side: "left" }, { id: "proton", label: "Protons", sub: "", lp: 15, side: "down" }, { id: "hydrogen", label: "Atoms", sub: "", lp: 15, side: "right" }], cam3: { r: 3, m: 12, d: 196, yaw: UP, pitch: 62, dur: 5.5 } },
-    { at: "leaves things behind", icon3: [{ id: "top", quiet: 0 }, { id: "proton", quiet: 0 }] },
+    { at: "So as the universe goes down", front3: -27.35, dur: 6, cam3: { r: 3, m: 12, d: 196, yaw: UP, pitch: 62, dur: 5.5 } },
+    { at: "it leaves things", icon3: { id: "top", kind: "top", r: -15.94, m: -21.51, size: 40, label: "Quarks", lp: 15, side: "left" } },
+    { at: "leaves things behind", icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.78, size: 40, label: "Protons", lp: 15, side: "down" } },
+    { at: "condensing like", icon3: { id: "hydrogen", kind: "atom", r: -8.28, m: -23.78, size: 40, label: "Atoms", lp: 15, side: "right" } },
     // ---- the game in reverse: a star's whole life, along the ways the chart has for it
-    { at: "And inside the stars", hud3: { on: 0, dur: 0.8 }, icon3: [{ id: "top", off: 1 }, { id: "proton", off: 1 }, { id: "hydrogen", off: 1 }], all3: { galaxy: 0, star1: 0, dur: 1 }, cam3: { r: 14.2, m: 34.6, d: 18, yaw: 76, pitch: 52, dur: 2.4 }, front3: -28.4, dur: 8,
+    { at: "And inside the stars", hud3: { on: 0, low: 0, dur: 0.8 }, icon3: [{ id: "top", off: 1 }, { id: "proton", off: 1 }, { id: "hydrogen", off: 1 }], all3: { galaxy: 0, star1: 0, dur: 1 }, cam3: { r: 14.2, m: 34.6, d: 18, yaw: 76, pitch: 52, dur: 2.4 }, front3: -28.4, dur: 8,
       objs3: { "Stellar Nursery": { size: 80, label: "Gas cloud", above: true } }, path3: { from: [19, 35.5], to: [14.5, 34.5], dur: 1.3, wait: 1, until: 7.2 } },
     { at: "that game will run", objs3: { Protostar: { size: 58 } }, path3: { from: [14.5, 34.5], to: [12.24, 34.7], dur: 1.1, wait: 0.5, until: 5.7 } },
     { at: "again in reverse", objs3: { Protostar: false, "Blue Supergiant": { size: 74, label: "Star" } }, hl3: "Blue Supergiant" },
