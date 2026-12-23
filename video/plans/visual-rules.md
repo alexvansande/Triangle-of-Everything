@@ -299,6 +299,10 @@ White lines and dots on black, the key word in yellow, no more than three moving
   do, the captions sit above them, and what is new on the chart is read on both (the author, 2026-12-23).
 - **Particles look the same in every video**: the three-coloured twisted proton (grey neutron) and the atom as a cloud of
   moving dots, as in the atom lab. Three quark balls squish into the proton.
+- **Electrons are a sea of blue dots**, everywhere and packed from the start, never yellow balls; photons are white glowing
+  orbs, trapped in it until the atoms part. The electrons do not gather after the expansion: they stay stuck to their
+  protons while everything else expands out from between them; neighbours part with a "kiss" (a thread that thins and
+  snaps), and those that never let go are the molecules (the author, 2026-12-23).
 - **Keep the camera's direction fixed** once the chart is on screen: only pan and zoom, the sheet leaning back a little
   (the author, 2026-12-23, on the stellar cycle: "dont rotate the camera so much").
 - **Gravity**: shallow hollows, small things close to the sheet, one slow camera, no loose balls. The gas is dots that run

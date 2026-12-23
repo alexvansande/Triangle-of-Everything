@@ -148,7 +148,7 @@ const GROUND = {
       if (uHeat > 0.001) { vec3 q = vec3(r, m, 0.0) / uDist * 2.2; float w = fbm(q + vec3(0.0, 0.0, 0.11 * uT)), f = fbm(q * 1.7 + 2.5 * w + vec3(0.0, 0.0, 0.07 * uT)), ve = pow(1.0 - abs(2.0 * f - 1.0), 7.0);
         L += uGround * uHeat * (0.6 + 0.4 * dif) * (uHot * (0.012 + 0.22 * ve * w) + vec3(0.30, 0.04, 0.34) * 0.16 * w * w); }
       // the edge of the moment's density: white, brightest where it is now
-      { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(0.13 * uDist, 5.0); L += uWake * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
+      { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(min(0.13 * uDist, 5.0), 0.3 + 0.13 * max(93.1 - uFront, 0.0) / 3.1623); L += uWake * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
       // what sits on it shines on it, and keeps the light off right under itself
       vec3 al = c * 2.2 + 0.05; for (int i = 0; i < ${NL}; i++) { if (i >= uNL) break; vec3 d = uLP[i].xyz - vW; float r0 = uLP[i].w, d2 = dot(d, d), k = r0 * r0 / (d2 + 0.35 * r0 * r0); if (k < 0.004) continue; L *= 1.0 - 0.75 * exp(-dot(d.xz, d.xz) / (0.10 * r0 * r0)); d /= sqrt(d2);
         L += uLC[i] * k * (al * max(dot(n, d), 0.0) + 0.5 * pow(max(dot(n, normalize(d + V)), 0.0), 40.0)); }
@@ -283,8 +283,9 @@ export function createChart3D() {
 
     // ---- the lines
     let nt = 0; const rad = 0.0021 * dist;
-    for (const [id, st] of P.lines) { const Ln = lineOf(id, front); if (!Ln) continue;
+    for (const [id, st] of P.lines) { const Ln = lineOf(id, front); if (!Ln) continue; const grow = st.filter(s => s.t <= t).at(-1)?.grow;   // (grow: only as far as the moment's line has come)
       let amt = 0, dim = 1, o = {}; for (const s of st) { if (s.t > t) break; dim = lerp(dim, s.dim ?? 1, ease((t - s.t) / s.dur)); amt = lerp(amt, s.to, ease((t - s.t) / s.dur)); o = s; }
+      if (grow) { const e = rhoEnds(front)[id === "bh" ? 0 : 1]; amt = Math.min(amt, Math.max(0, (e[0] - Ln.a[0]) / (Ln.b[0] - Ln.a[0]))); }
       if (P.sweep && (id === "bh" || id === "compton") && t > P.sweep.t0) { const e = rhoEnds(front)[id === "bh" ? 0 : 1], full = (Ln.b[0] - Ln.a[0]), k = Math.max(0, (e[0] - Ln.a[0]) / full); amt = Math.min(amt, lerp(k, 1, ease((t - P.sweep.t1) / 0.8)) + (1 - ease((t - P.sweep.t0) / 0.3))); }   // (the two limits grow with it)
       const dx = Ln.b[0] - Ln.a[0], dm = Ln.b[1] - Ln.a[1], len = Math.hypot(dx, dm), ux = dx / (len || 1), um = dm / (len || 1), rgb = o.rgb || Ln.rgb, wd = (o.w ?? Ln.w ?? 1) * rad;
       // the stretch near the camera, finely; the rest of the line in the same samples, coarser

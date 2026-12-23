@@ -136,12 +136,12 @@ export function makeParticles(NB) {
   sparks.frustumCulled = false; nucs.o.renderOrder = 3.5; cloudPts.renderOrder = 6.5; [balls.o, strings.o, skins.o, sparks].forEach((o, i) => { o.renderOrder = [3, 5, 6, 7][i]; });
   const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
   const put = (k, rgb, fx, id) => { const i = k.n++; k.o.setMatrixAt(i, M); k.A.aRgb.setXYZ(i, rgb[0], rgb[1], rgb[2]); k.A.aFx.setXY(i, fx, id); };
-  let ns = 0, al = 1; const Q2 = new THREE.Quaternion(), E3 = new THREE.Euler(), LAY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), Z = new THREE.Vector3(0, 0, 1);
+  let ns = 0, al = 1; const Q2 = new THREE.Quaternion(), E3 = new THREE.Euler(), LAY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), Z = new THREE.Vector3(0, 0, 1), UPW = new THREE.Vector3(0, 1, 0);
   return { meshes: [balls.o, nucs.o, strings.o, skins.o, cloudPts, sparks], u, su,
     alpha(a) { al = a; },   // for all that is drawn from here on
     begin() { al = 1; balls.n = strings.n = skins.n = nucs.n = nc = ns = 0; },
     // a proton (grey 1: a neutron), d across. From three balls lying flat round it, the first at `ang`, `sq` 0, to the die, tumbling, 1; squash: wider and flatter
-    nucleon(x, y, z, d, { id = 0, sq = 1, ang = 0, flip = 1, grey = 0, squash = 0 } = {}) { if (nucs.n >= 900 || d <= 0 || al < 0.004) return; const t = u.uT.value, s = Math.min(1, Math.max(0, sq)); Q.copy(LAY).multiply(Q2.setFromAxisAngle(Z, ang)); E3.set(1.05 + 0.35 * Math.sin(0.5 * t + id * 1.7) + id * 0.9, 0.5 * t + id * 2.4, 0.9 * t + id * 1.3); Q.slerp(Q2.setFromEuler(E3), s);
+    nucleon(x, y, z, d, { id = 0, sq = 1, ang = 0, flip = 1, grey = 0, squash = 0, spin = 0 } = {}) { if (nucs.n >= 900 || d <= 0 || al < 0.004) return; const t = u.uT.value, s = Math.min(1, Math.max(0, sq)); Q.copy(LAY).multiply(Q2.setFromAxisAngle(Z, ang)); E3.set(1.05 + 0.35 * Math.sin(0.5 * t + id * 1.7) + id * 0.9, 0.5 * t + id * 2.4, 0.9 * t + id * 1.3); Q.slerp(Q2.setFromEuler(E3), s); if (spin) Q.premultiply(Q2.setFromAxisAngle(UPW, spin));
       M.compose(P.set(0, 0, 0), Q, S.setScalar(d)); if (squash) M.premultiply(M2.makeScale(1 + squash, 1 - squash * 1.3, 1 + squash)); M.setPosition(x, y, z); nucs.A.aN.setXYZW(nucs.n, s, grey, flip, al); nucs.o.setMatrixAt(nucs.n++, M); },
     // an electron cloud of radius R; from: where its electron came from (relative), g: how far it has spread
     cloud(x, y, z, R, rgb, k, g = 1, from = [0, 0, 0]) { if (nc >= NCL || k * al < 0.004 || g <= 0) return; cA.aC.setXYZW(nc, x, y, z, R); cA.aE.setXYZW(nc, from[0], from[1], from[2], g); cA.aH.setXYZW(nc++, rgb[0], rgb[1], rgb[2], k * al); },
