@@ -38,6 +38,7 @@
 //   open3: { h, v, more, dens, time, planck, axes, bh, co, ru, apex, paint: 0..1 …, dur }   what is drawn on the white
 //           (src/narr-chart3d-open.js), seen from straight above, density lines upright.   wake3: 0..1 the white light
 //           behind the front, brightest at its edge.
+//   dust3, gas3: the catalogue's dots and the gas round the stars' cycle (src/narr-stardust.js).
 //   th3, icon3, hud3: the theater, its icons and its counters (src/narr-chart3d-theater.js).   pre3: the first half minute
 //           (src/narr-chart3d-pre.js).   drop3: { r, m, size, k, tall }  rings running out from a place, a drop at their middle.
 //   fine3:  1 = waves as long as half the view; less = shorter and lower ones, a pond seen from far.   lift3: how far apart
@@ -52,6 +53,7 @@ import { drawOpening, openTracks } from "./narr-chart3d-open.js";
 import { drawPre } from "./narr-chart3d-pre.js";
 import { makeTheater, makeBumps, tracks, readIcons, iconsAt, drawIcon, drawHud } from "./narr-chart3d-theater.js";
 import { makeFieldSim } from "./narr-fieldsim.js";
+import { loadStardust, makeStardust, WAYS } from "./narr-stardust.js";
 import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
@@ -101,14 +103,14 @@ export const ready = (async () => {
     im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
   try { core = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}hopf/hopf-core.js`); hopfR = new core.Renderer({ alpha: true });
     clouds = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}hopf/atom-cloud.js`); } catch (err) { console.warn("chart3d: no live particles, stills only:", err.message); }
+  await loadStardust();
   await document.fonts.load('600 30px Inter').catch(() => {});
 })();
 const still = (slug) => { let im = PICS.get(slug); if (!im) { im = new Image(); const u = iconUrlForSize(slug, 256, 2); if (u) im.src = u; PICS.set(slug, im); } return im.complete && im.naturalWidth ? im : null; };
 // the chart's objects that have pictures: as many as stand 3 powers of ten apart, the ones a video is likely to name first
-let ALL = null, PRE = null; const FIRST = ["Human", "Earth", "Sun", "Milky Way", "Bacterium", "Jupiter", "Blue Supergiant", "Hydrogen", "Proton", "Galaxy Cluster", "DNA", "Red Blood Cell", "Moon", "Saturn", "Stellar Nursery", "Red Supergiant", "Carbon", "Iron", "Mars", "Neptune", "COVID Virus", "Amoeba", "Great Pyramid", "White Dwarf", "PSR J0030+0451", "Sgr A*", "Dwarf Galaxy", "Andromeda (M31)", "Pluto", "Ant"];
+let ALL = null; const FIRST = ["Human", "Earth", "Sun", "Milky Way", "Bacterium", "Jupiter", "Blue Supergiant", "Hydrogen", "Proton", "Galaxy Cluster", "DNA", "Red Blood Cell", "Moon", "Saturn", "Stellar Nursery", "Red Supergiant", "Carbon", "Iron", "Mars", "Neptune", "COVID Virus", "Amoeba", "Great Pyramid", "White Dwarf", "PSR J0030+0451", "Sgr A*", "Dwarf Galaxy", "Andromeda (M31)", "Pluto", "Ant"];
 const KIND = (o) => o.name.endsWith("*") || /Heat Death|Singularity|Hubble Sphere|Observable/.test(o.name) ? "end" : ["Hydrogen", "Helium"].includes(o.name) ? "atom1" : ["Carbon", "Oxygen", "Iron", "Gold", "Uranium"].includes(o.name) ? "element" : o.cat === "atomic" ? "molecule" : ["Blue Supergiant", "R136a1", "Red Supergiant", "Stellar Nursery", "Wolf-Rayet"].includes(o.name) ? "star1" : o.cat === "galaxy" ? "galaxy" : o.name === "Human" ? "human" : o.cat;
 function spread() { const L = [], rank = (o) => { const i = FIRST.indexOf(o.name); return i < 0 ? 50 + (o.z ?? 5) : i; }; for (const ob of [...OBJECTS].sort((a, b) => rank(a) - rank(b))) { if (!iconUrlForSize(slugOf(ob), 256, 2) || ob.logM > ob.logR + BH + 0.5 || ob.logM < CO - ob.logR - 0.5) continue; L.push({ ob, kind: KIND(ob), near: L.map((q, i) => [i, Math.hypot(q.ob.logR - ob.logR, q.ob.logM - ob.logM)]).filter(e => e[1] < 9) }); } return L; }   // near: those that come before it, and how far off
-const prePics = () => { PRE ||= OBJECTS.filter(o => iconUrlForSize(slugOf(o), 256, 2)).sort((a, b) => hash(a.name.length, a.logR) - hash(b.name.length, b.logR)); return PRE.map(o => still(slugOf(o))); };
 export const pending = () => [...PICS.values()].filter(im => im.src && !im.complete).length;
 
 // The ground is four sheets, one to an ink (the author, 2026-12-21: "I want the background itself to be in a ripple,
@@ -175,7 +177,7 @@ const SEG = 520, RS = 6, NB = 4600;
 export function createChart3D() {
   const cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: false, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setClearColor(0x000000, 1); R.autoClear = false;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.001, 4000), lens = makeLens(R), sky = skyMesh(), parts = makeParticles(NB); scene.add(sky.o, ...parts.meshes); const bumps = makeBumps();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.001, 4000), lens = makeLens(R), sky = skyMesh(), parts = makeParticles(NB); scene.add(sky.o, ...parts.meshes); const bumps = makeBumps(), dust = makeStardust(scene, parts.u.uFog);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
   const sheetGeo = new THREE.PlaneGeometry(1, 1, 420, 420), KEY = parts.u.uKey.value;
   const LP = Array.from({ length: NL }, () => new THREE.Vector4()), LC = Array.from({ length: NL }, () => new THREE.Vector3()), SHARED = { uGround: { value: 0 }, uGrid: { value: 0 }, uWake: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uBg: { value: bgTex }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() }, uBump: { value: bumps.tex }, uBox: { value: new THREE.Vector3(0, 0, 1) }, uAhead: { value: 0.16 }, uG1: { value: 0 }, uG2: { value: 0 },
@@ -220,7 +222,7 @@ export function createChart3D() {
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
     return { cam: pathOf(keys), lines, objs, clumps, front: track(all, "front3", 93.7, 4), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
-      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), pre: tracks(all, "pre3"), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
+      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -286,6 +288,8 @@ export function createChart3D() {
         const b = lerp(0.65, 1.1, sep), q = LIN(rgb); T.material.uniforms.uRgb.value.setRGB(q[0] * LAYER[k][0] * b, q[1] * LAYER[k][1] * b, q[2] * LAYER[k][2] * b); } }
     for (let k = nt; k < TUBES.length; k++) TUBES[k].visible = false;
 
+    // ---- the catalogue's own dots, and the gas between the stars
+    dust.draw({ t, h, dist, fov: cam.fov * RAD, K: ["stars", "worlds", "rest"].map(k => P.dust.any ? P.dust.at(k, t) : 0), W: Object.fromEntries(Object.keys(WAYS).map(k => [k, P.gas.any ? P.gas.at(k, t) : 0])) });
     // ---- the clumps: loose in the air over the line, then gathered n by n up there, each group falling to its place
     parts.begin();
     for (const st of P.clumps.values()) { if (st[0].t > t) continue; const c0 = st[0]; let u = 0, a = ease((t - c0.t) / 1.6);
@@ -408,9 +412,9 @@ export function createChart3D() {
       const low = P.hud.at("on", t) * P.hud.at("low", t, 1); for (const ic of ICONS) { if (!ic.read || ic.zv < 0) continue; const a = 0.8 * low * ic.a * ease((ic.age - 0.5) / 0.6); if (a < 0.02) continue; const k = ease((ic.age - 0.5) / 1.1), g0 = proj(ic.r, sitY(ic.r, ic.m), -ic.m);   // along the chart's own grid to the scale on the Compton line
         for (const [r, col] of [[ic.r, "130,215,255"], [CO - ic.m, "255,190,110"]]) { const cp = proj(r, sitY(r, CO - r), -(CO - r)); if (cp[2] > 1) continue; ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 2.6; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(lerp(g0[0], cp[0], k), lerp(g0[1], cp[1], k)); ctx.stroke(); ctx.setLineDash([]); if (k > 0.98) { ctx.fillStyle = `rgba(${col},${a})`; ctx.beginPath(); ctx.arc(cp[0], cp[1], 6, 0, TAU); ctx.fill(); } } }
       drawHud(ctx, P.hud, { t, front, proj, dist, crest }); }
-    drawPre(ctx, P.pre, { t, HH, pics: P.pre.any && t < 30 ? prePics() : [] });
+    drawPre(ctx, P.pre, { t, HH });
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
-    drawPre(ctx, P.pre, { t, HH, pics: [], late: true });
+    drawPre(ctx, P.pre, { t, HH, late: true });
     ctx.restore();
   }
 }

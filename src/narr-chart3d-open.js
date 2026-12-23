@@ -71,7 +71,7 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
       if (rgb) { const e = C(a[0] + d[0] * 86.25, a[1] + d[1] * 86.25); seg(C(...a), e, line(p), rgb, 1, 6); } };
     const s2 = Math.SQRT1_2; limit(ru, [RU, 0], [0, 1], [1, 0], null); limit(bh, AP, [s2, s2], [-s2, s2], [240, 84, 76]); limit(co, AP, [s2, -s2], [-s2, -s2], [64, 124, 255]);
     const name = (p, d, s, dy, big, small, rgb) => { const al = ease((p - 0.62) / 0.3); if (al < 0.01) return; const a = C(AP[0] + d[0] * s, AP[1] + d[1] * s), b = C(AP[0] + d[0] * (s + 5), AP[1] + d[1] * (s + 5)); ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); ctx.translate(0, dy); rich(ctx, big, 34, rgb, al, { align: "center", weight: 700 }); ctx.translate(0, dy < 0 ? -42 : 34); rich(ctx, small, 24, PALE, al * 0.85, { align: "center" }); ctx.restore(); };
-    const nm = 1 - g("quiet"); if (nm > 0.01) { ctx.globalAlpha = nm; name(bh, [s2, s2], 40, -20, "Schwarzschild radius", "relativity: past it, a black hole", [255, 128, 120]); name(co, [s2, -s2], 34, 46, "Compton wavelength", "quantum mechanics: past it, no size", [120, 170, 255]); ctx.globalAlpha = 1; }
+    const nm = 1 - g("quiet"); if (nm > 0.01) { ctx.globalAlpha = nm; name(bh, [s2, s2], 25, -20, "Schwarzschild radius", "relativity: past it, a black hole", [255, 128, 120]); name(co, [s2, -s2], 18, 46, "Compton wavelength", "quantum mechanics: past it, no size", [120, 170, 255]); ctx.globalAlpha = 1; }
     const ap = g("apex"); if (ap > 0.01) { const pu = 0.5 + 0.5 * Math.sin(3 * t); ctx.fillStyle = `rgba(${RED},${0.16 * ap})`; ctx.beginPath(); ctx.arc(ax, ay, 30 + 16 * pu, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(${RED},${ap})`; ctx.beginPath(); ctx.arc(ax, ay, 12, 0, 7); ctx.fill();
       ctx.save(); ctx.translate(ax + 62, ay - 4); rich(ctx, "our theories", 32, RED, ap, { weight: 700, halo: "255,255,255" }); ctx.translate(0, 38); rich(ctx, "stop here", 32, RED, ap, { weight: 700, halo: "255,255,255" }); ctx.restore(); }
     ctx.restore(); if (ctx !== out) { out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = A; out.drawImage(LAYER, 0, 0); out.restore(); ctx = out; }
@@ -79,7 +79,7 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
   // each density written along its line
   const fit = clamp((sc * 10 / Q - 14) / 24);   // closer lines, smaller words
   // above the corner on the white sheet; once the limits are drawn, at the foot of each line, in the dark under Compton's
-  if (dens > 0.01) for (let i = 3; i < 13; i += 3) { const rho = 90 - 10 * i, x = X(rho); if (x > 740 || x < 0) continue; const foot = co > 0.9, y = foot ? P(AU - (vOf(rho) - AV) / 2, vOf(rho))[1] + 14 : 565, al = ease(dens * 2.2 - i * 0.1);
+  if (dens > 0.01) for (let i = 3; i < 13; i += 3) { const rho = 90 - 10 * i, x = X(rho); if (x > 740 || x < 0) continue; const foot = co > 0.9, y = foot ? P(AU - (vOf(rho) - AV) / 2, vOf(rho))[1] + 14 : 565, al = ease(dens * 2.2 - i * 0.1) * (foot ? clamp((950 - y) / 60) : 1);
     ctx.save(); ctx.translate(x + (foot ? 6 : -6), y); ctx.rotate(-Math.PI / 2); rich(ctx, `10^{${String(rho).replace("-", "−")}} g/cm³`, lerp(22, 32, fit), foot ? PALE : INK, al * 0.9, { align: foot ? "right" : "left" }); ctx.restore(); }
   // time, along the top
   if (time > 0.01) { const y = 178, x0 = ax, x1 = X(TODAY), k = ease(time), xe = lerp(x0, x1, k), ut = uAt(y), dAt = (x) => dark(ut, AV + (x - ax) / sc), a = clamp(time * 4), px = lerp(17, 23, fit);

@@ -280,3 +280,12 @@ White lines and dots on black, the key word in yellow, no more than three moving
 - Captions are transcribed clip by clip (long-form Whisper drops words at joins); remove
   Whisper's inventions in silences ("Thanks for watching", "See you soon").
 - Fact-check every new recording (see the repo's CLAUDE.md).
+
+## Simulated particles (the author, 2026-12-23, the Big Bang)
+
+- **As calm as the Dance of the Forces**: few things, large, seen from well above on a nearly flat sheet, moving slowly.
+  No bobbing, no pop when something appears: it fades in, as if what covered it went.
+- **Forces are arrows**, as there: yellow in (the strong force), blue out (the push), purple in (electron and nucleus, a bond).
+- **What stays together is shown by what thins**: start packed, then everything draws apart but what is held.
+- **The star cycle uses the catalogue's own dots and gas** (`dust3`, `gas3`, src/narr-stardust.js), not a few pictures on a line.
+- **While the talk is of the beginning, keep the frame on the beginning**: the triangle's third side is not drawn or cut.
