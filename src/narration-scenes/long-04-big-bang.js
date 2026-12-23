@@ -121,7 +121,7 @@ export default {
     { at: "gas into galaxies", offset: 0.5, dust3: { stars: 1.3, big: 1.5, dur: 0.1 }, ground3: 0.7, dur: 4, cam3: { r: 14.6, m: 41, d: 46, yaw: 0, pitch: 58, dur: 4.2 } },
     { at: "gas into galaxies", offset: 0.4, dust3: { born: 0, dur: 0.01 } },
     { at: "gas into galaxies", offset: 0.55, dust3: { born: 1, dur: 5 } },
-    { at: "galaxies and stars", dust3: { stars: 4.5, dur: 3.4 }, all3: { small: 1, dur: 0.05 } },
+    { at: "galaxies and stars", dust3: { stars: 2.4, dur: 3.4 }, all3: { small: 1, dur: 0.05 } },
     { at: "galaxies and stars", offset: 0.2, all3: { galaxy: 1, star1: 1, dur: 2.6 }, cloud3: { on: 0.7, dur: 3 } },
     { at: "So as the universe goes down", front3: -27.35, dur: 5 },
     // ---- the whole triangle, with what each force has left behind so far
