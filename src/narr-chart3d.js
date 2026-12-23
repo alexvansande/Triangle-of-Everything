@@ -11,7 +11,7 @@
 //   cam3:   { r, m, d, yaw, pitch, dur }   the point looked at, the distance (in powers of ten), the heading in degrees
 //           (0 = up the chart, 18.4 = density lines upright) and the height (90 = from straight above); the move starts
 //           at the cue and takes `dur` s (3). The path through the keys never stops between them unless a key repeats.
-//   lines3: { id: amount | { to, dur, rgb, w, from } }   draw a line up to `to` (0..1) over `dur` s. Ids: "bh" (the
+//   lines3: { id: amount | { to, dur, rgb, w, from, dim (0..1 of its light) } }   draw a line up to `to` (0..1) over `dur` s. Ids: "bh" (the
 //           black hole line), "compton", "edge" (the universe's size), "rho:<log10 g/cm³>" (a line of one density),
 //           "front" (the density of the moment: cue `front3`).
 //   front3: log10 density (g/cm³) of the universe now; the chart is lit only behind it (denser than it). `dur` on the cue.
@@ -35,7 +35,7 @@
 //           stops them any more, and they run straight.   lens3: depth of field, 0..1
 //   label3: [{ txt, at: [r, m], rgb, px, dy }]   words in the frame at a place on the chart, until the next label3.
 //   dot3 / white3: 0..1   the opening: one dot on black; the whole frame white.
-//   open3: { h, v, more, dens, time, planck, axes, bh, co, ru, apex, paint: 0..1 …, dur }   what is drawn on the white
+//   open3: { h, v, more, dens, time, planck, axes, bh, co, ru, apex, fade (the white goes back into the dark), paint: 0..1 …, dur }   what is drawn on the white
 //           (src/narr-chart3d-open.js), seen from straight above, density lines upright.   wake3: 0..1 the white light
 //           behind the front, brightest at its edge.
 //   rail3 (narr-rails.js): the thermometer at the side; sweep3: the density line back to the start and out again; cloud3, stars3 (narr-gas.js): the gas and the first stars.
@@ -283,7 +283,7 @@ export function createChart3D() {
     // ---- the lines
     let nt = 0; const rad = 0.0021 * dist;
     for (const [id, st] of P.lines) { const Ln = lineOf(id, front); if (!Ln) continue;
-      let amt = 0, o = {}; for (const s of st) { if (s.t > t) break; amt = lerp(amt, s.to, ease((t - s.t) / s.dur)); o = s; }
+      let amt = 0, dim = 1, o = {}; for (const s of st) { if (s.t > t) break; dim = lerp(dim, s.dim ?? 1, ease((t - s.t) / s.dur)); amt = lerp(amt, s.to, ease((t - s.t) / s.dur)); o = s; }
       if (P.sweep && (id === "bh" || id === "compton") && t > P.sweep.t0) { const e = rhoEnds(front)[id === "bh" ? 0 : 1], full = (Ln.b[0] - Ln.a[0]), k = Math.max(0, (e[0] - Ln.a[0]) / full); amt = Math.min(amt, lerp(k, 1, ease((t - P.sweep.t1) / 0.8)) + (1 - ease((t - P.sweep.t0) / 0.3))); }   // (the two limits grow with it)
       const dx = Ln.b[0] - Ln.a[0], dm = Ln.b[1] - Ln.a[1], len = Math.hypot(dx, dm), ux = dx / (len || 1), um = dm / (len || 1), rgb = o.rgb || Ln.rgb, wd = (o.w ?? Ln.w ?? 1) * rad;
       // the stretch near the camera, finely; the rest of the line in the same samples, coarser
@@ -293,7 +293,7 @@ export function createChart3D() {
         for (let i = 0; i <= SEG; i++) { const v = 2 * i / SEG - 1, s = clamp(c0 + Math.sign(v) * REACH * Math.abs(v) ** 2.6, 0, s1), x = Ln.a[0] + ux * s, m = Ln.a[1] + um * s, y = rad + lift + rip * field(OK[k], x, m) + LIFTB(k, x, m);
           for (let j = 0; j < RS; j++) { const a = TAU * j / RS, c = Math.cos(a) * wd, sn = Math.sin(a) * wd, p = (i * RS + j) * 3; pos[p] = x - um * c; pos[p + 1] = y + sn; pos[p + 2] = -m - ux * c; } }
         T.geometry.attributes.position.needsUpdate = true;
-        const b = lerp(0.65, 1.1, sep), q = LIN(rgb); T.material.uniforms.uRgb.value.setRGB(q[0] * LAYER[k][0] * b, q[1] * LAYER[k][1] * b, q[2] * LAYER[k][2] * b); } }
+        const b = lerp(0.65, 1.1, sep) * dim, q = LIN(rgb); T.material.uniforms.uRgb.value.setRGB(q[0] * LAYER[k][0] * b, q[1] * LAYER[k][1] * b, q[2] * LAYER[k][2] * b); } }
     for (let k = nt; k < TUBES.length; k++) TUBES[k].visible = false;
 
     // ---- the catalogue's own dots, and the gas between the stars

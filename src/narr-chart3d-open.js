@@ -30,12 +30,12 @@ let LAYER = null;   // the white sheet is drawn whole on its own canvas, then la
 export function drawOpening(out, proj, O, { t, HH, white, front }) {
   if (!O.any) { if (white > 0.01) { out.fillStyle = `rgba(255,255,255,${white})`; out.fillRect(0, 0, 720, HH); } return; }
   let ctx = out; const g = (k) => O.at(k, t), paint = g("paint"), A = white * (1 - paint);
-  const time = g("time"), dens = g("dens"); if (A < 0.004 && time < 0.01 && dens < 0.01) return;
+  const fade = g("fade"), time = g("time"), dens = g("dens"); if (A < 0.004 && time < 0.01 && dens < 0.01) return;
   const P = (u, v) => proj((u + 3 * v) / Q, 0, -(3 * u - v) / Q), C = (r, m) => proj(r, 0, -m), [ax, ay] = P(AU, AV), U1 = P(AU + 1, AV), V1 = P(AU, AV + 1), sc = V1[0] - ax, uy = U1[1] - ay;   // px to a unit across, and up
   const uAt = (y) => AU + (y - ay) / uy, X = (rho) => ax + (vOf(rho) - AV) * sc;
   const bh = g("bh"), co = g("co"), ru = g("ru"), blk = (p) => ease((p - 0.35) / 0.65), line = (p) => ease(p / 0.45);
   // how dark the paper is at a place, for what is written on it
-  const dark = (u, v) => { const r = (u + 3 * v) / Q, m = (3 * u - v) / Q; return Math.max(paint, 1 - white, m > r + BH ? ease(blk(bh) * 3) : 0, m < CO - r ? ease(blk(co) * 3) : 0, r > RU ? ease(blk(ru) * 3) : 0); };
+  const dark = (u, v) => { const r = (u + 3 * v) / Q, m = (3 * u - v) / Q; return Math.max(paint, 1 - white, ease(fade * 1.6), m > r + BH ? ease(blk(bh) * 3) : 0, m < CO - r ? ease(blk(co) * 3) : 0, r > RU ? ease(blk(ru) * 3) : 0); };
   const tone = (d, a = INK, b = PALE) => a.map((c, i) => lerp(c, b[i], d));
   const seg = (a, b, k, rgb, al, w) => { if (al < 0.01 || k <= 0) return; ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); ctx.stroke(); };
   out.save();
@@ -63,8 +63,10 @@ export function drawOpening(out, proj, O, { t, HH, white, front }) {
     // the first line
     const pk = g("planck"); if (pk > 0.01) { ctx.shadowColor = `rgba(${RED},0.6)`; ctx.shadowBlur = 16; seg([ax, HH / 2], [ax, -10], pk, RED, 1, 6); seg([ax, HH / 2], [ax, HH + 10], pk, RED, 1, 6); ctx.shadowBlur = 0;
       ctx.save(); ctx.translate(ax + 40, 560); ctx.rotate(-Math.PI / 2); rich(ctx, "Planck density", 38, RED, ease(pk * 2 - 1) * (1 - blk(bh)), { weight: 700, halo: "255,255,255" }); ctx.restore(); }
+    // the sheet going back into the dark, with only the moment's line left on it
+    if (fade > 0.002) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, 720, HH); }
     // the moment's density, running from it: the same red line, cut to the triangle
-    if (front < RHO0 - 0.05) { const c = front + K43, r1 = (BH - c) / 2, r2 = (CO - c) / 4, a = C(Math.min(r1, RU), Math.min(r1, RU) + BH), b = C(r2, CO - r2); seg(a, b, 1, RED, 1, 6); }
+    if (front < RHO0 - 0.05) { const c = front + K43, r1 = (BH - c) / 2, r2 = (CO - c) / 4, a = C(Math.min(r1, RU), Math.min(r1, RU) + BH), b = C(r2, CO - r2); seg(a, b, 1, RED.map((c) => Math.round(lerp(c, 255, fade))), 1, 6); }
     // the limits: the line first, then the dark spills out from it
     const limit = (p, a, d, n, rgb) => { if (p <= 0) return; const k = 170 * blk(p) ** 1.5, S = 200, q = [[-S, 0], [S, 0], [S, k], [-S, k]].map(([s, o]) => C(a[0] + d[0] * s + n[0] * o, a[1] + d[1] * s + n[1] * o));
       if (k > 0) { ctx.fillStyle = "#000"; ctx.beginPath(); q.forEach((e, i) => ctx[i ? "lineTo" : "moveTo"](e[0], e[1])); ctx.fill(); }

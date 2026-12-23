@@ -21,6 +21,9 @@ const SWEEP = [[0.35, -25.6], [1.35, 93.3], [1.5, 93.3], [2.4, 66], [3.1, 27.85]
 // a camera that keeps the first corner at one place of the frame (left, below the middle) from any distance: as it draws
 // back, the line runs away from that corner across the frame
 const corner = (d) => ({ ...uv(-14.79 + 0.185 * d, -29.6 + 0.172 * d), d, yaw: UP, pitch: 68 }), BACK = [92, 138, 152, 162, 174, 180, 186, 192];
+// from the replay to the end the camera never turns (the author, 2026-12-23: "keep the direction fixed and just pan and zoom
+// with the graph slightly angled"): density lines upright, the sheet leaning back a little
+const SEE = { yaw: UP, pitch: 68 };
 // The camera of the theater stands in the future and looks back at the Big Bang, a little across (the author, 2026-12-22:
 // "keep the camera slightly towards the big bang, our backs to the future looking back … but a bit more on the diagonal,
 // so we can still see the quark when we are at the proton"): the place asked for low in the frame, right of the middle.
@@ -72,8 +75,11 @@ export default {
     { at: "Where the two lines", open3: { apex: 1, quiet: 1, axes: 0, time: 0, dur: 1.2 }, cam3: { ...uv(-11, -17), d: 72, dur: 5 } },
     { at: "But anyway", open3: { apex: 0, time: 1, dens: 1, dur: 2 }, cam3: { ...uv(-4, -10.5), d: 90, dur: 4 }, ground3: 1, lines3: { front: { to: 1, dur: 0.1, w: 1.2 }, bh: { to: 1, dur: 0.1 }, compton: { to: 1, dur: 0.1 } } },
     // ---- space is made: the line of the moment's density runs down the chart; as it cools the white lets the colours through
+    // (from here the triangle goes back into the dark, the author, 2026-12-23; the moment's line stays, and the fields come out of it)
+    { at: "But anyway", offset: 0.3, open3: { fade: 0.82, dur: 6.5 } },
     { at: "as more space is created", front3: 30, dur: 9 },
-    { at: "And as it cools", open3: { paint: 1, dur: 2.4 }, wake3: 1, dur: 1.5 },
+    { at: "And as it cools", open3: { paint: 1, dur: 2.4 }, wake3: 0.45, ground3: 0.4, dur: 1.5 },
+    { at: "the forces start", ground3: 0.05, wake3: 0.1, dur: 2.8, lines3: { bh: { to: 1, dim: 0, dur: 2.8 }, compton: { to: 1, dim: 0, dur: 2.8 } } },
     // ---- the fields, a simulation (src/narr-fieldsim.js; the author, 2026-12-23): down into the middle of the chart until
     // there is only black, and in it a grid of light, rained on; three fields that ripple as one white one
     { at: "Think of the universe", open3: { time: 0, dens: 0, dur: 0.6 }, front3: 27, dur: 6, hud3: { low: 0, dur: 0.05 }, cam3: { ...uv(-6, -14), d: 1.6, yaw: UP + 8, pitch: 62, dur: 3.2 }, fs3: { rain: 1, gz: -2.6, gain: 0, flat: 0.75, dur: 0.05 }, fcam3: { x: 0, y: 3, d: 17, yaw: 0, pitch: 50 } },
@@ -118,7 +124,7 @@ export default {
     // ---- gravity (the author, 2026-12-23): straight back from the atoms until they are dots, and the dots a gas that runs
     // into threads; the same gas, point for point, over the chart (black, a grid: "a more classic spacetime diagram"), falls
     // together into the first star; then stars light one after the other and fill the top of the chart. No loose balls, shallow hollows, small things close to the sheet, one slow camera
-    { at: "And at last", flabel3: null, fs3: { em: 0, gz: -6.2, gain: 0.2, rain: 0.2, dur: 2 }, cloud3: { on: 1, web: 0, dur: 0.6 }, fcam3: { x: 0, y: 3, d: 150, yaw: 0, pitch: 58, dur: 2.7 }, front3: -25.6, dur: 4.6, grid3: 0.55, ahead3: 0.9, ripple3: 0.25, wake3: 0, cam3: { r: 12.6, m: 34.6, d: 14, yaw: 0, pitch: 58, dur: 0.1 } },
+    { at: "And at last", flabel3: null, fs3: { em: 0, gz: -6.2, gain: 0.2, rain: 0.2, dur: 2 }, cloud3: { on: 1, web: 0, dur: 0.6 }, fcam3: { x: 0, y: 3, d: 150, yaw: 0, pitch: 58, dur: 2.7 }, front3: -25.6, dur: 4.6, grid3: 0.55, ahead3: 0.9, ripple3: 0.25, wake3: 0, lines3: { bh: { to: 1, dur: 0.1 }, compton: { to: 1, dur: 0.1 } }, cam3: { r: 12.6, m: 34.6, d: 14, yaw: 0, pitch: 58, dur: 0.1 } },
     { at: "last, the weakest", ground3: 0.1, dur: 0.5, cloud3: { web: 1, dur: 3.2 } },
     { at: "Gravity gathers", fs3: { on: 0, dur: 0.9 } },
     { at: "gathers all that", stars3: { C: [12.6, 34.32], k: 0.09333, list: STARS } },
@@ -145,23 +151,23 @@ export default {
     { at: "So as the universe goes down", offset: 10.2, hl3: null, ahead3: 1, dur: 1, lines3: { edge: { to: 1, dur: 1 } } },
     // ---- the game in reverse: down into the stars themselves, every one the catalogue has, and the gas that goes round
     // between them (src/narr-stardust.js): a cloud falls together into a star, the star swells, bursts, and its gas joins others
-    { at: "And inside the stars", hud3: { on: 0, low: 0, dur: 0.8 }, icon3: [{ id: "top", off: 1 }, { id: "proton", off: 1 }, { id: "hydrogen", off: 1 }], all3: { galaxy: 0, star1: 0, small: 0, dur: 1 }, lines3: { front: { to: 0, dur: 1 } }, cam3: { r: 13.6, m: 34.5, d: 13, yaw: 66, pitch: 36, dur: 3 }, front3: -28.4, dur: 8 },
+    { at: "And inside the stars", hud3: { on: 0, low: 0, dur: 0.8 }, icon3: [{ id: "top", off: 1 }, { id: "proton", off: 1 }, { id: "hydrogen", off: 1 }], all3: { galaxy: 0, star1: 0, small: 0, dur: 1 }, lines3: { front: { to: 0, dur: 1 } }, cam3: { r: 16.1, m: 36.2, d: 24, ...SEE, dur: 3 }, front3: -28.4, dur: 8 },
     { at: "inside the stars", dust3: { stars: 1.25, dur: 2 }, gas3: { birth: 1, low: 0.9, dur: 2.6 }, objs3: { "Blue Supergiant": false, "Milky Way": false, "Stellar Nursery": { size: 48, label: "Gas cloud", above: true } } },
     { at: "inside the stars that", ground3: 0.42, wake3: 0, dur: 2 },
     { at: "that game will run", objs3: { Protostar: { size: 29 } } },
     { at: "again in reverse", objs3: { "Blue Supergiant": { size: 37, label: "Star" }, Protostar: false }, hl3: "Blue Supergiant" },
-    { at: "Gravity will be crushing", gas3: { swell: 1, dur: 1.6 }, cam3: { r: 13.0, m: 34.35, d: 7.5, yaw: 78, pitch: 34, dur: 3.4 } },
+    { at: "Gravity will be crushing", gas3: { swell: 1, dur: 1.6 }, cam3: { r: 14.0, m: 35.2, d: 13.5, ...SEE, dur: 3.4 } },
     { at: "crushing atoms", objs3: { "Blue Supergiant": false, Betelgeuse: { size: 59, label: "Red supergiant" } }, hl3: "Betelgeuse" },
     { at: "forging new elements", chips3: { at: [13.95, 34.3], R: 145, list: ["helium", "carbon", "oxygen", "silicon", "iron"], each: 0.28, until: 1.9 } },
-    { at: "They will explode", hl3: null, boom3: { r: 13.95, m: 34.3 }, gas3: { blow: 1, core: 1, dur: 1.7 }, objs3: { Betelgeuse: false, "PSR J0030+0451": { size: 27, label: "Neutron star" }, "Crab Nebula": { size: 58, label: "Supernova remnant" } }, cam3: { r: 14.2, m: 34.5, d: 14, yaw: 70, pitch: 40, dur: 1.9 } },
+    { at: "They will explode", hl3: null, boom3: { r: 13.95, m: 34.3 }, gas3: { blow: 1, core: 1, dur: 1.7 }, objs3: { Betelgeuse: false, "PSR J0030+0451": { size: 27, label: "Neutron star" }, "Crab Nebula": { size: 58, label: "Supernova remnant" } }, cam3: { r: 16.9, m: 35.9, d: 25, ...SEE, dur: 1.9 } },
     { at: "mix, and", gas3: { mix: 1, dur: 1.2 } },
     // ---- what they made: planets, and the new elements at the other end of the same line; then down it to life
-    { at: "condense into planets", gas3: { birth: 0, swell: 0, blow: 0, core: 0, mix: 0, low: 0, dur: 1.4 }, dust3: { stars: 0.8, worlds: 1, dur: 1 }, objs3: { "PSR J0030+0451": false, "Crab Nebula": false, "Stellar Nursery": false }, all3: { planet: 1, star: 1, small: 1, dur: 1 }, ground3: 0.8, cam3: { r: 8.9, m: 28, d: 17, yaw: UP + 6, pitch: 50, dur: 1.6 }, front3: -29.628, dur: 3 },
-    { at: "on at least one", objs3: { Earth: { size: 92 } }, hl3: "Earth", all3: { element: 1, atom1: 1, molecule: 1, dur: 1.2 }, cam3: { r: 1.4, m: 5, d: 66, yaw: UP, pitch: 54, dur: 1.7 } },
-    { at: "chemistry will become", hl3: null, dust3: { rest: 0.8, dur: 1.4 }, all3: { micro: 1, small: 0, dur: 1 }, cam3: { r: -4.8, m: -14.8, d: 20, yaw: UP - 4, pitch: 50, dur: 1.7 } },
-    { at: "some of that life", objs3: { Earth: false }, cam3: { r: 1.9, m: 4.4, d: 14, yaw: UP - 8, pitch: 50, dur: 1.9 } },
+    { at: "condense into planets", gas3: { birth: 0, swell: 0, blow: 0, core: 0, mix: 0, low: 0, dur: 1.4 }, dust3: { stars: 0.8, worlds: 1, dur: 1 }, objs3: { "PSR J0030+0451": false, "Crab Nebula": false, "Stellar Nursery": false }, all3: { planet: 1, star: 1, small: 1, dur: 1 }, ground3: 0.8, cam3: { r: 8.9, m: 28, d: 28, ...SEE, dur: 1.6 }, front3: -29.628, dur: 3 },
+    { at: "on at least one", objs3: { Earth: { size: 92 } }, hl3: "Earth", all3: { element: 1, atom1: 1, molecule: 1, dur: 1.2 }, cam3: { r: 1.4, m: 5, d: 66, ...SEE, dur: 1.7 } },
+    { at: "chemistry will become", hl3: null, dust3: { rest: 0.8, dur: 1.4 }, all3: { micro: 1, small: 0, dur: 1 }, cam3: { r: -4.8, m: -14.8, d: 20, ...SEE, dur: 1.7 } },
+    { at: "some of that life", objs3: { Earth: false }, cam3: { r: 1.9, m: 4.4, d: 14, ...SEE, dur: 1.9 } },
     { at: "of that life is", objs3: { Human: { size: 120 } }, hl3: "Human" },
-    // ---- and out, to the chart as everyone knows it, seen from above
-    { at: "wondering how", hl3: null, ground3: 1, dust3: { stars: 0.45, worlds: 0.45, rest: 0.4, dur: 2 }, all3: { all: 1, dur: 2 }, wake3: 0, ahead3: 1, grid3: 0.6, dur: 2, objs3: { Human: { size: 40 } }, lines3: { edge: { to: 1, dur: 1.5 }, front: { to: 0, dur: 1.5 } }, cam3: { r: -1.6, m: 9.5, d: 152, yaw: 0, pitch: 82, dur: 2.5 } },
+    // ---- and out, to the whole chart, still from the same side
+    { at: "wondering how", hl3: null, ground3: 1, dust3: { stars: 0.45, worlds: 0.45, rest: 0.4, dur: 2 }, all3: { all: 1, dur: 2 }, wake3: 0, ahead3: 1, grid3: 0.6, dur: 2, objs3: { Human: { size: 40 } }, lines3: { edge: { to: 1, dur: 1.5 }, front: { to: 0, dur: 1.5 } }, cam3: { ...uv(1, 9), d: 196, ...SEE, dur: 2.5 } },
   ],
 };
