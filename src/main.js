@@ -11,7 +11,7 @@ import { PARALLAX, planePoint, planeTransform, iconPoint, iconDepth } from "./pa
 import { wallShadowState, wallShadowImageGeometry } from "./shadow-geometry.js";
 import { buildSearchIndex, searchObjects } from "./object-search.js";
 import { VisibilityMemory } from "./visibility-memory.js";
-import { priorityCircles } from "./visibility-hierarchy.js";
+import { priorityCircles, packedPriorityCircles } from "./visibility-hierarchy.js";
 import { spaceImagePriority } from "./space-image-priority.js";
 import {
   formatSci, friendlyRadius, friendlyMass, friendlyEnergy, isPhoton,
@@ -2827,7 +2827,65 @@ function projectFreshLabels(layer) {
   });
 }
 function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + "," + (point.y-o.sy) + ")"; }
-function drawObjects() {
+function visitClusters(projected, th2, visit) {
+  const assigned = new Set();
+
+  projected.forEach(o => {
+    if (assigned.has(o)) return;
+    const queue = [o];
+    const visited = new Set([o]);
+    while (queue.length) {
+      const p = queue.shift();
+      for (const q of projected) {
+        if (assigned.has(q) || visited.has(q)) continue;
+        const d2 = (p.sx - q.sx) ** 2 + (p.sy - q.sy) ** 2;
+        if (d2 <= th2) { visited.add(q); queue.push(q); }
+      }
+    }
+    if (visited.size >= 2) {
+      const members = [...visited];
+      members.forEach(p => assigned.add(p));
+
+      visit(members);
+    }
+  });
+}
+
+function visitPackedClusters(projected, th2, visit) {
+  if (th2 < 0) return;
+  const count = projected.length;
+  const marked = new Uint8Array(count);
+  const xs = new Float64Array(count), ys = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    xs[i] = projected[i].sx;
+    ys[i] = projected[i].sy;
+  }
+  for (let i = 0; i < count; i++) {
+    if (marked[i]) continue;
+    // Earlier components are closed. The distance test is symmetric,
+    // so no unseen vertex can have an edge back to an earlier singleton.
+    const members = [projected[i]];
+    for (let head = 0; head < members.length; head++) {
+      const p = members[head], x = p.sx, y = p.sy;
+      for (let j = i + 1; j < count; j++) {
+        if (marked[j]) continue;
+        const dx2 = (x - xs[j]) ** 2;
+        if (dx2 > th2) continue;
+        if (dx2 + (y - ys[j]) ** 2 <= th2) {
+          marked[j] = 1;
+          members.push(projected[j]);
+        }
+      }
+    }
+    if (members.length >= 2) visit(members);
+  }
+}
+
+let lastObjectScale = null;
+function drawObjects(accelerate = false) {
+  lastObjectScale = currentK;
+  const findClusters = accelerate ? visitPackedClusters : visitClusters;
+  const reserve = accelerate ? packedPriorityCircles : priorityCircles;
   {
     const d = vd();
     // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
@@ -2893,7 +2951,7 @@ function drawObjects() {
 
   // Reserve all higher-priority candidates, including hidden ones. Source
   // order resolves equal priorities; last frame's winners never alter rank.
-  const visibleDots = priorityCircles(projected, () => DOT_MIN_DIST / 2);
+  const visibleDots = reserve(projected, () => DOT_MIN_DIST / 2);
   const icoR = (o) => icoSize * iconSizeMult(o) / 2;
   const roomR = (o) => icoR(o) * iconRoomMult(o.slug, o.catKey || o.cat, o.logR);   // for overlaps, not drawing
   const iconOrder = projected.filter(o => mapIconShown(o) && !_iconHide?.has(o.name));
@@ -2927,10 +2985,10 @@ function drawObjects() {
         ...dustPics.filter(p => !isNamedDust(p)).map(asDust)]
     : []).sort(byRank);
   const room = iconRoom();
-  const chosen = priorityCircles(named, c => c.room);
+  const chosen = reserve(named, c => c.room);
   // (the named ones showing block outright: no picture lands on a named one)
   const namedShown = named.filter(c => chosen.has(c)).map(c => ({ ...c, imagePriority: -Infinity }));
-  for (const c of priorityCircles(rest, c => c.room, room, namedShown)) chosen.add(c);
+  for (const c of reserve(rest, c => c.room, room, namedShown)) chosen.add(c);
   // (a picture that lost only to hidden ones fills the hole, clear of every one showing)
   for (const c of rest) if (!chosen.has(c) && ![...chosen].some(o => (c.sx-o.sx)**2 + (c.sy-o.sy)**2 < ((c.room+o.room)*room)**2)) chosen.add(c);
   const pictures = [...named, ...rest];
@@ -2970,28 +3028,11 @@ function drawObjects() {
   // --- Cluster detection: connected components within CLUSTER_THRESHOLD px ---
   const th2 = _posterLabels ? -1 : CLUSTER_THRESHOLD * CLUSTER_THRESHOLD; // poster: no clusters
   const clusters = [];
-  const assigned = new Set();
-
-  projected.forEach(o => {
-    if (assigned.has(o)) return;
-    const queue = [o];
-    const visited = new Set([o]);
-    while (queue.length) {
-      const p = queue.shift();
-      for (const q of projected) {
-        if (assigned.has(q) || visited.has(q)) continue;
-        const d2 = (p.sx - q.sx) ** 2 + (p.sy - q.sy) ** 2;
-        if (d2 <= th2) { visited.add(q); queue.push(q); }
-      }
-    }
-    if (visited.size >= 2) {
-      const members = [...visited];
-      members.forEach(p => assigned.add(p));
-
+  findClusters(projected, th2, members => {
       const groups = [...new Set(members.map(p => p.group).filter(Boolean))];
       const hasSharedGroup = groups.length === 1 && members.every(p => p.group === groups[0]);
 
-      if (visited.size > 2 || hasSharedGroup) {
+      if (members.length > 2 || hasSharedGroup) {
         const cx = members.reduce((s, p) => s + p.sx, 0) / members.length;
         const cy = members.reduce((s, p) => s + p.sy, 0) / members.length;
         let label;
@@ -3022,7 +3063,6 @@ function drawObjects() {
           members.forEach(o => { o._inCluster = true; o._clusterLabel = ""; });
         }
       }
-    }
   });
 
   // Mark cluster members: no individual labels
@@ -6977,7 +7017,10 @@ function redrawVectorsLight() {
   // user; see memory feedback-zoom-keep-labels.) If a transition feels slow,
   // the user records it slow and speeds it up in post — do NOT swap in the
   // dots-only renderer here; stranding the label layer is banned.
-  drawObjects();
+  // A pinch can continue as a one-finger pan. Compare with the last
+  // rendered scale, not the tile anchor at the start of the gesture.
+  const scaling = lastObjectScale !== null && currentK !== lastObjectScale;
+  drawObjects(_userZoomGesture && !IN_VIDEO && scaling);
   drawHighlight();
   drawAxes();
   updateMinimap();
