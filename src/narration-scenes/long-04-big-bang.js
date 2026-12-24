@@ -44,7 +44,7 @@ export default {
   title: "The Big Bang as a cooldown",
   blurb: "",
   chart3d: true,
-  sound: [{ at: "So as the universe goes down", offset: -0.2, fx: "rain", sec: 13.6 }],   // (with the droplets on the screen, glass3)
+  sound: [{ at: "So as the universe goes down", offset: -0.2, fx: "rain", sec: 13.6, gain: -12 }],   // (with the droplets on the screen, glass3)
   captionBottom: "11.5%",   // clear of the size axis
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [

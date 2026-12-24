@@ -221,6 +221,8 @@ def fx_rain(sec=13.0):    # rain on a window pane, recorded (video/sounds/CREDIT
     path = os.path.join(os.path.dirname(__file__), "..", "video", "sounds", "rain-against-the-window.ogg"); n = I(sec); k = np.arange(n) / SR
     def part(off): return fft_filter(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(off), "-i", path, "-t", str(sec + 0.5), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)[:n], lo=550, order=2)   # (the wind in the microphone taken off)
     mid = part(48.5); st = np.stack([mid + 0.7 * part(24.0), mid + 0.7 * part(60.0)]); q = np.sqrt((st.mean(0)[: n // 480 * 480].reshape(-1, 480) ** 2).mean(1))
+    slow = np.convolve(np.pad(q, 50, mode="edge"), np.ones(101) / 101, "valid"); lev = np.minimum(1, np.median(slow) / slow)   # gusts held down to the rest (1 s)
+    st = st * np.interp(np.arange(n), np.arange(len(q)) * 480 + 240, lev); q = np.sqrt((st.mean(0)[: n // 480 * 480].reshape(-1, 480) ** 2).mean(1))
     return st / np.percentile(q, 99) * db(-24) * np.minimum(1, k / 1.5) * np.clip((sec - k) / 3.0, 0, 1) ** 1.5
 
 def fx_ignite():          # a warm low hum swelling up
