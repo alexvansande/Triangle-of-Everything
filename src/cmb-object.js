@@ -73,23 +73,38 @@ export function* strandSteps({scale=1,show=null}={}){
  // a point's share of its stroke: the spacing over the width, both in the zoom's pixels
  const PX_PER_R=.5*ZOOM_SPHERE_PX/FILL/(TAN*DISTANCE);
  const visible=show||(radius=>{const e=radius/frame;return ramp(e,.3,.75)*(1-ramp(e,7,18));});
- const data=[],push=(p,c,alpha,size,grow,soft)=>data.push(p[0],p[1],p[2],c[0],c[1],c[2],alpha,size,grow,soft);
+ // Build packed vertices in blocks instead of retaining millions of boxed
+ // numbers alongside the final WebGL buffer.
+ const chunks=[];
+ let block=new Float32Array(16384*10),at=0;
+ function push(p,c,alpha,size,grow,soft){
+  if(at===block.length){chunks.push(block);block=new Float32Array(block.length);at=0;}
+  block[at++]=p[0];block[at++]=p[1];block[at++]=p[2];
+  block[at++]=c[0];block[at++]=c[1];block[at++]=c[2];
+  block[at++]=alpha;block[at++]=size;block[at++]=grow;block[at++]=soft;
+ }
  const strands=yield* filamentSteps();
  for(const l of strands){yield;const v=visible(l.radius);if(!v)continue;
   const width=l.brush===0?3.2:.65,step=l.brush===0?.0077:.0035,alpha=A*v*(.018+.008*l.brush),c=l.colour.map(x=>x/255);
   for(let i=0;i<l.pts.length-1;i++){const p=l.pts[i].map(x=>x*scale),q=l.pts[i+1].map(x=>x*scale),d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),n=Math.max(1,Math.ceil(d/step));
    for(let k=0;k<n;k++){const t=k/n;push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],c,alpha*Math.min(1,(d/n)*PX_PER_R/width),width,0,0);}}
  }
- const grain=yield* grainSteps(strands);
- for(let i=0;i<grain.length;i+=40){   // every fourth point (10 floats each)
-  if(i%10240===0)yield;const v=visible(grain[i+3]);if(!v)continue;const tint=grain[i+6],region=[grain[i+7],grain[i+8],grain[i+9]];
+ const grain=yield* grainSteps(strands,4);
+ for(let i=0;i<grain.length;i+=10){   // every fourth point (10 floats each)
+  if(i%2560===0)yield;const v=visible(grain[i+3]);if(!v)continue;const tint=grain[i+6],region=[grain[i+7],grain[i+8],grain[i+9]];
   const c=region.map(x=>x*.68+(x*.75+.25-x*.68)*tint);
   for(const pass of [1,0])push([grain[i]*scale,grain[i+1]*scale,grain[i+2]*scale],c,4*A*v*grain[i+4]*(pass?.045:.48),grain[i+5]*(pass?5:1.35),1,1);
  }
- return new Float32Array(data);
+ const data=new Float32Array(chunks.length*block.length+at);
+ chunks.forEach((chunk,i)=>data.set(chunk,i*block.length));
+ data.set(block.subarray(0,at),chunks.length*block.length);
+ return data;
 }
 export function completeStrands(steps){
  let next;do{next=steps.next()}while(!next.done);return next.value;
+}
+export function horizonPoints(){
+ return completeStrands(strandSteps({scale:1/HORIZON,show:radius=>radius>.1?.22:radius>.02?.02:0}));
 }
 export function strandSprites({scale=1,show=null,prepared=null}={}){
  const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});

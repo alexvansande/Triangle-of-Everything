@@ -5,7 +5,7 @@
 // (the author, 2026-11-09).
 const LIVE={
  'observable-universe':()=>import('./cmb-object.js').then(m=>m.cmbObject()),
- 'our-universe':()=>import('./event-horizon-object.js').then(m=>m.eventHorizonObject()),
+ 'our-universe':()=>import('./event-horizon-object.js').then(m=>m.liveEventHorizonObject()),
 };
 export async function startCmbIcons(chart,{busy=()=>false}={}){
  const q=new URLSearchParams(location.search);if(q.get('cmb3d')==='0')return;

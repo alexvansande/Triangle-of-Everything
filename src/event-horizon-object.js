@@ -8,7 +8,7 @@
 // No black inside: the chart shows through the disc, dimmed by BACKDROP.tint and, where it turns
 // live (src/cmb-icons.js), blurred (the author, 2026-11-09: "not a completely black background, at
 // most a blurred one"). The still picture (scripts/export-cmb-icon.mjs) keeps the tint's alpha.
-import {knotCloud,strandSprites,strandSteps,completeStrands,templateLight,iconBasis,FILL,ZOOM_SPHERE_PX,HORIZON} from './cmb-object.js';
+import {knotCloud,strandSprites,horizonPoints,templateLight,iconBasis,FILL,ZOOM_SPHERE_PX} from './cmb-object.js';
 // tint (r,g,b,alpha): laid over the chart inside the disc (the galaxies' glow is tuned against dark);
 // blur: the frosted pane's radius as a fraction of the disc's width; fill: the disc's share of the picture
 export const BACKDROP={tint:[3,3,12,.5],blur:.035,fill:FILL};
@@ -20,40 +20,40 @@ function lift(ctx,size){const img=ctx.getImageData(0,0,size,size),d=img.data;
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const lr=Math.max(0,d[i]-BG[0]),lg=Math.max(0,d[i+1]-BG[1]),lb=Math.max(0,d[i+2]-BG[2]),a=TA+(1-TA)*Math.max(lr,lg,lb)/255;
   d[i]=Math.min(255,(TR*TA+lr)/a);d[i+1]=Math.min(255,(TG*TA+lg)/a);d[i+2]=Math.min(255,(TB*TA+lb)/a);d[i+3]=Math.round(a*d[i+3]);}
  ctx.putImageData(img,0,0);}
-// Crosswind-style cold preparation. Hold one immutable vertex buffer until its
-// first upload. The on-demand consumer finishes the same iterator synchronously.
-const horizonOptions={scale:1/HORIZON,show:radius=>radius>.1?.22:radius>.02?.02:0};
-let pending=null,points=null,consumed=false;
-function takePoints(){
- consumed=true;
- const result=points||completeStrands(pending||strandSteps(horizonOptions));
- pending=points=null;
- return result;
-}
+// Keep the temporary filament graph in a short-lived worker. If the live
+// icon catches up with the job, keep its still image until the buffer arrives.
+let job, live = false;
 export function prepareHorizon(){
- if(consumed||pending||points)return;
- const job=pending=strandSteps(horizonOptions);
- const channel=new MessageChannel();
- const close=()=>{channel.port1.close();channel.port2.close()};
- channel.port1.onmessage=()=>{
-  if(pending!==job){close();return}
-  if(document.hidden){pending=null;job.return();close();return}
-  const deadline=performance.now()+4;
-  try{
-   do{
-    const next=job.next();
-    if(next.done){points=next.value;pending=null;close();return}
-   }while(performance.now()<deadline);
-   channel.port2.postMessage(null);
-  }catch(error){pending=null;close();console.warn('Horizon preparation failed',error)}
- };
- channel.port2.postMessage(null);
+ if(live || job || typeof Worker === 'undefined')return;
+ let worker;
+ try{worker=new Worker(new URL('./horizon-worker.js',import.meta.url),{type:'module'});}
+ catch{return;} // Worker unavailable: use the original synchronous path.
+ let finish;
+ const ready=new Promise(resolve=>{
+  const timer=setTimeout(()=>finish(),5000);
+  finish=data=>{clearTimeout(timer);worker.terminate();resolve(data);};
+  worker.onmessage=e=>finish(e.data);
+  worker.onerror=e=>{e.preventDefault();finish();};
+  worker.onmessageerror=()=>finish();
+ });
+ job={ready,cancel:()=>finish()};
 }
-export function eventHorizonObject(){
+export function cancelHorizon(){
+ job?.cancel();
+ job=null;
+}
+export async function liveEventHorizonObject(){
+ live=true;
+ const pending=job;
+ job=null; // The icon owns the buffer now, even if the gesture ends.
+ const data=await pending?.ready;
+ return eventHorizonObject(data?()=>data:horizonPoints);
+}
+export function eventHorizonObject(prepared=horizonPoints){
  if(!document.createElement('canvas').getContext('webgl'))return null;
  // the strands of the outer shell, and a trace of the middle one (12% of this sphere: at full strength
  // a white dot); the innermost is 2% of it. Strengths set by eye against the zoom at the ring's scale
- const cloud=knotCloud('/powers-of-ten/event-horizon-icon.bin',.35),strands=strandSprites({prepared:takePoints}),light=templateLight();
+ const cloud=knotCloud('/powers-of-ten/event-horizon-icon.bin',.35),strands=strandSprites({prepared}),light=templateLight();
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),work=document.createElement('canvas'),wctx=work.getContext('2d');
  return {canvas,backdrop:BACKDROP,ready:()=>light.ready()&&cloud.settled(),draw(size=512,seconds=0){
   if(canvas.width!==size){canvas.width=canvas.height=size;}

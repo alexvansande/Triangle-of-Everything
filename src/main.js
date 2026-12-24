@@ -2892,6 +2892,28 @@ function visitPackedClusters(projected, th2, visit) {
   }
 }
 
+// Zooming out can cross several screens before the icon enters view.
+// Limit speculation to the gesture. Panning only needs the usual overscan.
+const horizonIcon = !IN_VIDEO && new URLSearchParams(location.search).get('cmb3d') !== '0'
+  && OBJECTS.find(o => o.slug === 'our-universe');
+let horizonJob;
+function warmHorizon(zooming) {
+  if (!horizonIcon || !_iconsEnabled || document.hidden) return;
+  const x = Math.abs(px(horizonIcon.logR) - cw / 2);
+  const y = Math.abs(py(horizonIcon.logM) - ch / 2);
+  if (x > (zooming ? cw * 2 : cw / 2 + 256) || y > (zooming ? ch * 3 : ch / 2 + 256)) return;
+  const job = horizonJob = import('./event-horizon-object.js');
+  job.then(m => {
+    if (job === horizonJob) m.prepareHorizon();
+  }).catch(() => {});
+}
+function releaseHorizon() {
+  if (!horizonJob) return;
+  horizonJob.then(m => m.cancelHorizon()).catch(() => {});
+  horizonJob = null;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseHorizon(); });
+
 let lastObjectScale = null;
 function drawObjects({ interactive = false, userScale = false, started = 0 } = {}) {
   lastObjectScale = currentK;
@@ -7044,6 +7066,7 @@ function redrawVectorsLight() {
   const scaling = lastObjectScale !== null && currentK !== lastObjectScale;
   const interactive = _userZoomGesture && !IN_VIDEO;
   const userScale = interactive && scaling;
+  if (interactive && !horizonJob) warmHorizon(userScale && currentK < lastObjectScale);
   drawObjects({ interactive, userScale, started });
   drawHighlight();
   drawAxes();
@@ -7165,6 +7188,7 @@ const zoomBehavior = d3.zoom()
   })
   .on("end", (event) => {
     _zooming = false;
+    releaseHorizon();
     // Dust only matters once the view is zoomed in: fetch it on the first
     // user gesture or any navigation that leaves the overview.
     // Programmatic zooms (presets, search, tour) count once the user has
@@ -8949,21 +8973,6 @@ document.body.classList.add("ready");
 if (_shadowPicsHeld) {
   const later = () => setTimeout(releaseShadowPics, 1500);
   if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
-}
-
-// Only prepare the nearby outer shell after the initial camera settles.
-// A cold miss still uses the synchronous path, with the original live image.
-if (!IN_VIDEO && !NARR_PREVIEW && new URLSearchParams(location.search).get("cmb3d") !== "0") {
- const warm = () => {
-  if (document.hidden || !_iconsEnabled || _zooming) return;
-  const o = OBJECTS.find(o => o.slug === 'our-universe');
-  if (!o || Math.abs(px(o.logR)-cw/2) > cw*2 || Math.abs(py(o.logM)-ch/2) > ch*3) return;
-  import('./event-horizon-object.js').then(m => m.prepareHorizon()).catch(() => {});
- };
- setTimeout(() => {
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
-  else warm();
- }, 650);
 }
 
 // Deferred loading, triggered by the user rather than by a timer: a visitor
