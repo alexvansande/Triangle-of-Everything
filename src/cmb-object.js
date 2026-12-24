@@ -2,7 +2,7 @@
 // opens on it (tools/powers-of-ten, at about 220 Gly): the density cloud's supercluster knots, the
 // brush strands and their grain, all inside the WMAP shell.
 import {cmbSphere,CMB_OPACITY} from '../tools/powers-of-ten/cmb-sphere.js';
-import {buildFilaments,buildFilamentGrain} from '../tools/powers-of-ten/cosmic-filaments.js';
+import {filamentSteps,grainSteps} from '../tools/powers-of-ten/cosmic-filaments.js';
 import {cameraAt} from '../tools/powers-of-ten/math.js';
 import {cosmicOrbit} from '../tools/powers-of-ten/cosmic-motion.js';
 const lightingURL=new URL('../content/icons/src/sphere template.png',import.meta.url).href;
@@ -68,26 +68,48 @@ export function knotCloud(url='/powers-of-ten/cosmic-web-icon.bin',alpha=.449){
 // its opening scale is kept (its visibility rule, extent 0.3 to 0.75).
 // scale: the positions' scale (1: the CMB is the unit sphere); show: which shells of strands, by radius
 // (default: the zoom's rule at its opening)
-export function strandSprites({scale=1,show=null}={}){
- const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});
- if(!gl)return {draw(){}};
+export function* strandSteps({scale=1,show=null}={}){
  const ramp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),R=46e9*LY,frame=10**OPENING/(2*R),A=1.65*.5;  // the brush's alpha there, halved: as points they read twice as bright (checked against the zoom's opening frame)
  // a point's share of its stroke: the spacing over the width, both in the zoom's pixels
  const PX_PER_R=.5*ZOOM_SPHERE_PX/FILL/(TAN*DISTANCE);
  const visible=show||(radius=>{const e=radius/frame;return ramp(e,.3,.75)*(1-ramp(e,7,18));});
- const data=[],push=(p,c,alpha,size,grow,soft)=>data.push(p[0],p[1],p[2],c[0],c[1],c[2],alpha,size,grow,soft);
- const strands=buildFilaments();
- for(const l of strands){const v=visible(l.radius);if(!v)continue;
+ // Build packed vertices in blocks instead of retaining millions of boxed
+ // numbers alongside the final WebGL buffer.
+ const chunks=[];
+ let block=new Float32Array(16384*10),at=0;
+ function push(p,c,alpha,size,grow,soft){
+  if(at===block.length){chunks.push(block);block=new Float32Array(block.length);at=0;}
+  block[at++]=p[0];block[at++]=p[1];block[at++]=p[2];
+  block[at++]=c[0];block[at++]=c[1];block[at++]=c[2];
+  block[at++]=alpha;block[at++]=size;block[at++]=grow;block[at++]=soft;
+ }
+ const strands=yield* filamentSteps();
+ for(const l of strands){yield;const v=visible(l.radius);if(!v)continue;
   const width=l.brush===0?3.2:.65,step=l.brush===0?.0077:.0035,alpha=A*v*(.018+.008*l.brush),c=l.colour.map(x=>x/255);
   for(let i=0;i<l.pts.length-1;i++){const p=l.pts[i].map(x=>x*scale),q=l.pts[i+1].map(x=>x*scale),d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),n=Math.max(1,Math.ceil(d/step));
    for(let k=0;k<n;k++){const t=k/n;push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],c,alpha*Math.min(1,(d/n)*PX_PER_R/width),width,0,0);}}
  }
- const grain=buildFilamentGrain(strands);
- for(let i=0;i<grain.length;i+=40){   // every fourth point (10 floats each)
-  const v=visible(grain[i+3]);if(!v)continue;const tint=grain[i+6],region=[grain[i+7],grain[i+8],grain[i+9]];
+ const grain=yield* grainSteps(strands,4);
+ for(let i=0;i<grain.length;i+=10){   // every fourth point (10 floats each)
+  if(i%2560===0)yield;const v=visible(grain[i+3]);if(!v)continue;const tint=grain[i+6],region=[grain[i+7],grain[i+8],grain[i+9]];
   const c=region.map(x=>x*.68+(x*.75+.25-x*.68)*tint);
   for(const pass of [1,0])push([grain[i]*scale,grain[i+1]*scale,grain[i+2]*scale],c,4*A*v*grain[i+4]*(pass?.045:.48),grain[i+5]*(pass?5:1.35),1,1);
  }
+ const data=new Float32Array(chunks.length*block.length+at);
+ chunks.forEach((chunk,i)=>data.set(chunk,i*block.length));
+ data.set(block.subarray(0,at),chunks.length*block.length);
+ return data;
+}
+export function completeStrands(steps){
+ let next;do{next=steps.next()}while(!next.done);return next.value;
+}
+export function horizonPoints(){
+ return completeStrands(strandSteps({scale:1/HORIZON,show:radius=>radius>.1?.22:radius>.02?.02:0}));
+}
+export function strandSprites({scale=1,show=null,prepared=null}={}){
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});
+ if(!gl)return {draw(){}};
+ const data=prepared?prepared():completeStrands(strandSteps({scale,show}));
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
  const program=gl.createProgram();
  gl.attachShader(program,shader(gl.VERTEX_SHADER,`precision highp float;attribute vec3 aP,aC;attribute float aA,aS,aGrow,aSoft;uniform vec3 uR,uU,uN;uniform float uDistance,uPixel;varying vec3 vC;varying float vA,vSoft;
@@ -97,14 +119,66 @@ export function strandSprites({scale=1,show=null}={}){
  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 vC;varying float vA,vSoft;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;
   float a=vA*mix(1.-smoothstep(.6,1.,r),exp(-4.*r*r),vSoft);gl_FragColor=vec4(vC*a,0.);}`));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){console.warn('CMB icon strands',gl.getProgramInfoLog(program));return {draw(){}};}
- const buffer=gl.createBuffer(),count=data.length/10;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+ // On the fresh strand context, test the actual blend target including
+ // dithering. Every channel must retain each byte after repeated additions.
+ function roundsSmallAddsToZero(){
+  const w=256,h=16;
+  if(![gl.RED_BITS,gl.GREEN_BITS,gl.BLUE_BITS,gl.ALPHA_BITS].every(v=>gl.getParameter(v)===8))return false;
+  // The first live draw may be exactly 256 by 256. Keep the target
+  // square even when only the first sixteen rows are used by the test.
+  canvas.width=canvas.height=w;gl.viewport(0,0,w,h);
+  const probe=gl.createProgram(),b=gl.createBuffer();
+  let pos=-1,v=null,p=null;
+  try{
+   v=shader(gl.VERTEX_SHADER,'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}');
+   p=shader(gl.FRAGMENT_SHADER,'precision highp float;uniform float stepValue;void main(){float ramp=mod(floor(gl_FragCoord.x)+17.*floor(gl_FragCoord.y),256.);float a=stepValue>0.?stepValue:ramp;gl_FragColor=vec4(vec3(a/255.),0.);}');
+   gl.attachShader(probe,v);gl.attachShader(probe,p);gl.linkProgram(probe);
+   if(!gl.getProgramParameter(probe,gl.LINK_STATUS))return false;
+   gl.useProgram(probe);gl.bindBuffer(gl.ARRAY_BUFFER,b);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   pos=gl.getAttribLocation(probe,'pos');if(pos<0)return false;
+   gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+   const bytes=new Uint8Array(w*h*4);
+   const matches=()=>{
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const o=4*(y*w+x),expected=(x+17*y)%256;
+     if(bytes[o]!==expected||bytes[o+1]!==expected||bytes[o+2]!==expected||bytes[o+3]!==0)return false;
+    }
+    return true;
+   };
+   gl.drawArrays(gl.TRIANGLES,0,3);if(!matches())return false;
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   gl.uniform1f(gl.getUniformLocation(probe,'stepValue'),.49);
+   for(let i=0;i<8;i++)gl.drawArrays(gl.TRIANGLES,0,3);
+   return matches()&&!gl.isContextLost();
+  }catch{return false}finally{
+   gl.disable(gl.BLEND);
+   if(pos>=0)gl.disableVertexAttribArray(pos);
+   gl.useProgram(null);gl.deleteBuffer(b);gl.deleteProgram(probe);
+   if(v)gl.deleteShader(v);if(p)gl.deleteShader(p);
+  }
+ }
+ let upload=data;
+ if(prepared&&roundsSmallAddsToZero()){
+  const compact=new Float32Array(data.length);
+  let used=0;
+  for(let i=0;i<data.length;i+=10){
+   const peak=Math.max(data[i+3],data[i+4],data[i+5])*data[i+6];
+   if(peak>=0&&peak*255<.47)continue;
+   for(let k=0;k<10;k++)compact[used++]=data[i+k];
+  }
+  upload=compact.subarray(0,used);
+ }
+ const buffer=gl.createBuffer(),count=data.length/10,submitted=upload.length/10;
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,upload,gl.STATIC_DRAW);
  const loc=n=>gl.getUniformLocation(program,n);
  return {count,draw(ctx,size,basis,pixel){
   if(canvas.width!==size){canvas.width=canvas.height=size;}gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   for(const[name,n,off]of [['aP',3,0],['aC',3,12],['aA',1,24],['aS',1,28],['aGrow',1,32],['aSoft',1,36]]){const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,off);}
   for(const[name,v]of [['uR',basis.r],['uU',basis.u],['uN',basis.n]])gl.uniform3fv(loc(name),v);
-  gl.uniform1f(loc('uDistance'),DISTANCE);gl.uniform1f(loc('uPixel'),pixel);gl.drawArrays(gl.POINTS,0,count);
+  gl.uniform1f(loc('uDistance'),DISTANCE);gl.uniform1f(loc('uPixel'),pixel);gl.drawArrays(gl.POINTS,0,submitted);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(canvas,0,0);ctx.restore();
  }};
 }

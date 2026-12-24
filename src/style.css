@@ -639,9 +639,15 @@ body.sidebar-open #scale-bar { left: 456px; }
   pointer-events: none; z-index: 10;
   font-family: 'Space Mono', monospace;
   text-align: right; line-height: 1.6;
-  transition: opacity 2s;
+  /* Fade just the text so the compositor doesn't present the hint
+     independently of a moving chart. */
+  transition: color 2s;
 }
-#keyhint.faded { opacity: 0; }
+#keyhint.faded { color: transparent; }
+@media (forced-colors: active) {
+  #keyhint { transition: opacity 2s; }
+  #keyhint.faded { opacity: 0; }
+}
 
 /* ---------- hover effects ---------- */
 .obj-glow {
