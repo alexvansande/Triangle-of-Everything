@@ -2893,11 +2893,14 @@ function visitPackedClusters(projected, th2, visit) {
 }
 
 let lastObjectScale = null;
-function drawObjects(accelerate = false, limitDust = false) {
+function drawObjects({ interactive = false, userScale = false } = {}) {
+  // Use the smaller candidate window while zooming and when also drawing
+  // live 3D images. Prior visibility chooses only the search strategy.
+  const limitDust = userScale || (interactive && _cmbIcons?.hasImages);
   lastObjectScale = currentK;
-  const findClusters = accelerate ? visitPackedClusters : visitClusters;
-  const reserve = accelerate ? packedPriorityCircles : priorityCircles;
-  const slugFor = accelerate ? cachedSlug : nameToSlug;
+  const findClusters = userScale ? visitPackedClusters : visitClusters;
+  const reserve = userScale ? packedPriorityCircles : priorityCircles;
+  const slugFor = interactive ? cachedSlug : nameToSlug;
   {
     const d = vd();
     // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
@@ -7035,10 +7038,7 @@ function redrawVectorsLight() {
   const scaling = lastObjectScale !== null && currentK !== lastObjectScale;
   const interactive = _userZoomGesture && !IN_VIDEO;
   const userScale = interactive && scaling;
-  // Also narrow the dot search on pans that have a live image to draw.
-  // Last frame's visibility only chooses the search strategy. It never
-  // decides which images, labels or points will appear in this frame.
-  drawObjects(userScale, userScale || (interactive && _cmbIcons?.hasImages));
+  drawObjects({ interactive, userScale });
   drawHighlight();
   drawAxes();
   updateMinimap();

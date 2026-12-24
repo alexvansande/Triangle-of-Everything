@@ -12,6 +12,7 @@ export async function startCmbIcons(chart,{busy=()=>false}={}){
  const panes=document.createElement('div');panes.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';chart.append(panes);const pane={};
  const overlay=document.createElement('canvas');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';chart.append(overlay);const ctx=overlay.getContext('2d');
  const state=Object.fromEntries(Object.keys(LIVE).map(slug=>[slug,{object:null,loading:false,failed:false}])),selector=Object.keys(LIVE).map(slug=>`image.obj-icon[data-slug="${slug}"]`).join(',');
+ // Before the first draw the canvas size and contents are unknown.
  let empty;
  function draw(cull = false){
   const mounted = cull ? chart.querySelectorAll(selector) : null;
@@ -54,5 +55,7 @@ export async function startCmbIcons(chart,{busy=()=>false}={}){
     el.style.display='';el.style.opacity=alpha;el.style.left=(r.left-box.left-cx+(r.width-d)/2)+'px';el.style.top=(r.top-box.top-cy+(r.height-d)/2)+'px';el.style.width=el.style.height=d+'px';el.style.backdropFilter=el.style.webkitBackdropFilter=`blur(${blur})`;}
   }ctx.restore();
  }
- function tick(){requestAnimationFrame(tick);if(!busy())draw()}requestAnimationFrame(tick);return {draw, get hasImages() { return empty === false; }};
+ function tick(){requestAnimationFrame(tick);if(!busy())draw()}
+ requestAnimationFrame(tick);
+ return { draw, get hasImages() { return empty === false; } };
 }
