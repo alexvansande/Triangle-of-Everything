@@ -40,10 +40,11 @@ const line = (r, d, x, y) => back(r, -37.45 - r, d, x, y);   // a place on the C
 const BIL = (n) => `${n} billion years ago`, AGES = { Quarks: BIL(13.8), Protons: BIL(13.8), Atoms: BIL(13.8), Stars: BIL(13.6), Galaxies: BIL(13.5), Sun: BIL(4.6), Jupiter: BIL(4.6), Earth: BIL(4.5), Moon: BIL(4.5), Bacterium: BIL(3.5), Amoeba: "750 million years ago", Human: "300,000 years ago", "Great Pyramid": "4,600 years ago", "COVID Virus": "2019", "COVID virus": "2019" };
 
 export default {
-  backing: { track: "Dreamer", echo: { from: "I want you to drop", to: "Imagine everything in", gain: -5 } },   // (the author, 2026-12-23: "use Dreamer"; the line said as the white opens has more room round it, so the music goes into one too, and comes back)
+  backing: { track: "Dreamer", echo: { from: "I want you to drop", to: "Imagine everything in", gain: -12 } },   // (the author, 2026-12-23: "use Dreamer"; the line said as the white opens has more room round it, so the music goes into one too, and comes back)
   title: "The Big Bang as a cooldown",
   blurb: "",
   chart3d: true,
+  sound: [{ at: "condensing like droplets", offset: 0.55, fx: "rain", gain: 5 }],   // (with the droplets on the screen, glass3)
   captionBottom: "11.5%",   // clear of the size axis
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [
@@ -172,6 +173,8 @@ export default {
     ...SWEEP.slice(3).map(([s], i) => ({ at: "So as the universe goes down", offset: SWEEP[i + 2][0], cam3: { ...corner(BACK[i]), dur: s - SWEEP[i + 2][0] } })),
     { at: "So as the universe goes down", offset: 3.1, icon3: { id: "top", kind: "top", r: -15.94, m: -21.51, size: 40, label: "Quarks", lp: 17, side: "left" } },
     { at: "So as the universe goes down", offset: 4.0, icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.777, size: 40, label: "Protons", lp: 17, side: "down" } },
+    // (drops on the glass as the line is said, the author, 2026-12-23: src/narr-droplets.js)
+    { at: "So as the universe goes down", offset: 4.45, glass3: { dur: 4.6 } },
     { at: "So as the universe goes down", offset: 6.7, icon3: { id: "hydrogen", kind: "atom", r: -8.28, m: -23.777, size: 40, label: "Atoms", lp: 17, side: "right" } },
     { at: "So as the universe goes down", offset: 7.5, axes3: { side: 1, dur: 0.5 } },
     { at: "So as the universe goes down", offset: 7.7, objs3: { "Blue Supergiant": { size: 26, label: "Stars", left: true } }, hl3: "Blue Supergiant", dust3: { stars: 1.4, dur: 0.1 } },

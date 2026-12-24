@@ -326,3 +326,5 @@ White lines and dots on black, the key word in yellow, no more than three moving
   above. One turn, and no other after it.
 - **A line with more room round it than the rest** (another take) is met by the music: its echo swells as the line starts
   and is gone as the next begins (`backing: { track, echo: { from, to, gain } }`, scripts/narration-sound.py).
+- **Droplets on the glass** ("like droplets in the rain"): the screen itself mists over, beads form and a few run, with
+  single drops heard (`glass3`, `src/narr-droplets.js`; sound `fx: "rain"`). Echo on the music stays faint (-12 dB).

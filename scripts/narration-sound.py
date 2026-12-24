@@ -216,6 +216,17 @@ def fx_drops():           # condensation: a few droplets
         out[a:a + len(x)] += x
     return out
 
+def fx_rain():            # rain on glass: single drops, each its own pitch and place, thicker in the middle
+    sec, r = 4.6, np.random.default_rng(11); n = I(sec); out = np.zeros((2, n)); k0 = np.arange(n) / SR
+    ts = [0.05, 0.42, 0.71] + sorted(0.9 + 2.9 * r.beta(1.6, 2.0) for _ in range(34))
+    for j, tt in enumerate(ts):
+        big = j < 3 or r.random() < 0.28; f = r.uniform(620, 1150) if big else r.uniform(1300, 3100); d = r.uniform(0.045, 0.085) if big else r.uniform(0.014, 0.034)
+        L = I(d * 5); k = np.arange(L) / SR; x = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.55 * (1 - np.exp(-k / (d * 0.8))))) / SR) * np.exp(-k / d) * np.minimum(1, k / 0.0015)   # (a drop rings upward: the bubble under it closes)
+        x[:I(0.004)] += 0.35 * r.standard_normal(I(0.004)) * np.linspace(1, 0, I(0.004)); x *= db(-20 if big else -26) * r.uniform(0.55, 1); p = r.uniform(0.12, 0.88) * np.pi / 2; a = I(tt); m = min(L, n - a)
+        out[0, a:a + m] += x[:m] * np.cos(p); out[1, a:a + m] += x[:m] * np.sin(p)
+    soft = np.sin(np.pi * np.clip(k0 / sec, 0, 1)) ** 2 * db(-47)          # and the shower itself, far off
+    return out + np.stack([fft_filter(r.standard_normal(n), lo=1800, hi=7000) for _ in range(2)]) * soft
+
 def fx_ignite():          # a warm low hum swelling up
     sec = 3.2; n = I(sec); k = np.arange(n) / SR
     hum = sum(a * np.sin(2 * np.pi * f * k) for f, a in ((55, 1), (110, 0.5), (165, 0.25), (220, 0.12)))
@@ -277,7 +288,7 @@ def fx_crack():           # ice taking hold: a few sharp ticks and a high ping
     return out
 
 FX = {"swish": (fx_swish, 0.2), "wave": (fx_wave, 0.15), "boil": (fx_boil, 0.25), "crack": (fx_crack, 0.3), "whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
-      "drops": (fx_drops, 0.35), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
+      "drops": (fx_drops, 0.35), "rain": (fx_rain, 0.22), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
       "static": (lambda: static(1.4), 0.1)}
 
 # ---------- music: quiet rhythms under a passage ----------
