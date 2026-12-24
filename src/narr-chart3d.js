@@ -39,6 +39,7 @@
 //           (src/narr-chart3d-open.js), seen from straight above, density lines upright.   wake3: 0..1 the white light
 //           behind the front, brightest at its edge.
 //   axes3 (narr-axes.js): the chart's own axes at the frame's edges;   rail3 (narr-rails.js): the thermometer at the side; sweep3: the density line back to the start and out again; cloud3, stars3 (narr-gas.js): the gas and the first stars.
+//   paper3 (narr-paper.js): the white sheet of overprinted grids the "condensation" video opens and ends on.
 //   dust3, gas3: the catalogue's dots and the gas round the stars' cycle (src/narr-stardust.js).
 //   th3, icon3, hud3: the theater, its icons and its counters (src/narr-chart3d-theater.js).   pre3: the first half minute
 //           (src/narr-chart3d-pre.js).   drop3: { r, m, size, k, tall }  rings running out from a place, a drop at their middle.
@@ -59,6 +60,8 @@ import { makeRails } from "./narr-rails.js";
 import { makeAxes } from "./narr-axes.js";
 import { makeDroplets } from "./narr-droplets.js";
 import { makeGas } from "./narr-gas.js";
+import { makePaper } from "./narr-paper.js";
+import { makeAfter } from "./narr-after.js";
 import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
@@ -70,7 +73,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, u) => a + (b - a) * clamp(u);
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const hash = (i, j = 0) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
-const slugOf = (o) => o.slug || o.name.toLowerCase().replace(/[()₂]/g, "").trim().replace(/\s+/g, "-");
+const slugOf = (o) => o.slug || o.name.toLowerCase().replace(/[()₂*]/g, "").trim().replace(/\s+/g, "-");
 const OBJ = new Map(OBJECTS.map(o => [o.name.toLowerCase(), o]));
 const HOPF = { up: "up", down: "down", electron: "electron", proton: "proton", neutron: "neutron", hydrogen: "hydrogen", helium: "helium", "water (h₂o)": "water-h2o" };
 const RGB = { particle: [255, 214, 102], composite: [255, 150, 120], atomic: [120, 220, 255], micro: [150, 235, 160], macro: [255, 255, 255], planet: [120, 170, 255], star: [255, 225, 150], galaxy: [215, 190, 255], largescale: [255, 255, 255] };
@@ -228,7 +231,7 @@ export function createChart3D() {
     const sw = all.find(c => c.sweep3), F0 = track(all, "front3", 93.7, 4), SW = sw && { t0: sw.time, t1: sw.time + sw.sweep3.at(-1)[0], at: pathOf(sw.sweep3.map(([d, v]) => ({ t: sw.time + d, v: [v] }))) };   // sweep3: [[s after the cue, density] …]: the density line goes back to the start and runs out again
     return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
-      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
+      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), paper: makePaper(all), after: makeAfter(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -239,6 +242,8 @@ export function createChart3D() {
     const fsOn = P.fs ? P.fs.on(t) : 0; if (fsOn < 0.999) drawChart(ctx, w, h, t, HH, TALL, TX);
     PROJ = fsOn < 0.999 ? PROJ : null; let N = null; if (fsOn > 0.001) N = drawFields(ctx, w, h, t, HH, TX, fsOn);
     const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, lab: clouds }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
+    if (P.glass) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.glass.draw(ctx, { t, HH }); ctx.restore(); }   // last: it is on the screen, over everything but the words
+    if (P.after) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.after.draw(ctx, { t, HH }); ctx.restore(); }
     return true;
   } };
 
@@ -426,15 +431,15 @@ export function createChart3D() {
     const dot = P.dot(t), wh = P.white(t);
     if (dot > 0.01) { const g = ctx.createRadialGradient(360, HH / 2, 0, 360, HH / 2, 26); g.addColorStop(0, `rgba(255,255,255,${dot})`); g.addColorStop(0.2, `rgba(255,255,255,${0.9 * dot})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(330, HH / 2 - 30, 60, 60); }
     // ---- the theater's frame: the counters, and what the icons read on the two scales
-    if (P.hud.any && P.hud.at("on", t) > 0.01) { let crest = null; const Ln = lineOf("front", front); { let best = 1e9; for (let i = 0; i <= 400; i++) { const e = i / 400, r = Ln.b[0] + (Ln.a[0] - Ln.b[0]) * e * e, m = Ln.b[1] + (Ln.a[1] - Ln.b[1]) * e * e, p = proj(r, sitY(r, m), -m); if (p[2] > 1 || p[2] < -1 || p[0] < 0 || p[0] > 712 || p[1] < 270 || p[1] > 1070) continue; const d = Math.hypot(p[0] - 640, p[1] - 800); if (d < best) { best = d; crest = p; } } } PROJ.crest = crest;
+    if (P.hud.any && P.hud.at("on", t) > 0.01) { let crest = null; const Ln = lineOf("front", front); { let best = 1e9; for (let i = 0; i <= 400; i++) { const e = i / 400, r = Ln.b[0] + (Ln.a[0] - Ln.b[0]) * e * e, m = Ln.b[1] + (Ln.a[1] - Ln.b[1]) * e * e, p = proj(r, sitY(r, m), -m); if (p[2] > 1 || p[2] < -1 || p[0] < 0 || p[0] > 712 || p[1] < 270 || p[1] > 1070) continue; const d = Math.hypot(p[0] - 640, p[1] - 800); if (d < best) { best = d; crest = p; } } } if (P.paper && !(P.sweep && t > P.sweep.t0)) crest = null; PROJ.crest = crest;
       const low = P.hud.at("on", t) * P.hud.at("low", t, 1); for (const ic of ICONS) { if (!ic.read || ic.zv < 0) continue; const a = 0.8 * low * ic.a * ease((ic.age - 0.5) / 0.6); if (a < 0.02) continue; const k = ease((ic.age - 0.5) / 1.1), g0 = proj(ic.r, sitY(ic.r, ic.m), -ic.m);   // along the chart's own grid to the scale on the Compton line
         for (const [r, col] of [[ic.r, "130,215,255"], [CO - ic.m, "255,190,110"]]) { const cp = proj(r, sitY(r, CO - r), -(CO - r)); if (cp[2] > 1) continue; ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 2.6; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(lerp(g0[0], cp[0], k), lerp(g0[1], cp[1], k)); ctx.stroke(); ctx.setLineDash([]); if (k > 0.98) { ctx.fillStyle = `rgba(${col},${a})`; ctx.beginPath(); ctx.arc(cp[0], cp[1], 6, 0, TAU); ctx.fill(); } } }
       if (!(P.rails?.on(t) > 0.004)) drawHud(ctx, P.hud, { t, front, proj, dist, crest, row: P.sweep && t > P.sweep.t0 ? 1 : 0 }); }
     drawPre(ctx, P.pre, { t, HH });
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     drawPre(ctx, P.pre, { t, HH, late: true });
-    if (P.axes) P.axes.draw(ctx, { t, HH, proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)), news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
-    if (P.glass) P.glass.draw(ctx, { t, HH });   // last: it is on the screen, over everything but the words
+    const PA = P.paper ? P.paper.on(t) : 0; if (PA > 0.004) { P.paper.draw(ctx, { ax: P.axes ? [P.axes.on(t), P.axes.side(t)] : [0, 0], R, cam, cv, w, h, t, HH, proj: PROJ.proj, dist, cr, cm, front }); if (P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj, dist, crest: null, row: 0 }); }   // (the clock over the paper)
+    if (P.axes) P.axes.draw(ctx, { t, HH, proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)) + PA, news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
     ctx.restore();
   }
 }

@@ -29,7 +29,7 @@ for (const q of SIZE) if ([-28, -10, 2, 17.976].includes(q[0])) q[2] = -1;   // 
 for (const L of [SIZE, ENERGY, MASS]) for (const q of L) q.gap = Math.min(99, ...L.filter(o => o !== q && o[2] <= q[2]).map(o => Math.abs(o[0] - q[0])));
 
 export function makeAxes(cues) { const T = tracks(cues, "axes3"); if (!T.any) return null;
-  return { on: (t) => T.at("on", t), draw(c, { t, HH, proj, cr, cm, dist, temp = 0, news = [], paper = 0 }) { const on = T.at("on", t), ON = on, side = T.at("side", t), kE = ease(1 - 2 * side), kM = ease(2 * side - 1); if (on < 0.004 || !proj) return; let HALO = true;
+  return { on: (t) => T.at("on", t), side: (t) => T.at("side", t), draw(c, { t, HH, proj, cr, cm, dist, temp = 0, news = [], paper = 0 }) { const on = T.at("on", t), ON = on, side = T.at("side", t), kE = ease(1 - 2 * side), kM = ease(2 * side - 1); if (on < 0.004 || !proj) return; let HALO = true;
     const FY = 1176, XL = 80, XR = 626, TOP = 296, LOW = 1052, h = 0.12 * dist;
     const word = (s, x, y, px, rgb, al, align = "left", w = 600) => { if (al < 0.02) return; c.font = `${w} ${px}px Inter, sans-serif`; c.textAlign = align; c.lineJoin = "round"; c.lineWidth = px * 0.24; c.strokeStyle = `rgba(0,0,0,${0.8 * al})`; if (HALO) c.strokeText(s, x, y); c.fillStyle = `rgba(${rgb},${al})`; c.fillText(s, x, y); };
     const stroke = (x0, y0, x1, y1, rgb, al, w = 2, dash) => { if (al < 0.01) return; c.strokeStyle = `rgba(${rgb},${al})`; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); };

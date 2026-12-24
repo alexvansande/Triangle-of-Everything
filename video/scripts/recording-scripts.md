@@ -2426,3 +2426,8 @@ The two passages alone (the author, 2026-12-10: "will record it like this in the
 ## The Lower Limit (long video 3): transitions
 
 Every join with the passages before and after it, as the video stands, to rewrite or re-record whole: `video/scripts/to-record-2026-12-19-lower-limit-transitions.md` (2026-12-18).
+
+
+## The universe as condensation (long-05-condensation)
+
+Not recorded yet: the draft video plays a guide cut from the spoken draft of 24 December 2026. Script and changes: [universe-as-condensation-2026-12-24.md](universe-as-condensation-2026-12-24.md).
