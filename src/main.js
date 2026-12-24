@@ -2893,10 +2893,7 @@ function visitPackedClusters(projected, th2, visit) {
 }
 
 let lastObjectScale = null;
-function drawObjects({ interactive = false, userScale = false } = {}) {
-  // Use the smaller candidate window while zooming and when also drawing
-  // live 3D images. Prior visibility chooses only the search strategy.
-  const limitDust = userScale || (interactive && _cmbIcons?.hasImages);
+function drawObjects({ interactive = false, userScale = false, started = 0 } = {}) {
   lastObjectScale = currentK;
   const findClusters = userScale ? visitPackedClusters : visitClusters;
   const reserve = userScale ? packedPriorityCircles : priorityCircles;
@@ -3536,6 +3533,14 @@ function drawObjects({ interactive = false, userScale = false } = {}) {
     .attr("display", o => (_labelsEnabled && o._showLabel && !_labelHide?.has(o.name)) ? null : "none");
 
   _lastProjected = shownDots.filter(o => o.sx >= 0 && o.sx <= cw && o.sy >= 0 && o.sy <= ch);
+
+  // On dense pans use the zoom window if hundreds of circles are
+  // animating, or the frame has already taken 5 ms. These heuristics
+  // only select the search strategy. Both paths test the current position
+  // in the same priority order, including retained and focused dots.
+  const limitDust = userScale || (interactive && (_cmbIcons?.hasImages ||
+    (dustDots().length >= 128 &&
+      (_connDotEls.length * clusterDots() >= 256 || performance.now() - started >= 5))));
 
   // Dust fills whatever room the curated objects leave — it never sits on
   // a curated dot, icon or visible label.
@@ -7016,6 +7021,7 @@ function redrawVectors() {
  *  frame. It is NOT a dots-only fast path — labels must never strand or scale
  *  mid-zoom (see memory feedback-zoom-keep-labels). */
 function redrawVectorsLight() {
+  const started = performance.now();
   drawRegions();
   drawGrid();
   drawDensityLines();
@@ -7038,7 +7044,7 @@ function redrawVectorsLight() {
   const scaling = lastObjectScale !== null && currentK !== lastObjectScale;
   const interactive = _userZoomGesture && !IN_VIDEO;
   const userScale = interactive && scaling;
-  drawObjects({ interactive, userScale });
+  drawObjects({ interactive, userScale, started });
   drawHighlight();
   drawAxes();
   updateMinimap();
