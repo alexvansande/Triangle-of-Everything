@@ -250,6 +250,32 @@ function ranksInView(data, view) {
   return list;
 }
 
+// Preserve the editor's rank and the extra margin for remembered dots.
+// The interactive pass supplies the inverse scales, including on a pan.
+function visibleDotOrder(view, rank, r, m, lead) {
+  const { cw, ch } = view;
+  // A new dot must land inside the viewport. Retained ones still get
+  // 256px of margin. Reject clear misses before projection, leaving
+  // one pixel for roundoff. The exact screen test below is unchanged.
+  const left = view.invertX(-1), right = view.invertX(cw + 1);
+  const bottom = view.invertY(ch + 1), top = view.invertY(-1);
+  const retainedDots = [];
+  const newDots = [];
+  for (let j = 0; j < rank.length; j++) {
+    const i = rank[j];
+    const saved = _dotDecisions.get(i);
+    if (saved === false) continue;
+    if (!saved && (r[i] < left || r[i] > right || m[i] < bottom || m[i] > top)) continue;
+    if (lead(i) || _priorityIcons.has(i)) continue;
+    if (saved) retainedDots.push(i);
+    else newDots.push(i);
+  }
+  return [...(_focused == null ? [] : [_focused]),
+    ...[..._pictured].filter(i => i !== _focused),
+    ...[..._priorityIcons.keys()].filter(i => !lead(i)),
+    ...retainedDots, ...newDots];
+}
+
 /**
  * Draw the dust layer.
  * @param layer    d3 selection of the <g> to draw into
@@ -331,7 +357,7 @@ export function drawDust(layer, view, blockers, colorOf) {
   // Existing visible decisions reserve their space before new arrivals.
   // Existing hidden decisions remain hidden until the next zoom epoch.
   const lead = (i) => i === _focused || _pictured.has(i);
-  const order = [...(_focused == null ? [] : [_focused]),
+  const order = view.invertX && view.invertY ? visibleDotOrder(view, rank, r, m, lead) : [...(_focused == null ? [] : [_focused]),
     ...[..._pictured].filter(i => i !== _focused),
     ...[..._priorityIcons.keys()].filter(i => !lead(i)),
     ...rank.filter(i => !lead(i) && !_priorityIcons.has(i) && _dotDecisions.get(i) === true),

@@ -2893,7 +2893,7 @@ function visitPackedClusters(projected, th2, visit) {
 }
 
 let lastObjectScale = null;
-function drawObjects(accelerate = false) {
+function drawObjects(accelerate = false, limitDust = false) {
   lastObjectScale = currentK;
   const findClusters = accelerate ? visitPackedClusters : visitClusters;
   const reserve = accelerate ? packedPriorityCircles : priorityCircles;
@@ -3537,7 +3537,7 @@ function drawObjects(accelerate = false) {
   // Dust fills whatever room the curated objects leave — it never sits on
   // a curated dot, icon or visible label.
   drawDust(lDust, {
-    invertX: accelerate ? xS.invert : null, invertY: accelerate ? yS.invert : null,
+    invertX: limitDust ? xS.invert : null, invertY: limitDust ? yS.invert : null,
     px, py, cw, ch, mobile: _isMobile,
     parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: slugFor,
     bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[slugFor(name)] || 1),
@@ -7033,13 +7033,19 @@ function redrawVectorsLight() {
   // A pinch can continue as a one-finger pan. Compare with the last
   // rendered scale, not the tile anchor at the start of the gesture.
   const scaling = lastObjectScale !== null && currentK !== lastObjectScale;
-  drawObjects(_userZoomGesture && !IN_VIDEO && scaling);
+  const interactive = _userZoomGesture && !IN_VIDEO;
+  const userScale = interactive && scaling;
+  // Also narrow the dot search on pans that have a live image to draw.
+  // Last frame's visibility only chooses the search strategy. It never
+  // decides which images, labels or points will appear in this frame.
+  drawObjects(userScale, userScale || (interactive && _cmbIcons?.hasImages));
   drawHighlight();
   drawAxes();
   updateMinimap();
   updateScaleBar();
   if (_objFocus) applyObjFocus();
   _narrRedrawHook?.();
+  return userScale;
 }
 
 // =============================================================
@@ -7137,11 +7143,11 @@ const zoomBehavior = d3.zoom()
           lTilesBase.attr("transform", tf);
         }
         // Full SVG redraw every frame for smooth icon/label/grid transitions
-        redrawVectorsLight();
+        const userScale = redrawVectorsLight();
         syncBgNoise();
         updateReadout(null);
         rafPending = false;
-        _cmbIcons?.draw();
+        _cmbIcons?.draw(userScale);
         _hopfIcons?.draw();  // live icons follow this frame's positions, not the last one's
         _laniakeaIcons?.draw();
         _starIcons?.draw();
