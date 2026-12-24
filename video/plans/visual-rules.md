@@ -328,3 +328,6 @@ White lines and dots on black, the key word in yellow, no more than three moving
   and is gone as the next begins (`backing: { track, echo: { from, to, gain } }`, scripts/narration-sound.py).
 - **Droplets on the glass** ("like droplets in the rain"): the screen itself mists over, beads form and a few run, with
   single drops heard (`glass3`, `src/narr-droplets.js`; sound `fx: "rain"`). Echo on the music stays faint (-12 dB).
+- The droplets last the whole condensing section, from "So as the universe goes down" to a few seconds into the stars.
+  Natural sounds are recordings (`video/sounds/`), not synthesized (sine-sweep drops "feel like a bunch of frogs").
+- "Infinity" (the dodecahedra): six rooms, turning inside them (`TURNS` in `src/narr-dodeca.js`), not a straight tunnel.

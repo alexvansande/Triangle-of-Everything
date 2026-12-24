@@ -24,7 +24,7 @@ export function drawPre(ctx, P, { t, HH, late }) { if (!P.any) return; const g =
     ctx.globalCompositeOperation = "source-over"; if (flood > 0) { ctx.fillStyle = `rgba(255,255,255,${flood})`; ctx.fillRect(0, 0, 720, HH); } }
   if (!late) { ctx.restore(); return; }
   // no end: a space of rooms, flown through (narr-dodeca.js); then its lines come together as the clock
-  const seen = P.at("space", t), morph = P.at("morph", t); if (seen > 0.001 && morph < 0.999) drawSpace(ctx, { p: P.at("trip", t), pEnd: 4, seen, HH, cx: CX, cy: CY, ink: INK, morph, alpha: 1, to: clockLines(CX, CY) });
+  const seen = P.at("space", t), morph = P.at("morph", t); if (seen > 0.001 && morph < 0.999) drawSpace(ctx, { p: P.at("trip", t), pEnd: 6, seen, HH, cx: CX, cy: CY, ink: INK, morph, alpha: 1, to: clockLines(CX, CY) });
   // on the white: time has no hands to it, length has no marks
   const clock = g("clock") * (1 - off); if (clock > 0.01) { const no = g("noclock"), R = CLK, out = g("clockout"), al = clock * (1 - out); ctx.save(); ctx.translate(CX, CY); ctx.strokeStyle = `rgba(${INK},${al})`; ctx.lineCap = "round"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * ease(clock)); ctx.stroke();
     for (let i = 0; i < 12; i++) { const k = 1 - ease(no * 2.4 - 0.1 * i), an = TAU * i / 12; ctx.strokeStyle = `rgba(${INK},${al * k})`; ctx.lineWidth = i % 3 ? 4 : 7; ctx.beginPath(); ctx.moveTo((R - 18) * Math.sin(an), -(R - 18) * Math.cos(an)); ctx.lineTo((R - (i % 3 ? 32 : 42)) * Math.sin(an), -(R - (i % 3 ? 32 : 42)) * Math.cos(an)); ctx.stroke(); }

@@ -44,7 +44,7 @@ export default {
   title: "The Big Bang as a cooldown",
   blurb: "",
   chart3d: true,
-  sound: [{ at: "condensing like droplets", offset: 0.55, fx: "rain", gain: 5 }],   // (with the droplets on the screen, glass3)
+  sound: [{ at: "So as the universe goes down", offset: -0.2, fx: "rain", sec: 13.6 }],   // (with the droplets on the screen, glass3)
   captionBottom: "11.5%",   // clear of the size axis
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [
@@ -56,7 +56,7 @@ export default {
     { at: "drop that notion", white3: 1, dur: 0.8 },
     // "infinity": a space with no end, seen from inside, one room after another; its lines come together as the clock
     { at: "instead think about", pre3: { space: 1, dur: 2.6 } },
-    { at: "think about infinity", pre3: { trip: 4, dur: 7.7 } },
+    { at: "think about infinity", offset: -1.0, pre3: { trip: 6, dur: 8.8 } },
     { at: "all particles", offset: 0.1, pre3: { morph: 1, dur: 1.7 } },
     { at: "has always existed", offset: 0, pre3: { clock: 1, dur: 0.02 } },
     { at: "time hasn't been", pre3: { noclock: 1, dur: 1.6 } },
@@ -168,13 +168,14 @@ export default {
     // this time we follow the density line expanding but keep the origin in view as we zoom out and we highlight the objects
     // condensed out of the density line either right as it passes or a few seconds later when the clock reaches the correct
     // moment"): the clock and the line run back to the first corner; a burst; then out, everything at its own time
+    // (drops on the glass from here to the stars, the author, 2026-12-23: "it should start as soon as you start the whole
+    // section, and it should last a few more seconds": src/narr-droplets.js)
+    { at: "So as the universe goes down", offset: -0.1, glass3: { dur: 13.6 } },
     { at: "So as the universe goes down", offset: 0.35, axes3: { side: 0, dur: 1 }, ages3: AGES, sweep3: SWEEP.map(([s, f]) => [s - 0.35, f]), rail3: { on: 0, dur: 0.6 }, ahead3: 0, wake3: 1, ground3: 1, ripple3: 0.35, grid3: 0.4, dur: 1, dust3: { stars: 0, big: 1, dur: 0.6 }, cloud3: { on: 0, dur: 0.6 }, all3: { galaxy: 0, star1: 0, small: 0, dur: 0.6 }, objs3: { "Blue Supergiant": false }, cam3: { ...corner(26), dur: 1 } },
     { at: "So as the universe goes down", offset: 1.45, boom3: { r: -32.79, m: -4.66, k: 0.45 }, dust3: { born: 0, dur: 0.01 } },
     ...SWEEP.slice(3).map(([s], i) => ({ at: "So as the universe goes down", offset: SWEEP[i + 2][0], cam3: { ...corner(BACK[i]), dur: s - SWEEP[i + 2][0] } })),
     { at: "So as the universe goes down", offset: 3.1, icon3: { id: "top", kind: "top", r: -15.94, m: -21.51, size: 40, label: "Quarks", lp: 17, side: "left" } },
     { at: "So as the universe goes down", offset: 4.0, icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.777, size: 40, label: "Protons", lp: 17, side: "down" } },
-    // (drops on the glass as the line is said, the author, 2026-12-23: src/narr-droplets.js)
-    { at: "So as the universe goes down", offset: 4.45, glass3: { dur: 4.6 } },
     { at: "So as the universe goes down", offset: 6.7, icon3: { id: "hydrogen", kind: "atom", r: -8.28, m: -23.777, size: 40, label: "Atoms", lp: 17, side: "right" } },
     { at: "So as the universe goes down", offset: 7.5, axes3: { side: 1, dur: 0.5 } },
     { at: "So as the universe goes down", offset: 7.7, objs3: { "Blue Supergiant": { size: 26, label: "Stars", left: true } }, hl3: "Blue Supergiant", dust3: { stars: 1.4, dur: 0.1 } },
