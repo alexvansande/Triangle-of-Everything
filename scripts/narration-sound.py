@@ -216,14 +216,9 @@ def fx_drops():           # condensation: a few droplets
         out[a:a + len(x)] += x
     return out
 
-def fx_rain(sec=13.0):    # rain on a window pane, recorded (video/sounds/CREDITS.md): single taps, thin at first (the author,
-    # 2026-12-23, of drops made by sine sweeps: "feels like a bunch of frogs … try an open library of raindrops")
-    path = os.path.join(os.path.dirname(__file__), "..", "video", "sounds", "rain-against-the-window.ogg"); n = I(sec); k = np.arange(n) / SR
-    def part(off): return fft_filter(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(off), "-i", path, "-t", str(sec + 0.5), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)[:n], lo=550, order=2)   # (the wind in the microphone taken off)
-    mid = part(48.5); st = np.stack([mid + 0.7 * part(24.0), mid + 0.7 * part(60.0)]); q = np.sqrt((st.mean(0)[: n // 480 * 480].reshape(-1, 480) ** 2).mean(1))
-    slow = np.convolve(np.pad(q, 50, mode="edge"), np.ones(101) / 101, "valid"); lev = np.minimum(1, np.median(slow) / slow)   # gusts held down to the rest (1 s)
-    st = st * np.interp(np.arange(n), np.arange(len(q)) * 480 + 240, lev); q = np.sqrt((st.mean(0)[: n // 480 * 480].reshape(-1, 480) ** 2).mean(1))
-    return st / np.percentile(q, 99) * db(-24) * np.minimum(1, k / 1.5) * np.clip((sec - k) / 3.0, 0, 1) ** 1.5
+def fx_thumps(c):         # drops landing: a few small dull thumps, `hits` of the cue (scripts/sound_drops.py)
+    from sound_drops import drops
+    return drops(SR, c["sec"], c["hits"], c.get("kind", "thump")) * db(-17)
 
 def fx_ignite():          # a warm low hum swelling up
     sec = 3.2; n = I(sec); k = np.arange(n) / SR
@@ -286,7 +281,7 @@ def fx_crack():           # ice taking hold: a few sharp ticks and a high ping
     return out
 
 FX = {"swish": (fx_swish, 0.2), "wave": (fx_wave, 0.15), "boil": (fx_boil, 0.25), "crack": (fx_crack, 0.3), "whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
-      "drops": (fx_drops, 0.35), "rain": (fx_rain, 0.06), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
+      "drops": (fx_drops, 0.35), "thumps": (fx_thumps, 0.10), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
       "static": (lambda: static(1.4), 0.1)}
 
 # ---------- music: quiet rhythms under a passage ----------
@@ -361,7 +356,7 @@ for c in cues:
     elif "fx" in c:
         fn, wet = FX[c["fx"]]
         at = (c["e"] if c.get("atEnd") else c["s"]) + c.get("offset", 0)
-        add((fn(c["sec"]) if "sec" in c else fn()) * db(c.get("gain", 0)), at, pan=c.get("pan", 0), wet=wet); done.append(f"fx {c['fx']}")
+        add((fn(c) if "hits" in c else fn()) * db(c.get("gain", 0)), at, pan=c.get("pan", 0), wet=wet); done.append(f"fx {c['fx']}")
     elif "piano" in c:
         # a long soft piano note (MIDI number `piano`, `sec` long, 5 s by default) in the hall, to mark a beat under the
         # voice (the Wavelengths log rings, the author, 2026-12-08: "add some long piano notes when you talk about the

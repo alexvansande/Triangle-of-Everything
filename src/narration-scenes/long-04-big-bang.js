@@ -44,7 +44,8 @@ export default {
   title: "The Big Bang as a cooldown",
   blurb: "",
   chart3d: true,
-  sound: [{ at: "So as the universe goes down", offset: -0.2, fx: "rain", sec: 13.6, gain: -12 }],   // (with the droplets on the screen, glass3)
+  // small dull thumps, one as each big drop on the glass lets go (the times of glass3's heavy ones): [second, side, size]
+  sound: [{ at: "So as the universe goes down", offset: -0.1, fx: "thumps", sec: 13.6, hits: [[2, -0.3, 0.35], [3.1, 0.5, 0.3], [4.1, -0.17, 0.8], [5.12, -0.39, 0.7], [5.83, -0.67, 0.9], [6.82, 0.8, 1], [7.31, -0.38, 0.95], [8.13, 0.32, 0.7], [8.81, 0.98, 0.6], [9.48, -0.58, 0.6], [10.61, 0.81, 0.85], [11.32, 0.97, 0.5]] }],
   captionBottom: "11.5%",   // clear of the size axis
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [
