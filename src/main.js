@@ -2838,6 +2838,31 @@ function projectFreshLabels(layer) {
   });
 }
 function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + "," + (point.y-o.sy) + ")"; }
+// Connected components of the dots within sqrt(th2) px of each other, two or more strong, each handed
+// to visit(members) in the order they were found. Coordinates are packed into typed arrays; an earlier
+// component is closed, and the distance test is symmetric, so only later dots need testing.
+function visitClusters(projected, th2, visit) {
+  if (th2 < 0) return;
+  const count = projected.length;
+  const marked = new Uint8Array(count);
+  const xs = new Float64Array(count), ys = new Float64Array(count);
+  for (let i = 0; i < count; i++) { xs[i] = projected[i].sx; ys[i] = projected[i].sy; }
+  for (let i = 0; i < count; i++) {
+    if (marked[i]) continue;
+    const members = [projected[i]];
+    for (let head = 0; head < members.length; head++) {
+      const p = members[head], x = p.sx, y = p.sy;
+      for (let j = i + 1; j < count; j++) {
+        if (marked[j]) continue;
+        const dx2 = (x - xs[j]) ** 2;
+        if (dx2 > th2) continue;
+        if (dx2 + (y - ys[j]) ** 2 <= th2) { marked[j] = 1; members.push(projected[j]); }
+      }
+    }
+    if (members.length >= 2) visit(members);
+  }
+}
+
 // interactive: a user's own pan or zoom on the site (never a video's camera): the dust layer then
 // searches only the catalogue dots near the viewport (src/dust.js, ranksInView)
 function drawObjects({ interactive = false } = {}) {
@@ -2983,57 +3008,39 @@ function drawObjects({ interactive = false } = {}) {
   // --- Cluster detection: connected components within CLUSTER_THRESHOLD px ---
   const th2 = _posterLabels ? -1 : CLUSTER_THRESHOLD * CLUSTER_THRESHOLD; // poster: no clusters
   const clusters = [];
-  const assigned = new Set();
+  visitClusters(projected, th2, members => {
+    const groups = [...new Set(members.map(p => p.group).filter(Boolean))];
+    const hasSharedGroup = groups.length === 1 && members.every(p => p.group === groups[0]);
 
-  projected.forEach(o => {
-    if (assigned.has(o)) return;
-    const queue = [o];
-    const visited = new Set([o]);
-    while (queue.length) {
-      const p = queue.shift();
-      for (const q of projected) {
-        if (assigned.has(q) || visited.has(q)) continue;
-        const d2 = (p.sx - q.sx) ** 2 + (p.sy - q.sy) ** 2;
-        if (d2 <= th2) { visited.add(q); queue.push(q); }
+    if (members.length > 2 || hasSharedGroup) {
+      const cx = members.reduce((s, p) => s + p.sx, 0) / members.length;
+      const cy = members.reduce((s, p) => s + p.sy, 0) / members.length;
+      let label;
+      if (hasSharedGroup) {
+        label = groups[0];
+      } else {
+        const BH_SC = new Set(["primordial_bh", "stellar_bh", "supermassive_bh"]);
+        const subcats = [...new Set(members.map(p => p.subcat).filter(Boolean))];
+        // Exclude BH subcats — they get dedicated rotated labels along S line
+        const nonBH = subcats.filter(s => !BH_SC.has(s));
+        const catKey = Object.keys(CATEGORIES).find(k => CATEGORIES[k] === members[0].cat);
+        if (nonBH.length === 1 && SUBCAT_LABELS[nonBH[0]]) {
+          label = SUBCAT_LABELS[nonBH[0]];
+        } else if (nonBH.length >= 2 && nonBH.length <= 4) {
+          const parts = nonBH.map(s => SUBCAT_LABELS[s]).filter(Boolean);
+          label = parts.length >= 2 ? parts.slice(0, -1).join(", ") + " & " + parts[parts.length - 1] : catDisplayLabel(catKey);
+        } else if (nonBH.length === 0 && subcats.length > 0) {
+          // All subcats are BH — skip this cluster label (dedicated labels handle it)
+          label = null;
+        } else {
+          label = catDisplayLabel(catKey);
+        }
       }
-    }
-    if (visited.size >= 2) {
-      const members = [...visited];
-      members.forEach(p => assigned.add(p));
-
-      const groups = [...new Set(members.map(p => p.group).filter(Boolean))];
-      const hasSharedGroup = groups.length === 1 && members.every(p => p.group === groups[0]);
-
-      if (visited.size > 2 || hasSharedGroup) {
-        const cx = members.reduce((s, p) => s + p.sx, 0) / members.length;
-        const cy = members.reduce((s, p) => s + p.sy, 0) / members.length;
-        let label;
-        if (hasSharedGroup) {
-          label = groups[0];
-        } else {
-          const BH_SC = new Set(["primordial_bh", "stellar_bh", "supermassive_bh"]);
-          const subcats = [...new Set(members.map(p => p.subcat).filter(Boolean))];
-          // Exclude BH subcats — they get dedicated rotated labels along S line
-          const nonBH = subcats.filter(s => !BH_SC.has(s));
-          const catKey = Object.keys(CATEGORIES).find(k => CATEGORIES[k] === members[0].cat);
-          if (nonBH.length === 1 && SUBCAT_LABELS[nonBH[0]]) {
-            label = SUBCAT_LABELS[nonBH[0]];
-          } else if (nonBH.length >= 2 && nonBH.length <= 4) {
-            const parts = nonBH.map(s => SUBCAT_LABELS[s]).filter(Boolean);
-            label = parts.length >= 2 ? parts.slice(0, -1).join(", ") + " & " + parts[parts.length - 1] : catDisplayLabel(catKey);
-          } else if (nonBH.length === 0 && subcats.length > 0) {
-            // All subcats are BH — skip this cluster label (dedicated labels handle it)
-            label = null;
-          } else {
-            label = catDisplayLabel(catKey);
-          }
-        }
-        if (label !== null) {
-          clusters.push({ members, cx, cy, label, cat: members[0].cat });
-        } else {
-          // BH-only cluster: still suppress individual labels but no cluster label
-          members.forEach(o => { o._inCluster = true; o._clusterLabel = ""; });
-        }
+      if (label !== null) {
+        clusters.push({ members, cx, cy, label, cat: members[0].cat });
+      } else {
+        // BH-only cluster: still suppress individual labels but no cluster label
+        members.forEach(o => { o._inCluster = true; o._clusterLabel = ""; });
       }
     }
   });
