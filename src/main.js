@@ -7148,8 +7148,11 @@ enableTrackpadPinch(svg.node(), [svg.node(), clickTargetContainer]);
 // chart shows the stills and never fetches the renderer and its molecules (public/hopf/)
 // (the chart draws them itself right after a pan/zoom redraw, so they don't trail a frame behind)
 let _hopfIcons = null, _cmbIcons = null;
-// the observable universe turning live, in 3D: the CMB around the zoom's cosmic web (src/cmb-object.js)
-startCmbIcons(document.getElementById("chart"), { busy: () => rafPending }).then(h => { _cmbIcons = h; });
+// the observable universe and Our Universe turning live, in 3D (src/cmb-object.js), in the videos only:
+// the plain chart shows their stills, as it does for the particles, Laniakea and the stars (the author,
+// 2026-12-25: redrawn every frame they cost half the frame rate whenever in view). ?cmb3d=1 shows them live.
+if (IN_VIDEO || new URLSearchParams(location.search).get("cmb3d") === "1")
+  startCmbIcons(document.getElementById("chart"), { busy: () => rafPending }).then(h => { _cmbIcons = h; });
 if (IN_VIDEO) startHopfIcons(document.getElementById("chart"), { busy: () => rafPending, dim: dollyDim }).then(h => { _hopfIcons = h; });
 let _laniakeaIcons = null;
 startLaniakeaIcons(document.getElementById("chart"), { busy: () => rafPending, dim: dollyDim }).then(h => { _laniakeaIcons = h; });

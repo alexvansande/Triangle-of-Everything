@@ -1,6 +1,7 @@
-// The observable universe and Our Universe (everything inside the cosmic event horizon) turn live, in 3D, wherever they're on screen: the
-// app and the videos (the author, 2026-11-03 and 2026-11-08). Each one's code loads the first time it's
-// in view; ?cmb3d=0 keeps the still pictures. An object with a `backdrop` (Our Universe) gets a
+// The observable universe and Our Universe (everything inside the cosmic event horizon) turn live, in 3D, wherever they're on screen,
+// in the videos only (the author, 2026-12-25; in the app too from 2026-11-03 until then). The site's chart shows the
+// stills, content/icons/observable-universe.webp and our-universe.webp (scripts/export-cmb-icon.mjs); ?cmb3d=1 turns
+// them live there. Each one's code loads the first time it's in view; ?cmb3d=0 keeps the still pictures in a video. An object with a `backdrop` (Our Universe) gets a
 // frosted pane under its disc: the chart shows through it blurred, not a black hole in the grid
 // (the author, 2026-11-09).
 const LIVE={
