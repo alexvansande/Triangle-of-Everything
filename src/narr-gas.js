@@ -10,10 +10,11 @@
 import * as THREE from "./vendor/three/three.module.min.js";
 import { tracks } from "./narr-chart3d-theater.js";
 const TAU = Math.PI * 2, hash = (i, j = 0) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }, LIN = (rgb) => rgb.map(c => (c / 255) ** 2.2), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const N = 44000, FALL = 2.0;
+const N0 = 44000, N = 82800, FALL = 2.0;
 export function readStars(cues) { const c = cues.find(q => q.stars3); return c ? { ...c.stars3, t0: c.time, list: c.stars3.list.map(([r, m, dt, R, rgb]) => ({ r, m, t: c.time + dt, R, rgb: LIN(rgb || [255, 220, 170]) })) } : null; }
 let GEO = null; function geometry(st) { if (GEO) return GEO; const p = new Float32Array(N * 4), a = new Float32Array(N * 4), h = new Float32Array(N * 2), L = st.list.map(s => [(s.r - st.C[0]) / st.k, (s.m - st.C[1]) / st.k, s.R / st.k, s.t]);
-  for (let i = 0; i < N; i++) { const x = (hash(i, 1) - 0.5) * 280, y = -75 + 330 * hash(i, 2) ** 1.25; let best = null, bq = 1; for (const s of L) { const q = Math.hypot(x - s[0], y - s[1]) / s[2]; if (q < bq) { bq = q; best = s; } } p.set([x, y, hash(i, 3), hash(i, 4)], i * 4); a.set(best ? [best[0], best[1], best[3], bq] : [0, 0, 1e6, 9], i * 4); h.set([hash(i, 5) < 0.09 ? 1 : 0, hash(i, 6)], i * 2); }
+  for (let i = 0; i < N; i++) { const x = (hash(i, 1) - 0.5) * 280, y = i < N0 ? -75 + (hash(i, 2) < 0.106 ? 20 * hash(i, 2) / 0.106 : 330 * hash(i, 2) ** 1.25) : -75 - 260 * (1 - (1 - hash(i, 2)) ** 0.667);   // (the rest: below, thinning out, so that no edge of it is seen on the way in)
+    let best = null, bq = 1; for (const s of L) { const q = Math.hypot(x - s[0], y - s[1]) / s[2]; if (q < bq) { bq = q; best = s; } } p.set([x, y, hash(i, 3), hash(i, 4)], i * 4); a.set(best ? [best[0], best[1], best[3], bq] : [0, 0, 1e6, 9], i * 4); h.set([hash(i, 5) < 0.09 ? 1 : 0, hash(i, 6)], i * 2); }
   GEO = new THREE.BufferGeometry(); GEO.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3)); GEO.setAttribute("aP", new THREE.BufferAttribute(p, 4)); GEO.setAttribute("aA", new THREE.BufferAttribute(a, 4)); GEO.setAttribute("aH", new THREE.BufferAttribute(h, 2)); return GEO; }
 export function makeGas(scene, cues) { const st = readStars(cues), T = tracks(cues, "cloud3"); if (!st || !T.any) return null; let o = null;
   const u = { uT: { value: 0 }, uWeb: { value: 0 }, uMap: { value: new THREE.Vector3() }, uA: { value: 0 }, uIn: { value: 1 }, uPx: { value: 1 }, uH: { value: 1 }, uFog: { value: 1 }, uClip: { value: 0 }, uWell: { value: new THREE.Vector4(0, 0, 1, 0) } };

@@ -80,7 +80,7 @@ export default {
     // ---- protons
     { at: "protons condense", ripple3: 0.5, front3: 14.0, dur: 3, cam3: { r: -13.0, m: -23.5, d: 7, yaw: UP, pitch: 52, dur: 3 } },
     { at: "temperature of the universe becomes", offset: 0.7, icon3: { id: "proton", kind: "proton", r: -13.06, m: -23.777, size: 120, label: "Protons", lp: 21, side: "down" } },
-    { at: "The universe is now a plasma", front3: 0, dur: 2.9, icon3: { id: "proton", size: 70 }, cam3: { r: -10.8, m: -25.2, d: 13.5, yaw: UP, pitch: 54, dur: 4 } },
+    { at: "The universe is now a plasma", front3: 0, dur: 2.9, icon3: { id: "proton", size: 70 }, cam3: { r: -10.4, m: -25.2, d: 14, yaw: UP, pitch: 54, dur: 4 } },
     { at: "At eleven minutes", offset: 0.5, icon3: [{ id: "proton", quiet: 1 }, { id: "nucleus", kind: "nucleus", r: -12.77, m: -23.175, size: 92, label: "Nuclei", lp: 21, side: "up" }] },
     // ---- atoms
     { at: "Atoms then condense", front3: -20.56, dur: 2.0, cam3: { r: -5.0, m: -26.8, d: 26, yaw: UP, pitch: 54, dur: 3.4 } },
@@ -88,10 +88,10 @@ export default {
     // ---- light runs free: the furthest of it that has reached us, turning, by the line of its moment
     { at: "light can finally travel", cam3: { r: -5.2, m: -26.6, d: 26.5, yaw: UP - 4, pitch: 52, dur: 6 } },
     { at: "This is where comes", offset: 0.1, cmb3: { on: 1, dur: 1.3 } },
-    { at: "And as the average", offset: 0, cmb3: { on: 0, dur: 1 }, front3: -21.4, dur: 6.7, cam3: { r: -5.2, m: -26.0, d: 24, yaw: UP, pitch: 52, dur: 7 } },
+    { at: "And as the average", offset: 0, cmb3: { on: 0, dur: 1 }, front3: -21.4, dur: 6.7, cam3: { r: -4.9, m: -26.0, d: 25.5, yaw: UP, pitch: 52, dur: 7 } },
     // (the binding energy is the point of the video, the author: two atoms meet and are knocked apart again, until the heat is less than what draws them)
     { at: "And as the average", offset: 0.5, icon3: [{ id: "atom", label: "", size: 112 }, { id: "atom2", kind: "atom", r: -8.05, m: -23.777, size: 112, bounce: { amp: 2.4, w: 2.4 } }] },
-    { at: "some atoms stick", offset: -0.1, front3: -21.93, dur: 1.4, cam3: { r: -5.1, m: -25.6, d: 23, yaw: UP, pitch: 52, dur: 3.2 } },
+    { at: "some atoms stick", offset: -0.1, front3: -21.93, dur: 1.4, cam3: { r: -4.6, m: -25.7, d: 25.5, yaw: UP, pitch: 52, dur: 3.2 } },
     { at: "atoms stick together", offset: 0.35, icon3: [{ id: "atom2", off: 1 }, { id: "atom", off: 1 }, { id: "h2", kind: "h2", r: -7.85, m: -23.48, size: 118, label: "Molecules", lp: 21, side: "up" }] },
     // ---- the camera goes up along the line of the moment, from the molecules to the clouds
     { at: "The universe now is as", offset: 0.1, front3: -25.6, dur: 7, cam3: { r: 0, m: -8, d: 58, yaw: 9, pitch: 56, dur: 2.7 } },

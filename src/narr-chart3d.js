@@ -455,7 +455,7 @@ export function createChart3D() {
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     drawPre(ctx, P.pre, { t, HH, late: true });
     const PA = P.paper ? P.paper.on(t) : 0; if (PA > 0.004) { P.paper.draw(ctx, { ax: P.axes ? [P.axes.on(t), P.axes.side(t)] : [0, 0], R, cam, cv, w, h, t, HH, proj: PROJ.proj, dist, cr, cm, front }); if (!P.split && P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj, dist, crest: null, row: 0 }); }   // (the clock over the paper)
-    if (P.moment) P.moment.draw(ctx, { t, HH, front, proj: PROJ.proj, cr, cm, dist, paper: PA });
+    if (P.moment) P.moment.draw(ctx, { t, HH, front, frontAt: P.front, proj: PROJ.proj, cr, cm, dist, paper: PA });
     if (P.axes) P.axes.draw(ctx, { t, HH, top: lerp(296, 700, P.split ? P.split.k(t) : 0), proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)) + PA, news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
     ctx.restore();
   }
