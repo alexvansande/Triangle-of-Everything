@@ -224,3 +224,6 @@
 # The Periodic Table with the 137 line (take short-06b-atoms-137, palladium out, the website's 137 bracket). After the render
 # it replaces the scheduled upload F19Tu9LWj-w (Tue Dec 29 06:00) and the 29 Dec X post's video.
 # 2026-12-19 (the author: "The video is approved to the be rendered tonight"): The Lower Limit (long video 3, horizontal), whole, as draft 6 with 1/α = 137.0359… on the bracket.
+# 2026-12-27 (the author, after draft 1: "loved the animations … it's approved to a full render tonight anyway"): Spinning black holes (rec113/114), whole.
+# The author may record the voice again on Dec 28: a new take gets its own render, so this one isn't uploaded until the author says which.
+short-13-spinning-black-holes
