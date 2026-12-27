@@ -24,17 +24,18 @@ export default {
   cues: [
     // ---- the endless sheet, drawn out from a circle; it grows inwards: every line becomes two
     { t: 0, cam3: { ...uv(5, -12), d: 62, ...LOW }, ripple3: 0, front3: 93.4, paper3: { on: 1, vt: 1, hz: 1, ab: 1, e: 0, ring: 0, dur: 0.01 } },
-    { t: 0.05, paper3: { ring: 1, dur: 5.5 }, cam3: { ...uv(8, -12), d: 74, ...LOW, dur: 9.5 } },
-    { at: "It does so", paper3: { e: 1, dur: 1.7 }, cam3: { ...uv(7, -13), d: 66, ...LOW, dur: 4.2 } },
-    { at: "by creating space", paper3: { e: 2, dur: 1.7 } },
+    { t: 0.05, paper3: { ring: 1, dur: 5 }, cam3: { ...uv(8, -12), d: 74, ...LOW, dur: 8.4 } },
+    { at: "It expands by", paper3: { e: 1, dur: 1.5 }, cam3: { ...uv(7, -13), d: 66, ...LOW, dur: 4.4 } },
+    { at: "creating space", paper3: { e: 2, dur: 1.7 } },
     { at: "all the time", paper3: { e: 3, dur: 1.7 } },
     // ---- density and time
-    { at: "So the history", paper3: { hz: 0, dur: 1.8 }, cam3: { ...uv(-2, -12), d: 50, yaw: UP, pitch: 46, dur: 4.6 } },
-    { at: "is a story about", paper3: { dens: 1, dur: 1.6 } },
+    { at: "So the history", paper3: { hz: 0, dur: 1.8 }, cam3: { ...uv(-2, -12), d: 50, yaw: UP, pitch: 46, dur: 4.8 } },
+    { at: "really a history of decreasing", paper3: { dens: 1, dur: 1.6 } },
     { at: "decreasing density", offset: 0.1, paper3: { time: 1, dur: 1.4 } },
+    { at: "And as density", offset: 0.2, paper3: { temp: 1, tax: 1, dur: 1.8 }, cam3: { ...uv(-2, -13), d: 52, yaw: TILT, pitch: 48, dur: 3.2 } },
     // ---- the two limits: the line, the ink, the names
     { at: "But we can’t start", offset: -0.1, cam3: { ...uv(-13, -23), d: 66, yaw: TILT, pitch: 52, dur: 3.2 } },
-    { at: "start at infinite", offset: 0.6, paper3: { dens: 0, time: 0, dur: 1.1 }, axes3: { on: 1, side: 1, dur: 1.5 } },
+    { at: "start at infinite", offset: 0.6, paper3: { dens: 0, time: 0, tax: 0, dur: 1.1 }, axes3: { on: 1, side: 1, dur: 1.5 } },
     { at: "There is a line", paper3: { bh: 1, dur: 5 }, cam3: { r: -14, m: 8, d: 66, yaw: TILT, pitch: 56, dur: 5.6 } },
     { at: "too much mass", offset: 0.5, paper3: { bhn: 1, dur: 1.1 } },
     { at: "And there’s a second", axes3: { side: 0, dur: 1.4 }, paper3: { bhn: 0, dur: 1.2 }, cam3: { r: -14, m: -15, d: 70, yaw: TILT, pitch: 56, dur: 4 } },
@@ -43,7 +44,7 @@ export default {
     // ---- the corner; the clock; the sheet is a liquid
     { at: "Where those two lines", axes3: { on: 0, dur: 1.1 }, paper3: { apex: 1, bhn: 0, con: 0, dur: 1.2 }, cam3: { r: -29.6, m: -4.2, d: 21, yaw: TILT, pitch: 50, dur: 4.4 } },
     { at: "we’ll start our story", hud3: { on: 1, low: 0, dur: 1.2 }, front3: 93.3, dur: 0.5 },
-    { at: "At the beginning", paper3: { rip: 1, hz: 0.8, apex: 0, dur: 2.4 } },
+    { at: "At the beginning", paper3: { rip: 1, hz: 0.8, temp: 0, apex: 0, dur: 2.4 } },
     { at: "the universe is one with", cam3: { r: -29.2, m: -4.6, d: 17.5, yaw: TILT + 4, pitch: 48, dur: 11 } },
     // gravity: the black ink alone slows, sinks in places, and goes; what is left is brown
     { at: "that starts breaking apart", offset: 0.3, paper3: { k: 0.35, dur: 2.6 } },
@@ -51,8 +52,8 @@ export default {
     { at: "and space-time itself", paper3: { mom: 1, dur: 1 }, front3: 88.5, dur: 4.4 },
     { at: "time starts to tick", paper3: { kout: 1, dur: 4 } },
     // ---- it cools, and what can hold together stays: the drops come up on the glass over the paper
-    { at: "And as the universe expands", front3: 80, dur: 20, force3: { grav: 0, dur: 1.2 }, cam3: { r: -26.4, m: -6.6, d: 19, yaw: TILT, pitch: 50, dur: 8 } },
-    { at: "it also cools down", paper3: { temp: 1, dur: 2 } },
+    { at: "So the story of", front3: 80, dur: 17, force3: { grav: 0, dur: 1.2 }, cam3: { r: -26.4, m: -6.6, d: 19, yaw: TILT, pitch: 50, dur: 5.6 } },
+    { at: "a history of condensation", paper3: { temp: 1, dur: 2 } },
     { at: N, offset: -0.1, glass3: { dur: 14.6 }, cam3: { r: -25.4, m: -7.6, d: 14.5, yaw: TILT - 5, pitch: 54, dur: 15 } },
     // ---- the forces come apart
     { at: "The strong force separates", offset: -0.2, paper3: { y: 1, temp: 0, dur: 2.4 }, front3: 77.65, dur: 1.2 },

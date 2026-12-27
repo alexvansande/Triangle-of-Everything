@@ -1,7 +1,9 @@
 # long-05-condensation, "The universe as condensation": cut from rec109 ("universe as condensation.aifc", 24:59,
 # 2026-12-27), spoken from the 440-word script but reworded on the way; the cut follows what the author said, not the
 # script. Cut to under 3:00 with the end card; edl-full.py has all of it (3:26). Times are the CTC transcript's (video/sources/2026-12-27/rec109.ctc.json). Replaces the guide (cut.py).
-SOURCES = {"rec109": "universe as condensation.aifc"}
+SOURCES = {"rec109": "universe as condensation.aifc", "rec110": "universe as cond intro again.aifc"}   # (rec110: the opening, recorded again the same morning, 59 s)
+# rec110 was spoken further off the mic: duller by 3-8 dB from 640 Hz up, brought near rec109's balance
+SOURCE_FX = {"rec110": "equalizer=f=110:t=o:w=1:g=-1.5,equalizer=f=450:t=o:w=1:g=1.2,equalizer=f=1250:t=o:w=2:g=5,equalizer=f=3500:t=o:w=1:g=2.2,highshelf=f=6000:t=o:w=1:g=5"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.32, ",": 0.4, ".": 0.6}
 GAPS = {"same": 0.42, "beat": 0.75}
@@ -9,12 +11,12 @@ ROOM = True
 SILENCE = {}
 T = "rec109"
 EDL = [
- (T,"infinite", 26.80, 29.24, {}),   # How can something be infinite and yet be expanding?
- (T,"infinite", 50.22, 52.44, {}),   # The universe is infinite and has always been.
- (T,"infinite", 53.38, 55.00, {}),   # So it can't really grow by expanding.
- (T,"infinite", 59.06, 62.18, {}),   # It does so by creating space, all the time.
- (T,"density", 81.64, 82.52, {}),   # So the history of the universe
- (T,"density", 85.96, 87.76, {"gap": 0.16}),   # is a story about decreasing density.
+ ("rec110","infinite", 20.46, 22.76, {}),   # The universe is infinite and has always been.
+ ("rec110","infinite", 23.74, 25.76, {}),   # So how can something be infinite and yet expand?
+ ("rec110","infinite", 36.84, 38.44, {}),   # The universe doesn't grow outwards.
+ ("rec110","infinite", 40.64, 43.70, {}),   # It expands by creating space, all the time.
+ ("rec110","density", 45.04, 49.00, {}),   # So the history of the universe is really a history of decreasing density.
+ ("rec110","density", 50.56, 52.78, {}),   # And as density decreases, so does temperature.
  (T,"limits", 97.10, 98.94, {}),   # But we can't start at infinite density.
  (T,"limits", 103.36, 104.62, {}),   # There is a line set by relativity:
  (T,"limits", 105.80, 108.38, {"gap": 0.35}),   # too much mass in too little space becomes a black hole.
@@ -28,7 +30,7 @@ EDL = [
  (T,"one", 269.46, 272.14, {"gap": 0.3, "cut": [(269.64, 271.36)]}),   # that ("for some reason or another" out) starts breaking apart.
  (T,"zeroth", 281.05, 282.12, {"e": 282.72}),   # Right at the zeroth second,
  (T,"zeroth", 307.72, 312.94, {"gap": 0.2}),   # gravity separates, and space-time itself is created, and time starts to tick.
- (T,"cools", 493.68, 499.04, {}),   # And as the universe expands it also cools down, so the story of the universe is really a history of condensation.
+ (T,"cools", 496.16, 499.04, {}),   # ("And as the universe expands it also cools down" out: the new opening says it) So the story of the universe is really a history of condensation.
  (T,"cools", 535.54, 544.94, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe.
  (T,"cools", 568.26, 573.12, {"cut": [(569.52, 570.12)]}),   # So one by one, every ("fundamental" out: wrong for the proton) particle is created, like droplets forming into a cloud.
  (T,"forces", 701.34, 704.34, {}),   # The strong force separates. The Higgs field freezes over,

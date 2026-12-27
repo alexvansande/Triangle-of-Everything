@@ -1,7 +1,9 @@
 # long-05-condensation, "The universe as condensation": cut from rec109 ("universe as condensation.aifc", 24:59,
 # 2026-12-27), spoken from the 440-word script but reworded on the way; the cut follows what the author said, not the
 # script. The full version, 3:26, everything the author said once; edl.py is this one cut to under 3:00. Times are the CTC transcript's (video/sources/2026-12-27/rec109.ctc.json). Replaces the guide (cut.py).
-SOURCES = {"rec109": "universe as condensation.aifc"}
+SOURCES = {"rec109": "universe as condensation.aifc", "rec110": "universe as cond intro again.aifc"}   # (rec110: the opening, recorded again the same morning, 59 s)
+# rec110 was spoken further off the mic: duller by 3-8 dB from 640 Hz up, brought near rec109's balance
+SOURCE_FX = {"rec110": "equalizer=f=110:t=o:w=1:g=-1.5,equalizer=f=450:t=o:w=1:g=1.2,equalizer=f=1250:t=o:w=2:g=5,equalizer=f=3500:t=o:w=1:g=2.2,highshelf=f=6000:t=o:w=1:g=5"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.32, ",": 0.4, ".": 0.6}
 GAPS = {"same": 0.42, "beat": 0.75}
@@ -9,12 +11,12 @@ ROOM = True
 SILENCE = {}
 T = "rec109"
 EDL = [
- (T,"infinite", 26.80, 29.24, {}),   # How can something be infinite and yet be expanding?
- (T,"infinite", 50.22, 52.44, {}),   # The universe is infinite and has always been.
- (T,"infinite", 53.38, 55.00, {}),   # So it can't really grow by expanding.
- (T,"infinite", 59.06, 62.18, {}),   # It does so by creating space, all the time.
- (T,"density", 81.64, 82.52, {}),   # So the history of the universe
- (T,"density", 90.34, 92.52, {"gap": 0.16}),   # is a tale about ever decreasing density.
+ ("rec110","infinite", 20.46, 22.76, {}),   # The universe is infinite and has always been.
+ ("rec110","infinite", 23.74, 25.76, {}),   # So how can something be infinite and yet expand?
+ ("rec110","infinite", 36.84, 38.44, {}),   # The universe doesn't grow outwards.
+ ("rec110","infinite", 40.64, 43.70, {}),   # It expands by creating space, all the time.
+ ("rec110","density", 45.04, 49.00, {}),   # So the history of the universe is really a history of decreasing density.
+ ("rec110","density", 50.56, 52.78, {}),   # And as density decreases, so does temperature.
  (T,"limits", 97.10, 98.94, {}),   # But we can't start at infinite density.
  (T,"limits", 100.34, 102.58, {}),   # Not only math, but the universe forbids it.
  (T,"limits", 103.36, 104.62, {}),   # There is a line set by relativity:
