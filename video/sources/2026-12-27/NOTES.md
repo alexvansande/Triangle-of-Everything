@@ -23,3 +23,25 @@
 
 ### Right
 The two limits ("too small for their energy" is the exact statement); cooling as it expands; binding against heat; protons, plasma, water's density at eleven minutes; atoms, gas, transparent; molecules after atoms; stars, elements, planets; mostly dark energy now (about 68%); red dwarfs in trillions of years; the last black holes at about 10^100 years.
+
+# 27 December 2026: "spinning black holes" (rec111)
+
+- Original: iCloud, recordings, `spinning black holes.aifc`, 11:09. A first telling, no script. `rec111.ctc.json`: word for word.
+- First cut of the voice: `video/short-13-spinning-black-holes/edl.py`, about 2:45. No picture yet. Plan: `video/plans/spinning-black-holes.md`. The chart with the new edge is on alexvansande/Triangle-of-Everything#23, not in main.
+
+## Fact check
+
+### Wrong
+- **"[The second limit] has to do with quantum mechanics … I don't understand it yet"** (575 s; left out of the cut): it is general relativity alone, the fastest a black hole can spin. Beyond it the solution has no horizon at all. Quantum mechanics comes in only at the corner, where that limit meets the Compton line. The cut now has no explanation of the second limit, so it needs a line.
+- **"A spinning black hole has more mass, therefore it will be upper in the chart"**: as said, the reason is off. Two holes of the same mass can spin differently, and the one that spins has the smaller horizon. What puts it past the line is more mass *for its size*: up to twice as much at the same radius. The spin's energy does count in the mass, so the link he makes to energy is right, but it isn't the whole factor of two.
+- **"probably lasting for one Planck second"** (190 s; left out): the unit is the Planck time, and nothing says how long that state lasted.
+
+### Imprecise
+- "Escape the orbit of a planet": escape its gravity.
+- "A number for which escape velocity is higher than the speed of light": that number is a distance; say "a distance". (The sum with escape velocity gives the right radius; what happens there is relativity.)
+- "Often inside atoms" (left out): for the Earth the radius is 9 mm, for the Sun 3 km; for a person far smaller than a proton.
+- "Wrong by a factor of two": at one Planck mass the Schwarzschild radius is two Planck lengths, right. On the chart the old crossing is off by √2 on each axis.
+- "Size" of a spinning hole: half by the radial coordinate, 0.71 by surface area. The chart uses the first.
+
+### Right
+Real black holes spin, so they are not exactly on the no-spin line; the energy counts as mass; the maximum-spin limit crosses the (reduced) Compton line at exactly the Planck mass and the Planck length.
