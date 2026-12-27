@@ -3,7 +3,7 @@
 # ("repeating the idea of the binding energy is the essence of this video"); if a line has to go, the ripples one.
 # Times are the CTC transcript's (video/sources/2026-12-27/rec112.ctc.json). edl-rec109.py: the cut before this one.
 SOURCES = {"rec112": "universe condensation take 3.aifc", "rec109": "universe as condensation.aifc"}   # (rec109: one sentence, "expansion")
-SOURCE_FX = {"rec109": "equalizer=f=450:t=o:w=1:g=1.8,equalizer=f=900:t=o:w=1.1:g=5,equalizer=f=1800:t=o:w=0.8:g=-1,highshelf=f=2700:t=o:w=0.8:g=-4.5,volume=-2.8dB"}   # brought near rec112's balance and level
+SOURCE_FX = {"rec109": "equalizer=f=450:t=o:w=1:g=1.8,equalizer=f=900:t=o:w=1.1:g=5,equalizer=f=1800:t=o:w=0.8:g=-1,highshelf=f=2700:t=o:w=0.8:g=-4.5,volume=-4.1dB"}   # brought near rec112's balance and level
 TREATMENT = "plain"
 PAUSES = {"word": 0.32, ",": 0.4, ".": 0.6}
 GAPS = {"same": 0.42, "beat": 0.75}
