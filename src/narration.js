@@ -25,6 +25,7 @@ import { blackHoleFilter } from "./black-hole-palette.js";
 import * as d3 from "d3";
 import { iconUrls } from "./assets.js";
 import { drawFire } from "./narr-fire.js";
+import { drawSpin, spinPending } from "./narr-spin.js";
 import { createBalls } from "./narr-balls.js";
 import { createFields } from "./narr-fields.js";
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
@@ -1244,7 +1245,7 @@ export async function startNarration(app) {
       else if (h.spot) drawSpot(el, h, age);
       else if (h.line) drawLine(el, LINES[h.line], h, age);
       else if (h.density != null) drawLine(el, { pts: densitySegment(h.density), color: "#ffab40" }, h, t - (h.since ?? h.t0));
-      else if (h.trend) drawLine(el, { pts: h.trend, color: h.color || "#ffd54f" }, h, age);   // a trend line: [[r, m], …]
+      else if (h.trend) drawLine(el, { pts: h.slide ? h.trend.map(([r, m]) => [r + h.slide.dr * smooth((age - (h.slide.at ?? 0)) / (h.slide.dur ?? 1)), m]) : h.trend, color: h.color || "#ffd54f" }, h, age);   // a trend line: [[r, m], …]
       else if (h.side) drawSide(el, h);
       else if (h.arrow) drawArrow(el, h, age);
       else if (h.swing) drawSwing(el, h, age);
@@ -2419,7 +2420,8 @@ export async function startNarration(app) {
   // the phases of the crush and fusion diagrams: the time of each cue carrying { crush: { phase } } / { fuse: { phase } }
   // (the first one, without a phase, is "start"), so the drawing runs on the take's clock whatever cue is live
   const phaseTimes = (key) => Object.fromEntries(cues.filter(c => c.hl?.some(q => q[key])).map(c => [c.hl.find(q => q[key])[key].phase || "start", c.time]));
-  const CATALOGUE_T = phaseTimes("catalogue"), CRUSH_T = phaseTimes("crush"), FUSE_T = phaseTimes("fuse"), WEAK_T = phaseTimes("weak"), DEUT_T = phaseTimes("deut"), EDGE_T = phaseTimes("edge"), OBS_T = phaseTimes("obs"), DIAMONDS_T = phaseTimes("diamonds"), FUSION_T = phaseTimes("fusionSim"), ATOMS_T = phaseTimes("atoms"), ESCAPE_T = phaseTimes("escape"), FIRE_T = phaseTimes("fire");
+  const CATALOGUE_T = phaseTimes("catalogue"), CRUSH_T = phaseTimes("crush"), FUSE_T = phaseTimes("fuse"), WEAK_T = phaseTimes("weak"), DEUT_T = phaseTimes("deut"), EDGE_T = phaseTimes("edge"), OBS_T = phaseTimes("obs"), DIAMONDS_T = phaseTimes("diamonds"), FUSION_T = phaseTimes("fusionSim"), ATOMS_T = phaseTimes("atoms"), ESCAPE_T = phaseTimes("escape"), FIRE_T = phaseTimes("fire"),
+    SPIN_T = Object.fromEntries(cues.flatMap(c => c.spin ? [c.spin].flat().map(q => [q, c.time]) : []));   // (src/narr-spin.js: one run, whatever cue is live)
   const DIAGRAM_KINDS = { own: cues.some(c => c.hl?.some(q => q.own)), center: cues.some(c => c.hl?.some(q => q.center)), cosmos: cues.some(c => c.hl?.some(q => q.cosmos)),
     particles: cues.some(c => c.hl?.some(q => q.crush || q.fuse || q.weak || q.deut || q.squeeze || q.diamonds || q.fusionSim)), edge: cues.some(c => c.hl?.some(q => q.edge || q.obs)), catalogue: cues.some(c => c.hl?.some(q => q.catalogue)), p10: cues.some(c => c.hl?.some(q => q.p10)), atoms: cues.some(c => c.hl?.some(q => q.atoms)) };
   // fusion as the lab's run (mode 2) in fours, its events on the cues' words (the author, 2026-11-18: a simulation, not
@@ -2669,11 +2671,13 @@ export async function startNarration(app) {
   }
   function drawDiagram(live, t) {
     const cv = layer.querySelector("#narr-diagram"), h = live.filter(q => q.horizons || q.center || q.own || q.cosmos || q.crush || q.fuse || q.weak || q.deut || q.squeeze || q.diamonds || q.fusionSim || q.morph || q.escape || q.edge || q.obs || q.catalogue || q.p10 || q.atoms || q.fire).sort((a, b) => b.t0 - a.t0)[0];   // the newest: an older one may still be live for its fade
-    if (!h) { cv.hidden = true; return; }
+    const spinOn = !h && Object.keys(SPIN_T).length > 0; if (!h && !spinOn) { cv.hidden = true; return; }
     cv.hidden = false;
     const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(layer.clientWidth * dpr), H = Math.round(layer.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const ctx = cv.getContext("2d"), age = t - h.t0;
+    const ctx = cv.getContext("2d");
+    if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); drawSpin(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr }); return; }
+    const age = t - h.t0;
     cv.style.opacity = (h.instant ? 1 : smooth(age / 0.7)) * (1 - smooth((t - h.t1) / (h.out ?? 0.6)));   // h.out: a slower fade out (s)
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     if (h.horizons) drawHorizons(ctx, W, H, { ...h.horizons, age, instant: h.horizons.instant }, t);
@@ -4419,7 +4423,7 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
-    pending: () => chart3dPending() + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
+    pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? spinPending() : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("video"), ...layer.querySelectorAll("#narr-clips video")].filter(v => v.seeking || v.readyState < 2).length +

@@ -74,3 +74,13 @@ The rest, as in rec109: limits, cooling, binding against heat, plasma, water's d
 - "Every force, particle and field is part of one singularity that we can't comprehend": joined from an earlier try in rec112.
 - "And as the average energy of the universe becomes lower than the binding energy of the Coulomb force, some atoms stick together": joined from several tries, no fumble, level pitch on "force", no pause after it. It says "energy", not "density": density against a binding energy would be wrong.
 - Fact check: no new claims; the earlier findings stand.
+
+## rec113 ("spinning black holes 2.aifc") and rec114 ("black hole spin 3.aifc"): spinning black holes
+
+Cut: `video/short-13-spinning-black-holes/edl.py`, 2:30: rec113 to the escape velocity, rec114 from "what a black hole contains", with rec113's "can pack more mass into the same size, up to twice as much".
+
+### Fact check
+- **Wrong, left out:** "if you count that it doubles the mass" (the spin's energy): it is at most 29% of the mass. The factor of two is mass at the same size (radial coordinate), as rec113 says. Also left out, rec113's "the largest particle that can exist": heaviest, not largest.
+- **Imprecise:** "previously I said every black hole sits exactly on this line": the earlier videos drew the no-spin line; fine as said. "By surface area" a hole at maximum spin is 0.71 as wide, not 0.5: the chart uses the radial coordinate.
+- **Right:** the speed needed to escape by mass and distance; the no-spin line is off the Planck point by two in size; spin is limited by mass x size x the speed of light; real black holes lie between the two lines; the maximum-spin line and the Compton line cross at one Planck mass and one Planck length; "in theory, the heaviest particle before a black hole with maximum spin".
+- On screen: the Earth's mass reaches the speed of light at 8.9 mm; a throw at 9.2 km/s tops out 20,000 km from the center, 11.2 km/s never comes back; dots are the chart's black holes at their published spin, or a value in the range for their kind where none is published.
