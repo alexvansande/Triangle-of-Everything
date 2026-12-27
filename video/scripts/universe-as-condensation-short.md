@@ -1,5 +1,7 @@
 # The universe as condensation: the script to record, under 3:00
 
+*Recorded 2026-12-27 (rec109), reworded while speaking: what the video says is in `video/long-05-condensation/edl.py`.*
+
 How can something be infinite and yet be expanding?
 
 The universe has always been infinite and dense, so it can't grow outwards. It grows inwards: it's creating space, all the time.
