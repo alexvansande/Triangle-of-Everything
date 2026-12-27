@@ -8,7 +8,7 @@ So the history of the universe is a history of decreasing density. And as the de
 
 But we can't start at infinite density: the universe forbids it. There is a line set by relativity: too much mass in too little space becomes a black hole. And a second, symmetrical line, set by quantum mechanics, forbids things from being too small. Where those two lines meet is where our story starts.
 
-At the beginning, there's nothing but one single, unified force. Right at the second zero, gravity separates from it, as space-time itself is created and time starts to tick.
+At the beginning, there's nothing but one single, unified force. Right at the zeroth second, gravity separates from it, as space-time itself is created and time starts to tick.
 
 As the universe cools, the strong force separates next. Then the Higgs field switches on, creating mass for the first time, and splits the last two: electromagnetism and the weak force.
 
