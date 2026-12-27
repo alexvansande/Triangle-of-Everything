@@ -262,7 +262,7 @@ function buildCaptions(words) {
     if (/[.?!]$/.test(w)) flush();
   });
   flush();
-  return out.map((ws, i) => ({ ws, s: ws[0].s - 0.08, e: Math.min(ws[ws.length - 1].e + 0.5, out[i + 1]?.[0].s - 0.08 ?? Infinity) }));
+  return out.map((ws, i) => ({ ws, s: ws[0].s - 0.08, e: Math.min(ws[ws.length - 1].e + 0.5, (out[i + 1]?.[0].s ?? Infinity) - 0.08) }));
 }
 
 export async function startNarration(app) {
