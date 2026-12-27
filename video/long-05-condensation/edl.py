@@ -18,12 +18,13 @@ EDL = [
  (T,"limits", 24.04, 25.66, {}),   # But we can't start at infinite density.
  (T,"limits", 26.58, 27.84, {}),   # There is a line set by relativity:
  (T,"limits", 28.98, 31.58, {"gap": 0.35}),   # too much mass in too little space becomes a black hole.
- (T,"limits", 32.22, 34.62, {}),   # And there's a second, symmetrical line, set by quantum mechanics,
- (T,"limits", 35.12, 38.28, {"gap": 0.3}),   # which forbids things from being too small for their energy.
+ ("rec109","limits", 109.48, 112.10, {}),   # And there's a second, symmetrical line, set by quantum mechanics,
+ ("rec109","limits", 122.98, 125.40, {"gap": 0.3}),   # which forbids things from being too small for their energy.
  (T,"limits", 47.10, 49.30, {}),   # Where those two lines meet, we'll start our story.
  (T,"one", 51.00, 53.08, {}),   # At the beginning, the universe is one with everything.
- (T,"one", 67.12, 70.82, {}),   # Every force, particle or field is just part of one single unity
- (T,"one", 85.78, 88.28, {"gap": 0.2}),   # that we can't comprehend, and that starts breaking apart.
+ (T,"one", 76.88, 79.02, {}),   # Every force, particle and field is
+ (T,"one", 81.84, 82.80, {"gap": 0.05, "s": 82.05}),   # part of one singularity that
+ (T,"one", 85.94, 88.28, {"gap": 0.05}),   # we can't comprehend, and that starts breaking apart.
  (T,"one", 89.68, 96.28, {}),   # Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
  (T,"cools", 100.94, 103.38, {}),   # So the history of the universe is really a story of condensation.
  (T,"cools", 105.12, 112.54, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe.
@@ -39,10 +40,11 @@ EDL = [
  (T,"protons", 177.50, 179.58, {}),   # At eleven minutes old, it's now as dense as water.
  (T,"atoms", 180.66, 185.12, {}),   # Atoms then condense. The universe is now a gas, and light can finally travel through.
  (T,"atoms", 193.96, 197.60, {}),   # This is where comes the light from the edge of the universe that we can still see today.
- (T,"atoms", 228.54, 228.68, {}),   # And as
- (T,"atoms", 230.34, 231.62, {"gap": 0.04}),   # the average energy of the universe
- (T,"atoms", 283.94, 286.58, {"gap": 0.12}),   # becomes lower than the binding energy of the Coulomb force,
- (T,"atoms", 288.68, 291.06, {"gap": 0.3}),   # some atoms stick together, forming the first molecules.
+ (T,"atoms", 228.54, 229.04, {}),   # And as the average
+ (T,"atoms", 230.94, 231.62, {"gap": 0.05}),   # energy of the universe
+ (T,"atoms", 283.94, 285.52, {"gap": 0.1}),   # becomes lower than the binding energy
+ (T,"atoms", 265.40, 266.12, {"gap": 0.03}),   # of the Coulomb force (said level: the other one went up, as a question)
+ (T,"atoms", 288.68, 291.06, {"gap": 0.08}),   # some atoms stick together, forming the first molecules.
  (T,"clouds", 331.70, 333.88, {}),   # The universe now is as dense as the vacuum of space,
  (T,"clouds", 335.08, 335.08, {"gap": 0.3}),   # but
  (T,"clouds", 338.30, 339.56, {"gap": 0.08}),   # the force of gravity will keep

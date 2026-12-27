@@ -1,12 +1,12 @@
 # The universe as condensation: the script, as the video says it
 
-*Recorded 2026-12-27 (take 3, rec112; one sentence, "Now the universe is mostly dark energy…", from rec109), cut to 2:50 (2:53 with the credits). This is the narration word for word, from `public/narration/long-05-condensation/words.json`; the cut is `video/long-05-condensation/edl.py`, the fact check `video/sources/2026-12-27/NOTES.md`.*
+*Recorded 2026-12-27 (take 3, rec112; two sentences, "And there’s a second, symmetrical line…" and "Now the universe is mostly dark energy…", from rec109), cut to 2:50 (2:53 with the credits). This is the narration word for word, from `public/narration/long-05-condensation/words.json`; the cut is `video/long-05-condensation/edl.py`, the fact check `video/sources/2026-12-27/NOTES.md`.*
 
 The universe is infinite and has always been, so how can something be infinite and yet expand? The universe doesn’t grow outwards. It expands by creating space, all the time. So the history of the universe is really a history of decreasing density. And as density decreases, so does the temperature.
 
 But we can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there’s a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy. Where those two lines meet, we’ll start our story.
 
-At the beginning, the universe is one with everything. Every force, particle or field is just part of one single unity that we can’t comprehend, and that starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
+At the beginning, the universe is one with everything. Every force, particle and field is part of one singularity that we can’t comprehend, and that starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
 
 So the history of the universe is really a story of condensation. New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe. So one by one, every particle is created, like droplets of rain forming into a cloud.
 

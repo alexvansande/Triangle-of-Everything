@@ -68,3 +68,9 @@ Real black holes spin, so they are not exactly on the no-spin line; the energy c
 
 ### Right
 The rest, as in rec109: limits, cooling, binding against heat, plasma, water's density at eleven minutes, transparent gas, stars, elements, dark energy, red dwarfs, 10^100 years.
+
+### rec112, second cut (the author's notes on draft 4, 2026-12-27)
+- "And there's a second, symmetrical line, set by quantum mechanics," and the line after it now come from rec109 (rec112 fumbles "quantum mechanics").
+- "Every force, particle and field is part of one singularity that we can't comprehend": joined from an earlier try in rec112.
+- "And as the average energy of the universe becomes lower than the binding energy of the Coulomb force, some atoms stick together": joined from several tries, no fumble, level pitch on "force", no pause after it. It says "energy", not "density": density against a binding energy would be wrong.
+- Fact check: no new claims; the earlier findings stand.
