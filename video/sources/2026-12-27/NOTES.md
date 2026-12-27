@@ -45,3 +45,26 @@ The two limits ("too small for their energy" is the exact statement); cooling as
 
 ### Right
 Real black holes spin, so they are not exactly on the no-spin line; the energy counts as mass; the maximum-spin limit crosses the (reduced) Compton line at exactly the Planck mass and the Planck length.
+
+# 27 December 2026: "universe condensation take 3" (rec112)
+
+- Original: iCloud, recordings, `universe condensation take 3.aifc`, 7:18, 08:42. The condensation script read again in one sitting. `rec112.ctc.json`: word for word.
+- The cut: `video/long-05-condensation/edl-rec112.py`, 2:50 of voice (2:53 with the end card), plain, no speed-up. The picture and `public/narration` still play the rec109 cut (`edl.py`) until this one replaces it.
+- The author, in the recording (297-312 s): "you keep cutting the important lines … if you need to cut a line, you can cut … the force field being the ripples in a field … repeating the idea of the binding energy is the essence of this video." The binding-energy line for the atoms is in; the ripples line is in too, there is room.
+- "Elephants" instead of giraffes (the last try says "whales").
+
+## Fact check
+
+### Wrong
+- **"as the average density of the universe becomes lower than the binding energy"**: a density can't be compared with an energy. It's the energy (the temperature) that drops below it. Fixed in the cut with the author's own earlier try: "as the average energy of the universe".
+- **"which keeps that extension going"**: "expansion". Fixed in the cut: that sentence comes from rec109.
+
+### Imprecise
+- "As dense as the vacuum of space": at the first clouds the gas was thinner than the gas between the stars today, so it's fair as a picture; "emptier than any vacuum we can make" would be exact.
+- "Every force, particle or field is part of one single unity": theory, not tested. Same for "right at the zeroth second".
+- "The binding energy of the Coulomb force" for molecules: right in kind; it's the leftover pull between neutral atoms, weaker than the one that holds the atom itself, which is why it comes later.
+- "Zeroth second" sounds like "zero second" or "zero of a second" to the transcripts.
+- "Nothing else will happen": as in the last cut, in practice.
+
+### Right
+The rest, as in rec109: limits, cooling, binding against heat, plasma, water's density at eleven minutes, transparent gas, stars, elements, dark energy, red dwarfs, 10^100 years.
