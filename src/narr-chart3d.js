@@ -46,6 +46,8 @@
 //   fine3:  1 = waves as long as half the view; less = shorter and lower ones, a pond seen from far.   lift3: how far apart
 //           the layers stand.   ahead3: how much of the chart ahead of the front can be seen.   all3: { kind: 0..1 } the
 //           chart's own objects of a kind (KIND), as many as fit.   own3: 0 = the layers' waves in step, 1 = each its own.
+//   fig3, gone3 (narr-figures.js): every picture of the chart standing on it, and going out of being.   bare3: 0..1 no chart
+//           any more, only a white grid on black, without end.   far3: { r, m, v, k }  a ring that runs `v` powers of ten a second, all across
 //   path3: { from: [r, m], to: [r, m], dur, wait, until, bend, rgb }  one thing turning into another.   chips3: words round a place.
 // What is loose or gathering sits on the sheet and rides its waves (the author, 2026-12-22: "the particles … should be
 // sitting on the wobbling field"). On the vertical frame the lens is wider and the words and pictures larger.
@@ -55,13 +57,15 @@ import { drawOpening, openTracks } from "./narr-chart3d-open.js";
 import { drawPre } from "./narr-chart3d-pre.js";
 import { makeTheater, makeBumps, tracks, readIcons, iconsAt, drawIcon, drawHud } from "./narr-chart3d-theater.js";
 import { makeFieldSim } from "./narr-fieldsim.js";
-import { loadStardust, makeStardust, WAYS } from "./narr-stardust.js";
+import { loadStardust, stardust, makeStardust, WAYS } from "./narr-stardust.js";
 import { makeRails } from "./narr-rails.js";
 import { makeAxes } from "./narr-axes.js";
 import { makeDroplets } from "./narr-droplets.js";
 import { makeGas } from "./narr-gas.js";
 import { makePaper } from "./narr-paper.js";
 import { makeAfter } from "./narr-after.js";
+import { makeFigures, forgeOf, isFlat } from "./narr-figures.js";
+import { createStarForge, discFraction } from "./star-forge.js";
 import OBJECTS from "./objects.json";
 import { iconUrlForSize } from "./assets.js";
 
@@ -84,7 +88,7 @@ function lineOf(id, front) {
   if (id === "bh") return { a: APEX, b: [RU, RU + BH], rgb: [255, 140, 135] };
   if (id === "compton") return { a: APEX, b: [RU, -RU + CO], rgb: [235, 238, 245] };
   if (id === "edge") return { a: [RU, RU + BH], b: [RU, -RU + CO], rgb: [150, 160, 255] };
-  if (id === "front") { const [a, b] = rhoEnds(front); return { a, b, rgb: [255, 255, 255], w: 1.6 }; }
+  if (id === "front") { const [a, b] = rhoEnds(front); if (a[0] > RU) { const c = front + K43; a[0] = Math.max(RU, b[0]); a[1] = 3 * a[0] + c; if (b[0] >= RU) return null; } return { a, b, rgb: [255, 255, 255], w: 1.6 }; }
   if (id.startsWith("rho:")) { const [a, b] = rhoEnds(+id.slice(4)); return { a, b, rgb: [120, 200, 255], w: 0.8 }; }
   return null;
 }
@@ -119,7 +123,7 @@ const still = (slug) => { let im = PICS.get(slug); if (!im) { im = new Image(); 
 let ALL = null; const FIRST = ["Human", "Earth", "Sun", "Milky Way", "Bacterium", "Jupiter", "Blue Supergiant", "Hydrogen", "Proton", "Galaxy Cluster", "DNA", "Red Blood Cell", "Moon", "Saturn", "Stellar Nursery", "Red Supergiant", "Carbon", "Iron", "Mars", "Neptune", "COVID Virus", "Amoeba", "Great Pyramid", "White Dwarf", "PSR J0030+0451", "Sgr A*", "Dwarf Galaxy", "Andromeda (M31)", "Pluto", "Ant"];
 const KIND = (o) => o.name.endsWith("*") || /Heat Death|Singularity|Hubble Sphere|Observable/.test(o.name) ? "end" : ["Hydrogen", "Helium"].includes(o.name) ? "atom1" : ["Carbon", "Oxygen", "Iron", "Gold", "Uranium"].includes(o.name) ? "element" : o.cat === "atomic" ? "molecule" : ["Blue Supergiant", "R136a1", "Red Supergiant", "Stellar Nursery", "Wolf-Rayet"].includes(o.name) ? "star1" : o.cat === "galaxy" ? "galaxy" : o.name === "Human" ? "human" : o.cat;
 function spread() { const L = [], rank = (o) => { const i = FIRST.indexOf(o.name); return i < 0 ? 50 + (o.z ?? 5) : i; }; for (const ob of [...OBJECTS].sort((a, b) => rank(a) - rank(b))) { if (!iconUrlForSize(slugOf(ob), 256, 2) || ob.logM > ob.logR + BH + 0.5 || ob.logM < CO - ob.logR - 0.5) continue; L.push({ ob, kind: KIND(ob), near: L.map((q, i) => [i, Math.hypot(q.ob.logR - ob.logR, q.ob.logM - ob.logM)]).filter(e => e[1] < 9) }); } return L; }   // near: those that come before it, and how far off
-export const pending = () => [...PICS.values()].filter(im => im.src && !im.complete).length;
+let FIG = null; export const pending = () => [...PICS.values()].filter(im => im.src && !im.complete).length + (FIG ? FIG.pending() : 0);
 
 // The ground is four sheets, one to an ink (the author, 2026-12-21: "I want the background itself to be in a ripple,
 // and then … separate those in 3 different layers at different heights, and each of them is a separate channel on the
@@ -131,11 +135,11 @@ const GROUND = {
     void main() { vec2 q = position.xy; q *= uDist * (6.0 + 240.0 * dot(q, q)); float x = uC.x + q.x, m = uC.y + q.y, y = 0.0;
       for (int i = 0; i < ${OCT}; i++) { float a = float(i) * 2.4; y += uAmp[i] * sin(6.2831853 * (x * cos(a) + m * sin(a)) / exp2(float(i) - 8.0) + uPh[i]); }
       vec2 bq = (vec2(x, m) - uBox.xy) / (2.0 * uBox.z) + 0.5; float bh = uBK == 0.0 || min(min(bq.x, bq.y), min(1.0 - bq.x, 1.0 - bq.y)) < 0.0 ? 0.0 : texture2D(uBump, bq).r * uBK; vW = vec3(x, y * uRip + uLift + bh, -m); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
-  fragment: `varying vec3 vW; uniform sampler2D uBump; uniform vec3 uBox; uniform float uBK, uAhead, uG1, uG2; uniform float uGround, uGrid, uWake, uFront, uSoft, uSep, uPre, uT, uHeat, uFog, uRip, uDist, uAmp[${OCT}], uPh[${OCT}]; uniform int uChan, uNL; uniform sampler2D uBg; uniform vec3 uHot, uKey; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
+  fragment: `varying vec3 vW; uniform sampler2D uBump; uniform vec3 uBox; uniform float uBK, uAhead, uG1, uG2; uniform float uBare, uGround, uGrid, uWake, uFront, uSoft, uSep, uPre, uT, uHeat, uFog, uRip, uDist, uAmp[${OCT}], uPh[${OCT}]; uniform int uChan, uNL; uniform sampler2D uBg; uniform vec3 uHot, uKey; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
     ${NOISE}
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0006, f); }
     void main() { float r = vW.x, m = -vW.z;
-      float e = uSoft, inside = smoothstep(-e, e, r + ${BH} - m) * smoothstep(-e, e, m + r - (${CO})) * smoothstep(-e, e, ${RU} - r);
+      float e = uSoft, inside = smoothstep(-e, e, r + ${BH} - m) * smoothstep(-e, e, m + r - (${CO})) * smoothstep(-e, e, ${RU} - r); float tri = inside; inside = max(inside, uBare);
       if (uPre > 0.5) { if (inside < 0.5) discard; gl_FragColor = vec4(0.0); return; }
       vec2 px = vec2((r - (${TILE.rMin})) * ${TILE.sx} - ${TILE.c0 * TILE.px}.0, (${TILE.mMax} - m) * ${TILE.sy} - ${TILE.r0 * TILE.px}.0);
       vec3 c = pow(texture2D(uBg, vec2(px.x / ${TILE.nc * TILE.px}.0, 1.0 - px.y / ${TILE.nr * TILE.px}.0)).rgb, vec3(2.2)) * uGround;
@@ -152,10 +156,12 @@ const GROUND = {
       if (uHeat > 0.001) { vec3 q = vec3(r, m, 0.0) / uDist * 2.2; float w = fbm(q + vec3(0.0, 0.0, 0.11 * uT)), f = fbm(q * 1.7 + 2.5 * w + vec3(0.0, 0.0, 0.07 * uT)), ve = pow(1.0 - abs(2.0 * f - 1.0), 7.0);
         L += uGround * uHeat * (0.6 + 0.4 * dif) * (uHot * (0.012 + 0.22 * ve * w) + vec3(0.30, 0.04, 0.34) * 0.16 * w * w); }
       // the edge of the moment's density: white, brightest where it is now
-      { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(min(0.13 * uDist, 5.0), 0.3 + 0.13 * max(93.1 - uFront, 0.0) / 3.1623); L += uWake * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
+      { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(min(0.13 * uDist, 5.0), 0.3 + 0.13 * max(93.1 - uFront, 0.0) / 3.1623); L += uWake * tri * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
       // what sits on it shines on it, and keeps the light off right under itself
       vec3 al = c * 2.2 + 0.05; for (int i = 0; i < ${NL}; i++) { if (i >= uNL) break; vec3 d = uLP[i].xyz - vW; float r0 = uLP[i].w, d2 = dot(d, d), k = r0 * r0 / (d2 + 0.35 * r0 * r0); if (k < 0.004) continue; L *= 1.0 - 0.75 * exp(-dot(d.xz, d.xz) / (0.10 * r0 * r0)); d /= sqrt(d2);
         L += uLC[i] * k * (al * max(dot(n, d), 0.0) + 0.5 * pow(max(dot(n, normalize(d + V)), 0.0), 40.0)); }
+      if (uBare > 0.001) { vec2 f1 = fwidth(vec2(r, m)), a = abs(fract(vec2(r, m) + 0.5) - 0.5), b = abs(fract(vec2(r, m) * 0.2 + 0.5) - 0.5) * 5.0; vec2 k1 = (1.0 - smoothstep(0.35 * f1, 1.35 * f1, a)) * smoothstep(0.28, 0.08, max(f1.x, f1.y)), k5 = (1.0 - smoothstep(0.6 * f1, 1.7 * f1, b)) * smoothstep(1.4, 0.4, max(f1.x, f1.y));
+        float w = max(0.16 * max(k1.x, k1.y), 0.8 * max(k5.x, k5.y)); L = mix(L, vec3(w) * (0.55 + 0.45 * dif * dif) + vec3(0.10) * sp, uBare); }
       float fog = exp(-vd * vd / (uFog * uFog)); L *= inside * fog;
       // one sheet, or its share of the light (they add up to the one)
       if (uChan > 3) { gl_FragColor = vec4(L, inside * fog); return; }
@@ -188,7 +194,7 @@ export function createChart3D() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.001, 4000), lens = makeLens(R), sky = skyMesh(), parts = makeParticles(NB); scene.add(sky.o, ...parts.meshes); const bumps = makeBumps(), dust = makeStardust(scene, parts.u.uFog);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
   const sheetGeo = new THREE.PlaneGeometry(1, 1, 420, 420), KEY = parts.u.uKey.value;
-  const LP = Array.from({ length: NL }, () => new THREE.Vector4()), LC = Array.from({ length: NL }, () => new THREE.Vector3()), SHARED = { uGround: { value: 0 }, uGrid: { value: 0 }, uWake: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uBg: { value: bgTex }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() }, uBump: { value: bumps.tex }, uBox: { value: new THREE.Vector3(0, 0, 1) }, uAhead: { value: 0.16 }, uG1: { value: 0 }, uG2: { value: 0 },
+  const LP = Array.from({ length: NL }, () => new THREE.Vector4()), LC = Array.from({ length: NL }, () => new THREE.Vector3()), SHARED = { uBare: { value: 0 }, uGround: { value: 0 }, uGrid: { value: 0 }, uWake: { value: 0 }, uFront: { value: -40 }, uSoft: { value: 0.05 }, uSep: { value: 0 }, uBg: { value: bgTex }, uDist: { value: 1 }, uRip: { value: 1 }, uC: { value: new THREE.Vector2() }, uBump: { value: bumps.tex }, uBox: { value: new THREE.Vector3(0, 0, 1) }, uAhead: { value: 0.16 }, uG1: { value: 0 }, uG2: { value: 0 },
     uT: { value: 0 }, uHeat: { value: 0 }, uHot: { value: new THREE.Vector3() }, uFog: { value: 1 }, uKey: { value: KEY }, uLP: { value: LP }, uLC: { value: LC }, uNL: { value: 0 } };
   // Each sheet is drawn twice: its shape into an empty depth buffer, then its light where it is the nearest part of
   // itself (a wave hides what is behind it). Last, the shape of the sheet the objects stand on (magenta's), for them.
@@ -214,7 +220,7 @@ export function createChart3D() {
     o.renderOrder = 4; scene.add(o); k = { c, x: c.getContext("2d"), tex, o }; CARDS.set(name, k); return k; };
   const V = new THREE.Vector3();
   const VIEWS = new Map(), CLOUDS = new Map();
-  let P = null, PROJ = null;   // what the cues say, read once; where the chart's places are on the frame
+  let SF = null, SFC = null, P = null, PROJ = null;   // what the cues say, read once; where the chart's places are on the frame
 
   function read(all) {
     const keys = [], cams = all.filter(c => c.cam3).sort((a, b) => a.time - b.time); let last = null;
@@ -229,7 +235,7 @@ export function createChart3D() {
     const clumps = new Map();
     for (const c of all) if (c.clump3) (clumps.get(c.clump3.id) || clumps.set(c.clump3.id, []).get(c.clump3.id)).push({ t: c.time, dur: c.dur ?? 2.2, ...c.clump3 });
     const sw = all.find(c => c.sweep3), F0 = track(all, "front3", 93.7, 4), SW = sw && { t0: sw.time, t1: sw.time + sw.sweep3.at(-1)[0], at: pathOf(sw.sweep3.map(([d, v]) => ({ t: sw.time + d, v: [v] }))) };   // sweep3: [[s after the cue, density] …]: the density line goes back to the start and runs out again
-    return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
+    return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), bare: track(all, "bare3", 0), fars: all.filter(c => c.far3), fig: FIG = makeFigures(scene, all, OBJECTS, parts.u.uFog), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
       fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), paper: makePaper(all), after: makeAfter(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
@@ -243,7 +249,7 @@ export function createChart3D() {
     PROJ = fsOn < 0.999 ? PROJ : null; let N = null; if (fsOn > 0.001) N = drawFields(ctx, w, h, t, HH, TX, fsOn);
     const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, lab: clouds }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
     if (P.glass) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.glass.draw(ctx, { t, HH }); ctx.restore(); }   // last: it is on the screen, over everything but the words
-    if (P.after) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.after.draw(ctx, { t, HH }); ctx.restore(); }
+    if (P.after) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.after.draw(ctx, { t, HH, front: P.front(t) }); ctx.restore(); }
     return true;
   } };
 
@@ -268,7 +274,7 @@ export function createChart3D() {
     // the four sheets, top to bottom: cyan, magenta, yellow, black; apart, each ripples on its own
     const fine = P.fine(t), LIFT = (k) => (1.5 - k) * 0.15 * dist * sep * P.liftK(t), own = P.own(t) < 0 ? sep : P.own(t), OK = [0, 1, 2, 3].map(k => octaves(t + k * own * 0.6, dist * fine, k * 2.1 * own, 1 + 0.35 * own * (1.5 - k))), O1 = OK[1];
     const heat = heatOf(front), hk = heat.h * (1 - P.white(t)), fog = Math.max(6.5 * dist, 5), S = SHARED, apart = sep > 0.002;
-    S.uGround.value = P.ground(t); S.uGrid.value = P.grid(t); S.uWake.value = P.wake(t); S.uFront.value = front; S.uSoft.value = 0.004 * dist; S.uSep.value = sep; S.uDist.value = dist; S.uRip.value = rip; S.uC.value.set(cr, cm); S.uT.value = t; S.uHeat.value = hk; S.uHot.value.set(...heat.rgb); S.uFog.value = fog; S.uG1.value = clamp((8 - dist) / 2); S.uG2.value = clamp((30 - dist) / 8) * (1 - S.uG1.value); { const ah = P.ahead(t); S.uAhead.value = ah < 0 ? lerp(0.16, 0.85, P.wake(t)) : ah; }
+    S.uBare.value = P.bare(t); S.uGround.value = P.ground(t); S.uGrid.value = P.grid(t); S.uWake.value = P.wake(t); S.uFront.value = front; S.uSoft.value = 0.004 * dist; S.uSep.value = sep; S.uDist.value = dist; S.uRip.value = rip; S.uC.value.set(cr, cm); S.uT.value = t; S.uHeat.value = hk; S.uHot.value.set(...heat.rgb); S.uFog.value = fog; S.uG1.value = clamp((8 - dist) / 2); S.uG2.value = clamp((30 - dist) / 8) * (1 - S.uG1.value); { const ah = P.ahead(t); S.uAhead.value = ah < 0 ? lerp(0.16, 0.85, P.wake(t)) : ah; }
     SHEETS.forEach(({ u, meshes }, k) => { u.uAmp.value.set(OK[k].A); u.uPh.value.set(OK[k].P); u.uLift.value = LIFT(k); u.uChan.value = apart ? k : 4; meshes.forEach(o => { o.visible = apart || k === 1; }); });
     sky.u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); sky.u.uT.value = t; sky.u.uHeat.value = hk * P.ground(t); sky.u.uHot.value.set(...heat.rgb); sky.u.uOff.value.set(yaw * 0, 0); sky.u.uOn.value = Math.max(P.ground(t), 0);
     parts.u.uT.value = t; parts.u.uFog.value = fog; parts.u.uHeat.value = hk; parts.u.uHot.value.set(...heat.rgb); parts.su.uPx.value = h / (2 * Math.tan(cam.fov * RAD / 2)); parts.su.uFoc.value = dist;
@@ -283,6 +289,8 @@ export function createChart3D() {
       if (q && (k > 0.005 || tall > 0.005)) { const s = Math.max(q.size, 0.11 * dist), a = t - t0;   // (from afar the rings are as wide as can be seen; closing in, they keep their size)
         bumps.wave((d) => { const x = d / s, edge = clamp((a * 1.5 + 0.2 - x) / 0.6); return s * (k * 0.12 * edge * Math.cos(TAU * (x - 0.95 * a)) * Math.exp(-x / 2.4) + tall * (0.62 * Math.exp(-x * x * 11) - 0.13 * Math.exp(-((x - 0.62) ** 2) * 14))); }, q.r, q.m); } }
     for (const c of P.booms) { const a = t - c.time; if (a < 0 || a > 5) continue; const D = dist, R1 = 0.3 * D * a, w = 0.05 * D, A = (c.boom3.k ?? 1) * 0.03 * D * Math.exp(-a * 0.9) * clamp(a / 0.1); bumps.wave((d) => { const q = (d - R1) / w; return Math.abs(q) > 3 ? 0 : A * Math.cos(2.6 * q) * Math.exp(-q * q); }, c.boom3.r, c.boom3.m); }
+    if (P.fig && P.fig.on(t) > 0.004) P.fig.waves(t, dist, stardust(), bumps);
+    for (const c of P.fars) { const q = c.far3, a = t - c.time; if (a < 0 || a > (q.until ?? 9)) continue; const R1 = q.v * a, w = q.w ?? 5, A = (q.k ?? 1) * clamp(a / 0.5) * Math.exp(-Math.max(0, a - (q.hold ?? 4)) * 0.6); bumps.wave((d) => { const u = (d - R1) / w; return Math.abs(u) > 4 ? 0 : A * Math.cos(2.4 * u) * Math.exp(-u * u * 0.45); }, q.r, q.m); }
     const SK = P.cloud?.stars, WELL = SK ? SK.list.map(s => ease((t - s.t + 1.5) / 1.9) * clamp((60 - dist) / 30) * (P.sweep ? 1 - ease((t - P.sweep.t0) / 0.7) : 1)) : []; if (SK) SK.list.forEach((s, i) => { if (WELL[i] > 0.01) bumps.dent(s.r, s.m, (i ? 0.3 : 0.7), (i ? 0.045 : 0.2) * WELL[i]); });   // (shallow: "dont make the spacetime holes too deep")
     bumps.end(); { const b = bumps.box(); S.uBox.value.set(...b); SHEETS.forEach(({ u }, k) => { u.uBK.value = !bumps.on ? 0 : lerp(1, k ? 0.12 : 1, clamp(sep / 0.15)); }); }
     const LIFTB = (k, x, m) => bumps.on ? bumps.at(x, m) * lerp(1, k ? 0.12 : 1, clamp(sep / 0.15)) : 0, sitY = (x, m) => rip * field(O1, x, m) + LIFT(1) + LIFTB(1, x, m);
@@ -379,19 +387,23 @@ export function createChart3D() {
       if (z) { if (!CLOUDS.has(hp)) CLOUDS.set(hp, clouds.atomCloud(z, { show: "atom" })); clouds.drawAtomCloud(x, CLOUDS.get(hp), 0, 0, N, N, { yaw: 0.12 * t - ys + hash(key.length, 3) * TAU, pitch: 0.2 + 0.5 * Math.sin(ps), alpha: 1 }); drawn = true; gain = 1.5; }
       else if (hp && hopfR) { let v = VIEWS.get(hp); if (v === undefined) { const pt = core.PARTICLES.find(p => p.id === (core.CHART_ICONS[hp]?.id ?? hp)); v = pt ? new core.HopfView(hopfR, null, pt) : null; if (v) { v.yaw0 = hash(hp.length, 7) * TAU; v.pitch0 = v.pitch; } VIEWS.set(hp, v); }
         if (v) { if (v.particle.resolution !== undefined) v.res = clamp(Math.log2(s.px / 24) / Math.log2(25)) ** 2; v.yaw = v.yaw0 + 0.12 * t - ys; v.pitch = v.pitch0 + 0.5 * (Math.sin(ps) - 0.5); v.update(t, HOPF_OPTS); hopfR.render(v, HOPF_OPTS, [x, 0, 0, N, N]); drawn = true; } }
+      const fs = P.fig && forgeOf(s.ob, slugOf(s.ob)); if (fs) { SF ||= createStarForge(); if (!SFC) SFC = document.createElement('canvas'); if (SF.render(fs, t, 512, { target: SFC, alpha: true, view: [-ys + 0.012 * (s.ob.logR - cr), 0.5 * ps] })) { const D = N * 0.86 / discFraction(fs) / 1.34; x.drawImage(SFC, (N - D) / 2, (N - D) / 2, D, D); drawn = true; gain = 1.5; } }
       if (!drawn) { const im = still(slugOf(s.ob)); if (im) { x.drawImage(im, 0, 0, N, N); drawn = true; } }
       if (!drawn) { const g = x.createRadialGradient(N * 0.38, N * 0.36, N * 0.04, N / 2, N / 2, N * 0.42); g.addColorStop(0, "#fff"); g.addColorStop(0.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb.map(c => Math.round(c * 0.25))},1)`); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, N * 0.4, 0, TAU); x.fill(); }
-      k.tex.needsUpdate = true; k.o.visible = true; k.o.position.set(s.ob.logR, s.y3, -s.ob.logM); k.o.quaternion.copy(cam.quaternion); k.o.scale.setScalar(s.wide); k.o.renderOrder = 4 + i * 0.01; k.o.material.uniforms.uA.value = s.a; k.o.material.uniforms.uGain.value = gain;
+      k.tex.needsUpdate = true; k.o.visible = true; k.o.position.set(s.ob.logR, s.y3, -s.ob.logM); k.o.quaternion.copy(cam.quaternion); k.o.scale.setScalar(s.wide); if (P.fig) { if (fs) k.o.scale.setScalar(s.wide * 1.34); else if (isFlat(s.ob)) { k.o.rotation.set(-Math.PI / 2, 0, 0.05 * t, 'YXZ'); k.o.scale.setScalar(s.wide * 1.35); k.o.position.y = s.y3 - 0.3 * s.wide; } else k.o.rotation.set(-0.62 * ps, -ys, 0, 'YXZ'); } k.o.renderOrder = (P.fig ? 5.5 : 4) + i * 0.01; k.o.material.uniforms.uA.value = s.a; k.o.material.uniforms.uGain.value = gain;
       shine(s.ob.logR, s.y3, -s.ob.logM, s.wide * 0.7, LIN(rgb), s.a * (drawn && gain > 1.4 || s.ob.cat === "star" ? 2.4 : 0.5)); });
 
     if (TH) P.th.draw(TH, t, parts, sitY, (x, y, z, r0, rgb, k) => { if (nl < NL - 8) shine(x, y, z, r0, rgb, k); }, dist);
     { const q = P.drops.filter(c => c.time <= t).pop(), tl = P.drops.find(c => c.drop3.tall === 1); if (q && tl && t > tl.time) { const D0 = P.drops[0].drop3, a = t - tl.time, born = P.icons.get("top")?.[0].t ?? 1e9, k = ease(a / 0.5) * (1 - clamp((t - born) / 0.15)); if (k > 0.01) { const s = D0.size, y = rip * field(OK[0], D0.r, D0.m) + LIFT(0) + LIFTB(0, D0.r, D0.m) + s * (0.12 + 0.5 * Math.sin(Math.min(a, 1.4) / 1.4 * Math.PI * 0.6)), c = LIN([150, 235, 255]); parts.ball(D0.r, y, -D0.m, 0.26 * s * k, c, 0.7, 77); shine(D0.r, y, -D0.m, 0.5 * s, c, 2 * k); } } }   // the drop thrown up in the middle
     for (const ic of ICONS) { if (ic.zv < 0) continue; const top = ic.kind === "top" && P.drops[0], jump = top ? Math.exp(-ic.age * 1.1) * 0.8 * Math.abs(Math.cos(2.6 * ic.age)) : 0; ic.y3 = sitY(ic.r, ic.m) + (top ? LIFT(0) - LIFT(1) + LIFTB(0, ic.r, ic.m) - LIFTB(1, ic.r, ic.m) : 0) + ic.wide * (0.42 + jump); drawIcon(ic, t, parts, shine); [ic.x, ic.y] = proj(ic.r, ic.y3, -ic.m); }
+    const FG = P.fig && P.fig.on(t) > 0.004 ? P.fig.draw({ t, cam, dist, pitch, yaw, pp: HH / (2 * Math.tan(cam.fov * RAD / 2)), sitY, proj, HH, skip: new Set(shown.map(s => s.name.toLowerCase())), dust: stardust() }) : null; if (P.fig && !FG && P.fig.list) for (const q of P.fig.list) if (q.mesh) q.mesh.visible = q.shade.visible = false;
+    if (FG) for (const e of FG) if (e.q.star && e.px > 16 && nl < NL - 4) shine(e.q.r, e.y0 + 0.5 * e.w, -e.q.m, e.w * 0.8, e.q.star.T > 7000 ? [0.5, 0.7, 1] : e.q.star.T > 4500 ? [1, 0.75, 0.35] : [1, 0.35, 0.15], 1.1 * e.A);
     parts.end(); S.uNL.value = nl;
     lens.draw(scene, cam, { t, focus: dist, dof: P.lens(t) * (0.35 + 0.65 * clamp(1.6 - Math.log10(dist))), bloom: 0.075 + 0.05 * hk, vig: 0.55 });
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy"; ctx.drawImage(cv, 0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.scale(w / 720, w / 720);
     const text = (txt, x, y, rgb = [255, 255, 255], px = 20, a = 1, align = "center") => { if (a < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.22;
       ctx.strokeStyle = `rgba(0,0,0,${0.7 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb.map(Math.round)},${a})`; ctx.fillText(txt, x, y); };
+    if (FG) P.fig.names(t, text, proj, HH / (2 * Math.tan(cam.fov * RAD / 2)) / dist);
     // how long ago the first of its kind was made, under its name (cue ages3: { name: words }, from that cue on; the author,
     // 2026-12-23), until the whole chart is in view
     const ageK = P.ages && t > P.ages.time ? 1 - ease(P.has.any ? P.has.at("all", t) * 1.6 : 0) : 0, ageOf = (...n) => { if (ageK < 0.02) return null; for (const k of n) if (P.ages.ages3[k]) return P.ages.ages3[k]; return null; }, AGO = [176, 214, 255];

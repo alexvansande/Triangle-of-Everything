@@ -8,7 +8,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 import dustUrl from "./dust.json?url";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, u) => a + (b - a) * clamp(u), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const hash = (i, j = 0) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }, LIN = (rgb) => rgb.map(c => (c / 255) ** 2.2);
-let DATA = null; export const loadStardust = () => fetch(dustUrl).then(r => r.json()).then(d => { DATA = d; }).catch(e => console.warn("stardust:", e.message));
+let DATA = null; export const stardust = () => DATA; export const loadStardust = () => fetch(dustUrl).then(r => r.json()).then(d => { DATA = d; }).catch(e => console.warn("stardust:", e.message));
 
 const GROUPS = { stars: ["debcat", "host", "gaia", "wd", "browndwarf", "cloud", "oc", "gc", "galaxy", "cluster", "gw", "smbh", "neutronstar"], worlds: ["exoplanet", "moon", "smallbody", "smallbody-measured", "meteorite", "impactor", "asteroid-boulder", "lake", "glacier", "icesheet"] };
 // a star's own colour, from how big it is for its mass: red dwarfs, yellow suns, blue heavy ones, orange giants

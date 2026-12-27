@@ -570,6 +570,13 @@ if bk:
     trk = np.pad(trk, ((0, 0), (0, max(0, M - trk.shape[1]))))[:, :M]
     k = np.arange(M) / SR
     g = np.clip((k - dly) / 2, 0, 1) * np.clip((TC - k) / 2.5, 0, 1)          # out by the end of the credits
+    # out: "phrase": the music goes down slowly from that line on, to nothing at the end of the picture (the author, 2026-12-27:
+    # "fade out the music as the universe dies")
+    if bk.get("out"):
+        nm = lambda s: "".join(c for c in s.lower() if c.isalnum()); W0 = [nm(w[0]) for w in take["words"]]; q0 = [nm(w) for w in bk["out"].split()]
+        a0 = next((take["words"][i][1] for i in range(len(W0)) if W0[i:i + len(q0)] == q0), None)
+        if a0 is None: sys.exit(f"  backing out: \"{bk['out']}\" is not said in this take")
+        g *= np.clip((TC - 0.6 - k) / (TC - 0.6 - a0), 0, 1) ** 1.6
     for s0, e0, cut in cue_music:
         out_from, back = s0 - 2, (e0 + 4 if cut else e0 + 1)
         g *= np.clip(np.maximum((out_from - k) / 2, (k - back) / 3), 0, 1)
