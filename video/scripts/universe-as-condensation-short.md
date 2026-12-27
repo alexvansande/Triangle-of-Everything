@@ -1,33 +1,21 @@
-# The universe as condensation: the script to record, under 3:00
+# The universe as condensation: the script, as the video says it
 
-*Recorded 2026-12-27 (rec109), reworded while speaking: what the video says is in `video/long-05-condensation/edl.py`.*
+*Recorded 2026-12-27 (rec109, with the opening from rec110), cut to 2:56 (2:59 with the credits). This is the narration word for word, from `public/narration/long-05-condensation/words.json`; the cut is `video/long-05-condensation/edl.py`, the fact check `video/sources/2026-12-27/NOTES.md`.*
 
-How can something be infinite and yet be expanding?
+The universe is infinite and has always been. So how can something be infinite and yet expand? The universe doesn’t grow outwards. It expands by creating space, all the time. So the history of the universe is really a history of decreasing density. And as density decreases, so does temperature.
 
-The universe has always been infinite and dense, so it can't grow outwards. It grows inwards: it's creating space, all the time.
+But we can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there’s a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy. Where those two lines meet, we’ll start our story.
 
-So the history of the universe is a history of decreasing density. And as the density decreases, so does the temperature. It's also the story of a cooling universe.
+At the beginning, the universe is one with everything. Every force, every particle, every field is just part of one single unity that starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
 
-But we can't start at infinite density: the universe forbids it. There is a line set by relativity: too much mass in too little space becomes a black hole. And a second, symmetrical line, set by quantum mechanics, forbids things from being too small. Where those two lines meet is where our story starts.
+So the story of the universe is really a history of condensation. New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe. So one by one, every particle is created, like droplets forming into a cloud.
 
-At the beginning, there's nothing but one single, unified force. Right at the zeroth second, gravity separates from it, as space-time itself is created and time starts to tick.
+The strong force separates. The Higgs field freezes over, and things now require energy to change their speed. This is mass. Then electromagnetism separates from the weak force. Right now the universe is a soup of quarks, gluons and photons and electrons. They’re just ripples in a field.
 
-As the universe cools, the strong force separates next. Then the Higgs field switches on, creating mass for the first time, and splits the last two: electromagnetism and the weak force.
+Protons condense when the temperature of the universe becomes cooler than the energy of the strong force. The universe is now a plasma. At eleven minutes old, it’s now as dense as water. Atoms then condense. The universe is now a gas, and light can finally travel through. This is where comes the light from the edge of the universe that we can still see today. And some atoms now stick together as the first molecules.
 
-Right now, particles are not made of anything else. They are just ripples in those fields. The universe is a soup of quarks, gluons, photons and electrons.
+But gravity will keep clumps of gas together as clouds. Inside those clouds, the opposite will happen. Gravity will collapse them into stars, and inside them new elements will be forged, and exploded, and mixed, and make planets, rocks, and sometimes giraffes.
 
-New particles condense when the force binding them together is stronger than the heat of the universe around them.
+But in the meantime, the average density of the universe will keep decreasing. Now the universe is mostly dark energy, which keeps that expansion going, and cooling everything down. In a few trillion years most of those stars will have faded, but life might still survive around some red dwarfs. And in ten to the hundred years, the last black holes will have evaporated.
 
-First the strong force binds quarks into protons. The universe is now a plasma. After eleven minutes, it's as dense as water.
-
-Then the electromagnetic force binds protons and electrons into atoms. The universe is now a gas, and it's transparent: light can finally travel through. The oldest light we see comes from here: it's the edge of the universe we can see. And as it cools, atoms join into molecules.
-
-Finally gravity, the weakest of all, beats the pressure of the gas, and clumps it into clouds. Inside them, the pressure gets high enough to reverse the game and create new elements, which condense into planets, and rocks, and giraffes, and people.
-
-Meanwhile, the universe keeps expanding. Today it's dominated by dark energy, which will keep that expansion going, and cool everything down.
-
-In a few billion years, the Sun will die. In a few trillion, most stars will have faded, but life might still survive around some red dwarfs. In a hundred trillion, those will be gone. And in ten to the hundred years, the last black holes will have evaporated.
-
-Then everything is the same, and nothing else can happen. The universe ends very much as it began: everything united as one, where time and space lose their meaning.
-
-This is the heat death of the universe.
+Then everything is the same, and nothing else can happen. The universe is, once again, one with everything, and the clocks will now stop ticking.

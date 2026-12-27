@@ -2430,4 +2430,4 @@ Every join with the passages before and after it, as the video stands, to rewrit
 
 ## The universe as condensation (long-05-condensation)
 
-Not recorded yet: the draft video plays a guide cut from the spoken draft of 24 December 2026. Script and changes: [universe-as-condensation-2026-12-24.md](universe-as-condensation-2026-12-24.md).
+Recorded 27 December 2026 (rec109, the opening from rec110), 2:56 + 3 s credits, natural speed. The script as the video says it: [universe-as-condensation-short.md](universe-as-condensation-short.md). Nothing to record again.

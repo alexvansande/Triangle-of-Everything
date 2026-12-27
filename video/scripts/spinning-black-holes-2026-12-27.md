@@ -8,8 +8,8 @@ The Schwarzschild radius is a story about escape velocity. That's the speed you 
 
 ## 2. Spin
 
-And a black hole, like every other object in space, can spin. **And that spin is energy too. So a spinning black hole can pack more mass into the same size, up to twice as much.** That puts it higher on the chart, beyond the Schwarzschild radius. And this sort of contradicts the story I've been telling, that nothing can exist beyond this line.
+And a black hole, like every other object in space, can spin. **And that spin is energy too. And a spinning black hole can pack more mass into the same size, up to twice as much.** That puts it higher on the chart, beyond the Schwarzschild radius. And this sort of contradicts the story I've been telling, that nothing can exist beyond this line.
 
 ## 3. The second limit
 
-There is, however, a second limit: **a black hole can only spin so fast. Any faster, and there would be no horizon left to hide it.** That's the line I'm calling the black hole limit. **Every real black hole we know sits between those two lines.** And when you cross that limit with the Compton wavelength, it matches exactly the Planck point.
+There is, however, a second limit: **a black hole can only spin so fast. Any faster, and there would be no horizon left to hide it.** That's the line I'm calling the black hole limit, **and every real black hole we know sits between those two lines.** And it crosses the Compton line exactly at the Planck point. **Here's why: spin comes in steps, and on the Compton line there's only room for one. So in theory, the Planck point is a black hole where the most it can spin is one single step.**
