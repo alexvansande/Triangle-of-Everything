@@ -49,7 +49,7 @@ Real black holes spin, so they are not exactly on the no-spin line; the energy c
 # 27 December 2026: "universe condensation take 3" (rec112)
 
 - Original: iCloud, recordings, `universe condensation take 3.aifc`, 7:18, 08:42. The condensation script read again in one sitting. `rec112.ctc.json`: word for word.
-- The cut: `video/long-05-condensation/edl-rec112.py`, 2:50 of voice (2:53 with the end card), plain, no speed-up. The picture and `public/narration` still play the rec109 cut (`edl.py`) until this one replaces it.
+- The cut: `video/long-05-condensation/edl.py`, 2:50 of voice (2:53 with the end card), plain, no speed-up. In the video since the same day; `edl-rec109.py` is the cut before it.
 - The author, in the recording (297-312 s): "you keep cutting the important lines … if you need to cut a line, you can cut … the force field being the ripples in a field … repeating the idea of the binding energy is the essence of this video." The binding-energy line for the atoms is in; the ripples line is in too, there is room.
 - "Elephants" instead of giraffes (the last try says "whales").
 

@@ -1,64 +1,61 @@
-# long-05-condensation, "The universe as condensation": cut from rec109 ("universe as condensation.aifc", 24:59,
-# 2026-12-27), spoken from the 440-word script but reworded on the way; the cut follows what the author said, not the
-# script. Cut to under 3:00 with the end card; edl-full.py has all of it (3:26). Times are the CTC transcript's (video/sources/2026-12-27/rec109.ctc.json). Replaces the guide (cut.py).
-SOURCES = {"rec109": "universe as condensation.aifc", "rec110": "universe as cond intro again.aifc"}   # (rec110: the opening, recorded again the same morning, 59 s)
-# rec110 was spoken further off the mic: duller by 3-8 dB from 640 Hz up, brought near rec109's balance
-SOURCE_FX = {"rec110": "equalizer=f=110:t=o:w=1:g=-1.5,equalizer=f=450:t=o:w=1:g=1.2,equalizer=f=1250:t=o:w=2:g=5,equalizer=f=3500:t=o:w=1:g=2.2,highshelf=f=6000:t=o:w=1:g=5"}
+# long-05-condensation, "The universe as condensation": cut from rec112 ("universe condensation take 3.aifc", 7:18,
+# 2026-12-27), one take, read from the script. The author, in the recording: the binding-energy line for the atoms stays
+# ("repeating the idea of the binding energy is the essence of this video"); if a line has to go, the ripples one.
+# Times are the CTC transcript's (video/sources/2026-12-27/rec112.ctc.json). edl-rec109.py: the cut before this one.
+SOURCES = {"rec112": "universe condensation take 3.aifc", "rec109": "universe as condensation.aifc"}   # (rec109: one sentence, "expansion")
+SOURCE_FX = {"rec109": "equalizer=f=450:t=o:w=1:g=1.8,equalizer=f=900:t=o:w=1.1:g=5,equalizer=f=1800:t=o:w=0.8:g=-1,highshelf=f=2700:t=o:w=0.8:g=-4.5,volume=-4.1dB"}   # brought near rec112's balance and level
 TREATMENT = "plain"
 PAUSES = {"word": 0.32, ",": 0.4, ".": 0.6}
 GAPS = {"same": 0.42, "beat": 0.75}
 ROOM = True
 SILENCE = {}
-T = "rec109"
+T = "rec112"
 EDL = [
- ("rec110","infinite", 20.46, 22.76, {}),   # The universe is infinite and has always been.
- ("rec110","infinite", 23.74, 25.76, {}),   # So how can something be infinite and yet expand?
- ("rec110","infinite", 36.84, 38.44, {}),   # The universe doesn't grow outwards.
- ("rec110","infinite", 40.64, 43.70, {}),   # It expands by creating space, all the time.
- ("rec110","density", 45.04, 49.00, {}),   # So the history of the universe is really a history of decreasing density.
- ("rec110","density", 50.56, 52.78, {}),   # And as density decreases, so does temperature.
- (T,"limits", 97.10, 98.94, {}),   # But we can't start at infinite density.
- (T,"limits", 103.36, 104.62, {}),   # There is a line set by relativity:
- (T,"limits", 105.80, 108.38, {"gap": 0.35}),   # too much mass in too little space becomes a black hole.
- (T,"limits", 109.48, 112.10, {}),   # And there's a second, symmetrical line, set by quantum mechanics,
- (T,"limits", 122.98, 125.40, {"gap": 0.3}),   # which forbids things from being too small for their energy.
- (T,"limits", 132.00, 132.98, {}),   # Where those two lines meet,
- (T,"limits", 134.16, 135.00, {"gap": 0.25}),   # we'll start our story.
- (T,"one", 205.12, 207.46, {}),   # At the beginning, the universe is one with everything.
- (T,"one", 244.90, 247.32, {"s": 244.85}),   # ("but" out) Every force, every particle, every field,
- (T,"one", 255.76, 257.92, {"gap": 0.3}),   # it's just part of one single unity
- (T,"one", 269.46, 272.14, {"gap": 0.3, "cut": [(269.64, 271.36)]}),   # that ("for some reason or another" out) starts breaking apart.
- (T,"zeroth", 281.05, 282.12, {"e": 282.72}),   # Right at the zeroth second,
- (T,"zeroth", 307.72, 312.94, {"gap": 0.2}),   # gravity separates, and space-time itself is created, and time starts to tick.
- (T,"cools", 496.16, 499.04, {}),   # ("And as the universe expands it also cools down" out: the new opening says it) So the story of the universe is really a history of condensation.
- (T,"cools", 535.54, 544.94, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe.
- (T,"cools", 568.26, 573.12, {"cut": [(569.52, 570.12)]}),   # So one by one, every ("fundamental" out: wrong for the proton) particle is created, like droplets forming into a cloud.
- (T,"forces", 701.34, 704.34, {}),   # The strong force separates. The Higgs field freezes over,
- (T,"forces", 713.76, 715.92, {"gap": 0.3}),   # and things now require energy to change their speed.
- (T,"forces", 719.34, 719.74, {}),   # This is mass.
- (T,"forces", 759.84, 762.28, {}),   # Then electromagnetism separates from the weak force.
- (T,"soup", 787.84, 793.86, {"cut": [(789.03, 791.08)]}),   # Right now the universe is ("not made of anything, it's" out) a soup of quarks, gluons, and photons, and electrons.
- (T,"soup", 835.06, 836.50, {}),   # They're just ripples in a field.
- (T,"protons", 904.56, 907.52, {}),   # Protons condense when the temperature of the universe becomes cooler
- (T,"protons", 935.30, 936.84, {"gap": 0.12}),   # than the energy of the strong force.
- (T,"protons", 941.58, 942.72, {}),   # The universe is now a plasma.
- (T,"protons", 951.36, 953.86, {}),   # At eleven minutes old, it's now as dense as water.
- (T,"atoms", 995.84, 996.46, {}),   # Atoms then condense
- (T,"atoms", 1026.02, 1029.36, {}),   # The universe is now a gas, and light can finally travel through.
- (T,"atoms", 1065.86, 1069.88, {}),   # This is where comes the light from the edge of the universe that we can still see today.
- (T,"atoms", 1149.14, 1151.88, {}),   # And some atoms now stick together as the first molecules.
- (T,"gravity", 1225.52, 1228.44, {}),   # But gravity will keep clumps of gas together as clouds.
- (T,"gravity", 1340.14, 1341.88, {}),   # Inside those clouds the opposite will happen.
- (T,"gravity", 1344.66, 1347.42, {}),   # Gravity will collapse them into stars, and inside them
- (T,"gravity", 1349.16, 1351.76, {"gap": 0.2}),   # new elements will be forged, and exploded, and mixed,
- (T,"gravity", 1362.90, 1365.28, {"gap": 0.3}),   # and make planets, rocks, and sometimes giraffes.
- (T,"today", 1386.86, 1389.04, {"e": 1389.44}),   # But in the meantime, the average density of the universe
- (T,"today", 1391.98, 1392.48, {"gap": 0.1}),   # will keep decreasing.
- (T,"today", 1398.26, 1403.88, {}),   # Now the universe is mostly dark energy, which keeps that expansion going, and cooling everything down.
- (T,"end", 1419.44, 1422.12, {}),   # In a few trillion years most of those stars have faded,
- (T,"end", 1423.62, 1426.18, {"gap": 0.35}),   # but life might still survive around some red dwarfs.
- (T,"end", 1435.08, 1438.00, {}),   # And in ten to the hundred years, the last black holes will have evaporated.
- (T,"last", 1442.26, 1445.00, {}),   # Then everything is the same, and nothing else can happen.
- (T,"last", 1486.88, 1490.12, {"gap": 0.7}),   # The universe is, once again, one with everything,
- (T,"last", 1491.46, 1493.50, {"gap": 0.4}),   # and the clocks will now stop ticking.
+ (T,"infinite", 2.26, 7.18, {}),   # The universe is infinite and has always been, so how can something be infinite and yet expand?
+ (T,"infinite", 8.64, 14.06, {}),   # The universe doesn't grow outwards. It expands by creating space, all the time.
+ (T,"density", 16.54, 19.52, {}),   # So the history of the universe is really a history of decreasing density.
+ (T,"density", 20.46, 22.46, {}),   # And as density decreases, so does the temperature.
+ (T,"limits", 24.04, 25.66, {}),   # But we can't start at infinite density.
+ (T,"limits", 26.58, 27.84, {}),   # There is a line set by relativity:
+ (T,"limits", 28.98, 31.58, {"gap": 0.35}),   # too much mass in too little space becomes a black hole.
+ (T,"limits", 32.22, 34.62, {}),   # And there's a second, symmetrical line, set by quantum mechanics,
+ (T,"limits", 35.12, 38.28, {"gap": 0.3}),   # which forbids things from being too small for their energy.
+ (T,"limits", 47.10, 49.30, {}),   # Where those two lines meet, we'll start our story.
+ (T,"one", 51.00, 53.08, {}),   # At the beginning, the universe is one with everything.
+ (T,"one", 67.12, 70.82, {}),   # Every force, particle or field is just part of one single unity
+ (T,"one", 85.78, 88.28, {"gap": 0.2}),   # that we can't comprehend, and that starts breaking apart.
+ (T,"one", 89.68, 96.28, {}),   # Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
+ (T,"cools", 100.94, 103.38, {}),   # So the history of the universe is really a story of condensation.
+ (T,"cools", 105.12, 112.54, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe.
+ (T,"cools", 121.28, 123.00, {}),   # So one by one, every particle is created,
+ (T,"cools", 125.24, 127.22, {"gap": 0.3}),   # like droplets of rain forming into a cloud.
+ (T,"forces", 128.68, 134.14, {}),   # The strong force separates. The Higgs field freezes over, and things now require energy to change their speed.
+ (T,"forces", 135.02, 135.78, {}),   # This is mass.
+ (T,"forces", 138.66, 140.88, {}),   # Then electromagnetism separates from the weak force.
+ (T,"soup", 150.08, 153.78, {}),   # Right now, the universe is a soup of quarks, gluons, photons and electrons.
+ (T,"soup", 162.70, 165.90, {}),   # They are not actually things, but ripples in the fields of those forces.
+ (T,"protons", 168.92, 173.40, {}),   # The protons condense when the temperature of the universe becomes cooler than the energy of the strong force.
+ (T,"protons", 174.32, 175.24, {}),   # The universe is now a plasma.
+ (T,"protons", 177.50, 179.58, {}),   # At eleven minutes old, it's now as dense as water.
+ (T,"atoms", 180.66, 185.12, {}),   # Atoms then condense. The universe is now a gas, and light can finally travel through.
+ (T,"atoms", 193.96, 197.60, {}),   # This is where comes the light from the edge of the universe that we can still see today.
+ (T,"atoms", 228.54, 228.68, {}),   # And as
+ (T,"atoms", 230.34, 231.62, {"gap": 0.04}),   # the average energy of the universe
+ (T,"atoms", 283.94, 286.58, {"gap": 0.12}),   # becomes lower than the binding energy of the Coulomb force,
+ (T,"atoms", 288.68, 291.06, {"gap": 0.3}),   # some atoms stick together, forming the first molecules.
+ (T,"clouds", 331.70, 333.88, {}),   # The universe now is as dense as the vacuum of space,
+ (T,"clouds", 335.08, 335.08, {"gap": 0.3}),   # but
+ (T,"clouds", 338.30, 339.56, {"gap": 0.08}),   # the force of gravity will keep
+ (T,"clouds", 343.36, 344.86, {"gap": 0.05}),   # clumps of gas together as clouds.
+ (T,"clouds", 345.82, 347.84, {}),   # And inside those clouds, the opposite will happen.
+ (T,"stars", 348.80, 351.38, {}),   # Gravity will collapse them into stars, and inside them
+ (T,"stars", 352.84, 357.36, {"gap": 0.12}),   # new elements will be forged, and exploded, and mixed, and make planets, rocks, and sometimes elephants.
+ (T,"today", 376.36, 379.04, {}),   # But in the meantime, the average density of the universe will keep decreasing.
+ ("rec109","today", 1398.26, 1403.88, {}),   # Now the universe is mostly dark energy, which keeps that expansion going, and cooling everything down. (rec112 says "extension", all three times it was checked)
+ (T,"future", 393.34, 395.82, {}),   # In a few trillion years most of those stars will have faded,
+ (T,"future", 399.50, 401.48, {"gap": 0.3}),   # but life might still survive around some red dwarfs.
+ (T,"future", 407.22, 409.98, {}),   # And in ten to the hundred years, the last black holes will have evaporated.
+ (T,"end", 416.88, 419.60, {}),   # Then everything will be the same, and nothing else will happen.
+ (T,"end", 423.10, 425.54, {}),   # The universe, once again, will be one with everything,
+ (T,"end", 429.74, 431.78, {}),   # and the clocks will tick for the last time.
 ]

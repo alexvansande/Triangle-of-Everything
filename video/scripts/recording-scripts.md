@@ -2430,4 +2430,4 @@ Every join with the passages before and after it, as the video stands, to rewrit
 
 ## The universe as condensation (long-05-condensation)
 
-Recorded 27 December 2026 (rec109, the opening from rec110), 2:56 + 3 s credits, natural speed. The script as the video says it: [universe-as-condensation-short.md](universe-as-condensation-short.md). Nothing to record again.
+Recorded 27 December 2026 (take 3, rec112), 2:50 + 3 s credits, natural speed. The script as the video says it: [universe-as-condensation-short.md](universe-as-condensation-short.md). Nothing to record again.

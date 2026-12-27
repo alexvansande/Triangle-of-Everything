@@ -16,7 +16,7 @@
 //     into the sheet; nuclei, atoms (electrons that settle into a ring) and molecules are made by forces too.
 // Lengths are the frame's own: the camera draws back with the expansion, so the grid (a ruler) shrinks (`gz`, in powers
 // of three), and so does everything that keeps its size (the diameters q, p, e, l), while the spaces between them stay.
-//   fs3: { on, own, ab (the colours a hair apart), rain, hero, gz, pool, q, p, solid, e, l, heat, dur } and the moments pool (balls on the crests), crowd (all the others), trio, nuc, atom, free, mol: 1
+//   fs3: { on, own, ab (the colours a hair apart), rain, hero, gz, pool, q, p, solid, e, l, heat, dur } and the moments pool (balls on the crests), crowd (all the others), trio, nuc, atom, free, mol: 1; `knock` two atoms that will bind bounce apart, `bind` what draws them is seen
 //   (the author, 2026-12-23, on the first draft: "The animation at this point is very chaotic. Check 'Dance of forces' …
 //   I like how they have arrows that bring together and push elements apart … The balls should not go up and down so much,
 //   make the whole field more flat … instead of the bobbing animation just fade it as if it was the thing moving
@@ -43,7 +43,7 @@ const A0 = 0.56, BOX = [-10.5, 10.5, -7, 23];   // the balls' spacing, and where
 export function makeFieldSim(cues) {
   const T = tracks(cues, "fs3"); if (!T.any) return null;
   const T0 = Math.min(...cues.filter(c => c.fs3).map(c => c.time)), when = (k) => cues.find(c => c.fs3?.[k])?.time ?? 1e9;
-  const TS = when("crowd"), TP = when("pool"), TT = when("trio"), TN = when("nuc"), TA = when("atom"), TF = when("free"), TM = when("mol"), TH = when("hero");
+  const TS = when("crowd"), TP = when("pool"), TT = when("trio"), TN = when("nuc"), TA = when("atom"), TF = when("free"), TM = when("mol"), TH = when("hero"), TK = when("knock");
   const heroAt = (t) => { const s = Math.max(0, 2.9 - (t - TH)); return [-0.42 * s * s * 0.9, 0.30 * s * s * 0.9]; };   // the one crest that is followed: it slows, and stands at the middle
   let S = null;
 
@@ -112,7 +112,8 @@ export function makeFieldSim(cues) {
     { const sp = (q) => { const v = T.at("sp", q), k = (i) => 1 - 0.5 * clamp(v - i); return [k(0) * k(1) * k(2) * k(3), v]; }, [S1, v1] = sp(t), [S0] = sp(t - DT), r = 1 - S1 / S0; if (v1 > 0 && v1 < 1 && r > 0) for (const b of B) { if (b.kind === "e" || (b.g && b.g === s.hg)) continue; const cx = b.g ? b.g.c[0] : CW * Math.round(b.x / CW), cy = b.g ? b.g.c[1] : CW * Math.round(b.y / CW); b.x -= (b.x - cx) * r; b.y -= (b.y - cy) * r; }
       if (t > TT) for (const g of s.G) { const n = g.block || g; if (g === s.hg || (n.mate && t > n.tm)) continue; const on = 7 * clamp((t - g.t0) / 2), dx = n.c[0] + n.c[2] * S1 - n.x, dy = n.c[1] + n.c[3] * S1 - n.y, d = Math.hypot(dx, dy) || 1e-4, F = on * Math.min(1, 0.6 / d); for (const b of g.m) { b.ax += F * dx; b.ay += F * dy; } } }
     const all = (n) => n.g ? n.g.flatMap(g => g.m) : n.m, RA = T.at("ring", t, 0.42);
-    if (s.nuclei) for (const n of s.nuclei) { if (!n.mate) continue; const o = n.mate, q = clamp((t - n.tm) / 0.8); if (q <= 0) continue; const dx = o.x - n.x, dy = o.y - n.y, d = Math.hypot(dx, dy) || 1e-4, F = q * clamp(14 * (d - RA * lerp(2.12, 1.5, ease((t - n.tb) / 1.6))), -7, 7), sw = q * 0.12; for (const b of all(n)) { b.ax += F * dx / d - sw * dy / d - 1.5 * q * n.vx; b.ay += F * dy / d + sw * dx / d - 1.5 * q * n.vy; } }
+    const kn = 1.5 * T.at("knock", t);   // two atoms that meet, and are knocked apart again
+    if (s.nuclei) for (const n of s.nuclei) { if (!n.mate) continue; const o = n.mate, q = clamp((t - n.tm) / 0.8); if (q <= 0) continue; const dx = o.x - n.x, dy = o.y - n.y, d = Math.hypot(dx, dy) || 1e-4, F = q * clamp(14 * (d - RA * (lerp(2.12, 1.5, ease((t - n.tb) / 1.6)) + kn * (1 - ease((t - n.tb + 0.3) / 0.7)) * (0.5 - 0.5 * Math.cos(3.6 * (t - TK) + (n === s.hg || o === s.hg ? 0 : TAU * hash(Math.min(n.id, o.id), 74)))))), -7, 7), sw = q * 0.12; for (const b of all(n)) { b.ax += F * dx / d - sw * dy / d - 1.5 * q * n.vx; b.ay += F * dy / d + sw * dx / d - 1.5 * q * n.vy; } }
     if (s.hg) for (const b of s.hg.m) { b.ax -= 5 * s.hg.x; b.ay -= 5 * s.hg.y; } else { s.hero.ax -= 30 * s.hero.x; s.hero.ay -= 30 * s.hero.y; }
     for (const b of B) { const lite = b.kind === "l", h = heat * (lite ? 2.2 : b.kind === "e" ? 1.5 : 1) * (b.g && t > b.g.t0 + 1 ? 0.35 : 1);
       if (lite && t > TF) { if (!b.fly) { const an = TAU * hash(b.id, 15); b.fly = [Math.cos(an), Math.sin(an), TF + 1.2 * hash(b.id, 16)]; } const u = clamp((t - b.fly[2]) / 0.7), v = 3.6 * u; b.vx = lerp(b.vx, b.fly[0] * v, 0.1 * u); b.vy = lerp(b.vy, b.fly[1] * v, 0.1 * u); b.x += DT * b.vx; b.y += DT * b.vy; continue; }
@@ -198,7 +199,7 @@ export function makeFieldSim(cues) {
         if (KP > 0.01 && t > TT) { const loose = G.filter(g => !g.block && t > g.t0 + 1.2), r = lerp(dq * 0.95, dp * 0.5, solid); near2(loose, 1.65, (a, b) => { if (hash(a.id * 31 + b.id, 72) > 0.3) return; pair(...P2(a), r, ...P2(b), r, 1, BLU, KP, LQ * 1.15); }); }
         // an electron and its nucleus attract; a ring and the next ring push; and two atoms that bond pull each other in
         if (KE > 0.01 && s.nuclei) { for (const n of s.nuclei) for (const e of n.el) { if (t < e.t0 - 0.4) continue; const al = KE * ease((t - e.t0 + 0.4) / 0.6) * (1 - ease((t - e.t0 - 0.9) / 0.9)); if (al > 0.02) { const [nx, ny] = P2(n), an = TAU * hash(e.id, 83); for (let i = 0; i < 3; i++) { const q = an + i * TAU / 3; inward(nx, ny, nx + Math.cos(q), ny + Math.sin(q), -1 + RING * 1.02, LQ * 0.9, PUR, al * seen(nx, ny)); } } }
-          if (s.done.mol) for (const n of s.nuclei) { const m = n.mate; if (!m || (n.id > m.id && !n.g === !m.g) || (n.g && !m.g)) continue; const al = KE * ease((t - n.tb + 0.5) / 0.6) * (1 - ease((t - n.tb - 2) / 0.8)); if (al > 0.02) { const [ax, ay] = P2(n), [bx, by] = P2(m); inward((ax + bx) / 2, (ay + by) / 2, ax, ay, RING * 1.05, LQ * 1.2, PUR, al * seen(ax, ay)); inward((ax + bx) / 2, (ay + by) / 2, bx, by, RING * 1.05, LQ * 1.2, PUR, al * seen(bx, by)); } } }
+          const BI = T.at("bind", t); if (s.done.mol || BI > 0.01) for (const n of s.nuclei) { const m = n.mate; if (!m || (n.id > m.id && !n.g === !m.g) || (n.g && !m.g)) continue; const al = Math.max(KE * ease((t - n.tb + 0.5) / 0.6), BI) * (1 - ease((t - n.tb - 2) / 0.8)); if (al > 0.02) { const [ax, ay] = P2(n), [bx, by] = P2(m); inward((ax + bx) / 2, (ay + by) / 2, ax, ay, RING * 1.05, LQ * 1.2, PUR, al * seen(ax, ay)); inward((ax + bx) / 2, (ay + by) / 2, bx, by, RING * 1.05, LQ * 1.2, PUR, al * seen(bx, by)); } } }
         if (T.at("shells", t) > 0.01 && s.nuclei) near2(s.nuclei, 1.9, (a, b) => { if (a.mate === b || hash(a.id * 17 + b.id * 3, 73) > 0.4) return; pair(...P2(a), RING, ...P2(b), RING, 1, BLU, T.at("shells", t), LQ); }); }
       flats.end();
       if (solid > 0.02) for (const g of s.G) { const q = SQ(g), k = ease((q - 0.34) / 0.14); if (k <= 0) continue; const [x, y] = mixp(g), bare = s.done.atom && !g.block ? ease((t - TA - 0.5) / 1.5) : 0, D = dp * lerp(1, 1.3, bare) * lerp(0.86, 1, k), r = g.m.map(b => mixp(b)), ang = (i) => Math.atan2(r[i][1] - y, r[i][0] - x), red = g.m.findIndex(b => b.f === 0), gr = g.m.findIndex(b => b.f === 1), turn = Math.sin(ang(gr) - ang(red)) > 0 ? 1 : -1, w = clamp((q - 0.4) / 0.6);
