@@ -2,7 +2,7 @@
 
 - Original: Google Drive, Recordings, `Planck units.m4a`, 19:07, ALAC. One take with both parts; part 2 starts at 470 s. `rec115.ctc.json`: word for word, with two glued words split by hand ("hello | we've", 473.9; "time | it's", 1070.6: the second half is dropped).
 - Script: `video/scripts/planck-units-2026-12-28.md`. The author reworded several lines while reading.
-- Cuts: `video/short-14-planck-units/edl.py` (part 1) and `video/short-15-planck-pixels/edl.py` (part 2). Plain, no speed-up. No picture yet. Checked by transcribing them again, not by ear.
+- Cuts: `video/short-14-planck-units/edl.py` (part 1) and `video/short-15-planck-pixels/edl.py` (part 2). Plain, no speed-up. Pictures: `src/narr-planck.js` and the two scenes. Checked by transcribing them again, not by ear.
 
 ## Fact check
 

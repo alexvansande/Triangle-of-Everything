@@ -26,6 +26,7 @@ import * as d3 from "d3";
 import { iconUrls } from "./assets.js";
 import { drawFire } from "./narr-fire.js";
 import { drawSpin, spinPending } from "./narr-spin.js";
+import { drawPlanck, planckPending, planckFlip } from "./narr-planck.js";
 import { createBalls } from "./narr-balls.js";
 import { createFields } from "./narr-fields.js";
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
@@ -2676,7 +2677,10 @@ export async function startNarration(app) {
     const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(layer.clientWidth * dpr), H = Math.round(layer.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext("2d");
-    if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); drawSpin(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr }); return; }
+    if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); const planck = SCENE.overlay === "planck"; (planck ? drawPlanck : drawSpin)(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr });
+      // the whole chart turned over, like a card (src/narr-planck.js)
+      if (planck) { const a = planckFlip(SPIN_T, t), el = document.getElementById("chart"); el.style.transform = a > 0.01 ? `perspective(1400px) rotateX(${a.toFixed(3)}deg)` : ""; el.style.transformOrigin = "50% 50%"; if (a > 0.01) document.body.style.background = document.documentElement.style.background = "#0b0a1c"; }
+      return; }
     const age = t - h.t0;
     cv.style.opacity = (h.instant ? 1 : smooth(age / 0.7)) * (1 - smooth((t - h.t1) / (h.out ?? 0.6)));   // h.out: a slower fade out (s)
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -4423,7 +4427,7 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
-    pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? spinPending() : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
+    pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? (SCENE.overlay === "planck" ? planckPending() : spinPending()) : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("video"), ...layer.querySelectorAll("#narr-clips video")].filter(v => v.seeking || v.readyState < 2).length +

@@ -2476,3 +2476,46 @@ But there is, however, a second limit. A black hole can only spin so fast. In ph
 
 So black holes don’t sit exactly on the Schwarzschild radius. Really, they live between those two lines. And since Planck units are defined by gravity, quantum mechanics and the speed of light, it’s no coincidence that this line and the Compton line cross at the Planck point. And that point actually is the starting point of something much bigger. And anyone, anywhere in the universe, can measure exactly this point. And this allows us to do something very interesting: a truly universal set of units.
 
+## A ruler for aliens (short-14-planck-units)
+
+Recorded 28 December 2026 (rec115), 2:48 + 3 s credits, natural speed. As the video says it:
+
+If you wanted to design a system of units that would be universal, one that you could use to communicate to an alien in a far-out galaxy, what would you base it on? Well, I think the answer is one of my favorite objects: tiny black holes.
+
+Historically, when we start measuring, we base it on things mostly around humans, like a finger, a foot, or a stride, everyday objects like a barley grain or a stone.
+
+The metric system attempted something universal, but really only for humans. The meter was based on the size of Earth, in a way that anybody could measure it. And the kilogram is based on the meter and on water in Earth’s normal conditions.
+
+But we want one that could work even in another galaxy. So we need to find a point that can be measured by any advanced civilization anywhere in the universe. And luckily, we do have that point.
+
+So I love talking about black holes. There is a limit on how much mass you can fit in a given size. Go past it, and it becomes a black hole. The less mass, the smaller the black hole. There is a similar line for particles. The more massive a particle is, the smaller its wavelength.
+
+Where the two lines meet, we have an object that is only theoretical. This is the most massive a particle can be before it turns into a black hole. Quantum mechanics forbids it from being lighter, relativity forbids it from being heavier, and the two together forbid it from being smaller. This is the Planck point.
+
+And from here, we can extract all units: length, mass, time, energy, temperature. And by that definition, the fundamental constants of the universe are all just one. It may be impossible for anyone anywhere to actually create such a particle. But if you can measure the speed of light, the gravitational constant and Planck’s constant, then you can calculate where it would be.
+
+This would be a universal unit, but it’s hard to use day to day, because we don’t even have enough prefixes. The largest one is quetta: one followed by thirty zeros. And the inverse is the quecto. To measure the size of someone, you’d have to say a hundred thousand quettaplancks. Those are big numbers. But room temperature is just two quectoplancks. That’s very small. Food would be measured in milliplancks, speed in nanoplancks, and your weight in gigaplancks.
+
+This happens because most Planck units represent extremes. The length is the smallest size anything can be, the Planck time is the shortest time, but temperature is actually the maximum, so high that it probably only existed once, in the Big Bang. Mass, on the other hand, is surprisingly mundane: it’s roughly the weight of a grain of sand. It’s right in the middle.
+
+So why are those universal units so weird, some at the max, some at the min? I would argue it’s because we are measuring the wrong things. And in fact, the whole chart is upside down.
+
+## It’s all just pixels (short-15-planck-pixels)
+
+Recorded 28 December 2026 (rec115), 2:25 + 3 s credits, natural speed. As the video says it:
+
+We’ve been using this chart all this time, and there’s something strange about it. One Planck length is the smallest anything can be. One Planck time is the shortest. But one Planck of temperature is the hottest, and one Planck mass is just in the middle. Why are some of them minimum, and others the maximum? I would argue it’s because we are measuring everything wrong.
+
+See, here we are measuring mass, but inside a proton, most of its mass is not matter, but actually the energy of the gluons moving around. So most of the stuff around is really energy. So we should really be measuring energy, not mass. But one Planck of energy is the most energetic a particle can be. So maybe we should not be measuring energy, but its inverse.
+
+Everything in the universe vibrates. The more energy it has, the faster it wiggles, so the shorter its wavelength. So the inverse of energy is a size.
+
+Now, despite this being quite popular in some circles, our universe is not some kind of pixel running in a computer. But it can be useful sometimes to think of it as if it was one.
+
+If we zoom all the way down to the quantum realm, you see the particles aren’t really a thing that moves, but really they are patterns in a field of light. And that patterns can only move one pixel per frame. That one pixel per frame is the speed of light. This shows naturally why there’s a limit at all. It’s not the speed of light, it’s the speed limit of the universe.
+
+Here we have a pattern running in circles. That’s a particle. The circle is its size. The more energy it has, the faster it goes around. But it can’t go faster than one pixel per frame, so it needs a smaller circle. But the smallest it can be is one pixel. This is the hottest anything can be. That’s one Planck.
+
+And if you could see time as a third dimension, we would not see them as circles, but as spirals going through time. And from the side, it’s a wave. Everything wiggles. And we can also measure it in pixels, or rather, frames. We can see its wavelength, we can see its frequency, its size.
+
+So the chart was really upside down all the time. I’ve been saying all this time that this is a chart of mass, energy, temperature, wavelength, but it’s not. In reality, deep down, everything is just a measure of pixels.
