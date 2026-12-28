@@ -218,7 +218,12 @@ def queue(a):
     q = json.load(open(path))
     save = lambda: json.dump(q, open(path, "w"), indent=1, ensure_ascii=False)
     today = time.strftime("%Y-%m-%d")
-    if a.run and catch_up(q, today):
+    # The script no longer posts on its own (the author, 2026-12-28: "Make sure the script does not posts anything again.
+    # It should just keep the reply with a youtube link"): every post is scheduled on X itself. --run only finds the
+    # author's posts and adds the YouTube reply; posting an entry, and moving a missed one, need --post as well, which
+    # the login job (com.triangle.x-queue) does not pass.
+    posting = a.run and getattr(a, "post", False)
+    if posting and catch_up(q, today):
         save()
     mine = None
     for e in q:
@@ -234,7 +239,9 @@ def queue(a):
             state = "the author's own"
             if a.run and e["date"] <= today:
                 mine = mine or recent()
-                hit = next((t for t in mine if t["text"].startswith(e["find"][:60])), None)
+                # a warning sign the author left at the start (posts waiting for their film, 2026-12-28) is skipped
+                bare = lambda t: t.lstrip("\u26a0\ufe0f ")
+                hit = next((t for t in mine if bare(t["text"]).startswith(e["find"][:60])), None)
                 if hit:
                     e["posted"] = f'https://x.com/i/status/{hit["id"]}'
                     save()
@@ -245,7 +252,9 @@ def queue(a):
         if not yt and "youtu" not in e["text"]:
             note = "  (no YouTube id: no reply)"
         print(f'{e["date"]}  {state:14}  {e["title"]}{note}', flush=True)
-        if a.run and e["date"] == today and state == "ready":
+        if a.run and not posting and e["date"] == today and state == "ready":
+            print("  not posted: this script only adds the YouTube reply now. Schedule the post on X, or run with --post.", flush=True)
+        if posting and e["date"] == today and state == "ready":
             n = argparse.Namespace(text=e["text"], video=v or None, gif=g or None, reply=None, yes=True)
             e["posted"] = "started " + time.strftime("%H:%M")          # written first: a crash must not post twice
             save()
@@ -276,7 +285,7 @@ def main():
     l = s.add_parser("login"); l.add_argument("--wait", type=int, default=300); l.add_argument("--open", action="store_true"); l.set_defaults(f=login)
     s.add_parser("whoami").set_defaults(f=whoami)
     q = s.add_parser("post"); q.add_argument("--text", required=True); q.add_argument("--gif"); q.add_argument("--video"); q.add_argument("--reply"); q.add_argument("--yes", action="store_true"); q.set_defaults(f=post)
-    u = s.add_parser("queue"); u.add_argument("--run", action="store_true"); u.set_defaults(f=queue)
+    u = s.add_parser("queue"); u.add_argument("--run", action="store_true"); u.add_argument("--post", action="store_true", help="with --run: also post today's entries (off by default)"); u.set_defaults(f=queue)
     a = p.parse_args(); a.f(a)
 
 
