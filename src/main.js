@@ -199,7 +199,8 @@ function iconSizeMult(o) {
   const sizeScale = Math.pow(SIZE_GROWTH, (logR - (-3.5)) / 6);
   const cat = o.catKey || o.cat;
   // Black holes' artwork keeps its own 25% (their frames are sized by hand)
-  const categoryScale = BLACK_HOLE_FRAMES[o.slug] ? 1 : cat === "blackhole" ? 1.25 : 1;
+  // (the Planck point is no black hole: by size alone it is the smallest picture on the chart; the author, 2026-12-28)
+  const categoryScale = BLACK_HOLE_FRAMES[o.slug] || o.slug === "big-bang" ? 1 : cat === "blackhole" ? 1.25 : 1;
   // (a video's boost for the big things, ramping in over the decade around `from`)
   const boost = _iconBoost ? 1 + (_iconBoost.k - 1) * Math.max(0, Math.min(1, logR - _iconBoost.from + 0.5)) : 1;
   return sizeScale * categoryScale * spaceBoost(logR, cat, o.slug || "") * (ICON_SIZE_MULT[o.slug] || 1) * iconAreaMult(o.slug) * (_iconSize / 100) * boost * (_iconBoost?.slugs?.[o.slug] ?? 1);
