@@ -7,7 +7,7 @@
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
 const APEX = [-32.79, -4.66], RED = "#ff6e6e", CYAN = "#4dd0e1", GOLD = "#ffd54f";
 const edge = (r) => [r, r + 28.129], EDGE = { trend: [edge(26.9), edge(APEX[0])], color: RED }, COMPTON = { line: "compton" };
-const PLANCK = { mark: APEX, label: "Planck point", place: "left", color: "#ffffff" };
+const PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff" };
 const v = (r, label, at, o = {}) => ({ trend: [[r, -3.6], [r, 7.2]], color: GOLD, label, labelAt: [r, at], draw: 0.5, ...o });
 const text = (s, y, color, o = {}) => ({ text: s, at: [0.5, y], screen: true, size: 26, color, ...o });
 
@@ -18,25 +18,25 @@ export default {
   start: { r: 0.9, m: 2.2, span: 7 },
   icons: "all", pbhWindow: false, credits: 3,
   backing: "Mesmerize",
+  zoom: { timeline: "planck" },
   sound: [{ at: "tiny black holes", fx: "drop", offset: 0.2 }],
   cues: [
-    { t: 0, spin: "alien", cam: { r: 0.8, m: 2.0, span: 6.4 }, dur: 14, ease: "gentle" },
-    { at: "communicate to an alien", spin: "signal" },
-    { at: "what would you base", spin: "ask" },
+    // ── the powers-of-ten zoom under it: out from Earth to Andromeda, a line between us (tools/powers-of-ten/timeline-planck.js)
+    { t: 0, spin: "alien", cam: { r: 0.9, m: 0.95, span: 5.3 }, dur: 14, ease: "gentle", zoom: { show: true, fade: 0.01 } },
+    { at: "communicate to an alien", spin: "signal", zoom: { mark: "signal" } },
+    { at: "far-out galaxy", spin: "galaxy", zoom: { mark: "galaxy" } },
+    { at: "what would you base", spin: "ask", zoom: { mark: "ask" } },
     { at: "I think the answer", spin: "ans" },
-    { at: "tiny black holes", spin: "tiny" },
-    // ── us: a finger, a foot, a stride; a barley grain, a stone
-    { at: "Historically when we", offset: -0.5, spin: "hist", cam: { r: 0.9, m: 2.2, span: 4.6 }, dur: 9, ease: "gentle", units: true },
-    { at: "mostly around humans", hl: [{ obj: "Human", label: "us" }] },
-    { at: "a finger", hl: [v(0.0, "a finger", 5.6)] },
-    { at: "a foot", hl: [v(0.0, "a finger", 5.6, { draw: 0.01 }), v(1.18, "a foot", 5.6)] },
-    { at: "a stride", hl: [v(0.0, "a finger", 5.6, { draw: 0.01 }), v(1.18, "a foot", 5.6, { draw: 0.01 }), v(1.88, "a stride", 5.6)] },
-    { at: "a barley grain", hl: [{ mark: [-0.7, -1.19], label: "a barley grain", place: "right", color: GOLD }] },
-    { at: "or a stone", hl: [{ mark: [-0.7, -1.19], label: "a barley grain", place: "right", color: GOLD }, { mark: [0.92, 3.8], label: "a stone", place: "right", color: GOLD }] },
-    // ── the metre and the kilogram: the Earth, then water
-    { at: "The metric system attempted", offset: -0.2, clear: true, cam: { r: 8.2, m: 26.6, span: 6 }, dur: 4.2, ease: "gentle" },
-    { at: "The meter was based", offset: -0.6, spin: "earth" },
-    { at: "based on the size of Earth", offset: 0.1, spin: "metre" },
+    { at: "tiny black holes", spin: "tiny", zoom: { show: false, fade: 0.3 } },
+    // ── us, on black: what we measured with, each at its size; then the mass axis and what we weighed with
+    { at: "Historically when we", offset: -0.5, spin: "hist", cam: { r: 0.9, m: 0.95, span: 5 }, dur: 9, ease: "gentle" },
+    { at: "Historically when we", offset: 0.5, spin: "axis" },
+    { at: "a finger", spin: "finger" }, { at: "a foot", spin: "foot" }, { at: "a stride", spin: "stride" },
+    { at: "a barley grain", offset: -0.45, spin: "barley" }, { at: "or a stone", offset: 0.1, spin: "stone" },
+    // ── the metre and the kilogram: the chart comes up, over to the Earth and into it; then water
+    { at: "The metric system attempted", offset: -0.2, spin: "metric", clear: true, units: true, cam: { r: 8.2, m: 26.6, span: 6 }, dur: 3.6, ease: "gentle" },
+    { at: "The meter was based", offset: -0.9, spin: "earth", cam: { r: 8.805, m: 27.776, span: 3.4 }, dur: 2.2, ease: "gentle" },
+    { at: "based on the size of Earth", offset: 0.4, spin: "metre" },
     { at: "And the kilogram", offset: -0.3, spin: "kg", cam: { r: 1.1, m: 3.6, span: 4.4 }, dur: 4.4, ease: "gentle", hl: [{ line: "water" }] },
     { at: "and on water", hl: [{ line: "water", label: "water" }, { obj: "1 Liter of Water", label: "1 liter = 1 kilogram" }] },
     // ── somewhere anyone could measure

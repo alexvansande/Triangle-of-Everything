@@ -4427,7 +4427,7 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
-    pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? (SCENE.overlay === "planck" ? planckPending() : spinPending()) : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
+    pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? (SCENE.overlay === "planck" ? planckPending(SPIN_T) : spinPending()) : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("video"), ...layer.querySelectorAll("#narr-clips video")].filter(v => v.seeking || v.readyState < 2).length +

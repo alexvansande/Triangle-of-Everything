@@ -6,7 +6,7 @@
 // All of that is src/narr-planck.js (`spin:` phases, `overlay: "planck"`). At the end the chart itself turns over.
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
-const APEX = [-32.79, -4.66], PLANCK = { mark: APEX, label: "Planck point", place: "left", color: "#ffffff" };
+const APEX = [-32.79, -4.66], PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff" };
 const COMPTON = { line: "compton" };
 
 export default {
@@ -51,7 +51,6 @@ export default {
     { at: "And we can also", offset: 0.4, spin: "frames" }, { at: "its wavelength we", spin: "wl" }, { at: "its frequency its", spin: "fq" }, { at: "its size So", spin: "sz" },
     // ── the chart, turned over
     { at: "So the chart was", offset: -0.7, spin: "back", labels: false, quiet: true, cam: { r: -2.2, m: -4.8, span: 78 }, dur: 0.05, ease: "gentle", drift: 0 },
-    { at: "was really upside", offset: 0, spin: "flip", quiet: true, cam: { r: -2.2, m: -4.8, span: 74 }, dur: 14, ease: "gentle" },
     { at: "chart of mass energy", spin: "names" }, { at: "energy temperature wavelength", spin: "nEn" }, { at: "temperature wavelength but", spin: "nTe" }, { at: "wavelength but it’s", spin: "nWa" },
     { at: "but it’s not", offset: 0.2, spin: "nope" },
     { at: "deep down", offset: -0.4, spin: "pixels" },
