@@ -14,9 +14,9 @@ If you wanted to design a system of units that would be universal, **one** you c
 
 Historically, when we started measuring, we based it on things mostly around humans. Like a finger, a foot, a stride. Or everyday objects, like a barley grain, a stone.
 
-(The grid appears, one line per power of ten. Earth lands on its place, a quarter of its outline lit up: 10,000 km.)
+(The grid appears, one line per power of ten. Earth lands on its place. A line draws along its outline from the pole to the equator while a big number counts up to 10,000 km and stops. The other three quarters follow, 40,000 km. Then the diameter draws straight across: 40,000 ÷ π.)
 
-The metric system attempted something universal, but universal only for humans. The meter was based on the size of Earth: **from the pole to the equator is ten thousand kilometers.**
+The metric system attempted something universal, but universal only for humans. The meter was based on the size of Earth: **from the pole to the equator is ten thousand kilometers.** This is why, to this day, the diameter of Earth is, within one percent, **forty thousand kilometers divided by** pi.
 
 (The blue diagonal, the density of water, draws through one liter: 10 cm, 1 kg.)
 
@@ -50,7 +50,7 @@ So this would be a universal unit. But it's hard to use day to day, because we d
 
 (Each unit shows where it sits: bottom of size, bottom of time, top of temperature, then the grain of sand in the middle of mass.)
 
-This happens because most Planck units represent extremes. The length is the smallest size anything can be. The second is the shortest time. But the temperature is the maximum, so high it probably only existed once, in the Big Bang. And mass, on the other hand, is just the weight of a grain of sand. Surprisingly natural. Right in the middle.
+This happens because most Planck units represent extremes. The length is the smallest size anything can be. **The Planck time** is the shortest time. But the temperature is the maximum, so high it probably only existed once, in the Big Bang. And mass, on the other hand, is just the weight of a grain of sand. Surprisingly natural. Right in the middle.
 
 (Hold on the chart, still turning slowly. It starts to tip, as if about to turn over.)
 
@@ -60,11 +60,11 @@ So why are some of them the maximum, and others the minimum? I would argue it's 
 
 (Open on the chart, already tipping, where part 1 ended.)
 
-**We've been using this chart all this time, and there's something strange about it.** One Planck length is the smallest anything can be. One Planck second is the shortest. But one Planck of temperature is the **hottest**. Why are some of them the minimum, and others the maximum? I would argue it's because we are measuring everything wrong.
+**We've been using this chart all this time, and there's something strange about it.** One Planck length is the smallest anything can be. One Planck **time** is the shortest. But one Planck of temperature is the **hottest**. Why are some of them the minimum, and others the maximum? I would argue it's because we are measuring everything wrong.
 
 (Mass axis turns into the energy axis.)
 
-See, we're measuring mass here on our chart. But really, the most important measure is energy. **Almost all of the mass in your body is energy.** And energy, **we've been measuring upside down.**
+See, we're measuring mass here on our chart. But really, the most important measure is energy. **Two thirds of** the universe is **dark energy. And even your own body: almost all of its mass is energy, from the quarks and gluons moving inside your atoms.** And energy, **we've been measuring upside down.**
 
 So what is the inverse of energy? Everything in the universe vibrates. The more energy it has, the faster it wiggles, and the shorter its wavelength. **So the inverse of energy is a size.**
 
@@ -74,7 +74,7 @@ Now, despite being a popular view, the universe is not a pixel world, **as far a
 
 (We land on the living screen: an imperfect honeycomb made of soft cells, no two alike, lighting up in different colors. The light isn't clean. It glows through the walls into the next cells and fades slowly, like a computer screen made out of organic matter.)
 
-If you zoom into the quantum realm, **all the way down, imagine a living screen.** The Planck length is one pixel. The Planck second is a single frame.
+If you zoom into the quantum realm, **all the way down, imagine a living screen.** The Planck length is one pixel. The Planck **time** is a single frame.
 
 (A patch of light crosses the screen, one cell per frame. Then we close in on one cell: it stays where it is, brightens, fades, and its neighbor lights up.)
 
@@ -118,10 +118,12 @@ As anything moves, it can move at most one pixel per frame. And one pixel per fr
 - "Almost everything in the universe is energy": hard to defend as said. Replaced with the solid version: about 99% of the mass of ordinary matter is the energy inside protons and neutrons.
 
 **Left out**
-- The Earth's diameter and 2π. What was designed is pole to equator = 10,000 km, true to about 0.02%.
 - The Planck energy as an extreme. It's only extreme for one particle: as an amount it's about 2 billion joules, a tank of petrol. The script uses temperature, which has no such problem.
 
 **Holds, with care**
+- Earth and pi: the diameter isn't pi or 2π itself. Pole to equator = 10,000 km was the design, so once around is 40,000 km and the diameter is 40,000/π = 12,732 km (really 12,742, off by 0.1%). The *radius* is also close to 2π thousand km (6,371 against 6,283, off by 1.4%), partly by luck, because π² is close to 10.
+- "Planck second" isn't a term. It's the Planck time.
+- "Two thirds of the universe is dark energy": about 68%. Dark matter is about 27% and counts as matter; ordinary matter about 5%.
 - "Smallest size that makes sense" is what our theories suggest, not a measurement.
 - "Lightest a black hole can be" is theory too.
 - The circle is a picture. Particles don't literally go around, but the radius is a real quantity (the reduced wavelength), and so is the rate of turning.
