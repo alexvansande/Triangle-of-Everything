@@ -55,7 +55,6 @@ EDL = [
  (T,"limit", 583.70, 585.46, {}),   # Really, they live between those two lines.
  (T,"limit", 586.40, 590.22, {}),   # And since Planck units are defined by gravity, quantum mechanics and the speed of light,
  (T,"limit", 590.98, 594.82, {}),   # it's no coincidence that this line and the Compton line cross at the Planck point.
- (T,"end", 625.82, 629.12, {}),   # And that point actually is the starting point of something much bigger.
  (T,"end", 645.10, 649.04, {}),   # And anyone, anywhere in the universe, can measure exactly this point.
  (T,"end", 652.42, 654.26, {}),   # And this allows us to do something very interesting:
  (T,"end", 659.10, 661.28, {}),   # a truly universal set of units.

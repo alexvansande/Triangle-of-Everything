@@ -2458,7 +2458,7 @@ The universe will be uniform, and nothing else will happen. The universe, once a
 
 ## Spinning black holes (short-13-spinning-black-holes)
 
-Recorded 28 December 2026 (rec116), 2:48 + 3 s credits, natural speed. As the video says it:
+Recorded 28 December 2026 (rec116), 2:44 + 3 s credits, natural speed. As the video says it:
 
 I said something incorrect in the previous videos. It’s about black holes, and I want to clarify it, because the process of learning is so fascinating.
 
@@ -2474,7 +2474,7 @@ But when we talk about what a black hole contains, we’re not talking about jus
 
 But there is, however, a second limit. A black hole can only spin so fast. In physics, spin is measured by mass, size and speed, which, of course, is capped by the speed of light. And that draws this line. This is the real limit.
 
-So black holes don’t sit exactly on the Schwarzschild radius. Really, they live between those two lines. And since Planck units are defined by gravity, quantum mechanics and the speed of light, it’s no coincidence that this line and the Compton line cross at the Planck point. And that point actually is the starting point of something much bigger. And anyone, anywhere in the universe, can measure exactly this point. And this allows us to do something very interesting: a truly universal set of units.
+So black holes don’t sit exactly on the Schwarzschild radius. Really, they live between those two lines. And since Planck units are defined by gravity, quantum mechanics and the speed of light, it’s no coincidence that this line and the Compton line cross at the Planck point. And anyone, anywhere in the universe, can measure exactly this point. And this allows us to do something very interesting: a truly universal set of units.
 
 ## A ruler for aliens (short-14-planck-units)
 

@@ -46,11 +46,11 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 - "Then electromagnetism and the weak force separate": spoken "separates".
 - "A few trillion years, most of those stars will have faded": the Sun-like ones long before; the smallest red dwarfs last up to ten trillion.
 - "Too much mass in too little space", "gravity separates at the zeroth second": theory, as in the earlier takes.
-- "Nothing in the universe will be able to escape that": from inside that distance, as the picture shows.
+- "Nothing in the universe will be able to escape that": from inside that distance. The picture has light sent sideways from six distances (its true paths, no spin): outside 1.5 times the horizon it escapes, at 1.5 it circles, nearer it falls in. Just outside the horizon light aimed straight out could still escape; inside, none can.
 - "Up to twice as much": at the same horizon radius (the size the chart uses).
 
 ### Right
 The two limits, the condensation rule, mass from the Higgs field, plasma, water's density at eleven minutes, the first light, molecules, clouds, dark energy, 10^100 years; the factor of two, escape velocity, spin as energy, the second limit, black holes between the two lines, the maximum-spin line crossing the Compton line at the Planck point.
 
 ### New at the end of the black hole video
-"That point is the starting point of something much bigger… a truly universal set of units": leads into the Planck videos. It replaces "the heaviest particle that can exist".
+"Anyone, anywhere in the universe, can measure exactly this point… a truly universal set of units" ("the starting point of something much bigger" cut, the author): leads into the Planck videos. It replaces "the heaviest particle that can exist".

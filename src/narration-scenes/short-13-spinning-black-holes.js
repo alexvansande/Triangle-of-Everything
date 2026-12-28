@@ -99,10 +99,10 @@ export default {
     { at: "the speed of light, it’s", hl: [{ ...EDGE, draw: 0.01 }, { ...NOSPIN, draw: 0.01 }, COMPTON, { text: "gravity", at: [0.5, 0.12], screen: true, size: 23, color: GOLD, instant: true }, { text: "+ quantum mechanics", at: [0.5, 0.165], screen: true, size: 23, color: "#4dd0e1", instant: true }, { text: "+ the speed of light", at: [0.5, 0.21], screen: true, size: 23, color: "#ffffff" }] },
     { at: "this line and the Compton", hl: [{ ...EDGE, draw: 0.8, label: "maximum spin", labelAt: [-32.0, -3.87] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.8, label: "Compton line", labelAt: [-31.75, -5.7] }] },
     { at: "at the Planck point", hl: [{ ...EDGE, draw: 0.01, label: "maximum spin", labelAt: [-32.0, -3.87] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.01, label: "Compton line", labelAt: [-31.75, -5.7] }, PLANCK] },
-    // ── That point is the start of something bigger: out to the whole chart with the point on it, then back down to it, with
-    // what it measures (the Planck units video follows on from here)
-    { at: "And that point actually", offset: 0.1, quiet: true, cam: { r: -16, m: -2, span: 74, glide: true }, dur: 6, ease: "gentle", hl: [{ ...PLANCK, draw: 0.01 }, { line: "triangle", delay: 1.6 }] },
-    { at: "allows us to do", offset: -0.3, quiet: true, cam: { r: -32.35, m: -5.6, span: 4.6, glide: true }, dur: 3.4, ease: "gentle", clear: true, hl: [PLANCK] },
+    // ── That point: a step back, to see the two lines run into it, then close again, with what it measures (the Planck units
+    // video follows on from here)
+    { at: "And anyone anywhere in", offset: 0, quiet: true, cam: { r: -30.4, m: -4.7, span: 12 }, dur: 4.4, ease: "gentle", hl: [PLANCK, { ...EDGE, draw: 0.01 }, { ...COMPTON, draw: 0.01 }] },
+    { at: "allows us to do", offset: -0.3, quiet: true, cam: { r: -32.35, m: -5.6, span: 4.6 }, dur: 3.4, ease: "gentle", clear: true, hl: [PLANCK] },
     { at: "a truly universal", offset: 0, hl: [PLANCK, guide([-30.2, APEX[1]], "1 Planck mass", [-31.4, APEX[1]], { draw: 0.7 }), guide([APEX[0], -9.4], "1 Planck length", [APEX[0], -7.0], { draw: 0.7, delay: 0.5 })] },
   ],
 };
