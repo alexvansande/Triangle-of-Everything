@@ -73,3 +73,7 @@ Counting steps from cell to cell, all the cells n away make a hexagon. By distan
 
 ### The Planck point's new icon (the author, 2026-12-28)
 ChatGPT's design (nested Hopf shells of light, planck-point.html) redrawn in 3D by `src/planck-point.js`: live in the videos at the triangle's corner, a still on the site (`scripts/planck-point-icon.mjs`). Its size follows the chart's rule, so it is the smallest picture. In the Big Bang it is the singularity, and it bursts at the zeroth second (`sing3`). Also fixed: lit ruler units (`unitsHl`) broke The Microscopic World's scene.
+
+### Into the Planck realm: polished stones (the author, 2026-12-28)
+The living screen's cells are cut stones now (`src/narr-crystals.js`): still packed rhombic dodecahedra, but every corner of the lattice has its own fixed nudge, shared by the cells that meet there, so each is crooked and none part. Clear gray when off, lit from the heart when on, their light passing into the stones they touch; the ray really bends inside. No more wobble; a soft depth blur. Shown to the author: "this is beautiful!"
+Also: a `place: "left"` name stays inside the picture (the Planck point in the spinning black holes video).

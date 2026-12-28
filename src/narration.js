@@ -2400,9 +2400,10 @@ export async function startNarration(app) {
       el.append("circle").attr("cx", x).attr("cy", y).attr("r", 11).attr("fill", "none").attr("stroke", col).attr("stroke-width", 1.4).attr("opacity", 0.7 * op);
     }
     const place = h.place || "right", vert = place === "above" || place === "below", gap = h.gap ?? 18;   // (above/below: centred, `gap` px off the point)
-    el.append("text").attr("class", "narr-tag narr-cand").attr("x", vert ? x + (h.dx ?? 0) : place === "left" ? x - (h.gap ?? 16) : x + (h.gap ?? 16))
+    const tag = el.append("text").attr("class", "narr-tag narr-cand").attr("x", vert ? x + (h.dx ?? 0) : place === "left" ? x - (h.gap ?? 16) : x + (h.gap ?? 16))
       .attr("y", place === "above" ? y - gap : place === "below" ? y + gap + 10 : y + 5)
       .attr("text-anchor", vert ? "middle" : place === "left" ? "end" : "start").attr("fill", col).attr("opacity", op).text((h.label || "").toUpperCase());
+    if (place === "left") { const over = 12 - (x - (h.gap ?? 16) - tag.node().getComputedTextLength()); if (over > 0) tag.attr("x", x - (h.gap ?? 16) + over).attr("y", y + 5 - Math.min(26, over * 1.3)); }   // (at the edge of the picture it stays in, and climbs over the point)
   }
   /** A colour key: { key: [["microwave", "#ff6b5e"], …], title?, y? (share of the height, 0.1) }, for a false-colour view */
   function drawKey(el, h, age) {
