@@ -14,6 +14,7 @@ export async function startCmbIcons(chart,{busy=()=>false}={}){
  const overlay=document.createElement('canvas');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';chart.append(overlay);const ctx=overlay.getContext('2d');
  const state=Object.fromEntries(Object.keys(LIVE).map(slug=>[slug,{object:null,loading:false,failed:false}])),selector=Object.keys(LIVE).map(slug=>`image.obj-icon[data-slug="${slug}"]`).join(',');
  function draw(){
+  if(chart.dataset.turned)return;   // the chart turned over in 3D: drawn flat first, turned with it (narration.js)
   const box=chart.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(box.width*dpr),H=Math.round(box.height*dpr);if(overlay.width!==W||overlay.height!==H){overlay.width=W;overlay.height=H;}ctx.clearRect(0,0,W,H);
   const images=[...chart.querySelectorAll(selector)].filter(im=>{const r=im.getBoundingClientRect();return r.width>2&&r.right>box.left&&r.left<box.right&&r.bottom>box.top&&r.top<box.bottom});
   for(const el of Object.values(pane))el.style.display='none';

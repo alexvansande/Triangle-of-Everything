@@ -2678,8 +2678,6 @@ export async function startNarration(app) {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext("2d");
     if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); const planck = SCENE.overlay === "planck"; (planck ? drawPlanck : drawSpin)(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr });
-      // the whole chart turned over, like a card (src/narr-planck.js)
-      if (planck) { const a = planckFlip(SPIN_T, t), el = document.getElementById("chart"); el.style.transform = a > 0.01 ? `perspective(1400px) rotateX(${a.toFixed(3)}deg)` : ""; el.style.transformOrigin = "50% 50%"; if (a > 0.01) document.body.style.background = document.documentElement.style.background = "#0b0a1c"; }
       return; }
     const age = t - h.t0;
     cv.style.opacity = (h.instant ? 1 : smooth(age / 0.7)) * (1 - smooth((t - h.t1) / (h.out ?? 0.6)));   // h.out: a slower fade out (s)
@@ -4306,6 +4304,8 @@ export async function startNarration(app) {
   const fadeAt = (K, v0) => (t) => { let v = v0; for (const k of K) { if (k.t > t) break; v = v + (k.to - v) * smooth(clamp01((t - k.t) / k.dur)); } return v; };
   const BG_KEYS = fadeKeys("bg"), bgAt = fadeAt(BG_KEYS, SCENE.bgStart ?? 1);
   const EDGE_KEYS = fadeKeys("edges"), edgesAt = fadeAt(EDGE_KEYS, SCENE.edgesStart ?? 1);
+  // (`grid` the grid and the paths, `things` the dots and pictures: scene `gridStart`, `thingsStart`)
+  const GRID_KEYS = fadeKeys("grid"), gridAt = fadeAt(GRID_KEYS, SCENE.gridStart ?? 1), THING_KEYS = fadeKeys("things"), thingsAt = fadeAt(THING_KEYS, SCENE.thingsStart ?? 1);
   let zoomEl = null, zoomLastT = NaN;
   // (in a cut, the zoom's piece's own clock: ZT(t) is the time in its take, cutCues' zoomShift)
   const ZOOM_SHIFT = cues.zoomShift ?? 0, ZT = (t) => +(t - ZOOM_SHIFT).toFixed(4);
@@ -4331,6 +4331,8 @@ export async function startNarration(app) {
   function renderAt(t) {
     window.__cmbIconTime = t;   // the live universe turns by the take's clock (src/cmb-icons.js)
     curT = t;
+    const turned = SCENE.overlay === "planck" ? document.getElementById("chart") : null;
+    if (turned?.dataset.turned) { turned.style.transform = ""; delete turned.dataset.turned; }   // flat, while everything finds its place
     const co_ = CREDITS ? clamp01((t - speechEnd - 0.15 - (SCENE.creditsAfter ?? 0)) / 0.5) : 0;    // the end card fades in after the last word (`creditsAfter` s later: the picture finishes first)
     creditsEl.style.opacity = co_;
     creditsEl.style.visibility = co_ > 0 ? "visible" : "hidden";
@@ -4350,11 +4352,15 @@ export async function startNarration(app) {
     app.bgNoiseTime(t);    // the fractal background, drawn for this t (its clouds evolve by t)
     if (BG_KEYS.length || SCENE.bgStart != null) app.setBgOpacity?.(bgAt(t));
     if (EDGE_KEYS.length || SCENE.edgesStart != null) app.setChartExtrasOpacity?.(edgesAt(t));
+    if (GRID_KEYS.length || SCENE.gridStart != null) app.setGridOpacity?.(gridAt(t));
+    if (THING_KEYS.length || SCENE.thingsStart != null) app.setThingsOpacity?.(thingsAt(t));
     overlay();
     // a scene's star pictures (a `pic` of a live star) are drawn anew by overlay(), shown until the live stars hide
     // them on their next frame: draw the live stars now, or the renderer can catch the still picture (short-06b-atoms'
     // closing neutron star blinked blue, the author, 2026-12-01)
     app.drawLiveStars?.();
+    // the whole chart turned over, like a card (src/narr-planck.js), its live pictures drawn flat first and turned with it
+    if (turned) { const a = planckFlip(SPIN_T, t); if (a > 0.01) { app.drawLiveIcons?.(); turned.dataset.turned = 1; turned.style.transform = `perspective(1400px) rotateX(${a.toFixed(3)}deg)`; turned.style.transformOrigin = "50% 50%"; document.body.style.background = document.documentElement.style.background = "#0b0a1c"; } }
     if (chart3d) { const cv3 = layer.querySelector("#narr-chart3d"), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(layer.clientWidth * dpr), chh = Math.round(layer.clientHeight * dpr);
       if (cv3.width !== cw || cv3.height !== chh) { cv3.width = cw; cv3.height = chh; }
       chart3d.draw(cv3.getContext("2d"), cw, chh, t, { cues, scene: SCENE }); }

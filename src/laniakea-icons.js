@@ -63,6 +63,9 @@ export async function startLaniakeaIcons(chartEl, { busy = () => false, dim = ()
 
   let wasVideo = false;
   function draw() {
+    // the chart turned over in 3D: places read off the screen would be tilted twice (they floated above it, the author,
+    // 2026-12-28). narration.js draws them flat first, then turns it all together
+    if (chartEl.dataset.turned) return;
     if (!inVideo()) {
       if (wasVideo) { for (const img of document.querySelectorAll(`image.${HIDDEN}`)) img.classList.remove(HIDDEN); ctx.clearRect(0, 0, overlay.width, overlay.height); }
       wasVideo = false;

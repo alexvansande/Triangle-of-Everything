@@ -14,10 +14,13 @@ EDL = [
  (T,"alien", 38.44, 41.86, {}),   # Well, I think the answer is one of my favorite objects: tiny black holes.
  (T,"human", 43.90, 47.36, {}),   # Historically, when we start measuring, we base it on things mostly around humans,
  (T,"human", 48.24, 49.90, {"gap": 0.3}),   # like a finger, a foot, or a stride,
- (T,"human", 50.96, 53.16, {"gap": 0.3}),   # everyday objects like a barley grain or a stone.
+ (T,"human", 86.00, 86.96, {"e": 87.13}),   # And mass is based on
+ (T,"human", 50.96, 53.16, {"gap": 0.06}),   # everyday objects like a barley grain or a stone.
  (T,"metric", 139.62, 142.94, {}),   # The metric system attempted something universal, but really only for humans.
  (T,"metric", 144.02, 147.56, {}),   # The meter was based on the size of Earth, in a way that anybody could measure it.
- (T,"metric", 96.78, 101.02, {}),   # The kilogram is based on the meter and on water in Earth's normal conditions.
+ (T,"metric", 96.78, 98.04, {"e": 98.4}),   # The kilogram is based on the meter
+ (T,"metric", 98.82, 99.18, {"s": 98.735, "e": 99.68, "gap": 0.09}),   # and on water
+ (T,"metric", 99.84, 101.02, {"s": 99.785, "gap": 0.05, "cut": [[100.12, 100.21]]}),   # in Earth's normal conditions.
  (T,"point", 108.30, 110.64, {}),   # But we want one that could work even in another galaxy.
  (T,"point", 111.66, 112.56, {}),   # So we need to find a point
  (T,"point", 189.86, 191.60, {"gap": 0.08}),   # that can be measured by any advanced civilization

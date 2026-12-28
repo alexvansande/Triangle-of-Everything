@@ -97,6 +97,9 @@ export async function startHopfIcons(chartEl, { busy = () => false, dim = () => 
 
   let time = 0, prev = performance.now(), wasVideo = false;
   function draw(now = performance.now()) {
+    // the chart turned over in 3D: places read off the screen would be tilted twice (they floated above it, the author,
+    // 2026-12-28). narration.js draws them flat first, then turns it all together
+    if (chartEl.dataset.turned) return;
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
     time += dt;

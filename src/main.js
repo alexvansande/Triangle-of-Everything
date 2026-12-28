@@ -743,6 +743,9 @@ const [dBackF, dBack] = dollyDepth(clip);
 // Background tile layer (on top of gradient, below chart content)
 const lTilesBase = dBack.append("g").style("pointer-events", "none"); // permanent low-res background
 const lTiles = dBack.append("g").style("pointer-events", "none");
+// The light at the singularity: the hottest anything has been, so the painting whitens toward the triangle's
+// apex (the author, 2026-12-28), over the painting and its fractal layer, under the grid and everything else
+const lGlow = dBack.append("g").style("pointer-events", "none");
 let _bgFadeDeep = false;   // narration: fade the over-zoomed painting (app.setBgFadeDeep)
 
 // Content wrapper: CSS-transformed during zoom for smooth panning
@@ -894,6 +897,21 @@ const spaceDarkGrad = defs.append("linearGradient").attr("id", "space-dark")
   .attr("gradientUnits", "userSpaceOnUse").attr("x1", 0).attr("x2", 0);
 [[0, 0], [(SPACE_DARK.mid - SPACE_DARK.from) / (SPACE_DARK.to - SPACE_DARK.from), SPACE_DARK.midK], [1, SPACE_DARK.toK]]
   .forEach(([o, k]) => spaceDarkGrad.append("stop").attr("offset", o).attr("stop-color", SPACE_DARK.color).attr("stop-opacity", k));
+
+const GLOW_DECADES = 17;   // how far down the triangle the light reaches, in powers of ten from the apex
+const glowGrad = defs.append("radialGradient").attr("id", "singularity-glow").attr("gradientUnits", "userSpaceOnUse");
+[[0, "#ffffff", 1], [0.02, "#fffef6", 0.97], [0.055, "#fff4cf", 0.84], [0.11, "#ffe39c", 0.66], [0.2, "#ffc474", 0.48], [0.34, "#ff9d72", 0.3], [0.58, "#ff7f8e", 0.12], [1, "#ff70a8", 0]]
+  .forEach(([o, c, k]) => glowGrad.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", k));
+const glowPath = lGlow.append("path").attr("class", "singularity-glow").attr("fill", "url(#singularity-glow)");
+function drawSingularityGlow() {
+  const d = vd(), x = px(PLANCK_LOG_R), y = py(PLANCK_LOG_M), R = GLOW_DECADES, hR = getEdgeLogR(), r1 = Math.min(PLANCK_LOG_R + R, hR);
+  // out of sight: nothing to paint (most deep zooms)
+  if (d.x0 > r1 || d.x1 < PLANCK_LOG_R || d.y0 > PLANCK_LOG_M + R || d.y1 < PLANCK_LOG_M - R || r1 <= PLANCK_LOG_R) { glowPath.style("display", "none"); return; }
+  // cut to the view: a path a thousand screens wide at a deep zoom is slow to fill
+  const x1 = Math.min(r1, d.x1 + 1);
+  glowPath.style("display", null).attr("d", `M ${x} ${y} L ${px(x1)} ${py(horizonM(x1))} L ${px(x1)} ${py(comptonM(x1))} Z`);
+  glowGrad.attr("cx", x).attr("cy", y).attr("r", Math.abs(px(PLANCK_LOG_R + R) - x));
+}
 
 function drawRegions() {
   lRegion.selectAll("*").remove();
@@ -6947,6 +6965,7 @@ _chartTapEl.addEventListener("pointerup", (e) => {
 }, { passive: true });
 
 function redrawVectors() {
+  drawSingularityGlow();
   drawRegions();
   drawGrid();
   drawDensityLines();
@@ -6981,6 +7000,7 @@ function redrawVectors() {
  *  frame. It is NOT a dots-only fast path — labels must never strand or scale
  *  mid-zoom (see memory feedback-zoom-keep-labels). */
 function redrawVectorsLight() {
+  drawSingularityGlow();
   drawRegions();
   drawGrid();
   drawDensityLines();
@@ -9073,6 +9093,10 @@ if (_ogShot) {
       setBgOpacity(v = 1) { dBack.style("opacity", v < 0.999 ? Math.max(0, v).toFixed(3) : null); },
       /** Everything on the chart but the grid, the axes, the dots and the pictures (the triangle's edges, regions, bands
        *  and every name) at an opacity (videos: a cue's `edges`; long-02b-opening's hand-off from the catalogue). */
+      /** The grid and the paths between things, and (setThingsOpacity) the things themselves: dots, pictures, dust, shadows
+       *  (videos: a cue's `grid` and `things`; short-14-planck-units builds the chart up from black). */
+      setGridOpacity(v = 1) { const o = v < 0.999 ? Math.max(0, v).toFixed(3) : null; for (const l of [lGrid, lArrows, lConnDots, lAlpha]) l.style("opacity", o); },
+      setThingsOpacity(v = 1) { const o = v < 0.999 ? Math.max(0, v).toFixed(3) : null; for (const l of [lObjMain, lIcons, lShadows, lDust]) l.style("opacity", o); },
       setChartExtrasOpacity(v = 1) {
         const o = v < 0.999 ? Math.max(0, v).toFixed(3) : null;
         for (const l of [lRegion, lDensity, lTriOverlay, lBound, lBigBangEras, lEnergyBands, lDarkMatter, lRegLabel, lObjExtras, lLabels]) l.style("opacity", o);
@@ -9084,6 +9108,8 @@ if (_ogShot) {
       liveStarsStatus: () => _starIcons?.status?.() ?? null,
       /** Draw the live stars now, over this frame's pictures (narration.js, after its highlights). */
       drawLiveStars: () => _starIcons?.draw(),
+      /** All the live pictures, now (a chart about to be tilted: narration.js, planckFlip). */
+      drawLiveIcons: () => { _cmbIcons?.draw(); _hopfIcons?.draw(); _laniakeaIcons?.draw(); _starIcons?.draw(); },
       /** Object labels on or off (videos: a quiet closing shot). */
       /** Text size on the chart (the settings' "Font size" multiplier): the 16:9 videos double it. */
       setFontScale(k = 1) {

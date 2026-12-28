@@ -16,31 +16,38 @@ export default {
   blurb: "If you had to agree on units with an alien, what would you base them on? Tiny black holes.",
   overlay: "planck",
   start: { r: 0.9, m: 2.2, span: 7 },
+  // the chart is there from the start, empty and black, and is built up: things as we pull back, water and the grid at the kilogram, the
+  // painting, the limits and the rest at "But we want one" (the author, 2026-12-28)
+  bgStart: 0, edgesStart: 0, gridStart: 0, thingsStart: 0,
   icons: "all", pbhWindow: false, credits: 3,
   backing: "Mesmerize",
   zoom: { timeline: "planck" },
   sound: [{ at: "tiny black holes", fx: "drop", offset: 0.2 }],
   cues: [
     // ── the powers-of-ten zoom under it: out from Earth to Andromeda, a line between us (tools/powers-of-ten/timeline-planck.js)
-    { t: 0, spin: "alien", cam: { r: 0.9, m: 0.95, span: 5.3 }, dur: 14, ease: "gentle", zoom: { show: true, fade: 0.01 } },
+    { t: 0, spin: "alien", quiet: true, cam: { r: 0.9, m: 0.95, span: 5.3 }, dur: 14, ease: "gentle", zoom: { show: true, fade: 0.01 } },
     { at: "communicate to an alien", spin: "signal", zoom: { mark: "signal" } },
     { at: "far-out galaxy", spin: "galaxy", zoom: { mark: "galaxy" } },
     { at: "what would you base", spin: "ask", zoom: { mark: "ask" } },
     { at: "I think the answer", spin: "ans" },
     { at: "tiny black holes", spin: "tiny", zoom: { show: false, fade: 0.3 } },
     // ── us, on black: what we measured with, each at its size; then the mass axis and what we weighed with
-    { at: "Historically when we", offset: -0.5, spin: "hist", cam: { r: 0.9, m: 0.95, span: 5 }, dur: 9, ease: "gentle" },
+    { at: "Historically when we", offset: -0.5, spin: "hist", quiet: true, cam: { r: 0.9, m: 0.95, span: 5 }, dur: 9, ease: "gentle" },
     { at: "Historically when we", offset: 0.5, spin: "axis" },
     { at: "a finger", spin: "finger" }, { at: "a foot", spin: "foot" }, { at: "a stride", spin: "stride" },
-    { at: "a barley grain", offset: -0.45, spin: "barley" }, { at: "or a stone", offset: 0.1, spin: "stone" },
+    { at: "And mass is based", offset: -0.2, spin: "mass", quiet: true, cam: { r: 0.9, m: 1.2, span: 5.8 }, dur: 3.4, ease: "gentle" },
+    { at: "a barley grain", offset: -0.1, spin: "barley" }, { at: "or a stone", offset: 0.1, spin: "stone" },
     // ── the metre and the kilogram: the chart comes up, over to the Earth and into it; then water
-    { at: "The metric system attempted", offset: -0.2, spin: "metric", clear: true, units: true, cam: { r: 8.2, m: 26.6, span: 6 }, dur: 3.6, ease: "gentle" },
-    { at: "The meter was based", offset: -0.9, spin: "earth", cam: { r: 8.805, m: 27.776, span: 3.4 }, dur: 2.2, ease: "gentle" },
+    { at: "The metric system attempted", offset: -0.2, spin: "metric", clear: true, things: { to: 1, dur: 1.6 }, quiet: true, cam: { r: 4.4, m: 13.6, span: 18 }, dur: 3.4, ease: "gentle" },
+    { at: "The meter was based", offset: -0.9, spin: "earth", quiet: true, cam: { r: 8.805, m: 27.776, span: 3.4 }, dur: 2, ease: "gentle" },
     { at: "based on the size of Earth", offset: 0.4, spin: "metre" },
-    { at: "And the kilogram", offset: -0.3, spin: "kg", cam: { r: 1.1, m: 3.6, span: 4.4 }, dur: 4.4, ease: "gentle", hl: [{ line: "water" }] },
-    { at: "and on water", hl: [{ line: "water", label: "water" }, { obj: "1 Liter of Water", label: "1 liter = 1 kilogram" }] },
+    // out of the Earth, and the swipe down the water line that took us from the star to the neutron (long-02-middle)
+    { at: "And the kilogram", offset: -0.45, spin: "kg" },
+    { at: "And the kilogram", offset: 0.1, quiet: true, cam: { r: 1.0, m: 3.1, span: 4.6, whip: true, overshoot: 0.15 }, dur: 0.95 },
+    { at: "on the meter and on water", offset: 0.1, quiet: true, cam: { r: 0.95, m: 3.0, span: 4.1 }, dur: 5, ease: "gentle" },
+    { at: "and on water", grid: { to: 1, dur: 0.9 }, hl: [{ line: "water", label: "water" }, { obj: "1 Liter of Water", label: false }, { text: "1 liter\n= 1 kilogram", at: [1.75, 2.35], size: 19, color: "#9ff3ff", delay: 0.3 }] },
     // ── somewhere anyone could measure
-    { at: "But we want one", offset: 0, clear: true, units: false, quiet: true, cam: { r: 4, m: 24, span: 26 }, dur: 6, ease: "gentle" },
+    { at: "But we want one", offset: 0, spin: "one", bg: { to: 1, dur: 2.6 }, edges: { to: 1, dur: 2.6 }, clear: true, quiet: true, cam: { r: 4, m: 24, span: 26 }, dur: 6, ease: "gentle" },
     { at: "So we need to find", quiet: true, cam: { r: 7.5, m: 35.4, span: 9 }, dur: 7.4, ease: "gentle" },
     // ── the first limit, followed down
     { at: "talking about black holes", hl: [EDGE] },
@@ -59,7 +66,8 @@ export default {
     { at: "and the two together", hl: [{ ...EDGE, draw: 0.01 }, COMPTON, text("not smaller", 0.105, "#ffffff"), text("both", 0.15, "#ffffff", { size: 19 })] },
     { at: "This is the Planck", hl: [{ ...EDGE, draw: 0.01 }, COMPTON, PLANCK] },
     // ── the units it gives
-    { at: "we can extract all", spin: "extract", clear: true },
+    // (the point stays where it is on the chart: the chart moves over to make room, and dims)
+    { at: "And from here we can", quiet: true, cam: { r: -31.23, m: -5.23, span: 4.2 }, dur: 1.9, ease: "gentle", clear: true, spin: "extract" },
     { at: "length mass time energy", spin: "u1" }, { at: "mass time energy", spin: "u2" }, { at: "time energy temperature", spin: "u3" }, { at: "energy temperature And", spin: "u4" }, { at: "temperature And by", spin: "u5" },
     { at: "by that definition", offset: 0.6, spin: "const" },
     { at: "It may be impossible", spin: "imposs", quiet: true, cam: { r: -32.3, m: -4.75, span: 2.2 }, dur: 5, ease: "gentle", hl: [{ ...EDGE, draw: 0.01 }, COMPTON, PLANCK, text("impossible to make?", 0.13, "#ffffff")] },
@@ -67,7 +75,9 @@ export default {
     { at: "the gravitational constant", spin: "cG" }, { at: "and Planck’s constant", spin: "ch" }, { at: "then you can calculate", spin: "where" },
     // ── day to day (the chart goes back to our size under it)
     { at: "This would be a", spin: "daily", quiet: true, cam: { r: 1.4, m: 3.4, span: 5.5 }, dur: 5.2, ease: "gentle" },
+    { at: "because we don’t even", offset: 0.1, spin: "pre" },
     { at: "The largest one", offset: -0.1, spin: "quetta", cam: { r: 1.4, m: 3.6, span: 4.6 }, dur: 22, ease: "gentle" },
+    { at: "one followed by", offset: -0.1, spin: "zeros" },
     { at: "And the inverse", offset: 0.2, spin: "quecto" },
     { at: "To measure the size", offset: 0.2, spin: "person" },
     { at: "room temperature", spin: "room" }, { at: "Food would be", spin: "food" }, { at: "speed in nanoplancks", spin: "speed" }, { at: "your weight", spin: "weight" },
