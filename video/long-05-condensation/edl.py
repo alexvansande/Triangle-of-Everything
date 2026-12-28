@@ -20,8 +20,7 @@ EDL = [
  (T,"open", 49.32, 51.66, {}),   # too much mass in too little space becomes a black hole.
  (T,"open", 52.36, 54.92, {}),   # And there is a second, symmetrical line, set by quantum mechanics,
  (T,"open", 55.90, 58.28, {}),   # which forbids things from being too small for their energy.
- (T,"open", 65.34, 66.42, {}),   # Where those two lines meet,
- (T,"open", 68.02, 68.80, {"gap": 0.2}),   # we'll start our story.
+ (T,"open", 68.02, 70.26, {}),   # We'll start our story where those two lines meet.
  (T,"begin", 73.58, 75.62, {}),   # At the beginning, the universe is one with everything.
  (T,"begin", 76.80, 81.28, {}),   # Every force, particle and field is part of one singularity that we can't comprehend,
  (T,"begin", 82.38, 84.48, {}),   # and that, for some reason, starts breaking apart.
@@ -32,7 +31,7 @@ EDL = [
  (T,"rule", 102.10, 107.02, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together
  (T,"rule", 107.96, 110.42, {"gap": 0.3}),   # is higher than the background temperature of the universe.
  (T,"rule", 111.70, 116.62, {}),   # So one by one, every particle is created, like droplets of rain forming into a cloud.
- (T,"forces", 135.52, 138.00, {}),   # The fields of the universe separate as they cool down.
+ (T,"forces", 126.76, 127.44, {}),   # The forces separate.
  (T,"forces", 143.94, 146.24, {}),   # The strong force first, then the Higgs field.
  (T,"forces", 147.36, 149.46, {}),   # And now things require energy to change their speed.
  (T,"forces", 150.28, 150.74, {}),   # That's mass.

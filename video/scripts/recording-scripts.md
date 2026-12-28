@@ -2434,13 +2434,13 @@ Recorded 28 December 2026 (rec116, one sentence from take 3), 2:56 + 2.6 s credi
 
 The universe is infinite and has always been, so how can something be infinite and yet expand? The universe doesn’t grow outwards. It expands by creating space.
 
-So the history of the universe is really a history of decreasing density. And as density decreases, so does the temperature. But we can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there’s a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy. Where those two lines meet, we’ll start our story.
+So the history of the universe is really a history of decreasing density. And as density decreases, so does the temperature. But we can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there’s a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy. We’ll start our story where those two lines meet.
 
 At the beginning, the universe is one with everything. Every force, particle and field is part of one singularity that we can’t comprehend, and that, for some reason, starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
 
 So the history of the universe is really a story of condensation. New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe. So one by one, every particle is created, like droplets of rain forming into a cloud.
 
-The fields of the universe separate as they cool down. The strong force first, then the Higgs field. And now things require energy to change their speed. That’s mass. Then electromagnetism and the weak force separate.
+The forces separate. The strong force first, then the Higgs field. And now things require energy to change their speed. That’s mass. Then electromagnetism and the weak force separate.
 
 Right now, the universe is a soup of quarks, gluons, photons and electrons. They are not actually things, but ripples in the fields of those forces.
 

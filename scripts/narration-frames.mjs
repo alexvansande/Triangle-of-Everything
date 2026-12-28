@@ -32,4 +32,4 @@ for (const t of times) {
   await p.evaluate(`window.__narr.renderAt(${t})`);
   await p.screenshot({ path: `${out}/${take}-${t}.png` });
 }
-await b.close();
+await Promise.race([b.close(), new Promise(r => setTimeout(r, 4000))]); b.process()?.kill("SIGKILL"); process.exit(0);

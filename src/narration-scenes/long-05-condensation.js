@@ -46,8 +46,8 @@ export default {
     { at: "symmetrical line", paper3: { co: 1, dur: 4.6 } },
     { at: "which forbids things", paper3: { con: 1, dur: 1.1 }, cam3: { r: -14.5, m: -21, d: 70, yaw: TILT, pitch: 56, dur: 3.4 } },
     // ---- the corner; the clock; the sheet is a liquid
-    { at: "Where those two lines", axes3: { on: 0, dur: 1.1 }, paper3: { apex: 1, bhn: 0, con: 0, dur: 1.2 }, cam3: { r: -29.6, m: -4.2, d: 21, yaw: TILT, pitch: 50, dur: 4.4 } },
-    { at: "we’ll start our story", front3: 93.3, dur: 0.5 },
+    { at: "we’ll start our story", offset: -0.1, axes3: { on: 0, dur: 1.1 }, paper3: { apex: 1, bhn: 0, con: 0, dur: 1.2 }, cam3: { r: -29.6, m: -4.2, d: 21, yaw: TILT, pitch: 50, dur: 4.4 } },
+    { at: "those two lines meet", front3: 93.3, dur: 0.5 },
     { at: "At the beginning", paper3: { hz: 0.8, temp: 0, apex: 0, dur: 2.4 } },
     { at: "the universe is one with", cam3: { r: -30.4, m: -6.3, d: 11.6, yaw: TILT + 4, pitch: 48, dur: 17.4 } },
     // the sheet lies still, its four inks in one line, until the zeroth second (the author, 2026-12-27): then it is a liquid, the inks come
@@ -66,7 +66,7 @@ export default {
     { at: "a story of condensation", paper3: { temp: 1, dur: 2 } },
     { at: N, offset: -0.1, glass3: { dur: 13.8 }, cam3: { r: -28.3, m: -10, d: 13.4, yaw: TILT - 5, pitch: 54, dur: 15 } },
     // ---- the forces come apart
-    { at: "The fields of the universe", offset: -0.2, paper3: { y: 0.6, temp: 0, dur: 3 }, front3: 77.65, dur: 3.4, cam3: { r: -27.6, m: -10.6, d: 11.6, yaw: TILT + 1, pitch: 50, dur: 6 } },
+    { at: "The forces separate", offset: -0.3, paper3: { y: 0.6, temp: 0, dur: 2.4 }, front3: 77.65, dur: 2.2, cam3: { r: -27.6, m: -10.6, d: 11.6, yaw: TILT + 1, pitch: 50, dur: 6 } },
     { at: "The strong force first", force3: { strong: 1, dur: 0.7 } },
     { at: "then the Higgs field", front3: 27.2, dur: 5.2, paper3: { rip: 0.2, dur: 2.6 }, cam3: { r: -15.4, m: -21.6, d: 14, yaw: TILT, pitch: 50, dur: 5.2 } },
     { at: "Then electromagnetism", offset: 0.1, front3: 23.6, dur: 3.2 },

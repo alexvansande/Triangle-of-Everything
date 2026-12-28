@@ -40,7 +40,7 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 ### Left out: true only in theory, and the video was over 3:00
 - "Then all the matter will have become energy again" (335 s): black holes do evaporate into light and particles, but the rest of matter goes only if protons decay, which has never been seen.
 - "Gravity will increase density" (248 s): right, but it repeats the line before it.
-- "…in different rates" (138 s): the forces separate at different temperatures; "as they cool down" is kept.
+- "The fields of the universe separate as they cool down in different rates" (135 s): cut short it sounded broken off (the author), so the try before it is used: "The forces separate." (126.8 s).
 
 ### Imprecise, kept
 - "Then electromagnetism and the weak force separate": spoken "separates".
