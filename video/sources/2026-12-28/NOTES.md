@@ -29,7 +29,7 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 
 - Original: Google Drive, Recordings, `Big bang and black holes.m4a`, 11:12, ALAC. One file with both: the Big Bang from 0, the black holes from 365 s. `rec116.ctc.json`: word for word ("bigger" at 629.1 had the next sentence's "and" glued to it).
 - Cuts: `video/long-05-condensation/edl.py` (2:56; the cut of take 3 is `edl-rec112.py`) and `video/short-13-spinning-black-holes/edl.py` (2:48; before: `edl-rec113.py`). Plain, no speed-up. Checked by transcribing them again, not by ear.
-- "But **light** may still survive…" (287 s; the author: "I think I indeed said light instead of life"): made "life" with the same recording, its "t" replaced by the "f" of "faded" (`video/long-05-condensation/patch-life.py`). Two transcriptions hear "life". (Take 3's sentence stood there before.) The author may record it again.
+- "But **light** may still survive…" (287 s; the author: "I think I indeed said light instead of life"): the syllable is clipped after "li" (`video/long-05-condensation/patch-life.py`) and a puff of air plays on it, as one plays softly at everything that goes out in the last act (the author: "clip the syllable and add a little noise"). Whisper hears "life". (Before: its "t" replaced by the "f" of "faded"; before that, take 3's sentence.)
 
 ## Fact check
 
@@ -54,3 +54,6 @@ The two limits, the condensation rule, mass from the Higgs field, plasma, water'
 
 ### New at the end of the black hole video
 "Anyone, anywhere in the universe, can measure exactly this point… a truly universal set of units" ("the starting point of something much bigger" cut, the author): leads into the Planck videos. It replaces "the heaviest particle that can exist".
+
+### Universal Units, draft 3
+"And mass is based on everyday objects, like a barley grain or a stone": the first five words come from another try in the same recording (86.0-87.1 s), so that the stone has its context (the author). The "d" of "And" is weak there: Whisper once heard "Unmask".

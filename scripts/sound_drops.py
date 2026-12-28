@@ -21,3 +21,16 @@ def drops(SR, sec, hits, kind="thump", seed=5):
         put(t, p, thump(SR, z, r, **KINDS[kind]))
         if i % 3 == 0: put(t + r.uniform(0.13, 0.19), p, 0.6 * thump(SR, z * 0.6, r, **KINDS[kind]))
     return out
+
+def puff(SR, size, r):
+    """A thing going out: a breath of air, as an f is, gone in a fifth of a second, on a soft low pat"""
+    n = int(SR * 0.42); k = np.arange(n) / SR; q = np.fft.rfftfreq(n, 1 / SR); e = (1 - np.exp(-k / 0.008)) * np.where(k < 0.07, 1, np.exp(-(k - 0.07) / 0.035)); w = np.fft.rfft(r.standard_normal(n))
+    lo, hi = 1100 * r.uniform(0.85, 1.15), 7500; x = np.fft.irfft(w * (q / (q + lo)) ** 2 / (1 + (q / hi) ** 4), n); x = x / x.std() * e * 0.22
+    return x + 0.22 * np.sin(2 * np.pi * np.cumsum(110 * (1 + 0.5 * np.exp(-k / 0.01))) / SR) * np.exp(-k / 0.03) * (1 - np.exp(-k / 0.002))
+
+def puffs(SR, sec, hits, seed=9):
+    """hits: [seconds, where across -1..1, how loud 0..1 (1: as loud as a spoken f)]"""
+    r = np.random.default_rng(seed); out = np.zeros((2, int(SR * (sec + 0.6))))
+    for t, p, z in hits:
+        x = puff(SR, z, r) * z ** 1.6; a = int(SR * t); g = (0.6 * p * (z < 1) + 1) * np.pi / 4; m = min(len(x), out.shape[1] - a); out[0, a:a + m] += x[:m] * np.cos(g); out[1, a:a + m] += x[:m] * np.sin(g)
+    return out

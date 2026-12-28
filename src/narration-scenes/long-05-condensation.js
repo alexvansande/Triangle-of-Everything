@@ -16,13 +16,17 @@ const SQUARE = { yaw: 0, pitch: 58 }, LOW = { yaw: TILT, pitch: 34 };
 const MICROBES = ["Amoeba", "Paramecium", "Bacterium", "Tardigrade"];
 const N = "New forces and new", M = "But in the meantime", DROPS = [[2, -0.3, 0.35], [3.1, 0.5, 0.3], [4.1, -0.17, 0.8], [5.12, -0.39, 0.7], [5.83, -0.67, 0.9], [6.82, 0.8, 1], [7.31, -0.38, 0.95], [8.13, 0.32, 0.7], [8.81, 0.98, 0.6], [9.48, -0.58, 0.6], [10.61, 0.81, 0.85], [11.32, 0.97, 0.5]];
 
+const PUFFS = [[0.23,-0.5,0.3], [0.24,-0.21,0.3], [0.25,-0.13,0.3], [0.25,-0.45,0.3], [0.37,-0.39,0.3], [0.38,-0.09,0.3], [0.38,0.06,0.3], [0.39,-0.31,0.3], [0.4,-0.15,0.3], [0.4,-0.12,0.3], [0.5,-0.02,0.3], [0.54,-0.49,0.3], [0.79,0.22,0.42], [0.83,0.19,0.42], [0.85,-0.04,0.3], [0.96,0.31,0.42], [1.03,-0.26,0.3], [1.08,-0.08,0.3], [1.13,0.0,0.3], [1.16,-0.02,0.3], [1.45,-0.0,0.3], [1.57,-0.34,0.3], [1.65,-0.43,0.3], [1.72,-0.19,0.3], [1.91,0.22,0.3], [2.09,0.67,0.3], [2.45,0.4,0.3], [2.46,0.68,0.3], [2.49,0.61,0.3], [2.81,0.45,0.3], [4.1,0.37,1], [6.84,0.27,0.3], [6.97,-0.26,0.3], [7.22,-0.38,0.3], [7.25,0.19,0.16], [7.27,0.16,0.16], [7.46,0.66,0.16], [7.55,0.8,0.16], [7.58,0.8,0.16], [7.63,0.17,0.16], [7.67,0.77,0.16], [7.69,0.8,0.16], [7.69,0.8,0.16], [7.82,0.72,0.16], [7.94,-0.54,0.16], [7.96,0.1,0.16], [8.07,-0.58,0.16], [8.09,0.25,0.16], [8.11,-0.78,0.16], [8.11,0.08,0.16], [8.18,0.15,0.16], [8.19,0.27,0.16], [8.45,-0.8,0.16], [8.53,-0.56,0.16], [9.02,0.11,0.62], [9.02,-0.66,0.16], [9.07,-0.7,0.16], [9.14,-0.8,0.16], [9.59,0.36,0.62], [10.15,0.51,0.62], [10.72,0.56,0.62]];
+
 export default {
   backing: { track: "Dreamer", out: "The universe will be uniform" },
   title: "The universe as condensation",
   credits: 2.6,   // (with the voice of 12-28 it just fits a Short)
   blurb: "",
   chart3d: true,
-  sound: [{ at: N, offset: -0.1, fx: "thumps", sec: 14.6, hits: DROPS }],
+  // everything that goes out in the last act goes with a small puff of air, hardly there; the loudest is the end of "life" (the author,
+  // 2026-12-28). The times are the pictures' own (`window.__goneTimes()` on this take's page), after "In a few trillion"
+  sound: [{ at: N, offset: -0.1, fx: "thumps", sec: 14.6, hits: DROPS }, { at: "In a few trillion", fx: "vanish", sec: 12, hits: PUFFS }],
   captionBottom: "11.5%",
   start: { r: -2.2, m: -4.8, span: 92 },
   cues: [
@@ -90,10 +94,12 @@ export default {
     { at: "light can finally travel", cam3: { r: -5.2, m: -26.6, d: 26.5, yaw: UP - 4, pitch: 52, dur: 6 } },
     { at: "This is where the light", offset: 0.1, cmb3: { on: 1, dur: 1.3 } },
     { at: "And as the average", offset: 0, cmb3: { on: 0, dur: 1 }, front3: -21.4, dur: 6.7, cam3: { r: -4.9, m: -26.0, d: 25.5, yaw: UP, pitch: 52, dur: 7 } },
-    // (the binding energy is the point of the video, the author: two atoms meet and are knocked apart again, until the heat is less than what draws them)
-    { at: "And as the average", offset: 0.5, icon3: [{ id: "atom", label: "", size: 112 }, { id: "atom2", kind: "atom", r: -8.05, m: -23.777, size: 112, bounce: { amp: 2.4, w: 2.4 } }] },
+    // (a round window on the atoms: the room between them grows, their coats part, and one pair stays: src/narr-atoms-port.js)
+    { at: "And as the average", offset: 0.3, icon3: { id: "atom", label: "", size: 112 }, port3: { on: 1, dur: 0.9, from: [-8.28, -23.777] } },
+    { at: "And as the average", offset: 0.9, port3: { catch: true } },
     { at: "some atoms stick", offset: -0.1, front3: -21.93, dur: 1.4, cam3: { r: -4.6, m: -25.7, d: 25.5, yaw: UP, pitch: 52, dur: 3.2 } },
-    { at: "atoms stick together", offset: 0.35, icon3: [{ id: "atom2", off: 1 }, { id: "atom", off: 1 }, { id: "h2", kind: "h2", r: -7.85, m: -23.48, size: 118, label: "Molecules", lp: 21, side: "up" }] },
+    { at: "first molecules", offset: 0.55, port3: { on: 0, dur: 0.8, from: [-7.85, -23.48] } },
+    { at: "first molecules", offset: 0.75, icon3: [{ id: "atom", off: 1 }, { id: "h2", kind: "h2", r: -7.85, m: -23.48, size: 118, label: "Molecules", lp: 21, side: "up" }] },
     // ---- the camera goes up along the line of the moment, from the molecules to the clouds
     { at: "The universe now is as", offset: 0.1, front3: -25.6, dur: 7, cam3: { r: 0, m: -8, d: 58, yaw: 9, pitch: 56, dur: 2.7 } },
     { at: "but the force of gravity", offset: -0.4, parts3: { on: 0, dur: 0.6 }, axes3: { side: 1, dur: 1.4 }, icon3: [{ id: "proton", off: 1 }, { id: "nucleus", off: 1 }, { id: "h2", off: 1 }], grid3: 0.55, ahead3: 0.9, ripple3: 0.25, wake3: 0, dur: 2, cam3: { r: 12.6, m: 34.6, d: 15, yaw: 0, pitch: 58, dur: 2.5 } },
@@ -126,8 +132,10 @@ export default {
     { at: "In a few trillion", offset: 0.5, gone3: { groups: ["earth"], over: 0.3, dur: 0.8, k: 0.9 } },
     { at: "trillion years", offset: 0.3, gone3: { groups: ["sun"], over: 0, dur: 0.9, k: 0.9 } },
     { at: "years most", offset: 0.2, cam3: { r: 4, m: 15, d: 92, yaw: -11, pitch: 43, dur: 2.8 } },
-    { at: "most of those stars", offset: 0.1, dust3: { stars: 0.25, worlds: 0.35, dur: 3.4 }, gone3: { groups: ["star"], keep: ["Red Dwarf"], over: 1.9, dur: 1.0, k: 0.8 } },
+    { at: "most of those stars", offset: 0.1, dust3: { stars: 0.25, worlds: 0.35, dur: 3.4 }, gone3: { groups: ["star"], keep: ["Red Dwarf", "Blue Supergiant"], over: 1.9, dur: 1.0, k: 0.8 } },
     { at: "but life may", cam3: { r: 4.4, m: 15, d: 82, yaw: -14, pitch: 42, dur: 3.4 }, objs3: { Amoeba: { size: 62, label: "Life" } }, hl3: "Amoeba" },
+    // (one last star goes out right on "life": its puff is the end of the word, which was said "light" and is clipped)
+    { at: "life may still", offset: 0.04, gone3: { names: ["Blue Supergiant"], over: 0, dur: 0.6, k: 1 } },
     { at: "around some red", offset: -0.1, objs3: { "Red Dwarf": { size: 54, label: "Red dwarf" } }, hl3: "Red Dwarf" },
     { at: "And in ten to", offset: -0.1, hl3: null, objs3: { "Red Dwarf": false, Amoeba: false }, gone3: { names: ["Red Dwarf", ...MICROBES], over: 0.5, dur: 0.6, k: 0.8 }, years3: { n: 100, dur: 3 }, dust3: { stars: 0.0, worlds: 0, rest: 0, dur: 1.8 } },
     { at: "And in ten to", offset: 0.2, gone3: { groups: ["planet", "galaxy"], over: 1.1, dur: 1.0, k: 0.4 }, cam3: { r: 10.5, m: 37, d: 70, yaw: -11, pitch: 42, dur: 3.2 } },

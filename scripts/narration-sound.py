@@ -220,6 +220,10 @@ def fx_thumps(c):         # drops landing: a few small dull thumps, `hits` of th
     from sound_drops import drops
     return drops(SR, c["sec"], c["hits"], c.get("kind", "thump")) * db(-17)
 
+def fx_vanish(c):         # things going out: a small puff of air each (scripts/sound_drops.py)
+    from sound_drops import puffs
+    return puffs(SR, c["sec"], c["hits"]) * db(-13)
+
 def fx_ignite():          # a warm low hum swelling up
     sec = 3.2; n = I(sec); k = np.arange(n) / SR
     hum = sum(a * np.sin(2 * np.pi * f * k) for f, a in ((55, 1), (110, 0.5), (165, 0.25), (220, 0.12)))
@@ -281,7 +285,7 @@ def fx_crack():           # ice taking hold: a few sharp ticks and a high ping
     return out
 
 FX = {"swish": (fx_swish, 0.2), "wave": (fx_wave, 0.15), "boil": (fx_boil, 0.25), "crack": (fx_crack, 0.3), "whoosh": (fx_whoosh, 0.3), "bubble": (fx_bubble, 0.25), "glug": (fx_glug, 0.3), "wind": (fx_wind, 0.2), "hiss": (fx_hiss, 0.3),
-      "drops": (fx_drops, 0.35), "thumps": (fx_thumps, 0.10), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
+      "drops": (fx_drops, 0.35), "thumps": (fx_thumps, 0.10), "vanish": (fx_vanish, 0.10), "ignite": (fx_ignite, 0.2), "boom": (fx_boom, 0.45), "drop": (fx_drop, 0.3),
       "static": (lambda: static(1.4), 0.1)}
 
 # ---------- music: quiet rhythms under a passage ----------

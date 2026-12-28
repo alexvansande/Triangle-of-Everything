@@ -743,3 +743,9 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
 - An arrow highlight takes `dots: true` (a fine dotted guide, no head, not marching), `padStart` (like `padEnd`),
   `sub` (a second line under the label, as written) and `raw: true` (the label not in capitals). The Lower Limit's
   137 line is drawn with them as the chart's own bracket: guides from the two compared values, a double arrow between.
+
+### Building the chart up, and small windows on it
+
+- `grid`, `things` (cue: 0..1, or `{ to, dur, after }`) with `gridStart`, `thingsStart` (scene): the grid, and the objects, fade on their own, beside `bg` and `edges` (short-14-planck-units starts from black).
+- `port3: { on, dur, from: [r, m] }` and `port3: { catch: true }` (3D map): a round window with the atoms' simulation in it, out of a place on the map and back into it (`src/narr-atoms-port.js`, long-05-condensation).
+- `fx: "vanish"` with `sec` and `hits: [[s, pan, size], …]`: a small puff of air for each thing that goes out. The times for a scene are `window.__goneTimes()` on its page.

@@ -51,7 +51,7 @@ EDL = [
  (T,"late", 267.30, 270.40, {}),   # But in the meantime, the average density of the universe will keep decreasing.
  (T,"late", 275.24, 280.74, {}),   # Today the universe is mostly dark energy, which keeps that expansion going, and cooling everything down.
  (T,"late", 281.76, 284.72, {}),   # In a few trillion years, most of those stars will have faded,
- ("rec116b","late", 286.90, 289.12, {}),   # but life may still survive around some red dwarfs. (said "light": its "t" is replaced by the "f" of "faded", patch-life.py)
+ ("rec116b","late", 286.90, 289.19, {}),   # but life may still survive around some red dwarfs. (said "light": clipped after "li", a puff in the mix, patch-life.py)
  (T,"late", 298.50, 301.84, {}),   # And in ten to the hundred years, the last black holes will have evaporated.
  (T,"end", 341.36, 344.18, {}),   # The universe will be uniform, and nothing else will happen.
  (T,"end", 352.76, 356.08, {}),   # The universe, once again, will be one with everything,

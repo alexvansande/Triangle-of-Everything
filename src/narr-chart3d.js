@@ -57,6 +57,7 @@ import { drawOpening, openTracks } from "./narr-chart3d-open.js";
 import { drawPre } from "./narr-chart3d-pre.js";
 import { makeTheater, makeBumps, tracks, readIcons, iconsAt, drawIcon, drawHud } from "./narr-chart3d-theater.js";
 import { makeFieldSim } from "./narr-fieldsim.js";
+import { makeAtomsPort } from "./narr-atoms-port.js";
 import { loadStardust, stardust, makeStardust, WAYS } from "./narr-stardust.js";
 import { makeRails } from "./narr-rails.js";
 import { makeAxes } from "./narr-axes.js";
@@ -125,6 +126,9 @@ const still = (slug) => { let im = PICS.get(slug); if (!im) { im = new Image(); 
 let ALL = null; const FIRST = ["Human", "Earth", "Sun", "Milky Way", "Bacterium", "Jupiter", "Blue Supergiant", "Hydrogen", "Proton", "Galaxy Cluster", "DNA", "Red Blood Cell", "Moon", "Saturn", "Stellar Nursery", "Red Supergiant", "Carbon", "Iron", "Mars", "Neptune", "COVID Virus", "Amoeba", "Great Pyramid", "White Dwarf", "PSR J0030+0451", "Sgr A*", "Dwarf Galaxy", "Andromeda (M31)", "Pluto", "Ant"];
 const KIND = (o) => o.name.endsWith("*") || /Heat Death|Singularity|Hubble Sphere|Observable/.test(o.name) ? "end" : ["Hydrogen", "Helium"].includes(o.name) ? "atom1" : ["Carbon", "Oxygen", "Iron", "Gold", "Uranium"].includes(o.name) ? "element" : o.cat === "atomic" ? "molecule" : ["Blue Supergiant", "R136a1", "Red Supergiant", "Stellar Nursery", "Wolf-Rayet"].includes(o.name) ? "star1" : o.cat === "galaxy" ? "galaxy" : o.name === "Human" ? "human" : o.cat;
 function spread() { const L = [], rank = (o) => { const i = FIRST.indexOf(o.name); return i < 0 ? 50 + (o.z ?? 5) : i; }; for (const ob of [...OBJECTS].sort((a, b) => rank(a) - rank(b))) { if (!iconUrlForSize(slugOf(ob), 256, 2) || ob.logM > ob.logR + BH + 0.5 || ob.logM < CO - ob.logR - 0.5) continue; L.push({ ob, kind: KIND(ob), near: L.map((q, i) => [i, Math.hypot(q.ob.logR - ob.logR, q.ob.logM - ob.logM)]).filter(e => e[1] < 9) }); } return L; }   // near: those that come before it, and how far off
+// when each thing that can be seen goes out: [name, s, log r, log m, how strong its ring] (for the sound of it)
+export const goneTimes = () => (FIG?.list ?? []).filter(q => q.end && q.S * 1508 / 140 >= 12).map(q => [q.name, +q.end.t.toFixed(2), q.r, q.m, q.end.h, +q.S.toFixed(1)]);
+if (typeof window !== "undefined") window.__goneTimes = goneTimes;
 let FIG = null, SPLIT = null, MOM = null; export const pending = () => [...PICS.values()].filter(im => im.src && !im.complete).length + (FIG ? FIG.pending() : 0) + (SPLIT ? SPLIT.pending() : 0) + (MOM ? MOM.pending() : 0);
 
 // The ground is four sheets, one to an ink (the author, 2026-12-21: "I want the background itself to be in a ripple,
@@ -159,6 +163,8 @@ const GROUND = {
         L += uGround * uHeat * (0.6 + 0.4 * dif) * (uHot * (0.012 + 0.22 * ve * w) + vec3(0.30, 0.04, 0.34) * 0.16 * w * w); }
       // the edge of the moment's density: white, brightest where it is now
       { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(min(0.13 * uDist, 5.0), 0.3 + 0.13 * max(93.1 - uFront, 0.0) / 3.1623); L += uWake * tri * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
+      // the light at the singularity, as white as that edge (the author, 2026-12-28), down the triangle from its corner
+      { float gd = length(vec2(r, m) - vec2(-32.79, -4.66)); L += tri * smoothstep(0.05, 0.6, uGround) * (vec3(1.05) * exp(-gd / (0.45 + 0.036 * uDist)) + vec3(0.62, 0.38, 0.15) * exp(-gd / (0.8 + 0.042 * uDist)) + vec3(0.20, 0.05, 0.10) * exp(-gd / 9.0)); }
       // what sits on it shines on it, and keeps the light off right under itself
       vec3 al = c * 2.2 + 0.05; for (int i = 0; i < ${NL}; i++) { if (i >= uNL) break; vec3 d = uLP[i].xyz - vW; float r0 = uLP[i].w, d2 = dot(d, d), k = r0 * r0 / (d2 + 0.35 * r0 * r0); if (k < 0.004) continue; L *= 1.0 - 0.75 * exp(-dot(d.xz, d.xz) / (0.10 * r0 * r0)); d /= sqrt(d2);
         L += uLC[i] * k * (al * max(dot(n, d), 0.0) + 0.5 * pow(max(dot(n, normalize(d + V)), 0.0), 40.0)); }
@@ -239,7 +245,7 @@ export function createChart3D() {
     const sw = all.find(c => c.sweep3), F0 = track(all, "front3", 93.7, 4), SW = sw && { t0: sw.time, t1: sw.time + sw.sweep3.at(-1)[0], at: pathOf(sw.sweep3.map(([d, v]) => ({ t: sw.time + d, v: [v] }))) };   // sweep3: [[s after the cue, density] …]: the density line goes back to the start and runs out again
     return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), bare: track(all, "bare3", 0), fars: all.filter(c => c.far3), fig: FIG = makeFigures(scene, all, OBJECTS, parts.u.uFog), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
-      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), paper: makePaper(all), after: makeAfter(all), split: SPLIT = makeSplit(all), moment: MOM = makeMoment(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, skOff: all.find(c => c.starsOff3)?.time ?? 1e9, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
+      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), port: makeAtomsPort(all), paper: makePaper(all), after: makeAfter(all), split: SPLIT = makeSplit(all), moment: MOM = makeMoment(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, skOff: all.find(c => c.starsOff3)?.time ?? 1e9, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -247,7 +253,7 @@ export function createChart3D() {
     if (!P) P = read(env.cues);
     const HH = 720 * h / w, TALL = h > w, TX = TALL ? 1.65 : 1;
     if (cv.width !== w || cv.height !== h) R.setSize(w, h, false); lens.size(w, h);
-    const fsOn = P.fs ? P.fs.on(t) : 0, SPL = P.split, whole = !!SPL || fsOn < 0.999; if (whole) drawChart(ctx, w, h, t, HH, TALL, TX);   // (split: the chart is always there, under the upper half)
+    const fsOn = P.fs ? P.fs.on(t) : 0, SPL = P.split, whole = !!SPL || fsOn < 0.999; if (whole) { drawChart(ctx, w, h, t, HH, TALL, TX); P.port?.draw(ctx, { R, lens, cam, cv, w, h, t, HH, proj: PROJ?.proj }); }   // (split: the chart is always there, under the upper half)
     PROJ = whole ? PROJ : null; let N = null; if (fsOn > 0.001) N = drawFields(ctx, w, h, t, HH, TX, fsOn);
     const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, lab: clouds }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
     if (SPL) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); SPL.drawCmb(ctx, t, SPL.cmb(t), HH, PROJ?.proj); if (P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: null, row: SPL.row(t) }); ctx.restore(); }

@@ -2482,7 +2482,7 @@ Recorded 28 December 2026 (rec115), 2:48 + 3 s credits, natural speed. As the vi
 
 If you wanted to design a system of units that would be universal, one that you could use to communicate to an alien in a far-out galaxy, what would you base it on? Well, I think the answer is one of my favorite objects: tiny black holes.
 
-Historically, when we start measuring, we base it on things mostly around humans, like a finger, a foot, or a stride, everyday objects like a barley grain or a stone.
+Historically, when we start measuring, we base it on things mostly around humans, like a finger, a foot, or a stride. And mass is based on everyday objects, like a barley grain or a stone.
 
 The metric system attempted something universal, but really only for humans. The meter was based on the size of Earth, in a way that anybody could measure it. And the kilogram is based on the meter and on water in Earth’s normal conditions.
 
