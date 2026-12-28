@@ -4,7 +4,7 @@ Kept by the Triangle video session (the author, 2026-12-02: "keep a document wit
 projects"). One entry per project: where it stands, the next step, and who it waits on. Items waiting on the author
 get asked about; items that don't need the author just get done.
 
-Updated 2026-12-19.
+Updated 2026-12-28.
 
 
 
@@ -78,6 +78,10 @@ Updated 2026-12-19.
 - "electron" / "anti-electron" inside the strip between the panels: one left of its circles, one under its hole (the hole sinks less, clear of the captions).
 - Wavelength vs size ruler: the wavelength ruler was Wien's peak (0.29 cm·K / T), the size ruler ħc/kT (0.229 cm·K / T), 0.10 decade apart. From "billion degrees" the wavelength ruler slides (3 s) onto ħc/kT, so both read the same. Before that (visible light, glowing things) it stays Wien's peak, where it is right.
 - "Here's hydrogen, here's helium, here's a single molecule of water": the app's own atoms and molecules left off there (hideObjects), no lines to the rulers, each of the three a white dot with its name on its word.
+
+### 2026-12-28, evening: the two long videos, to record
+- `video/scripts/long-04-05-to-record-2026-12-28.md` (sent to the author as a page): which video goes into which long one, the two scripts from the recorded words, and what to record. **Needed:** four joins and the red dwarfs line (under a minute). **Suggested:** the Big Bang of the fourth video whole, as one take (it changes take five times in 3:30). **Waiting on the author:** the recording; whether the fifth video ends the series (its closing line says so).
+- **X:** `scripts/x-publish.py queue --run` no longer posts (the author: "Make sure the script does not posts anything again. It should just keep the reply with a youtube link"); posting needs `--post`, which the login job doesn't pass. A post still starting with the warning sign is found all the same.
 
 ## In progress
 
