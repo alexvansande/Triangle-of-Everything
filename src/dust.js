@@ -225,6 +225,57 @@ export function loadDust() {
   return _loading;
 }
 
+// Retain rank order. The inner edge includes the existing 256 px hysteresis
+// for accepted dots. Try the larger window again only when an edge is exposed.
+// The last per-dot projection still decides the exact inclusive boundaries.
+let windowCache;
+function ranksInView(data, view) {
+  const { r, m, rank } = data;
+  const { invertX, invertY, cw, ch } = view;
+  if (!invertX || !invertY || !(cw > 0 && ch > 0)) return rank;
+  const left = invertX(-257), right = invertX(cw + 257);
+  const bottom = invertY(ch + 257), top = invertY(-257);
+  if (!(left < right && bottom < top)) return rank;
+  const prev = windowCache;
+  if (prev && prev.data === data && left >= prev.x0 && right <= prev.x1 &&
+      bottom >= prev.y0 && top <= prev.y1) return prev.list;
+  const x0 = invertX(-417), x1 = invertX(cw + 417);
+  const y0 = invertY(ch + 417), y1 = invertY(-417);
+  const list = [];
+  for (let j = 0; j < rank.length; j++) {
+    const i = rank[j];
+    if (r[i] >= x0 && r[i] <= x1 && m[i] >= y0 && m[i] <= y1) list.push(i);
+  }
+  windowCache = { data, x0, x1, y0, y1, list };
+  return list;
+}
+
+// Preserve the editor's rank and the extra margin for remembered dots.
+// The interactive pass supplies the inverse scales, including on a pan.
+function visibleDotOrder(view, rank, r, m, lead) {
+  const { cw, ch } = view;
+  // A new dot must land inside the viewport. Retained ones still get
+  // 256px of margin. Reject clear misses before projection, leaving
+  // one pixel for roundoff. The exact screen test below is unchanged.
+  const left = view.invertX(-1), right = view.invertX(cw + 1);
+  const bottom = view.invertY(ch + 1), top = view.invertY(-1);
+  const retainedDots = [];
+  const newDots = [];
+  for (let j = 0; j < rank.length; j++) {
+    const i = rank[j];
+    const saved = _dotDecisions.get(i);
+    if (saved === false) continue;
+    if (!saved && (r[i] < left || r[i] > right || m[i] < bottom || m[i] > top)) continue;
+    if (lead(i) || _priorityIcons.has(i)) continue;
+    if (saved) retainedDots.push(i);
+    else newDots.push(i);
+  }
+  return [...(_focused == null ? [] : [_focused]),
+    ...[..._pictured].filter(i => i !== _focused),
+    ...[..._priorityIcons.keys()].filter(i => !lead(i)),
+    ...retainedDots, ...newDots];
+}
+
 /**
  * Draw the dust layer.
  * @param layer    d3 selection of the <g> to draw into
@@ -245,7 +296,8 @@ export function drawDust(layer, view, blockers, colorOf) {
   if (!_data || view.hidden) { view.iconLayer?.selectAll("g.dust-picture").remove(); _iconGrowth.clear(); layer.selectAll("path, g.dust-named").remove(); _labelled = new Set(); _priorityIcons.clear(); _iconShapes = []; return; }
 
   const { px, py, cw, ch } = view;
-  const { r, m, src, rank, sources } = _data;
+  const { r, m, src, sources } = _data;
+  const rank = view.invertX ? ranksInView(_data, view) : _data.rank;
   const cap = view.mobile ? MAX_DOTS_MOBILE : MAX_DOTS_DESKTOP;
 
   // Promote pictures against a world-wide fixed hierarchy, before viewport
@@ -305,7 +357,7 @@ export function drawDust(layer, view, blockers, colorOf) {
   // Existing visible decisions reserve their space before new arrivals.
   // Existing hidden decisions remain hidden until the next zoom epoch.
   const lead = (i) => i === _focused || _pictured.has(i);
-  const order = [...(_focused == null ? [] : [_focused]),
+  const order = view.invertX && view.invertY ? visibleDotOrder(view, rank, r, m, lead) : [...(_focused == null ? [] : [_focused]),
     ...[..._pictured].filter(i => i !== _focused),
     ...[..._priorityIcons.keys()].filter(i => !lead(i)),
     ...rank.filter(i => !lead(i) && !_priorityIcons.has(i) && _dotDecisions.get(i) === true),
