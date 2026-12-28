@@ -63,3 +63,9 @@ Counting steps from cell to cell, all the cells n away make a hexagon. By distan
 
 ### The Big Bang: "nothing else can happen"
 "And nothing else can happen" (345.7 s), said right after "and nothing else will happen" (343.1 s) in the same recording, replaces it (the author, 2026-12-28).
+
+### Into the Planck realm, draft 4 (the author, 2026-12-28)
+- "Spirals going through time": the S starts at 978.04 s, 0.3 s before the time CTC gives the word (978.36), so the cut had dropped it. The clip now starts there.
+- The zoom down starts from the whole Earth (dive stills from scale 7.5, `dive-stills.mjs`).
+- The spiral: every step, sideways or through time, crosses a face of a cell (checked over 400 frames). It is 6 cells out (was 4), a turn is 42 frames, and it opens as a round spiral.
+- The circles are the cells a true circle of that radius passes through; nothing random.

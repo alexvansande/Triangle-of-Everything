@@ -46,7 +46,7 @@ EDL = [
  (T,"circle", 943.22, 944.42, {}),   # That's one Planck.
  (T,"time", 970.04, 973.62, {}),   # And if you could see time as a third dimension, we would not see them as circles,
  (T,"time", 976.86, 977.04, {"gap": 0.3}),   # but as
- (T,"time", 978.36, 979.76, {"gap": 0.05}),   # spirals going through time.
+ (T,"time", 978.36, 979.76, {"s": 978.04, "gap": 0.04}),   # spirals going through time.
  (T,"time", 1029.02, 1030.64, {}),   # And from the side, it's a wave.
  (T,"time", 987.38, 988.12, {}),   # Everything wiggles.
  (T,"time", 1050.90, 1054.14, {}),   # And we can also measure it in pixels, or rather, frames.
