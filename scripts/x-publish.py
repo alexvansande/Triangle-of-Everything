@@ -7,7 +7,12 @@ with --yes; without it, it prints what it would do.
 
   x-publish.py login                      sign in once (opens a link; needs a browser on this Mac)
   x-publish.py whoami                     which account the stored sign-in is (posts nothing)
-  x-publish.py post --text "..." [--video file.mp4] [--reply "..."] [--yes]
+  x-publish.py post --text "..." [--gif loop.gif] [--video file.mp4] [--reply "..."] [--yes]
+
+A --gif goes first in the post, before the video, so it plays on its own in the timeline (the author,
+2026-12-28: "the gif goes in the same post but attached first so it plays"). X's API documents one GIF
+or one video a post (docs.x.com, 2026-12-28); the X app mixes them. If X refuses the pair, nothing is
+posted, and the queue entry is marked for posting by hand.
 
 Setup (once): the app's OAuth 2.0 Client ID and Client Secret in ~/.config/x-publish/keys.json
 ("client_id", "client_secret"); in the app's user authentication settings, read and write, a
@@ -110,9 +115,10 @@ def whoami(_):
 
 
 def upload(path, head):
-    size = os.path.getsize(path)
+    size, gif = os.path.getsize(path), path.lower().endswith(".gif")   # (a GIF: 15 MB at most)
     mid = call("POST", API + "/2/media/upload/initialize", {**head, "Content-Type": "application/json"},
-               json.dumps({"media_type": "video/mp4", "total_bytes": size, "media_category": "tweet_video"}).encode())["data"]["id"]
+               json.dumps({"media_type": "image/gif", "total_bytes": size, "media_category": "tweet_gif"} if gif else
+                          {"media_type": "video/mp4", "total_bytes": size, "media_category": "tweet_video"}).encode())["data"]["id"]
     with open(path, "rb") as f:
         i = 0
         while chunk := f.read(CHUNK):
@@ -127,14 +133,17 @@ def upload(path, head):
         time.sleep(info.get("check_after_secs", 5))
         info = call("GET", f"{API}/2/media/upload?command=STATUS&media_id={mid}", head)["data"].get("processing_info")
     if info and info.get("state") != "succeeded":
-        sys.exit(f"X could not process the video: {json.dumps(info)[:400]}")
+        sys.exit(f"X could not process {os.path.basename(path)}: {json.dumps(info)[:400]}")
     return mid
 
 
 def post(a):
-    if a.video and not os.path.isfile(a.video):
-        sys.exit(f"No such file: {a.video}")
+    gif = getattr(a, "gif", None)
+    for m in (gif, a.video):
+        if m and not os.path.isfile(m):
+            sys.exit(f"No such file: {m}")
     print("Post:   " + a.text.replace("\n", "\n        "))
+    if gif: print(f"GIF:    {gif} ({os.path.getsize(gif) / 1e6:.1f} MB, first in the post)")
     if a.video: print(f"Video:  {a.video} ({os.path.getsize(a.video) / 1e6:.0f} MB)")
     if a.reply: print("Reply:  " + a.reply.replace("\n", "\n        "))
     if not a.yes:
@@ -142,8 +151,8 @@ def post(a):
         return
     head = access()
     body = {"text": a.text}
-    if a.video:
-        body["media"] = {"media_ids": [upload(a.video, head)]}
+    if gif or a.video:
+        body["media"] = {"media_ids": [upload(m, head) for m in (gif, a.video) if m]}
     js = {**access(), "Content-Type": "application/json"}   # (a long upload may outlast the token)
     pid = call("POST", API + "/2/tweets", js, json.dumps(body).encode())["data"]["id"]
     print(f"Posted: https://x.com/i/status/{pid}", flush=True)
@@ -182,7 +191,7 @@ def catch_up(q, today):
     holding a post (sent, or the author's own on X) is skipped. Returns whether anything moved."""
     day = lambda s: datetime.date.fromisoformat(s)
     taken = {e["date"] for e in q if e.get("posted") or e.get("find")}
-    mine = sorted((e for e in q if not e.get("posted") and not e.get("find")), key=lambda e: e["date"])
+    mine = sorted((e for e in q if not e.get("posted") and not e.get("find") and not e.get("byHand")), key=lambda e: e["date"])
     if not any(e["date"] < today for e in mine):
         return False
     d = day(today)
@@ -199,7 +208,7 @@ def catch_up(q, today):
 
 
 def queue(a):
-    """The dated posts in <config>/queue.json: [{date, title, text, video?, youtube?, approved, posted?, reply?}];
+    """The dated posts in <config>/queue.json: [{date, title, text, gif?, video?, youtube?, approved, posted?, reply?}];
     an entry with "find" (how the text starts) is a post the author scheduled on X themself.
     Lists them; with --run, posts today's entries that are approved, not yet posted and have their video on disk
     (never an older date: catch_up() first moves a missed one to the next weekday). The author, 2026-12-09: "always add a second comment with a link to the YouTube video
@@ -214,8 +223,9 @@ def queue(a):
     mine = None
     for e in q:
         v = e.get("video") and os.path.join(CONF, "videos", e["video"])
+        g = e.get("gif") and os.path.join(CONF, "videos", e["gif"])
         state = "posted " + e["posted"] if e.get("posted") else "not approved" if not e.get("approved") else \
-            "video missing" if v and not os.path.isfile(v) else "ready"
+            "by hand" if e.get("byHand") else "video missing" if v and not os.path.isfile(v) else "gif missing" if g and not os.path.isfile(g) else "ready"
         if state == "ready" and time.strptime(e["date"], "%Y-%m-%d").tm_wday >= 5:
             state = "weekend"   # the author, 2026-12-09: no posts on Saturdays and Sundays; give it a weekday
         if e.get("find") and not e.get("posted"):
@@ -236,10 +246,18 @@ def queue(a):
             note = "  (no YouTube id: no reply)"
         print(f'{e["date"]}  {state:14}  {e["title"]}{note}', flush=True)
         if a.run and e["date"] == today and state == "ready":
-            n = argparse.Namespace(text=e["text"], video=v or None, reply=None, yes=True)
+            n = argparse.Namespace(text=e["text"], video=v or None, gif=g or None, reply=None, yes=True)
             e["posted"] = "started " + time.strftime("%H:%M")          # written first: a crash must not post twice
             save()
-            post(n)
+            try:
+                post(n)
+            except SystemExit as x:
+                if not (g and v and "/2/tweets" in str(x)):
+                    raise
+                # X refused a GIF and a video together: nothing was posted. Kept out of later runs, for the author to post from the app
+                del e["posted"]; e["byHand"] = str(x)[:300]; save()
+                print(f"  not posted: X refused the GIF with the video. Post it by hand from the X app. {x}", flush=True)
+                continue
             e["posted"] = n.url
             save()
         if a.run and owed and str(e.get("posted", "")).startswith("https://"):
@@ -257,7 +275,7 @@ def main():
     s = p.add_subparsers(dest="cmd", required=True)
     l = s.add_parser("login"); l.add_argument("--wait", type=int, default=300); l.add_argument("--open", action="store_true"); l.set_defaults(f=login)
     s.add_parser("whoami").set_defaults(f=whoami)
-    q = s.add_parser("post"); q.add_argument("--text", required=True); q.add_argument("--video"); q.add_argument("--reply"); q.add_argument("--yes", action="store_true"); q.set_defaults(f=post)
+    q = s.add_parser("post"); q.add_argument("--text", required=True); q.add_argument("--gif"); q.add_argument("--video"); q.add_argument("--reply"); q.add_argument("--yes", action="store_true"); q.set_defaults(f=post)
     u = s.add_parser("queue"); u.add_argument("--run", action="store_true"); u.set_defaults(f=queue)
     a = p.parse_args(); a.f(a)
 
