@@ -29,7 +29,7 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 
 - Original: Google Drive, Recordings, `Big bang and black holes.m4a`, 11:12, ALAC. One file with both: the Big Bang from 0, the black holes from 365 s. `rec116.ctc.json`: word for word ("bigger" at 629.1 had the next sentence's "and" glued to it).
 - Cuts: `video/long-05-condensation/edl.py` (2:56; the cut of take 3 is `edl-rec112.py`) and `video/short-13-spinning-black-holes/edl.py` (2:48; before: `edl-rec113.py`). Plain, no speed-up. Checked by transcribing them again, not by ear.
-- One sentence of the Big Bang is from take 3 (rec112, up 4.5 dB to match): "but life may still survive around some red dwarfs".
+- "But **light** may still survive…" (287 s; the author: "I think I indeed said light instead of life"): made "life" with the same recording, its "t" replaced by the "f" of "faded" (`video/long-05-condensation/patch-life.py`). Two transcriptions hear "life". (Take 3's sentence stood there before.) The author may record it again.
 
 ## Fact check
 

@@ -1,11 +1,10 @@
 # long-05-condensation, cut from rec116 ("Big bang and black holes.m4a", Google Drive, 11:12, 2026-12-28): the first half.
 # Times are the CTC transcripts' (video/sources/2026-12-28/rec116.ctc.json).
-SOURCES = {"rec116": "Big bang and black holes.m4a", "rec112": "universe condensation take 3.aifc"}
+SOURCES = {"rec116": "Big bang and black holes.m4a", "rec116b": "rec116 with one word mended (patch-life.py)"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.4, ".": 0.44}
 GAPS = {"same": 0.26, "beat": 0.42}
 ROOM = True
-SOURCE_FX = {"rec112": "volume=4.5dB"}
 SILENCE = {}
 T = "rec116"
 R = "rec112"
@@ -32,7 +31,7 @@ EDL = [
  (T,"rule", 107.96, 110.42, {"gap": 0.3}),   # is higher than the background temperature of the universe.
  (T,"rule", 111.70, 116.62, {}),   # So one by one, every particle is created, like droplets of rain forming into a cloud.
  (T,"forces", 126.76, 127.44, {"e": 128.0}),   # The forces separate.
- (T,"forces", 143.94, 146.24, {}),   # The strong force first, then the Higgs field.
+ (T,"forces", 143.94, 146.24, {"s": 143.9, "gap": 0.12}),   # The strong force first, then the Higgs field.
  (T,"forces", 147.36, 149.46, {}),   # And now things require energy to change their speed.
  (T,"forces", 150.28, 150.74, {}),   # That's mass.
  (T,"forces", 155.32, 157.46, {}),   # Then electromagnetism and the weak force separates.
@@ -52,7 +51,7 @@ EDL = [
  (T,"late", 267.30, 270.40, {}),   # But in the meantime, the average density of the universe will keep decreasing.
  (T,"late", 275.24, 280.74, {}),   # Today the universe is mostly dark energy, which keeps that expansion going, and cooling everything down.
  (T,"late", 281.76, 284.72, {}),   # In a few trillion years, most of those stars will have faded,
- (R,"late", 399.50, 401.48, {}),   # But life may still survive around some red dwarfs. (rec112: here "life" and "dwarfs" come out as "light" and "waters")
+ ("rec116b","late", 286.90, 289.12, {}),   # but life may still survive around some red dwarfs. (said "light": its "t" is replaced by the "f" of "faded", patch-life.py)
  (T,"late", 298.50, 301.84, {}),   # And in ten to the hundred years, the last black holes will have evaporated.
  (T,"end", 341.36, 344.18, {}),   # The universe will be uniform, and nothing else will happen.
  (T,"end", 352.76, 356.08, {}),   # The universe, once again, will be one with everything,
