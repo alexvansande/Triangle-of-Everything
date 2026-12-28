@@ -18,7 +18,7 @@
 //   ground3: 0..1 the chart's own colours; grid3: 0..1 its grid of powers of ten.
 //   ripple3: 0..n the height of the lines' waves.
 //   layers3: 0..1 every line splits into three colour layers (cyan, magenta, yellow: together the line's own colour).
-//   objs3:  { name: true | false | { size, label, above } }   objects from src/objects.json, floating over their place; the
+//   objs3:  { name: true | false | { size, label, above, hh } }   (hh: half its height over its width, for a long thin one) objects from src/objects.json, floating over their place; the
 //           particles and atoms are the videos' live 3D pictures (public/hopf), turning with the camera.
 //   hl3:    name | null   the new thing: a ring closing on it and its name large.
 //   clump3: { id, at: [r, m], along: "compton" | "rho" | [dr, dm], span, groups, n, rgb: [[r,g,b] …], size, u }
@@ -377,7 +377,7 @@ export function createChart3D() {
       const ob = OBJ.get(name.toLowerCase()); if (!ob) continue;
       const bob = rip * field(O1, ob.logR, ob.logM) + LIFT(1) + (SK ? LIFTB(1, ob.logR, ob.logM) : 0), at = proj(ob.logR, bob, -ob.logM); if (at[2] > 1 || at[2] < -1) continue;
       const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = sz * (TALL ? 1.7 : 1) * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.45, [x, y] = proj(ob.logR, y3, -ob.logM);
-      shown.push({ name, ob, since, a, x, y, px, dC: zv, wide, y3, above: o.above, left: o.left, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
+      shown.push({ name, ob, since, a, x, y, px, dC: zv, wide, y3, above: o.above, hh: o.hh ?? 0.5, left: o.left, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
     shown.sort((p, q) => q.dC - p.dC);
     if (hopfR && shown.some(s => HOPF[s.name.toLowerCase()])) hopfR.resize(Math.min(768, Math.ceil(Math.max(...shown.map(s => s.px * w / 720)) / 64) * 64));
     shown.forEach((s, i) => { const key = s.name.toLowerCase(), hp = HOPF[key];
@@ -431,8 +431,8 @@ export function createChart3D() {
     for (const s of shown) { const isHl = hlNow && hlNow.hl3.toLowerCase() === s.name.toLowerCase(), hu = isHl ? t - hlNow.time : 0;
       if (isHl) { const cl = 1 - ease(hu / 0.9), rr = s.px * (0.62 + 1.4 * cl), pulse = 0.75 + 0.25 * Math.sin(3 * hu); ctx.strokeStyle = `rgba(255,214,102,${(1 - 0.4 * cl) * pulse})`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(s.x, s.y, rr, 0, TAU); ctx.stroke(); }
       if (s.left && s.label) { const x = s.x - s.px * 0.5 - (isHl ? 14 : 8), ago = ageOf(s.label), k = isHl ? lerp(17, 23, ease(hu / 0.5)) : 17; text(s.label, x, s.y + (ago ? -2 : 6), isHl ? [255, 214, 102] : [235, 238, 245], k, s.a, "right"); if (ago) text(ago, x, s.y + 20, AGO, 11, s.a * ageK * ease((t - s.since - 0.3) / 0.5), "right"); continue; }
-      const ago = s.label && ageOf(s.label, s.ob.name.replace(/ \(.*/, "")), up = ago ? 17 * ageK : 0; if (ago) text(ago, s.x, s.above ? s.y - s.px * 0.5 - (isHl ? 12 : 6) * TX : s.y + s.px * 0.5 + (isHl ? 47 : 33) * TX, AGO, isHl ? 14 : 11.5, s.a * ageK * ease((t - s.since - 0.3) / 0.5));
-      if (s.label) text(s.label, s.x, s.above ? s.y - s.px * 0.5 - (up + (isHl ? 16 : 6)) * TX : s.y + s.px * 0.5 + (isHl ? 30 : 18) * TX, isHl ? [255, 214, 102] : [235, 238, 245], isHl ? lerp(17, 27, ease(hu / 0.5)) : 15, s.a); }
+      const ago = s.label && ageOf(s.label, s.ob.name.replace(/ \(.*/, "")), up = ago ? 17 * ageK : 0; if (ago) text(ago, s.x, s.above ? s.y - s.px * s.hh - (isHl ? 12 : 6) * TX : s.y + s.px * s.hh + (isHl ? 47 : 33) * TX, AGO, isHl ? 14 : 11.5, s.a * ageK * ease((t - s.since - 0.3) / 0.5));
+      if (s.label) text(s.label, s.x, s.above ? s.y - s.px * s.hh - (up + (isHl ? 16 : 6)) * TX : s.y + s.px * s.hh + (isHl ? 30 : 18) * TX, isHl ? [255, 214, 102] : [235, 238, 245], isHl ? lerp(17, 27, ease(hu / 0.5)) : 15, s.a); }
 
     // ---- words at places on the chart
     { let L = null, nx = null; for (const c of P.labels) { if (c.time > t) { nx = c; break; } L = c; }

@@ -24,3 +24,33 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 - Pole to equator is 10,000 km, and the diameter as 40,000 km divided by pi.
 - "Why can't it get any smaller? Because of our tiny black hole."
 - Coldness: hottest is one, absolute zero is infinity.
+
+# 28 December 2026: Big Bang (condensation) and spinning black holes (rec116)
+
+- Original: Google Drive, Recordings, `Big bang and black holes.m4a`, 11:12, ALAC. One file with both: the Big Bang from 0, the black holes from 365 s. `rec116.ctc.json`: word for word ("bigger" at 629.1 had the next sentence's "and" glued to it).
+- Cuts: `video/long-05-condensation/edl.py` (2:56; the cut of take 3 is `edl-rec112.py`) and `video/short-13-spinning-black-holes/edl.py` (2:48; before: `edl-rec113.py`). Plain, no speed-up. Checked by transcribing them again, not by ear.
+- One sentence of the Big Bang is from take 3 (rec112, up 4.5 dB to match): "but life may still survive around some red dwarfs".
+
+## Fact check
+
+### Wrong, left out
+- "It expands **inwards** by creating space all the time" (31 s): space doesn't expand inwards. The try before it, "it expands by creating space", is right and is the one used.
+- "But **light** may still survive around some red **waters**" (287 s): that is what three transcriptions hear; the script says "life" and "dwarfs". Take 3's sentence used instead.
+
+### Left out: true only in theory, and the video was over 3:00
+- "Then all the matter will have become energy again" (335 s): black holes do evaporate into light and particles, but the rest of matter goes only if protons decay, which has never been seen.
+- "Gravity will increase density" (248 s): right, but it repeats the line before it.
+- "…in different rates" (138 s): the forces separate at different temperatures; "as they cool down" is kept.
+
+### Imprecise, kept
+- "Then electromagnetism and the weak force separate": spoken "separates".
+- "A few trillion years, most of those stars will have faded": the Sun-like ones long before; the smallest red dwarfs last up to ten trillion.
+- "Too much mass in too little space", "gravity separates at the zeroth second": theory, as in the earlier takes.
+- "Nothing in the universe will be able to escape that": from inside that distance, as the picture shows.
+- "Up to twice as much": at the same horizon radius (the size the chart uses).
+
+### Right
+The two limits, the condensation rule, mass from the Higgs field, plasma, water's density at eleven minutes, the first light, molecules, clouds, dark energy, 10^100 years; the factor of two, escape velocity, spin as energy, the second limit, black holes between the two lines, the maximum-spin line crossing the Compton line at the Planck point.
+
+### New at the end of the black hole video
+"That point is the starting point of something much bigger… a truly universal set of units": leads into the Planck videos. It replaces "the heaviest particle that can exist".

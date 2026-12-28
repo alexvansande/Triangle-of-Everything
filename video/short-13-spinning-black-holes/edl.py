@@ -1,47 +1,62 @@
-# short-13-spinning-black-holes, cut from rec113 ("spinning black holes 2.aifc", 9:44) up to the escape velocity and rec114
-# ("black hole spin 3.aifc", 3:53) after it, both 2026-12-27, ending on the Planck point, no sign-off. Times are the CTC
-# transcripts' (video/sources/2026-12-27/rec113.ctc.json, rec114.ctc.json).
-SOURCES = {"rec113": "spinning black holes 2.aifc", "rec114": "black hole spin 3.aifc"}
+# short-13-spinning-black-holes, cut from rec116 ("Big bang and black holes.m4a", Google Drive, 11:12, 2026-12-28): the second half, from 365 s.
+# Times are the CTC transcripts' (video/sources/2026-12-28/rec116.ctc.json).
+SOURCES = {"rec116": "Big bang and black holes.m4a"}
 TREATMENT = "plain"
 PAUSES = {"word": 0.4, ",": 0.4, ".": 0.6}
 GAPS = {"same": 0.42, "beat": 0.75}
 ROOM = True
 SILENCE = {}
-T = "rec113"
-U = "rec114"
-SOURCE_FX = {"rec114": "volume=-2.5dB"}   # to take 2's level
+T = "rec116"
+R = "rec112"
 EDL = [
- (T,"wrong", 5.10, 10.92, {}),       # I said something incorrect in the previous video, it's about black holes, and I want to clarify it...
- (T,"chart", 18.40, 20.62, {"e": 20.74}),   # So here's a summary. This is a chart of everything that
- (T,"chart", 21.94, 22.16, {"gap": 0.04}),  # ever existed.
- (T,"chart", 24.00, 28.06, {}),      # It has mass and size and wavelength, energy, temperature, everything on the same chart
- (T,"chart", 30.24, 31.60, {"gap": 0.12}),  # that also tells the history of the universe.
- (T,"chart", 32.66, 36.02, {}),      # And it's limited by the size of the universe, by quantum mechanics, and by relativity.
- (T,"chart", 37.26, 40.00, {}),      # And that last line, relativity, is the black hole limit.
- (T,"chart", 41.02, 45.64, {}),      # Previously I said that every black hole sits exactly on this line, but it is not really true.
- (T,"planck", 47.40, 58.52, {"e": 59.3}),     # But before I tell you why, there's another story ... one Planck mass condensed at one Planck [length]
- (T,"planck", 60.64, 61.04, {"gap": 0.2}),  # and that it was
- (T,"planck", 62.26, 65.28, {"gap": 0.05}), # sitting exactly on the crossing of the Compton line and the Schwarzschild radius.
- (T,"planck", 66.38, 67.22, {}),     # But here's the thing: it's not.
- (T,"planck", 68.12, 69.72, {}),     # This is actually wrong by a factor of two.
- (T,"planck", 70.50, 72.38, {}),     # The Schwarzschild radius is actually over here.
- (T,"planck", 76.06, 81.52, {}),     # I always thought that this was not very elegant, but ... a matter of units, like deciding diameter versus radius.
- (T,"planck", 104.42, 106.52, {}),   # But reality is much more elegant than I thought.
- (T,"planck", 111.34, 114.44, {}),   # And the solution makes the chart whole again, and makes a more interesting story.
- (T,"escape", 116.72, 122.52, {}),   # The Schwarzschild radius is a story about escape velocity...
- (T,"escape", 124.66, 132.08, {}),   # It depends on the mass of the planet...
- (T,"escape", 138.82, 142.78, {}),   # Because nothing in the universe can travel faster than that...
- (T,"escape", 150.04, 155.14, {}),   # And if you do compress something beyond that limit...
- (U,"spin", 3.66, 11.48, {"e": 11.95}),   # But when we talk about what a black hole contains, not just all the mass it has, but also the energy, because in relativity these are the
- (U,"spin", 15.72, 19.44, {}),      # And a black hole, like every other object in space, can spin. And that's also energy.
- (T,"spin", 177.62, 181.88, {}),    # And a spinning black hole can pack more mass into the same size, up to twice as much. (rec114: "it doubles the mass", wrong)
- (T,"spin", 192.92, 195.76, {}),    # That puts it higher on the chart, beyond the Schwarzschild radius.
- (U,"spin", 69.02, 73.06, {}),      # And it sort of contradicts the story I have been telling, that nothing can exist beyond this line.
- (U,"limit", 74.78, 78.44, {}),     # But there is, however, a second limit. A black hole can only spin so fast.
- (U,"limit", 79.24, 81.76, {}),     # In physics, spin is measured by mass, size and speed,
- (U,"limit", 84.34, 86.30, {"gap": 0.3}),   # which is, of course, capped by the speed of light.
- (U,"limit", 87.88, 89.10, {}),     # And that draws this line.
- (U,"limit", 134.32, 138.62, {}),   # Black holes don't sit exactly on the Schwarzschild radius. Really, they live between those two lines.
- (U,"limit", 139.80, 147.22, {"gain": 3.5}),   # And since Planck units are defined by gravity, quantum mechanics and the speed of light, it's no coincidence ...
- (U,"end", 222.82, 228.62, {"gain": 1.5}),     # So in theory, the Planck point is the heaviest particle that can exist before it turns into a black hole with maximum spin.
+ (T,"wrong", 365.18, 371.28, {}),   # I said something incorrect in the previous videos. It's about black holes ... so fascinating.
+ (T,"chart", 373.84, 374.38, {}),   # So here's a summary.
+ (T,"chart", 379.66, 381.38, {"s": 379.65}),   # This is a chart of everything that has ever existed.
+ (T,"chart", 383.76, 386.14, {}),   # It has mass and size and wavelength, energy, temperature,
+ (T,"chart", 387.16, 390.14, {"gap": 0.3}),   # everything in the same chart that also tells the history of the universe.
+ (T,"chart", 391.66, 395.06, {}),   # And it's limited by the size of the universe, by quantum mechanics, and by relativity.
+ (T,"chart", 396.16, 398.94, {}),   # And that last line, relativity, is the black hole limit.
+ (T,"chart", 400.28, 404.88, {}),   # Previously, I said that every black hole sits exactly on this line, but that's not really true.
+ (T,"planck", 405.68, 409.16, {}),   # But before I tell you why, there's another story that I fudged a little bit.
+ (T,"planck", 410.44, 415.30, {}),   # Because when we were talking about the Big Bang ... the Planck point:
+ (T,"planck", 416.26, 418.26, {"e": 418.64}),   # one Planck mass condensed at one Planck length,
+ (T,"planck", 421.24, 423.80, {"gap": 0.3, "s": 421.05, "e": 424.2}),   # and that it was sitting exactly on the crossing of the Compton line
+ (T,"planck", 425.52, 426.30, {"gap": 0.05, "s": 425.5}),   # the Schwarzschild radius.
+ (T,"planck", 427.34, 428.22, {}),   # But here's the thing: it's not.
+ (T,"planck", 433.36, 435.14, {}),   # This is actually wrong by a factor of two.
+ (T,"planck", 435.94, 437.96, {}),   # The Schwarzschild radius is actually over here.
+ (T,"planck", 448.72, 454.98, {}),   # I knew that, and thought it was not very elegant, but ... diameter versus radius.
+ (T,"planck", 456.02, 460.68, {}),   # But reality is actually much more elegant than I thought, and the solution makes the chart whole again,
+ (T,"planck", 461.50, 463.28, {"gap": 0.3}),   # and makes a much more interesting story.
+ (T,"escape", 470.22, 470.94, {}),   # The Schwarzschild radius
+ (T,"escape", 471.84, 472.64, {"gap": 0.12}),   # is about escape velocity.
+ (T,"escape", 473.56, 475.88, {}),   # It's the speed you need to escape the gravity of a planet.
+ (T,"escape", 476.86, 479.94, {}),   # It depends on the mass of the planet and the distance you are from the center.
+ (T,"escape", 492.06, 495.86, {}),   # And for every mass there is a distance where the escape velocity is higher than the speed of light.
+ (T,"escape", 499.50, 502.20, {}),   # Therefore, nothing in the universe will be able to escape that.
+ (T,"escape", 504.94, 508.50, {}),   # So if you do compress something beyond that limit, it becomes a black hole.
+ (T,"spin", 520.72, 524.76, {}),   # But when we talk about what a black hole contains, we're not talking about just all the mass it has,
+ (T,"spin", 525.46, 526.06, {}),   # but also the energy,
+ (T,"spin", 530.46, 532.54, {"gap": 0.25}),   # because in relativity these are all the same.
+ (T,"spin", 533.42, 536.24, {}),   # And a black hole, like every other object in space, can spin,
+ (T,"spin", 537.04, 538.08, {}),   # and that's also energy.
+ (T,"spin", 539.58, 542.52, {}),   # And a spinning black hole can pack more mass into the same size,
+ (T,"spin", 543.46, 544.34, {}),   # up to twice as much.
+ (T,"spin", 547.14, 548.54, {}),   # That puts it higher on the chart,
+ (T,"spin", 549.36, 550.56, {}),   # beyond the Schwarzschild radius.
+ (T,"spin", 551.74, 555.80, {}),   # And it sort of contradicts this story I've been telling, that nothing can exist beyond here.
+ (T,"limit", 557.60, 559.56, {}),   # But there is, however, a second limit.
+ (T,"limit", 563.76, 565.28, {}),   # A black hole can only spin so fast.
+ (T,"limit", 566.20, 569.18, {}),   # In physics, spin is measured by mass, size and speed,
+ (T,"limit", 569.96, 571.78, {}),   # which, of course, is capped by the speed of light.
+ (T,"limit", 572.64, 573.88, {}),   # And that draws this line.
+ (T,"limit", 574.88, 576.08, {}),   # This is the real limit.
+ (T,"limit", 579.94, 582.72, {}),   # So black holes don't sit exactly on the Schwarzschild radius.
+ (T,"limit", 583.70, 585.46, {}),   # Really, they live between those two lines.
+ (T,"limit", 586.40, 590.22, {}),   # And since Planck units are defined by gravity, quantum mechanics and the speed of light,
+ (T,"limit", 590.98, 594.82, {}),   # it's no coincidence that this line and the Compton line cross at the Planck point.
+ (T,"end", 625.82, 629.12, {}),   # And that point actually is the starting point of something much bigger.
+ (T,"end", 645.10, 649.04, {}),   # And anyone, anywhere in the universe, can measure exactly this point.
+ (T,"end", 652.42, 654.26, {}),   # And this allows us to do something very interesting:
+ (T,"end", 659.10, 661.28, {}),   # a truly universal set of units.
 ]

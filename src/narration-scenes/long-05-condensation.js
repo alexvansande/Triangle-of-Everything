@@ -1,4 +1,4 @@
-// "The universe as condensation" (the author; recorded 2026-12-27, take 3; the cut: video/long-05-condensation/edl.py).
+// "The universe as condensation" (the author; recorded 2026-12-28, rec116, one sentence from take 3; the cut: video/long-05-condensation/edl.py).
 // It opens on white paper: an endless grid printed in four inks (src/narr-paper.js) that grows inwards, is flooded black
 // past the two limits, and comes apart ink by ink as the forces do; from the soup on it uses what was made for
 // long-04-big-bang: the ball pit, the drops on the glass, the gas, the stars. From the stars on everything the chart has a picture
@@ -17,8 +17,9 @@ const MICROBES = ["Amoeba", "Paramecium", "Bacterium", "Tardigrade"];
 const N = "New forces and new", M = "But in the meantime", DROPS = [[2, -0.3, 0.35], [3.1, 0.5, 0.3], [4.1, -0.17, 0.8], [5.12, -0.39, 0.7], [5.83, -0.67, 0.9], [6.82, 0.8, 1], [7.31, -0.38, 0.95], [8.13, 0.32, 0.7], [8.81, 0.98, 0.6], [9.48, -0.58, 0.6], [10.61, 0.81, 0.85], [11.32, 0.97, 0.5]];
 
 export default {
-  backing: { track: "Dreamer", out: "Then everything will be the same" },
+  backing: { track: "Dreamer", out: "The universe will be uniform" },
   title: "The universe as condensation",
+  credits: 2.6,   // (with the voice of 12-28 it just fits a Short)
   blurb: "",
   chart3d: true,
   sound: [{ at: N, offset: -0.1, fx: "thumps", sec: 14.6, hits: DROPS }],
@@ -30,7 +31,7 @@ export default {
     { t: 0.05, paper3: { ring: 1, dur: 5 }, cam3: { ...uv(8, -12), d: 74, ...LOW, dur: 8.4 } },
     { at: "It expands by", paper3: { e: 1, dur: 1.5 }, cam3: { ...uv(7, -13), d: 66, ...LOW, dur: 4.4 } },
     { at: "creating space", paper3: { e: 2, dur: 1.7 } },
-    { at: "all the time", paper3: { e: 3, dur: 1.7 } },
+    { at: "creating space", offset: 0.75, paper3: { e: 3, dur: 1.7 } },
     // ---- density and time
     { at: "So the history", paper3: { hz: 0, dur: 1.8 }, cam3: { ...uv(-2, -12), d: 50, yaw: UP, pitch: 46, dur: 4.8 } },
     { at: "really a history of decreasing", paper3: { dens: 1, dur: 1.6 } },
@@ -65,13 +66,13 @@ export default {
     { at: "a story of condensation", paper3: { temp: 1, dur: 2 } },
     { at: N, offset: -0.1, glass3: { dur: 13.8 }, cam3: { r: -28.3, m: -10, d: 13.4, yaw: TILT - 5, pitch: 54, dur: 15 } },
     // ---- the forces come apart
-    { at: "The strong force separates", offset: -0.2, paper3: { y: 0.6, temp: 0, dur: 2.4 }, front3: 77.65, dur: 1.2 },
-    { at: "The strong force separates", force3: { strong: 1, dur: 0.7 } },
-    { at: "The Higgs field freezes", front3: 27.2, dur: 5.2, paper3: { rip: 0.2, dur: 2.6 }, cam3: { r: -15.4, m: -21.6, d: 14, yaw: TILT, pitch: 50, dur: 5.2 } },
+    { at: "The fields of the universe", offset: -0.2, paper3: { y: 0.6, temp: 0, dur: 3 }, front3: 77.65, dur: 3.4, cam3: { r: -27.6, m: -10.6, d: 11.6, yaw: TILT + 1, pitch: 50, dur: 6 } },
+    { at: "The strong force first", force3: { strong: 1, dur: 0.7 } },
+    { at: "then the Higgs field", front3: 27.2, dur: 5.2, paper3: { rip: 0.2, dur: 2.6 }, cam3: { r: -15.4, m: -21.6, d: 14, yaw: TILT, pitch: 50, dur: 5.2 } },
     { at: "Then electromagnetism", offset: 0.1, front3: 23.6, dur: 3.2 },
     { at: "Then electromagnetism", paper3: { cm: 0.6, rip: 0.4, dur: 2.4 }, cam3: { r: -15.6, m: -22.2, d: 10.5, yaw: TILT + 4, pitch: 48, dur: 3.6 } },
     { at: "Then electromagnetism", offset: 0.2, force3: { em: 1, dur: 0.6 } },
-    { at: "from the weak force", force3: { weak: 1, dur: 0.6 } },
+    { at: "the weak force separate", force3: { weak: 1, dur: 0.6 } },
     // ---- the white goes, the chart is under it, dark: one map from here on (the author, 2026-12-27: no theater). The camera follows
     // the moment's line down the Compton line; a thing is there once the universe is down to its density, not before
     { at: "Right now, the universe", paper3: { on: 0, dur: 1.4 }, force3: { strong: 0, em: 0, weak: 0, dur: 0.9 }, split3: { k: 0, dur: 0.1 }, axes3: { on: 1, side: 0, dur: 1.4 }, ground3: 0.8, wake3: 1, ahead3: 0.12, ripple3: 0.5, grid3: 1.3, dur: 0.8, lines3: { front: { to: 1, dur: 0.1, w: 1.3 }, bh: { to: 1, dur: 0.1 }, compton: { to: 1, dur: 0.1 } }, cam3: { r: -15.3, m: -21.7, d: 9.5, yaw: UP, pitch: 50, dur: 2.2 } },
@@ -87,7 +88,7 @@ export default {
     { at: "Atoms then condense", offset: 1.7, icon3: [{ id: "proton", quiet: 1, size: 34 }, { id: "nucleus", quiet: 1, size: 34 }, { id: "atom", kind: "atom", r: -8.28, m: -23.777, size: 104, label: "Atoms", lp: 21, side: "up" }] },
     // ---- light runs free: the furthest of it that has reached us, turning, by the line of its moment
     { at: "light can finally travel", cam3: { r: -5.2, m: -26.6, d: 26.5, yaw: UP - 4, pitch: 52, dur: 6 } },
-    { at: "This is where comes", offset: 0.1, cmb3: { on: 1, dur: 1.3 } },
+    { at: "This is where the light", offset: 0.1, cmb3: { on: 1, dur: 1.3 } },
     { at: "And as the average", offset: 0, cmb3: { on: 0, dur: 1 }, front3: -21.4, dur: 6.7, cam3: { r: -4.9, m: -26.0, d: 25.5, yaw: UP, pitch: 52, dur: 7 } },
     // (the binding energy is the point of the video, the author: two atoms meet and are knocked apart again, until the heat is less than what draws them)
     { at: "And as the average", offset: 0.5, icon3: [{ id: "atom", label: "", size: 112 }, { id: "atom2", kind: "atom", r: -8.05, m: -23.777, size: 112, bounce: { amp: 2.4, w: 2.4 } }] },
@@ -99,23 +100,23 @@ export default {
     { at: "but the force of gravity", offset: 0.9, cloud3: { on: 1, web: 0, dur: 1.1 } },
     { at: "will keep clumps", offset: 0.6, ground3: 0.1, dur: 1.4, cloud3: { web: 1, dur: 4 } },
     { at: "together as clouds", offset: 0.6, cam3: { r: 12.4, m: 34.5, d: 11, yaw: 0, pitch: 60, dur: 4 }, stars3: { C: [12.6, 34.32], k: 0.09333, list: STARS, names: NAMES }, fig3: { size: 0.5, dur: 0.05 } },
-    { at: "Gravity will collapse", offset: 0.1, label3: [{ at: [12.3, 32.5], txt: "First stars", px: 21, dy: 0 }], boom3: { r: 12.24, m: 34.7, k: 0.22 } },
+    { at: "opposite will start", offset: 0.1, label3: [{ at: [12.3, 32.5], txt: "First stars", px: 21, dy: 0 }], boom3: { r: 12.24, m: 34.7, k: 0.22 } },
     // ---- the game in reverse, inside the stars
-    { at: "and inside them", offset: -0.4, cam3: { r: 15.2, m: 35.4, d: 20, ...SQUARE, dur: 1.4 }, dust3: { stars: 1.25, big: 1.5, dur: 1.2 }, label3: [], fig3: { star: 1, galaxy: 1, sun: 1, bh: 1, size: 0.55, tight: 0.95, name: 0, dur: 1.4 }, cloud3: { on: 0, dur: 1.2 }, gas3: { birth: 1, low: 0.9, dur: 1.2 }, ground3: 0.45, dur: 1.2 },
-    { at: "inside them new", offset: 0.8, gas3: { swell: 1, dur: 1.2 }, cam3: { r: 14.0, m: 35.2, d: 13.5, ...SQUARE, dur: 2.2 }, objs3: { Betelgeuse: { size: 59, label: "Red supergiant" } }, hl3: "Betelgeuse" },
+    { at: "And in the core", offset: -0.4, cam3: { r: 15.2, m: 35.4, d: 20, ...SQUARE, dur: 1.4 }, dust3: { stars: 1.25, big: 1.5, dur: 1.2 }, label3: [], fig3: { star: 1, galaxy: 1, sun: 1, bh: 1, size: 0.55, tight: 0.95, name: 0, dur: 1.4 }, cloud3: { on: 0, dur: 1.2 }, gas3: { birth: 1, low: 0.9, dur: 1.2 }, ground3: 0.45, dur: 1.2 },
+    { at: "core of stars new", offset: 0.45, gas3: { swell: 1, dur: 1.2 }, cam3: { r: 14.0, m: 35.2, d: 13.5, ...SQUARE, dur: 2.2 }, objs3: { Betelgeuse: { size: 59, label: "Red supergiant" } }, hl3: "Betelgeuse" },
     { at: "new elements will be forged", offset: 0.1, chips3: { at: [13.95, 34.3], R: 145, list: ["helium", "carbon", "oxygen", "silicon", "iron"], each: 0.24, until: 1.9 } },
     { at: "and exploded, and mixed", offset: 0.1, hl3: null, boom3: { r: 13.95, m: 34.3 }, gas3: { blow: 1, core: 1, mix: 1, dur: 1.3 }, objs3: { Betelgeuse: false, "Crab Nebula": { size: 58, label: "Supernova remnant" } }, cam3: { r: 16.5, m: 35.4, d: 26, ...SQUARE, dur: 1.9 } },
     { at: "and make planets", offset: -0.1, gas3: { birth: 0, swell: 0, blow: 0, core: 0, mix: 0, low: 0, dur: 1 }, dust3: { stars: 0.8, worlds: 1, dur: 0.8 }, objs3: { "Crab Nebula": false, Earth: { size: 92 } }, fig3: { all: 1, name: 1, size: 1, tight: 0.8, dur: 0.8 }, ground3: 0.8, cam3: { r: 8.9, m: 28, d: 26, ...SQUARE, dur: 1 }, front3: -29.628, dur: 2.4 },
-    { at: "rocks, and sometimes", offset: -0.15, objs3: { "Big Rock (Okotoks)": { size: 84, label: "Rock" }, Elephant: { size: 104 }, Earth: false }, cam3: { r: 3.0, m: 8.4, d: 19, yaw: 0, pitch: 50, dur: 0.9 } },
-    { at: "sometimes elephants", offset: 0, objs3: { Human: { size: 84 }, Cow: { size: 80 }, Elephant: { size: 104 } }, cam3: { r: 2.1, m: 6.0, d: 5.2, yaw: -5, pitch: 38, dur: 1.15 } },
+    { at: "rocks, and sometimes", offset: -0.15, objs3: { "Big Rock (Okotoks)": { size: 84, label: "Rock" }, "Blue Whale": { size: 104, hh: 0.2 }, Earth: false }, cam3: { r: 3.0, m: 8.4, d: 19, yaw: 0, pitch: 50, dur: 0.9 } },
+    { at: "sometimes even whales", offset: 0, objs3: { Human: { size: 84 }, Cow: { size: 80 }, "Blue Whale": { size: 175, hh: 0.2 } }, cam3: { r: 2.75, m: 7.1, d: 6.2, yaw: -5, pitch: 38, dur: 1.15 } },
     // ---- time goes on, never back: the line passes today's and keeps going, the camera backs away until the whole chart is
     // there, and what was made begins to go, each leaving its ring (the author, 2026-12-27): life, the Earth, the Sun
-    { at: M, offset: -0.1, starsOff3: 1, hl3: null, objs3: { Human: false, Elephant: false, Cow: false, "Big Rock (Okotoks)": false }, fig3: { size: 1.65, name: 0, tight: 0.36, dur: 4.5 }, lines3: { front: { to: 1, dur: 0.1, w: 1.5 }, edge: { to: 1, dur: 2 }, "rho:-29.628": { to: 1, dur: 2 } }, cam3: { r: -0.5, m: 12.5, d: 162, yaw: 5, pitch: 56, dur: 5.2 }, front3: -33.4, dur: 9.5 },
+    { at: M, offset: -0.1, starsOff3: 1, hl3: null, objs3: { Human: false, "Blue Whale": false, Cow: false, "Big Rock (Okotoks)": false }, fig3: { size: 1.65, name: 0, tight: 0.36, dur: 4.5 }, lines3: { front: { to: 1, dur: 0.1, w: 1.5 }, edge: { to: 1, dur: 2 }, "rho:-29.628": { to: 1, dur: 2 } }, cam3: { r: -0.5, m: 12.5, d: 162, yaw: 5, pitch: 56, dur: 5.2 }, front3: -33.4, dur: 9.5 },
     { at: M, offset: 0.2, years3: { on: 1, n: 8, dur: 0.6 }, axes3: { side: 1, dur: 0.5 }, dust3: { worlds: 1, rest: 0.9, stars: 1.3, big: 1.3, dur: 3 }, wake3: 0.3, ahead3: 1, ground3: 1, grid3: 0.6, ripple3: 0.2, dur: 3 },
     { at: M, offset: 0.9, years3: { n: 9.1, dur: 3 } },
     { at: M, offset: 1.4, label3: [{ at: [6.4, -9.8], txt: "Now", px: 21, rgb: [150, 215, 255], dy: 0, dx: -12, align: "right" }] },
     { at: "will keep decreasing", moment3: { on: 0, dur: 0.8 }, eras3: { on: 0, dur: 0.8 } },
-    { at: "Now the universe is mostly", years3: { n: 9.45, dur: 2.4 } },
+    { at: "Today the universe is mostly", years3: { n: 9.45, dur: 2.4 } },
     { at: "which keeps that expansion", cam3: { r: 0, m: 14.5, d: 150, yaw: -1, pitch: 50, dur: 4 } },
     { at: "expansion going", years3: { n: 9.65, dur: 2.4 } },
     // ---- what is to come: the other stars, the galaxies
@@ -126,7 +127,7 @@ export default {
     { at: "trillion years", offset: 0.3, gone3: { groups: ["sun"], over: 0, dur: 0.9, k: 0.9 } },
     { at: "years most", offset: 0.2, cam3: { r: 4, m: 15, d: 92, yaw: -11, pitch: 43, dur: 2.8 } },
     { at: "most of those stars", offset: 0.1, dust3: { stars: 0.25, worlds: 0.35, dur: 3.4 }, gone3: { groups: ["star"], keep: ["Red Dwarf"], over: 1.9, dur: 1.0, k: 0.8 } },
-    { at: "but life might", cam3: { r: 4.4, m: 15, d: 82, yaw: -14, pitch: 42, dur: 3.4 }, objs3: { Amoeba: { size: 62, label: "Life" } }, hl3: "Amoeba" },
+    { at: "but life may", cam3: { r: 4.4, m: 15, d: 82, yaw: -14, pitch: 42, dur: 3.4 }, objs3: { Amoeba: { size: 62, label: "Life" } }, hl3: "Amoeba" },
     { at: "around some red", offset: -0.1, objs3: { "Red Dwarf": { size: 54, label: "Red dwarf" } }, hl3: "Red Dwarf" },
     { at: "And in ten to", offset: -0.1, hl3: null, objs3: { "Red Dwarf": false, Amoeba: false }, gone3: { names: ["Red Dwarf", ...MICROBES], over: 0.5, dur: 0.6, k: 0.8 }, years3: { n: 100, dur: 3 }, dust3: { stars: 0.0, worlds: 0, rest: 0, dur: 1.8 } },
     { at: "And in ten to", offset: 0.2, gone3: { groups: ["planet", "galaxy"], over: 1.1, dur: 1.0, k: 0.4 }, cam3: { r: 10.5, m: 37, d: 70, yaw: -11, pitch: 42, dur: 3.2 } },

@@ -2430,4 +2430,49 @@ Every join with the passages before and after it, as the video stands, to rewrit
 
 ## The universe as condensation (long-05-condensation)
 
-Recorded 27 December 2026 (take 3, rec112), 2:50 + 3 s credits, natural speed. The script as the video says it: [universe-as-condensation-short.md](universe-as-condensation-short.md). Nothing to record again.
+Recorded 28 December 2026 (rec116, one sentence from take 3), 2:56 + 2.6 s credits, natural speed. As the video says it:
+
+The universe is infinite and has always been, so how can something be infinite and yet expand? The universe doesn’t grow outwards. It expands by creating space.
+
+So the history of the universe is really a history of decreasing density. And as density decreases, so does the temperature. But we can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there’s a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy. Where those two lines meet, we’ll start our story.
+
+At the beginning, the universe is one with everything. Every force, particle and field is part of one singularity that we can’t comprehend, and that, for some reason, starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick.
+
+So the history of the universe is really a story of condensation. New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe. So one by one, every particle is created, like droplets of rain forming into a cloud.
+
+The fields of the universe separate as they cool down. The strong force first, then the Higgs field. And now things require energy to change their speed. That’s mass. Then electromagnetism and the weak force separate.
+
+Right now, the universe is a soup of quarks, gluons, photons and electrons. They are not actually things, but ripples in the fields of those forces.
+
+The protons condense when the temperature of the universe becomes cooler than the energy of the strong force. The universe is now a plasma. At eleven minutes old, it’s now as dense as water.
+
+Atoms then condense. The universe is now a gas, and light can finally travel through. This is where the light from the edge of the universe that we can still see today comes from. And as the average energy of the universe becomes lower than the binding energy of the Coulomb force, some atoms stick together, forming the first molecules.
+
+The universe now is as dense as the vacuum of space, but the force of gravity will keep clumps of gas together as clouds. And inside those clouds, the opposite will start to happen. And in the core of stars, new elements will be forged, and exploded, and mixed, and make planets, rocks, and sometimes even whales.
+
+But in the meantime, the average density of the universe will keep decreasing. Today, the universe is mostly dark energy, which keeps that expansion going, and cooling everything down.
+
+In a few trillion years, most of those stars will have faded, but life may still survive around some red dwarfs. And in ten to the hundred years, the last black holes will have evaporated.
+
+The universe will be uniform, and nothing else will happen. The universe, once again, will be one with everything, and the clocks will tick for the last time.
+
+## Spinning black holes (short-13-spinning-black-holes)
+
+Recorded 28 December 2026 (rec116), 2:48 + 3 s credits, natural speed. As the video says it:
+
+I said something incorrect in the previous videos. It’s about black holes, and I want to clarify it, because the process of learning is so fascinating.
+
+So here’s a summary. This is a chart of everything that has ever existed. It has mass and size and wavelength, energy, temperature, everything in the same chart that also tells the history of the universe. And it’s limited by the size of the universe, by quantum mechanics, and by relativity. And that last line, relativity, is the black hole limit.
+
+Previously I said that every black hole sits exactly on this line, but that’s not really true. But before I tell you why, there’s another story that I fudged a little bit. Because when we were talking about the Big Bang, we started by saying that this vertex right here is the Planck point: one Planck mass condensed at one Planck length, and that it was sitting exactly on the crossing of the Compton line and the Schwarzschild radius.
+
+But here’s the thing: it’s not. This is actually wrong by a factor of two. The Schwarzschild radius is actually over here. I knew that, and thought it was not very elegant, but thought it was just a matter of units, like deciding diameter versus radius. But reality is actually much more elegant than I thought, and the solution makes the chart whole again, and makes a much more interesting story.
+
+The Schwarzschild radius is about escape velocity. It’s the speed you need to escape the gravity of a planet. It depends on the mass of the planet and the distance you are from the center. And for every mass there is a distance where the escape velocity is higher than the speed of light. Therefore, nothing in the universe will be able to escape that. So if you do compress something beyond that limit, it becomes a black hole.
+
+But when we talk about what a black hole contains, we’re not talking about just all the mass it has, but also the energy, because in relativity these are all the same. And a black hole, like every other object in space, can spin, and that’s also energy. And a spinning black hole can pack more mass into the same size, up to twice as much. That puts it higher on the chart, beyond the Schwarzschild radius. And it sort of contradicts this story I’ve been telling, that nothing can exist beyond here.
+
+But there is, however, a second limit. A black hole can only spin so fast. In physics, spin is measured by mass, size and speed, which, of course, is capped by the speed of light. And that draws this line. This is the real limit.
+
+So black holes don’t sit exactly on the Schwarzschild radius. Really, they live between those two lines. And since Planck units are defined by gravity, quantum mechanics and the speed of light, it’s no coincidence that this line and the Compton line cross at the Planck point. And that point actually is the starting point of something much bigger. And anyone, anywhere in the universe, can measure exactly this point. And this allows us to do something very interesting: a truly universal set of units.
+

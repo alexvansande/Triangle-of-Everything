@@ -1,10 +1,10 @@
 // =============================================================
-// Scene: short-13-spinning-black-holes — "The black hole line is two lines" (rec113 and rec114, the author's takes of
-// 2026-12-27; the cut is video/short-13-spinning-black-holes/edl.py, notes in video/sources/2026-12-27/NOTES.md, the idea in
+// Scene: short-13-spinning-black-holes — "The black hole line is two lines" (rec116, the author's take of
+// 2026-12-28; the cut is video/short-13-spinning-black-holes/edl.py, notes in video/sources/2026-12-27/NOTES.md, the idea in
 // video/plans/spinning-black-holes.md and docs/black-hole-spin.md). A correction of the earlier videos: the line they drew is
 // the one of a black hole that doesn't spin. The chart's edge is the horizon at maximum spin, half as wide, and it is that
 // one which meets the Compton line at the Planck point.
-// The chart is where everything happens; between "The Schwarzschild radius is a story" and "a spinning black hole" the
+// The chart is where everything happens; between "The Schwarzschild radius is about" and "a spinning black hole" the
 // canvas over it has the escape speeds (src/narr-spin.js), and the black hole made there comes down onto the chart.
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
@@ -28,7 +28,6 @@ export default {
   sound: [
     { at: "Schwarzschild radius is actually over", fx: "drop", offset: 0.4 },
     { at: "become a black hole", fx: "drop", offset: 0.1 },
-    { at: "turns into a black", fx: "drop", offset: 0.1 },
   ],
   cues: [
     // ── The mistake, and the chart ──
@@ -58,23 +57,23 @@ export default {
     { at: "Schwarzschild radius is actually over", offset: 0.3, hl: [COMPTON, PLANCK, { ...OLD, draw: 0.01, slide: { dr: 0.301, dur: 1.1 }, label: "Schwarzschild radius", labelAt: [-32.1, -4.272], labelOffset: -34 }, { arrow: true, solid: true, from: { r: -32.68, m: -4.491 }, to: { r: -32.27, m: -4.491 }, color: GOLD, width: 4, label: "× 2", labelSize: 1.8, delay: 1.2 }] },
     { at: "deciding diameter versus", offset: 0.1, spin: "dia" },
     { at: "versus radius", offset: 0, spin: "rad" },
-    { at: "But reality is much", spin: "units-off", quiet: true, cam: { r: -32.1, m: -4.2, span: 4 }, dur: 6, ease: "gentle", hl: [COMPTON, { ...NOSPIN, draw: 0.01 }] },
+    { at: "But reality is actually", spin: "units-off", quiet: true, cam: { r: -32.1, m: -4.2, span: 4 }, dur: 6, ease: "gentle", hl: [COMPTON, { ...NOSPIN, draw: 0.01 }] },
     { at: "the solution makes", hl: [COMPTON, { ...NOSPIN, draw: 0.01 }, { ...EDGE, label: "?", labelAt: [-31.4, -3.27], size: 34, draw: 2.2 }, PLANCK] },
     // ── What the line is about: the speed needed to escape ──
-    { at: "The Schwarzschild radius is a story", spin: "esc" },
+    { at: "The Schwarzschild radius is about", spin: "esc" },
     { at: "planet. It depends", offset: 0.8, clear: true, cam: { r: 6.45, m: 34.42, span: 1.35 }, dur: 0.05, drift: 0, icons: false },
     { at: "depends on the mass", offset: 0.3, spin: "mass" },
     { at: "the distance you are", spin: "dist" },
     { at: "for every mass there", spin: "deep" },
     { at: "escape velocity is higher", offset: 0.5, spin: "light" },
-    { at: "Because nothing in the", spin: "trap" },
+    { at: "Therefore nothing in the", spin: "trap" },
     { at: "if you do compress", offset: 0, spin: "squeeze" },
     { at: "become a black hole", offset: 0.1, spin: "hole" },
     // ── What it holds ──
     { at: "But when we talk", spin: "talk" },
     { at: "all the mass it", spin: "masses" },
     { at: "also the energy", spin: "energy" },
-    { at: "these are the same", spin: "same" },
+    { at: "these are all the same", spin: "same" },
     { at: "object in space", offset: 0, spin: "turn" },
     { at: "that’s also energy", spin: "spinen" },
     // ── On the chart: the same size, more mass ──
@@ -82,14 +81,15 @@ export default {
     { at: "pack more mass", offset: 0.3, spin: "pack" },
     { at: "the same size", offset: 0, spin: "size" },
     { at: "up to twice", spin: "twice" },
-    { at: "exist beyond this line", offset: -0.6, hl: [{ ...NOSPIN, draw: 0.01, label: "nothing beyond this line?", labelAt: [6.82, 34.648], labelOffset: -34 }] },
+    { at: "exist beyond here", offset: -0.6, hl: [{ ...NOSPIN, draw: 0.01, label: "nothing beyond here?", labelAt: [6.82, 34.648], labelOffset: -34 }] },
     { at: "A black hole can only", spin: "limit", hl: [{ ...NOSPIN, draw: 0.01 }] },
     { at: "spin is measured", spin: "fspin" },
     { at: "mass, size and speed", spin: "fmass" },
     { at: "size and speed", spin: "fsize" },
-    { at: "speed, which is", spin: "fspeed" },
+    { at: "speed, which, of", spin: "fspeed" },
     { at: "the speed of light. And", spin: "c" },
     { at: "that draws this line", offset: 0.2, spin: "line", hl: [{ ...NOSPIN, draw: 0.01, label: "no spin", labelAt: [6.12, 33.948], labelOffset: -34 }, { ...EDGE, trend: [edge(4), edge(26.9)], label: "maximum spin", labelAt: [6.2, 34.329], draw: 1.6 }] },
+    { at: "This is the real limit", hl: [{ ...NOSPIN, draw: 0.01, label: "no spin", labelAt: [6.12, 33.948], labelOffset: -34 }, { ...EDGE, trend: [edge(4), edge(26.9)], label: "the real limit", labelAt: [6.2, 34.329], draw: 0.8 }] },
     // ── The real ones, between the two; then all the way down to where they end ──
     { at: "So black holes don’t", offset: 0, spin: "leave", cam: { r: 6.62, m: 34.72, span: 2.1, glide: true }, dur: 3, hl: [{ ...NOSPIN, draw: 0.01, label: "no spin", labelAt: [7.05, 34.878], labelOffset: -34 }, { ...EDGE, draw: 0.01, label: "maximum spin", labelAt: [6.5, 34.629] }, { dust: "blackhole", ticks: false, r: 3.4, color: "#ffd9a0", sweep: 1 }] },
     { at: "they live between", hl: [{ ...NOSPIN, draw: 0.01, label: "no spin", labelAt: [7.05, 34.878], labelOffset: -34 }, { ...EDGE, draw: 0.01, label: "maximum spin", labelAt: [6.5, 34.629] }, { dust: "blackhole", ticks: false, r: 3.4, color: "#ffd9a0", sweep: 0.01 }, ...real(["Cygnus X-1", "LMC X-3"])] },
@@ -99,8 +99,10 @@ export default {
     { at: "the speed of light, it’s", hl: [{ ...EDGE, draw: 0.01 }, { ...NOSPIN, draw: 0.01 }, COMPTON, { text: "gravity", at: [0.5, 0.12], screen: true, size: 23, color: GOLD, instant: true }, { text: "+ quantum mechanics", at: [0.5, 0.165], screen: true, size: 23, color: "#4dd0e1", instant: true }, { text: "+ the speed of light", at: [0.5, 0.21], screen: true, size: 23, color: "#ffffff" }] },
     { at: "this line and the Compton", hl: [{ ...EDGE, draw: 0.8, label: "maximum spin", labelAt: [-32.0, -3.87] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.8, label: "Compton line", labelAt: [-31.75, -5.7] }] },
     { at: "at the Planck point", hl: [{ ...EDGE, draw: 0.01, label: "maximum spin", labelAt: [-32.0, -3.87] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.01, label: "Compton line", labelAt: [-31.75, -5.7] }, PLANCK] },
-    { at: "in theory, the Planck", spin: "particle", quiet: true, cam: { r: -32.5, m: -4.8, span: 1.9, glide: true }, dur: 6, ease: "gentle", hl: [{ ...EDGE, draw: 0.01, label: "maximum spin", labelAt: [-32.2, -4.07] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.01 }, { text: "in theory", at: [0.5, 0.12], screen: true, size: 26, color: "#ffffff" }] },
-    { at: "turns into a black", offset: 0.1, spin: "become" },
-    { at: "maximum spin", hl: [{ ...EDGE, draw: 0.8, label: "maximum spin", labelAt: [-32.2, -4.07] }, { ...NOSPIN, draw: 0.01 }, { ...COMPTON, draw: 0.01 }, { text: "in theory", at: [0.5, 0.12], screen: true, size: 26, color: "#ffffff", instant: true }] },
+    // ── That point is the start of something bigger: out to the whole chart with the point on it, then back down to it, with
+    // what it measures (the Planck units video follows on from here)
+    { at: "And that point actually", offset: 0.1, quiet: true, cam: { r: -16, m: -2, span: 74, glide: true }, dur: 6, ease: "gentle", hl: [{ ...PLANCK, draw: 0.01 }, { line: "triangle", delay: 1.6 }] },
+    { at: "allows us to do", offset: -0.3, quiet: true, cam: { r: -32.35, m: -5.6, span: 4.6, glide: true }, dur: 3.4, ease: "gentle", clear: true, hl: [PLANCK] },
+    { at: "a truly universal", offset: 0, hl: [PLANCK, guide([-30.2, APEX[1]], "1 Planck mass", [-31.4, APEX[1]], { draw: 0.7 }), guide([APEX[0], -9.4], "1 Planck length", [APEX[0], -7.0], { draw: 0.7, delay: 0.5 })] },
   ],
 };
