@@ -42,11 +42,13 @@ Now, the universe is not a pixel world, as far as we know. But sometimes it's us
 
 In that world, the fastest anything can move is one pixel per frame. That's the speed of light. And it's not really about light, it's the speed limit of the universe.
 
-Now draw a wave. You can count the pixels from one crest to the next: that's its wavelength. Or you can stay in one place and count the frames between one crest and the next: that's its time. For light, it's the same number.
+Now picture a particle as a dot, going around in a circle. If you look at it from the side, it goes up and down: that's its wave. And the more energy it has, the hotter it is, the faster it goes around.
 
-A wave with no energy is just a flat line. Add energy, and the crests get closer and closer. And where does it stop? Picture the wave as a point going around a circle. The highest energy is when that circle has a radius of one pixel.
+But it can't move faster than one pixel per frame. So the only way to go around faster is a smaller circle. And smaller. And smaller. Until it's just one pixel away from the center, and there's no smaller circle to go to. That's the hottest anything can be. That's one Planck.
 
-One pixel. Not a maximum anymore. Length, time, energy, temperature: now they all start at one, and count up from there.
+And why can't it go smaller than that? Because of our tiny black hole. Squeeze in any more energy, and it doesn't get smaller. It gets bigger.
+
+So the maximum was really a minimum: a circle of one pixel. Length, time, energy, temperature: now they all start at one, and count up from there.
 
 So this chart I've been showing you, all this time? I had it upside down. It's not about size, and mass, and energy, and temperature. It's all just pixels.
 
@@ -73,9 +75,10 @@ So this chart I've been showing you, all this time? I had it upside down. It's n
 | Extremes | Arrows showing where each unit sits: bottom of size, bottom of time, top of temperature, middle of mass (grain of sand). |
 | Zoom in, all the way down | Very fast powers-of-ten dive, landing in the **pixel world**. |
 | One pixel per frame | A single lit pixel steps across, with a frame counter. |
-| Draw a wave | A pixelated sine wave. Horizontal bracket for pixels between crests, then a fixed column with the counter for frames. |
-| Flat line, add energy | Flat line, then the crests squeeze together. |
-| Circle with a radius of one pixel | The point goes round and unrolls into the wave. This is where 2π shows, on screen only: one turn is 2π, about 6 pixels. |
+| Dot going around | **Hexagonal pixels.** One dot circles a center pixel. Turn the view to its side for a moment: it goes up and down and draws the wave. |
+| Faster, smaller circle | Rings 8, 4, 2 and 1 pixels out, every dot stepping one pixel per frame, with lap counters: 1, 2, 4, 8 laps in the same time, exactly 1/8, 1/4, 1/2 and 1 Planck. Reference clip: `video/plans/planck-units/planck-circles.mp4`. |
+| No smaller circle | Close on the red dot around its center pixel. Nothing inside. |
+| Tiny black hole, gets bigger | The center turns into the tiny black hole of the opening, and it grows. |
 | Upside down | The chart really flips, in one continuous move, labels turning to stay readable. The axes relabel to pixels. |
 
 **About the flip.** It works exactly for particles: their line becomes "size = wavelength", the same number of pixels on both axes. It doesn't work for big things. The Earth isn't one wave, and its inverse energy would be far less than a pixel. So flip the particle half. For the black hole half there is another way to count in pixels: a mass has the size of its black hole. The Earth's would be the size of a marble (1.8 cm across). Optional line before the last paragraph: "And big things? You can measure their mass in pixels too: it's the size of their black hole. For the Earth, that's a marble."
@@ -83,8 +86,7 @@ So this chart I've been showing you, all this time? I had it upside down. It's n
 ## Fact check of the ramble
 
 **Changed because it was wrong**
-- "The highest energy is a flat line": it's the reverse. A flat line is zero energy. The highest is the tightest wave.
-- "The wavelength is one": at the Planck energy the full wavelength is 2π, about 6.3 pixels. What equals one is the wavelength divided by 2π, so the script uses a circle with a radius of one pixel.
+- "The highest energy is a flat line" and "the wavelength is one": a flat line is zero energy, and at the Planck energy the full wavelength is 2π. Both dropped: the script now uses a circle, where what equals one is the radius (the wavelength divided by 2π).
 - "Size of someone: 60,000 quettaplancks": that's one meter (61,900). A 1.7 m person is about 105,000.
 - "Weight in megaplancks": right for groceries (1 kg is 46 megaplancks). A 70 kg person is 3.2 gigaplancks, a ton of water 46 gigaplancks.
 - "Almost everything in the universe is energy": hard to defend as said. Replaced with the solid version: about 99% of the mass of ordinary matter is the energy inside protons and neutrons.
@@ -96,6 +98,9 @@ So this chart I've been showing you, all this time? I had it upside down. It's n
 **Holds, with care**
 - "Smallest size that makes sense" is what our theories suggest, not a measurement.
 - "Lightest a black hole can be" is theory too.
+- The circle is a picture. Particles don't literally go around, but the radius is a real quantity (the reduced wavelength), and so is the rate of turning.
+- "No smaller circle" is a rule of the picture. A dot hopping between two neighboring pixels would repeat faster, but isn't going around anything. The physical reason is the next line: at one Planck, a particle is as big as its own black hole (exactly, for the fastest-spinning one, as on our chart; 0.7 for one that doesn't spin). So the limit is around one Planck. It's theory, not measured.
+- Why hexagons: all six neighbors are equally far, so each step really is one pixel, and the smallest lap is 6 frames, close to τ (6.28). Squares give 8, triangles 12.
 - The pixel world is a picture for the units. It doesn't explain why there is a speed limit, so the script doesn't say it does.
 - Meter and kilogram are no longer defined by Earth and water (since 1983 the speed of light, since 2019 Planck's constant), but their sizes still come from there. "Was based on" is right.
 - Numbers used: second 18.5 trillion quettaplancks, 20 °C 2.07 quectoplancks, a day's food 4.3 milliplancks, 100 km/h 93 nanoplancks, Planck mass 21.8 µg (a sand grain 0.25 mm across).
