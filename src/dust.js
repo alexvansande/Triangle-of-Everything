@@ -250,15 +250,17 @@ function ranksInView(data, view) {
   return list;
 }
 
-// Preserve the editor's rank and the extra margin for remembered dots.
-// The interactive pass supplies the inverse scales, including on a pan.
+// The order dots are tried in: the focused one, the pictured, the priority pictures, then the dots
+// already showing and the undecided ones, each in the editor's rank. Hidden decisions stay out.
+// With the inverse scales (a user's own pan or zoom) clear misses are dropped before projection.
 function visibleDotOrder(view, rank, r, m, lead) {
   const { cw, ch } = view;
   // A new dot must land inside the viewport. Retained ones still get
   // 256px of margin. Reject clear misses before projection, leaving
   // one pixel for roundoff. The exact screen test below is unchanged.
-  const left = view.invertX(-1), right = view.invertX(cw + 1);
-  const bottom = view.invertY(ch + 1), top = view.invertY(-1);
+  const bounded = !!(view.invertX && view.invertY);
+  const left = bounded ? view.invertX(-1) : -Infinity, right = bounded ? view.invertX(cw + 1) : Infinity;
+  const bottom = bounded ? view.invertY(ch + 1) : -Infinity, top = bounded ? view.invertY(-1) : Infinity;
   const retainedDots = [];
   const newDots = [];
   for (let j = 0; j < rank.length; j++) {
@@ -357,11 +359,7 @@ export function drawDust(layer, view, blockers, colorOf) {
   // Existing visible decisions reserve their space before new arrivals.
   // Existing hidden decisions remain hidden until the next zoom epoch.
   const lead = (i) => i === _focused || _pictured.has(i);
-  const order = view.invertX && view.invertY ? visibleDotOrder(view, rank, r, m, lead) : [...(_focused == null ? [] : [_focused]),
-    ...[..._pictured].filter(i => i !== _focused),
-    ...[..._priorityIcons.keys()].filter(i => !lead(i)),
-    ...rank.filter(i => !lead(i) && !_priorityIcons.has(i) && _dotDecisions.get(i) === true),
-    ...rank.filter(i => !lead(i) && !_priorityIcons.has(i) && !_dotDecisions.has(i))];
+  const order = visibleDotOrder(view, rank, r, m, lead);
   for (const i of order) {
     const retained = lead(i) || _priorityIcons.has(i) || _dotDecisions.get(i) === true;
     const pad = retained ? 256 : 0;
