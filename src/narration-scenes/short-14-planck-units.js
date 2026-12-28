@@ -31,11 +31,12 @@ export default {
     { at: "what would you base", spin: "ask", zoom: { mark: "ask" } },
     { at: "I think the answer", spin: "ans" },
     { at: "tiny black holes", spin: "tiny", zoom: { show: false, fade: 0.3 } },
+    // (the axes are the chart's own, brought in one at a time)
     // ── us, on black: what we measured with, each at its size; then the mass axis and what we weighed with
     { at: "Historically when we", offset: -0.5, spin: "hist", quiet: true, cam: { r: 0.9, m: 0.95, span: 5 }, dur: 9, ease: "gentle" },
-    { at: "Historically when we", offset: 0.5, spin: "axis" },
+    { at: "Historically when we", offset: 0.5, spin: "axis", units: true, unitsUntil: "But we want one", rulers: { size: 1, dur: 1.2 } },
     { at: "a finger", spin: "finger" }, { at: "a foot", spin: "foot" }, { at: "a stride", spin: "stride" },
-    { at: "And mass is based", offset: -0.2, spin: "mass", quiet: true, cam: { r: 0.9, m: 1.2, span: 5.8 }, dur: 3.4, ease: "gentle" },
+    { at: "And mass is based", offset: -0.2, spin: "mass", rulers: { mass: 1, dur: 1.2 }, quiet: true, cam: { r: 0.9, m: 1.2, span: 5.8 }, dur: 3.4, ease: "gentle" },
     { at: "a barley grain", offset: -0.1, spin: "barley" }, { at: "or a stone", offset: 0.1, spin: "stone" },
     // ── the metre and the kilogram: the chart comes up, over to the Earth and into it; then water
     { at: "The metric system attempted", offset: -0.2, spin: "metric", clear: true, things: { to: 1, dur: 1.6 }, quiet: true, cam: { r: 4.4, m: 13.6, span: 18 }, dur: 3.4, ease: "gentle" },

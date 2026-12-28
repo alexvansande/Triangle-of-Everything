@@ -16,14 +16,23 @@ const h1 = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x 
 const DIR = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], dist = (q, r) => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
 const px = (q, r) => [q + r / 2, r * SQ3 / 2], OFF = [[0, 0], [0, SQ3 / 3], [0.5, SQ3 / 6]];   // (where the next layer sits: the hollows of this one)
 const off = (k) => OFF[((k % 3) + 3) % 3];
-export const RINGS = 6, WIDE = 4;   // the first circle; the widest of the spiral
+export const RINGS = 8, WIDE = 4;   // the first circle; the widest of the spiral
 
 // ---- the clock: frames since the start; slow while they are counted
-const F0 = 8.6;
-export function clock(T, t) { const seg = [[0, F0], [T.frame ?? 1e9, 2.6], [T.limit ?? 1e9, F0], [T.ring ?? 1e9, 120 / Math.max(4, (T.one ?? 1e9) - (T.ring ?? 0))], [T.one ?? 1e9, F0], [T.time ?? 1e9, 8], [(T.back ?? 1e9) + 2.4, 0]]; let n = 0; for (let i = 0; i < seg.length; i++) { const e = i + 1 < seg.length ? seg[i + 1][0] : 1e12; if (t > seg[i][0]) n += (Math.min(t, e) - seg[i][0]) * seg[i][1]; } return n; }
+const F0 = 8.6, DOWN = () => { let n = 0; for (let k = RINGS; k > 1; k--) n += TURN(k); return n; };
+export function clock(T, t) { const seg = [[0, F0], [T.frame ?? 1e9, 2.6], [T.limit ?? 1e9, F0], [T.ring ?? 1e9, DOWN() / Math.max(4, (T.one ?? 1e9) - (T.ring ?? 0))], [T.one ?? 1e9, F0], [T.time ?? 1e9, 8], [(T.back ?? 1e9) + 0.3, 0]]; let n = 0; for (let i = 0; i < seg.length; i++) { const e = i + 1 < seg.length ? seg[i + 1][0] : 1e12; if (t > seg[i][0]) n += (Math.min(t, e) - seg[i][0]) * seg[i][1]; } return n; }
 
 // ---- the pattern: a turn of each circle, a cell a frame; [q, r, ring]
-const ringCells = (n) => { const L = []; let q = 0, r = -n; const D = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]; for (const [a, b] of D) for (let i = 0; i < n; i++) { L.push([q, r, n]); q += a; r += b; } return L; };
+// The cells nearest to a circle n across from the middle, in order: from five up it is no hexagon any more (the author, 2026-12-28: "we
+// should draw our circles based on the closest equivalent of a circle in the hex grid"). One cell out they are the six neighbours.
+const cellAt = (x, y) => { const r0 = y / (SQ3 / 2), q0 = x - r0 / 2, s0 = -q0 - r0; let q = Math.round(q0), r = Math.round(r0), s = Math.round(s0); const dq = Math.abs(q - q0), dr = Math.abs(r - r0), ds = Math.abs(s - s0); if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s; return [q + 0, r + 0]; };
+const RC = new Map();
+export const ringCells = (n) => { if (RC.has(n)) return RC.get(n); const one = []; for (let i = 0; i < 4000; i++) { const a = -TAU / 3 + TAU / 6 * i / 4000, c = cellAt(n * Math.cos(a), n * Math.sin(a)), p = one[one.length - 1]; if (!p || p[0] !== c[0] || p[1] !== c[1]) one.push(c); }
+  if (one.length > 1) { const [a, b] = one[one.length - 1], [x, y] = px(a, b); if (Math.hypot(x - n * Math.cos(-TAU / 6), y - n * Math.sin(-TAU / 6)) < 0.3) one.pop(); }
+  let L = []; for (let k = 0; k < 6; k++) for (let [q, r] of one) { for (let i = 0; i < k; i++) [q, r] = [-r, q + r]; L.push([q, r, n]); }
+  for (let i = 0; i < L.length; i++) { const a = L[(i + L.length - 1) % L.length], b = L[(i + 1) % L.length]; if (L.length > 6 && dist(a[0] - b[0], a[1] - b[1]) <= 1) { L.splice(i, 1); i--; } }   // (no cell that only cuts a corner)
+  RC.set(n, L); return L; };
+export const TURN = (n) => ringCells(n).length;
 let PATH = null, PKEY = "";
 function path(T) { const key = [T.ring, T.one, T.time].join(); if (key === PKEY) return PATH; const p = [], n0 = Math.floor(clock(T, T.ring)), nT = Math.floor(clock(T, T.time)); for (let k = RINGS; k > 1; k--) p.push(...ringCells(k)); while (n0 + p.length < nT) p.push(...ringCells(1)); for (let k = 2; k < WIDE; k++) p.push(...ringCells(k)); for (let i = 0; i < 24; i++) p.push(...ringCells(WIDE)); PKEY = key; return PATH = { n0, nT, p }; }
 export const ringAt = (T, t) => { const { n0, p } = path(T), c = p[clamp(Math.floor(clock(T, t)) - n0, 0, p.length - 1)]; return c[2]; };
@@ -40,18 +49,19 @@ function solid(N, round) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute("aE", new THREE.Float32BufferAttribute(E, 1)); g.setIndex(I); return g;
 }
 const MAX = 44000;
-function cells(N, round, glass) {   // aP: where (x, y, z) and how large; aC: its color and how lit it is
+function cells(N, round, glass, soft = false) {   // aP: where (x, y, z) and how large; aC: its color and how lit it is
   const g = solid(N, round), aP = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aC = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aS = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); for (const a of [aP, aC, aS]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute("aP", aP); g.setAttribute("aC", aC); g.setAttribute("aS", aS);
-  const u = { uT: { value: 0 }, uW: { value: 0.1 }, uA: { value: 1 }, uSun: { value: new THREE.Vector3(-0.45, 0.5, 0.75).normalize() } };
-  const m = new THREE.ShaderMaterial({ uniforms: u, transparent: glass, depthWrite: !glass, depthTest: true, blending: glass ? THREE.AdditiveBlending : THREE.NoBlending, side: glass ? THREE.DoubleSide : THREE.FrontSide,
-    vertexShader: `attribute vec4 aP, aC; attribute float aS, aE; varying vec3 vN, vV, vL; varying vec4 vC; varying float vE, vS; uniform float uT, uW; ${NOISE}
+  const u = { uT: { value: 0 }, uW: { value: 0.1 }, uR: { value: 0 }, uP: { value: 0 }, uA: { value: 1 }, uSun: { value: new THREE.Vector3(-0.45, 0.5, 0.75).normalize() } };
+  const m = new THREE.ShaderMaterial({ uniforms: u, transparent: glass || soft, depthWrite: !glass, depthTest: true, blending: glass ? THREE.AdditiveBlending : soft ? THREE.NormalBlending : THREE.NoBlending, side: glass ? THREE.DoubleSide : THREE.FrontSide,
+    vertexShader: `attribute vec4 aP, aC; attribute float aS, aE; varying vec3 vN, vV, vL; varying vec4 vC; varying float vE, vS; uniform float uT, uW, uR, uP; ${NOISE}
+      vec3 tip(vec3 v) { float c = cos(uR), s = sin(uR); return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z); }   // (the whole layer turned about the line across its middle)
       void main() { vec3 p = position; float lit = aC.w; float k = aP.w;
         // it swells upward as it lights
         p.z *= 1.0 + 0.55 * min(lit, 1.2) * step(0.0, p.z); p.xy *= 1.0 + 0.05 * lit;
         vec3 w = aP.xyz + p * k * 0.965;
         // the grid is not a drawing: its walls are pushed about, the same for both cells of a wall
         vec3 q = aP.xyz + position; vec3 o = vec3(vn(q * 1.7 + 3.1), vn(q * 1.7 + 17.3), vn(q * 1.7 + 31.9)) - 0.5; o += 0.35 * (vec3(vn(q * 1.1 + vec3(0.0, 0.0, 0.35 * uT)), vn(q * 1.1 + vec3(9.0, 0.3 * uT, 0.0)), vn(q * 1.1 + vec3(0.3 * uT, 5.0, 0.0))) - 0.5);
-        w += o * uW * k * 2.0; vL = position; vN = normalize(normal + o * uW * 1.2); vec4 v = viewMatrix * vec4(w, 1.0); vV = normalize(cameraPosition - w); vC = aC; vE = aE; vS = aS; gl_Position = projectionMatrix * v; }`,
+        w += o * uW * k * 2.0; vL = position; vN = tip(normalize(normal + o * uW * 1.2)); w = tip(w - vec3(0.0, 0.0, uP)) + vec3(0.0, 0.0, uP); vec4 v = viewMatrix * vec4(w, 1.0); vV = normalize(cameraPosition - w); vC = aC; vE = aE; vS = aS; gl_Position = projectionMatrix * v; }`,
     fragmentShader: `varying vec3 vN, vV, vL; varying vec4 vC; varying float vE, vS; uniform float uA; uniform vec3 uSun; ${glass ? "" : "uniform float uT;"}
       void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float f = pow(1.0 - abs(dot(n, vV)), 2.4), e = (1.0 - smoothstep(0.02, 0.2, vE)) * mix(0.22, 1.0, smoothstep(0.22, 0.5, length(vL.xy))), lit = vC.w; vec3 c = vC.rgb;
         ${glass ? `float a = (0.004 + 0.12 * f + 0.8 * e) * uA * vS; gl_FragColor = vec4(c * a, 1.0);` : `
@@ -60,7 +70,7 @@ function cells(N, round, glass) {   // aP: where (x, y, z) and how large; aC: it
         // the light inside: strongest in the heart of a face, whiter as it burns
         float core = 0.55 + 0.9 * smoothstep(0.0, 0.9, vE) * (0.45 + 0.55 * abs(dot(n, vV)));
         vec3 glow = mix(c, vec3(1.0), 0.28 * smoothstep(0.5, 1.2, lit)) * lit * (1.9 * core + 0.8 * e);
-        gl_FragColor = vec4((body * (1.0 - 0.5 * min(lit, 1.0)) + glow) * vS, 1.0);`} }` });
+        gl_FragColor = vec4((body * (1.0 - 0.5 * min(lit, 1.0)) + glow) * vS, uA);`} }` });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; let n = 0;
   return { o, u, start() { n = 0; }, add(x, y, z, k, c, lit, a = 1) { if (n >= MAX) return; aP.array.set([x, y, z, k], 4 * n); aC.array.set([c[0], c[1], c[2], lit], 4 * n); aS.array[n++] = a; }, end() { g.instanceCount = n; for (const [a, w] of [[aP, 4], [aC, 4], [aS, 1]]) { a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * w); a.needsUpdate = true; } o.visible = n > 0; } };
 }
@@ -74,7 +84,7 @@ const APEX = [-32.79, -4.66], TOP = [26.9, 55.03], LOW = [28.1, -65.5], MID = [-
 const TW = 0.76, TY = 0.72;   // the triangle on the picture: how much of its width, and how much flatter than on the chart
 const inside = (r, m) => { const s = (P, Q) => (Q[0] - P[0]) * (m - P[1]) - (Q[1] - P[1]) * (r - P[0]), a = s(APEX, TOP), b = s(TOP, LOW), c = s(LOW, APEX); return (a > 0) === (b > 0) && (b > 0) === (c > 0); };
 const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-function paint(r, m, inv) { const u = (r - TILE.rMin) / (TILE.sx * TILE.n) * 512 | 0, v = (TILE.mMax - m) / (TILE.sy * TILE.n) * 512 | 0; if (!PAINT || u < 0 || v < 0 || u > 511 || v > 511) return [0.02, 0.02, 0.05]; const i = 4 * (v * 512 + u), c = [PAINT[i], PAINT[i + 1], PAINT[i + 2]], hi = Math.max(...c), lo = Math.min(...c); const d = c.map((x) => lerp(lin(x), lin(hi + lo - x), inv)), g = (d[0] + d[1] + d[2]) / 3, e = d.map((x) => Math.max(0, g + (x - g) * 2.4)), top = Math.max(...e, 1e-4); return e.map((x) => x / top * lerp(0.75, 1.6 * top, 0.35)); }   // turned over: the opposite color, as bright
+function paint(r, m, inv = 0) { const u = (r - TILE.rMin) / (TILE.sx * TILE.n) * 512 | 0, v = (TILE.mMax - m) / (TILE.sy * TILE.n) * 512 | 0; if (!PAINT || u < 0 || v < 0 || u > 511 || v > 511) return [0.02, 0.02, 0.05]; const i = 4 * (v * 512 + u), c = [PAINT[i], PAINT[i + 1], PAINT[i + 2]], hi = Math.max(...c), lo = Math.min(...c); const d = c.map((x) => lerp(lin(x), lin(hi + lo - x), inv)), g = (d[0] + d[1] + d[2]) / 3, e = d.map((x) => Math.max(0, g + (x - g) * 2.4)), top = Math.max(...e, 1e-4); return e.map((x) => x / top * lerp(0.75, 1.6 * top, 0.35)); }   // turned over: the opposite color, as bright
 
 // ---- names that stand in the picture, and the lines of the triangle
 const HI = 3;
@@ -86,16 +96,16 @@ const alpha = (g, a) => { g.visible = a > 0.01; g.userData.mats.forEach((m) => {
 let G = null;
 function make() {
   const cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: false, antialias: false, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 4000); cam.up.set(0, 0, 1); const near = cells(5, 0.13, false), far = cells(2, 0.05, false), glass = cells(1, 0.0, true); glass.o.renderOrder = 5; scene.add(near.o, far.o, glass.o);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 4000); cam.up.set(0, 0, 1); const near = cells(5, 0.13, false), far = cells(2, 0.05, false), glass = cells(1, 0.0, true); glass.o.renderOrder = 5; const veil = cells(5, 0.13, false, true); veil.o.renderOrder = 2; scene.add(near.o, far.o, veil.o, glass.o);
   const tri = new THREE.Group(); scene.add(tri); const lineM = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.0, 1.5), transparent: true, depthTest: false, depthWrite: false }), bars = [0, 1, 2].map(() => { const o = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 10), lineM); o.renderOrder = 19; tri.add(o); return o; });
   const names = {}, put = (k, s, x, y, turn, size = 1, color) => { const g = plate(s, color); g.position.set(x, y, 0.4); g.rotation.z = turn; g.scale.setScalar(size); tri.add(g); names[k] = g; };
-  names.make = () => { names.make = null; const x = 0.5, y = 0.62; put("mass", "mass", -x, 0.0, Math.PI / 2); put("energy", "energy", x, 0.0, -Math.PI / 2); put("size", "size", -0.24, -y, 0); put("wavelength", "wavelength", 0.17, -y, 0); put("time", "time", -0.24, y, 0); put("density", "density", 0.17, y, 0); put("q1", "quanta  →", 0, -y, 0, 1, "#ffd54f"); put("q2", "quanta  →", -x, 0, Math.PI / 2, 1, "#ffd54f"); };
-  return { cv, R, scene, cam, near, far, glass, tri, bars, lineM, names, lens: makeLens(R) };
+  names.make = () => { names.make = null; const x = 0.5, y = 0.62; put("mass", "mass", -x, 0.0, Math.PI / 2); put("energy", "energy", x, 0.0, -Math.PI / 2); put("size", "size", -0.24, -y, 0); put("wavelength", "wavelength", 0.17, -y, 0); put("time", "time", -0.24, y, 0); put("density", "density", 0.17, y, 0); put("one", "1", -0.42, 0, 0, 1, "#ffd54f"); put("q1", "quanta  →", 0, -y, 0, 1, "#ffd54f"); put("q2", "quanta  →", -x, 0, Math.PI / 2, 1, "#ffd54f"); };
+  return { cv, R, scene, cam, near, far, veil, glass, tri, bars, lineM, names, lens: makeLens(R) };
 }
 
 // the camera: what it looks at, how wide (cells across the picture), how far it leans (0 from above … 90° from the side), round
 function view(T, t) { const on = (k, d, o = 0) => T[k] == null ? 0 : sm((t - T[k] - o) / d), z = on("time", 1e-3), L = clock(T, t) - (T.time == null ? 0 : clock(T, T.time));
-  let wide = lerp(46, 17, on("field", 5.0)); wide = lerp(wide, 7.5, on("frame", 1.6)); wide = lerp(wide, 15, on("limit", 2.6)); wide = lerp(wide, 16.5, on("ring", 1.6)); if (is(T, t, "ring")) wide = lerp(wide, 7.0, sm((t - T.ring - 5) / (T.one - T.ring - 4))); wide = lerp(wide, 15, on("time", 5.0)); wide = lerp(wide, 29, on("side", 2.8)); const w1 = lg(1, 2.35, on("back", 8.5)) * lg(1, 1.3, sm((t - (T.pixels ?? 1e9)) / 5)); wide *= w1;
+  let wide = lerp(46, 17, on("field", 5.0)); wide = lerp(wide, 7.5, on("frame", 1.6)); wide = lerp(wide, 15, on("limit", 2.6)); wide = lerp(wide, 21, on("ring", 1.6)); if (is(T, t, "ring")) wide = lerp(wide, 7.0, sm((t - T.ring - 5) / (T.one - T.ring - 4))); wide = lerp(wide, 15, on("time", 5.0)); wide = lerp(wide, 29, on("side", 2.8)); const w1 = lg(1, 2.35, on("back", 8.5)) * lg(1, 1.3, sm((t - (T.pixels ?? 1e9)) / 5)); wide *= w1;
   let lean = lerp(38, 27, on("field", 5)); lean = lerp(lean, 25, on("frame", 1.6)); lean = lerp(lean, 27, on("limit", 2.6)); lean = lerp(lean, 23, on("ring", 1.8)); lean = lerp(lean, 40, on("one", 2)); lean = lerp(lean, 57, on("time", 4)); lean = lerp(lean, 86, on("side", 2.4)); lean = lerp(lean, 13, on("back", 4.2)); lean = lerp(lean, 5, sm((t - (T.pixels ?? 1e9)) / 4));
   const turn = -0.25 + 0.028 * (t - (T.dive ?? 0)), az = lerp(turn, lerp(0, TAU, Math.round(turn / TAU)), on("back", 4)), lift = lerp(0, lerp(-6, -15.5, on("side", 2.6)), on("time", 5)) * (1 - on("back", 3.6)), follow = is(T, t, "frame") && !is(T, t, "ring") ? on("frame", 1) * (1 - on("limit", 1.2)) : 0;
   return { wide, lean: lean * Math.PI / 180, az, z: z ? L * LAYER : 0, lift, follow }; }
@@ -103,36 +113,36 @@ const is = (T, t, k) => T[k] != null && t >= T[k];
 
 // draws the screen at t; returns { canvas, at(q, r, z) → [x, y] in the picture (0..1) }
 export function drawCrystals(W, H, T, t) {
-  G ||= make(); if (G.names.make) G.names.make(); loadPaint(); const { R, cam, scene, near, far, glass, lens } = G; if (G.cv.width !== W || G.cv.height !== H) { R.setSize(W, H, false); } lens.size(W, H);
+  G ||= make(); if (G.names.make) G.names.make(); loadPaint(); const { R, cam, scene, near, far, veil, glass, lens } = G; if (G.cv.width !== W || G.cv.height !== H) { R.setSize(W, H, false); } lens.size(W, H);
   const on = (k, d, o = 0) => T[k] == null ? 0 : sm((t - T[k] - o) / d), v = view(T, t), fr = clock(T, t), n = Math.floor(fr), u = fr - n, timed = is(T, t, "time"), ringed = is(T, t, "ring"), { n0, nT, p } = path(T), K = timed ? n - nT : 0;
-  const back = on("back", 5), inv = sm((t - (T.pixels ?? 1e9) - 0.7) / 1.6), z0 = K * LAYER;
+  const back = on("back", 5), turnA = sm((t - (T.pixels ?? 1e9) - 0.15) / 2.3) * Math.PI, over = turnA > Math.PI / 2, z0 = K * LAYER;
   const fov = 30 * Math.PI / 180, D = v.wide / 2 / Math.tan(fov / 2) / (W / H), tz = v.z + v.lift, tx = 0, ty = 0; cam.fov = 30; cam.aspect = W / H; cam.near = Math.max(0.5, D * 0.2); cam.far = D * 4 + 120;
   const s = Math.sin(v.lean), c = Math.cos(v.lean); cam.position.set(tx + D * s * Math.sin(v.az), ty - D * s * Math.cos(v.az), tz + D * c); cam.up.set(-Math.sin(v.az) * c, Math.cos(v.az) * c, s); cam.lookAt(tx, ty, tz); const sh = 0.08; cam.setViewOffset(W, H, 0, H * sh * (1 - back * 0.55), W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  near.start(); far.start(); glass.start();
+  near.start(); far.start(); veil.start(); glass.start();
   // what is lit in the layer of now: a cell → [how much, hue]
-  const L = new Map(), put = (q, r, a, h) => { const k = q + "," + r, o = L.get(k); if (!o || o[0] < a) L.set(k, [a, h]); }, tail = (j, len) => j < 0 ? 0 : Math.exp(-(j + u * 0.9) / len) * (j === 0 ? sm(u * 3 + 0.25) / Math.exp(-u * 0.9 / len) : 1);
-  const many = on("field", 1.2) * (1 - on("ring", 1.0)), one = on("frame", 0.7) * (1 - on("limit", 0.8)); if (many > 0.02) for (let i = 0; i < 15; i++) { const Lp = 44, s0 = n + Math.floor(h1(i) * Lp), run = Math.floor(s0 / Lp), k = s0 % Lp, dr = DIR[Math.floor(h2(i, run) * 6)], [a, b] = DIR[(DIR.indexOf(dr) + 2) % 6], w = Math.floor((h2(run, i + 3) - 0.5) * 24), A = many * (1 - 0.94 * one); for (let j = 0; j < 7; j++) { const m = k - j - 22; put(dr[0] * m + a * w, dr[1] * m + b * w, A * tail(j, 2.1), (i * 57 + 8 * (n - j)) % 360); } }
-  if (one > 0.02) { const Lp = 7; for (let j = 0; j < 5; j++) { const m = (((n - j) % Lp) + Lp) % Lp - 3; put(m, 0, one * tail(j, 1.0), 42); } }
-  const hue = (k) => (k * 7 + 180) % 360, calm = back; if (ringed) for (let j = 0; j < (timed ? 3 : 26); j++) { const k = n - j - n0; if (k >= 0 && p[k]) put(p[k][0], p[k][1], (timed ? tail(j, 1.1) : tail(j, lerp(7, 2.6, on("one", 2)))) * (1 - calm), hue(k)); }
-  // the layer of now
-  const rad = v.wide * 0.5 / Math.min(1, W / H) + 4, grow = 1.25 * v.wide, many2 = v.wide > 34, set = many2 ? far : near, [ox, oy] = timed ? off(K) : [0, 0], hx = v.wide * 0.66 + 3, hy = Math.min(150, (v.wide * H / W * 0.6 + 3) / Math.max(0.42, c)), born = timed ? Math.max(sm(u * 2.4), on("back", 2)) : 1, alone = timed ? lerp(1, 0, on("time", 3.4)) : 1, sideOn = on("side", 2) * (1 - back);
-  const ca = Math.cos(v.az), sa = Math.sin(v.az), unit = 64 / (v.wide * TW), glowUp = 0.25 + 0.75 * alone;   // unit: powers of ten to a cell, so that the triangle fills the picture
-  const reach = Math.max(6.5, lerp(rad * 1.6, 8.5, on("time", 3.4)), rad * 1.7 * back), full = lerp(1, 0.75, sideOn);
-  const nr = Math.ceil((hx + hy) / (SQ3 / 2)); if (!(sideOn > 0.98)) for (let r = -nr; r <= nr; r++) for (let q = -Math.ceil(hx + hy + r / 2); q <= Math.ceil(hx + hy - r / 2); q++) { let [x, y] = px(q, r); const X = x * ca + y * sa, Y = -x * sa + y * ca; if (Math.abs(X) > hx || Math.abs(Y) > hy) continue; const d = Math.hypot(x, y), edge = clamp((reach - d) / 2.2); if (edge < 0.02) continue; x += ox; y += oy;
-    const o = L.get(q + "," + r), a = o ? o[0] : 0, s2 = h2(q, r), sp = (0.5 + 0.9 * s2), tw = Math.max(0, Math.sin(t * sp + s2 * 40)) ** 5; let col = hsl(o && a > 0.08 ? o[1] : 200 + 52 * h2(r, q + 7) + 22 * Math.sin(0.3 * t), 0.75, 0.55), lit = a * 1.15 + 0.10 * tw * (1 - one);
-    if (back > 0.01) { const R0 = MID[0] + x * unit, M0 = MID[1] + y * unit / TY, M1 = lerp(M0, 2 * MID[1] - M0, inv > 0.5 ? 1 : 0), I = inside(R0, M1), pc = paint(R0, M1, inv), g = I ? 0.8 : 0.10, bl = Math.max(0, Math.sin(t * (1.2 + 2.6 * s2) + s2 * 60)) ** 3, wave = clamp(1 - Math.abs(d - 0.9 * v.wide * ((t - (T.pixels ?? 1e9) - 0.6) / 1.7)) / (0.12 * v.wide)); const e = back; col = col.map((w, i) => lerp(w, pc[i] * g + 0.004, e)); lit = lerp(lit, (I ? 0.16 + 0.62 * bl : 0.05 + 0.22 * bl) + (T.pixels != null && t > T.pixels ? 0.45 * wave : 0), e); }
-    // it comes up out of the last one
-    set.add(x, y, z0 + 0.34 * a - (1 - born) * 0.5 * LAYER * (1 - back), lerp(0.55, 1, born), col, lit, edge * lerp(full, 1, back)); }
+  const L = new Map(), put = (q, r, a, h) => { const k = q + "," + r, o = L.get(k); if (!o || o[0] < a) L.set(k, [a, h]); }, tail = (j, len) => { const a = j <= 0 ? 0 : (j - 1 + u) / len; return j < 0 || a >= 1 ? 0 : (1 - a) ** 1.6 * (j === 0 ? sm(u * 3 + 0.25) : 1); };   // (it thins out to nothing: no last cell to be seen)
+  const many = on("field", 1.2) * (1 - on("ring", 1.0)), one = on("frame", 0.7) * (1 - on("limit", 0.8)); if (many > 0.02) for (let i = 0; i < 26; i++) { const Lp = 84, s0 = n + Math.floor(h1(i) * Lp), run = Math.floor(s0 / Lp), k = s0 % Lp, dr = DIR[Math.floor(h2(i, run) * 6)], [a, b] = DIR[(DIR.indexOf(dr) + 2) % 6], w = Math.floor((h2(run, i + 3) - 0.5) * 24), A = many * (1 - 0.94 * one) * sm(k / 6) * sm((Lp - k) / 24); for (let j = 0; j < 25; j++) { const m = k - j - 36; put(dr[0] * m + a * w, dr[1] * m + b * w, A * tail(j, 22), (i * 57 + 5 * (n - j)) % 360); } }
+  if (one > 0.02) { const Lp = 15, k0 = n - Math.floor(clock(T, T.frame)) + 3; for (let j = 0; j < 9; j++) { const m = (((k0 - j) % Lp) + Lp) % Lp - 6; if (m <= (k0 % Lp + Lp) % Lp - 6) put(m, 0, one * tail(j, 7.5), 42 - 3 * j); } }
+  const hue = (k) => (k * 7 + 180) % 360, calm = back; if (ringed) { const len = lerp(lerp(34, 15, sm((t - T.ring) / ((T.one ?? 1e9) - T.ring))), 4.4, on("one", 2)); for (let j = 0; j < 36; j++) { const k = n - j - n0; if (k >= 0 && p[k] && !(timed && n - j >= nT)) put(p[k][0], p[k][1], tail(j, len), hue(k)); } }
+  // the layer that is all there is: solid until time comes in; then it goes clear and stays behind ("lets just fade all of the current time
+  // layer", the author, 2026-12-28), and only what is lit is seen, climbing. For the chart it comes back, solid
+  const rad = v.wide * 0.5 / Math.min(1, W / H) + 4, chartOn = back > 0 || is(T, t, "back"), solidA = timed ? (chartOn ? on("back", 1.5) : 1 - on("time", 1.7)) : 1, sheetZ = chartOn ? z0 : 0, [ox, oy] = [0, 0], hx = v.wide * 0.66 + 3, hy = Math.min(150, (v.wide * H / W * 0.6 + 3) / Math.max(0.42, c));
+  const ca = Math.cos(v.az), sa = Math.sin(v.az), unit = 64 / (v.wide * TW), many2 = v.wide > 34, set = solidA < 0.995 ? veil : many2 ? far : near, reach = chartOn ? rad * 1.7 : Math.max(6.5, rad * 1.6);   // unit: powers of ten to a cell, so that the triangle fills the picture
+  const nr = Math.ceil((hx + hy) / (SQ3 / 2)); if (solidA > 0.004) for (let r = -nr; r <= nr; r++) for (let q = -Math.ceil(hx + hy + r / 2); q <= Math.ceil(hx + hy - r / 2); q++) { let [x, y] = px(q, r); const X = x * ca + y * sa, Y = -x * sa + y * ca; if (Math.abs(X) > hx || Math.abs(Y) > hy) continue; const d = Math.hypot(x, y), edge = clamp((reach - d) / 2.2); if (edge < 0.02) continue; x += ox; y += oy;
+    const o = chartOn ? null : L.get(q + "," + r), a = o ? o[0] : 0, s2 = h2(q, r), sp = (0.5 + 0.9 * s2), tw = Math.max(0, Math.sin(t * sp + s2 * 40)) ** 5; let col = hsl(200 + 52 * h2(r, q + 7) + 22 * Math.sin(0.3 * t), 0.75, 0.55), lit = a * 1.15 + 0.10 * tw * (1 - one); if (a > 0) { const hc = hsl(o[1], 0.75, 0.55), k = sm(a / 0.3); col = col.map((w, i) => lerp(w, hc[i], k)); }
+    if (chartOn) { const R0 = MID[0] + x * unit, M0 = MID[1] + y * unit / TY, M1 = over ? 2 * MID[1] - M0 : M0, I = inside(R0, M1), pc = paint(R0, M1), g = I ? 0.8 : 0.10, bl = Math.max(0, Math.sin(t * (1.2 + 2.6 * s2) + s2 * 60)) ** 3, D1 = Math.hypot(R0 - APEX[0], M1 - APEX[1]), hot = I ? Math.exp(-D1 / 3.2) : 0, warm = I ? Math.exp(-D1 / 9) : 0; col = pc.map((w, i) => lerp(w * g + 0.004 + warm * [0.5, 0.3, 0.12][i], 1, hot)); lit = (I ? 0.16 + 0.62 * bl : 0.05 + 0.22 * bl) + 0.5 * warm + 0.9 * hot; }
+    set.add(x, y, sheetZ + 0.34 * a, 1, col, lit, edge); }
+  if (timed && !(back > 0.985)) { const w = p[n - n0], h = tail(0, 2) * (1 - on("back", 1.3)); if (w && h > 0.02) { const [x, y] = px(w[0], w[1]), [ax, ay] = off(K); near.add(x + ax, y + ay, z0 + 0.34 * h, lerp(0.55, 1, sm(u * 2.4)), hsl(hue(n - n0), 0.8, 0.55), 1.15 * h, h); } }
   // what was: a layer a frame below, its cells glass, its light still there
-  if (timed && back < 0.985) { const first = Math.max(1, K - Math.ceil(lerp(26, 64, on("side", 2)))), dim = 1 - 0.93 * back; for (let k = first - 1; k < K; k++) { const [ax, ay] = off(k), i = nT + k - n0, age = K - k + u, z = k * LAYER, end = clamp((k - first + 2) / 7), ringN = p[i]?.[2] ?? 1, rg = Math.min(6, Math.max(ringN + 1.5, 3)); if (!end) continue;
-      for (let r = -7; r <= 7; r++) for (let q = -7; q <= 7; q++) { const dd = dist(q, r); if (dd > rg || (dd <= rg - 1 && K - k > 2)) continue; const [x, y] = px(q, r), sh1 = h2(q + 13 * k, r), face = K - k > 2 ? clamp(0.5 + (x * sa - y * ca) / rg) : 1; if (face < 0.05) continue; glass.add(x + ax, y + ay, z, 0.97, hsl(215 + 40 * sh1, 0.7, 0.55), 0, end * dim * face * (0.10 + 0.10 * sh1) * lerp(1, 0.8, on("side", 2))); }
+  if (timed && back < 0.985) { const first = Math.max(1, K - Math.ceil(lerp(26, 64, on("side", 2)))), dim = 1 - on("back", 1.5); for (let k = first - 1; k < K; k++) { const [ax, ay] = off(k), i = nT + k - n0, age = K - k + u, z = k * LAYER, end = first <= 1 ? 1 : sm((k - first + 2 - u) / 15), ringN = p[i]?.[2] ?? 1, rg = Math.min(6, Math.max(ringN + 1.5, 3)); if (!end) continue;
+      for (let r = -7; r <= 7; r++) for (let q = -7; q <= 7; q++) { const dd = dist(q, r); if (dd > rg || dd <= rg - 1) continue; const [x, y] = px(q, r), sh1 = h2(q + 13 * k, r), face = clamp(0.5 + (x * sa - y * ca) / rg) * sm((K - k - 1 + u) / 3); if (face < 0.05) continue; glass.add(x + ax, y + ay, z, 0.97, hsl(215 + 40 * sh1, 0.7, 0.55), 0, end * dim * face * (0.10 + 0.10 * sh1) * lerp(1, 0.8, on("side", 2))); }
       for (let j = 0; j < 2; j++) { const w = p[i - j]; if (!w) continue; const [x, y] = px(w[0], w[1]); near.add(x + ax, y + ay, z, 1, hsl(hue(i), 0.85, 0.55), (j ? 0.42 : 0.95) * end * lerp(1, 0.8, clamp(age / 60)) * dim, dim); } } }
-  for (const m of [near, far, glass]) { m.end(); m.u.uT.value = t; m.u.uW.value = lerp(0.085, 0.05, back); } glass.u.uA.value = 1;
-  // the triangle over it, and its names; it turns over, the crystals do not
-  const A = on("back", 1.2, 1.6), tri = G.tri; tri.visible = A > 0.01; if (tri.visible) { const w = v.wide, q = (r, m) => [(r - MID[0]) / 64 * w * TW, (m - MID[1]) / 64 * w * TW * TY, 0], P = [q(...APEX), q(...TOP), q(...LOW)], f = sm((t - (T.pixels ?? 1e9) - 0.4) / 2.0) * Math.PI, f1 = 0.16 * Math.sin(0.5 * t) * (1 - sm((t - (T.back ?? 0)) / 9)); tri.position.set(0, 0, z0 + w * 0.06 + w * 0.12 * Math.sin(f)); tri.rotation.set(f + f1 + 0.05 * Math.sin(0.7 * t), 0.13 * Math.sin(0.55 * t + 1), 0);
+  for (const m of [near, far, veil, glass]) { m.end(); m.u.uR.value = chartOn && m !== glass ? (over ? turnA - Math.PI : turnA) : 0; m.u.uP.value = sheetZ; m.u.uT.value = t; m.u.uW.value = lerp(0.085, 0.05, back); } glass.u.uA.value = 1; veil.u.uA.value = solidA;
+  // the triangle over it, and its names; all of it turns over together, and we see the other side
+  const A = on("back", 1.2, 1.6), tri = G.tri; tri.visible = A > 0.01; if (tri.visible) { const w = v.wide, q = (r, m) => [(r - MID[0]) / 64 * w * TW, (m - MID[1]) / 64 * w * TW * TY, 0], P = [q(...APEX), q(...TOP), q(...LOW)], f = turnA, fc = over ? f - Math.PI : f, f1 = 0.16 * Math.sin(0.5 * t) * (1 - sm((t - (T.back ?? 0)) / 9)); tri.position.set(0, -Math.sin(fc) * w * 0.05, z0 + Math.cos(fc) * w * 0.05); tri.rotation.set(f + f1 + 0.05 * Math.sin(0.7 * t), 0.13 * Math.sin(0.55 * t + 1), 0);
     G.bars.forEach((b, i) => { const a = new THREE.Vector3(...P[i]), e = new THREE.Vector3(...P[(i + 1) % 3]), g = sm((t - T.back - 1.6 - 0.45 * i) / 0.8), m = a.clone().lerp(e, g), L2 = Math.max(1e-3, m.distanceTo(a)); b.position.copy(a).lerp(m, 0.5); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), m.clone().sub(a).normalize()); b.scale.set(w * 0.0042, L2, w * 0.0042); }); G.lineM.opacity = A;
     const flipped = f > Math.PI / 2, S0 = w * 0.085, N = G.names, place = (k, x, y, a, turn, mir) => { const g = N[k]; g.position.set(x * w, y * w, 0); g.scale.setScalar(S0); g.rotation.set(mir ? Math.PI : 0, 0, turn); alpha(g, a); }; const yb = 0.59, xb = 0.435, old = flipped ? 0 : 1, no = 1 - 0.55 * on("nope", 0.5), lt = (k, d = 0.45) => old * no * (0.5 * A + 0.5 * on(k, d)); place("mass", -xb, 0.2, lt("names"), Math.PI / 2); place("energy", xb + 0.005, 0, lt("nEn"), -Math.PI / 2); place("size", -0.27, -yb, old * no * A * 0.75, 0); place("wavelength", 0.2, -yb, lt("nWa"), 0); place("time", -0.27, yb, old * no * A * 0.75, 0); place("density", 0.2, yb, old * no * A * 0.75, 0);
-    const qa = flipped ? 1 : 0; place("q1", 0.0, yb, qa, 0, true); place("q2", -xb, -0.2, qa, Math.PI / 2, true); }
+    place("one", -0.408, 0.004, on("names", 0.5), 0, flipped); N.one.scale.setScalar(S0 * 1.5); const qa = flipped ? 1 : 0; place("q1", 0.0, yb, qa, 0, true); place("q2", -xb, -0.2, qa, Math.PI / 2, true); }
   lens.draw(scene, cam, { t, dof: 0, focus: D, bloom: lerp(0.34, 0.22, back), vig: 0.55 });
-  const V = new THREE.Vector3(); return { canvas: G.cv, now: z0, wide: v.wide, at: (x, y, z = z0) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2, (1 - V.y) / 2]; }, fr, n, K, u, n0, nT, p, off, frame0: clock(T, T.frame ?? 0) };
+  const V = new THREE.Vector3(); return { canvas: G.cv, now: z0, wide: v.wide, at: (x, y, z = z0) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2, (1 - V.y) / 2]; }, fr, n, K, u, n0, nT, p, off, frame0: clock(T, T.frame ?? 0), head: () => { const w = p[n - n0]; if (!w) return null; const f = (i) => { const c = p[clamp(i, 0, p.length - 1)], [a, b] = px(c[0], c[1]), [x, y] = timed ? off(i + n0 - nT) : [0, 0]; return [a + x, b + y]; }; const A = f(n - n0 - 1), B = f(n - n0), k = sm(u * 2); return [lerp(A[0], B[0], k), lerp(A[1], B[1], k), z0 + (k - 1) * LAYER]; } };
 }

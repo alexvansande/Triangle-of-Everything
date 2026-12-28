@@ -230,7 +230,9 @@
 # black holes with the voice of rec116, then the two Planck parts (rec115; the author hasn't seen these two's pictures before the drafts of today).
 # long-05-condensation
 short-13-spinning-black-holes
-# short-14-planck-units
+short-14-planck-units
 # short-15-planck-pixels
 # (later on 2026-12-28, the author: "spinning black holes: set it to full render tonight"; the Big Bang waits for a red dwarf line recorded again,
 # the two Planck parts for notes on the visuals: take the # off when they are ready)
+# 2026-12-28, afternoon (the author, after draft 3: "Fix the axis, and then queue the video for a render tonight which will include the new
+# planck point"): Universal Units is in. The author is drawing the new icon for the Planck point: it goes in when it comes, before 23:50.

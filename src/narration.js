@@ -2677,7 +2677,7 @@ export async function startNarration(app) {
     const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(layer.clientWidth * dpr), H = Math.round(layer.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ctx = cv.getContext("2d");
-    if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); const planck = SCENE.overlay === "planck"; (planck ? drawPlanck : drawSpin)(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr });
+    if (spinOn) { cv.style.opacity = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); const planck = SCENE.overlay === "planck"; (planck ? drawPlanck : drawSpin)(ctx, W, H, SPIN_T, t, { X: (r) => sx(r) * dpr, Y: (m) => sy(m) * dpr, xR: massAxisX(layer.clientWidth) * dpr, yR: Math.round(layer.clientHeight * (SCENE.rulerY ?? RULER_Y)) * dpr });
       return; }
     const age = t - h.t0;
     cv.style.opacity = (h.instant ? 1 : smooth(age / 0.7)) * (1 - smooth((t - h.t1) / (h.out ?? 0.6)));   // h.out: a slower fade out (s)
@@ -3756,17 +3756,23 @@ export async function startNarration(app) {
       .attr("fill", "#ffd54f").attr("opacity", 0.22 * a);
     sel.style("fill", "#ffd54f").style("font-weight", 700).style("opacity", 0.6 + 0.4 * a);
   }
+  // a cue's `rulers: { size, mass, dur }` (0..1): each of the two rulers brought in on its own, drawn along as it comes (short-14: "make the
+  // axis in the beginning of the video the same style as the axis of the chart", the author, 2026-12-28)
+  const rulerCues = cues.filter(c => c.rulers);
+  const rulerAt = (k, t) => { let v = rulerCues.some(c => c.rulers[k] !== undefined) ? 0 : 1; for (const c of rulerCues) if (c.rulers[k] !== undefined && c.time <= t) v += (c.rulers[k] - v) * smooth((t - c.time) / (c.rulers.dur ?? 1)); return v; };
   function drawUnits(t) {
     const o = unitsOpacity(t), U = unitsHlAt(t);
     gUnits.attr("opacity", o).style("display", o > 0.01 ? null : "none");
     if (o <= 0.01) return;
     gUnits.selectAll("*").remove();
+    const kS = rulerAt("size", t), kM = rulerAt("mass", t), gAll = gUnits, passed = (at, k) => k > 0.999 ? 1 : smooth((k * 1.25 - at) / 0.2);
     const SW = layer.clientWidth, SH = layer.clientHeight;
     const yR = Math.round(SH * (SCENE.rulerY ?? RULER_Y)), xR = massAxisX(SW);
+    { const gUnits = gAll.append("g").attr("opacity", kS > 0 ? 1 : 0);
     // horizontal: size
     gUnits.append("rect").attr("x", 0).attr("y", yR - 16 * AXIS_TEXT).attr("width", SW).attr("height", 34 * AXIS_TEXT)
-      .attr("fill", "url(#narr-fade-h)");
-    gUnits.append("line").attr("x1", 0).attr("x2", SW).attr("y1", yR).attr("y2", yR).attr("class", "narr-axis");
+      .attr("fill", "url(#narr-fade-h)").attr("opacity", smooth(kS * 3));
+    gUnits.append("line").attr("x1", 0).attr("x2", SW * kS).attr("y1", yR).attr("y2", yR).attr("class", "narr-axis");
     const placed = [];
     const runits = [...RADIUS_UNITS].filter(u => !/Planck|Hubble/.test(u.label)).sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0) || a.row - b.row);
     for (const u of runits) {
@@ -3791,10 +3797,12 @@ export async function startNarration(app) {
       gUnits.append("text").attr("x", x).attr("y", yR + 6 + 9 * AXIS_TEXT).attr("text-anchor", "middle")
         .attr("class", tk.minor ? "narr-unit narr-unit-minor" : "narr-unit").call(supText, tk.label);
     }
-    gUnits.append("text").attr("x", SW - 8).attr("y", yR - 7).attr("text-anchor", "end").attr("class", "narr-axname").text("SIZE →");
+    gUnits.append("text").attr("x", SW - 8).attr("y", yR - 7).attr("text-anchor", "end").attr("class", "narr-axname").style("opacity", passed(0.9, kS) < 1 ? 0.7 * passed(0.9, kS) : null).text("SIZE →");
+    if (kS < 0.999) gUnits.selectAll(".narr-tick, .narr-unit").each(function () { const n = d3.select(this), q = +getComputedStyle(this).opacity; n.style("opacity", q * passed(+(n.attr("x") ?? n.attr("x1")) / SW, kS)); }); }
+    { const gUnits = gAll.append("g").attr("opacity", kM > 0 ? 1 : 0);
     // vertical: mass, on the right as in the map (the left is kept for energy and temperature)
-    gUnits.append("rect").attr("x", xR - 54 * AXIS_TEXT).attr("y", 0).attr("width", SW - xR + 54 * AXIS_TEXT).attr("height", SH).attr("fill", "url(#narr-fade-v)");
-    gUnits.append("line").attr("x1", xR).attr("x2", xR).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis");
+    gUnits.append("rect").attr("x", xR - 54 * AXIS_TEXT).attr("y", 0).attr("width", SW - xR + 54 * AXIS_TEXT).attr("height", SH).attr("fill", "url(#narr-fade-v)").attr("opacity", smooth(kM * 3));
+    gUnits.append("line").attr("x1", xR).attr("x2", xR).attr("y1", SH * (1 - kM)).attr("y2", SH).attr("class", "narr-axis");
     const placedY = [];
     for (const u of [...MASS_UNITS].sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0))) {
       if (/\/c²|Planck|electron|proton/.test(u.label)) continue;
@@ -3826,7 +3834,8 @@ export async function startNarration(app) {
         .attr("class", tk.minor ? "narr-unit narr-unit-minor" : "narr-unit").call(supText, tk.label);
     }
     gUnits.append("text").attr("transform", `translate(${xR + 13},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
-      .attr("class", "narr-axname").text("MASS →");
+      .attr("class", "narr-axname").style("opacity", passed(0.85, kM) < 1 ? 0.7 * passed(0.85, kM) : null).text("MASS →");
+    if (kM < 0.999) gUnits.selectAll(".narr-tick, .narr-unit").each(function () { const n = d3.select(this), q = +getComputedStyle(this).opacity; n.style("opacity", q * passed(1 - +(n.attr("y") ?? n.attr("y1")) / SH, kM)); }); }
   }
   const defs = nsvg.append("defs");
   defs.append("filter").attr("id", "narr-soft").attr("x", "-50%").attr("y", "-50%").attr("width", "200%").attr("height", "200%")

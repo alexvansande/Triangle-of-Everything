@@ -57,3 +57,6 @@ The two limits, the condensation rule, mass from the Higgs field, plasma, water'
 
 ### Universal Units, draft 3
 "And mass is based on everyday objects, like a barley grain or a stone": the first five words come from another try in the same recording (86.0-87.1 s), so that the stone has its context (the author). The "d" of "And" is weak there: Whisper once heard "Unmask".
+
+### Dive in the Planck realm, draft 3: on circles of cells
+Counting steps from cell to cell, all the cells n away make a hexagon. By distance they don't: the cells nearest to a true circle are the hexagon up to 4 cells out, and from 5 out they round off (36 cells for 5, 42 for 6, 54 for 8). `ringCells` in `src/narr-crystals.js` draws those, so "once around" is 54, 48, 42, 36, 24, 18, 12 and 6 frames.

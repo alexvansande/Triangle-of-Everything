@@ -749,3 +749,4 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
 - `grid`, `things` (cue: 0..1, or `{ to, dur, after }`) with `gridStart`, `thingsStart` (scene): the grid, and the objects, fade on their own, beside `bg` and `edges` (short-14-planck-units starts from black).
 - `port3: { on, dur, from: [r, m] }` and `port3: { catch: true }` (3D map): a round window with the atoms' simulation in it, out of a place on the map and back into it (`src/narr-atoms-port.js`, long-05-condensation).
 - `fx: "vanish"` with `sec` and `hits: [[s, pan, size], …]`: a small puff of air for each thing that goes out. The times for a scene are `window.__goneTimes()` on its page.
+- `rulers: { size, mass, dur }` (0..1): the chart's own two rulers brought in one at a time, each drawn along as it comes; with `units: true` to have them up (short-14).
