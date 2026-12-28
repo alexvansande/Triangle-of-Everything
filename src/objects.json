@@ -35,6 +35,7 @@
 
   { "name": "Proton",           "logR": -13.06, "logM": -23.78, "cat": "composite", "subcat": "nucleon", "z": 1 },
   { "name": "Neutron",          "logR": -13.06, "logM": -23.77, "cat": "composite", "subcat": "nucleon", "z": 2 },
+  { "name": "Glueball candidate X(2370)", "slug": "glueball", "logR": -13.30, "logM": -23.376, "cat": "composite", "z": 3, "aliases": ["glueball", "X(2370)", "gluonium"], "wiki": "Glueball", "_note": "BESIII, arXiv:2605.26495: mass 2359 +13/-14 MeV, width 170 MeV, seen in J/psi radiative decays; 'consistent with a pseudoscalar glueball', not established. Its radius is not measured: plotted at 0.5 fm, a little under a proton's, as a placeholder." },
 
   { "name": "Hydrogen",         "logR": -8.276, "logM": -23.78, "cat": "atomic", "subcat": "atom", "z": 2, "wiki": "Hydrogen" },
   { "name": "Helium",           "logR": -8.52,  "logM": -23.18, "cat": "atomic", "subcat": "atom", "z": 4, "wiki": "Helium" },
@@ -216,6 +217,8 @@
   { "name": "Sgr A*",           "logR": 11.93,  "logM": 39.90, "spin": 0.9,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 1.5, "wiki": "Sagittarius_A*" },
   { "name": "M87*",             "logR": 15.14,  "logM": 43.11, "spin": 0.9,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "Messier_87#Supermassive_black_hole" },
   { "name": "Ton 618",          "logR": 16.22,  "logM": 44.12, "spin": 0.7,  "cat": "blackhole", "subcat": "supermassive_bh", "z": 3, "wiki": "TON_618" },
+  { "name": "Black hole star (40 AU)", "slug": "black-hole-star", "logR": 14.78, "logM": 39.80, "cat": "star", "z": 3, "aliases": ["black hole star", "MoM-BH*-1", "little red dot", "quasi-star"], "wiki": "Little_red_dot_(astronomical_object)", "_note": "MoM-BH*-1, z = 7.76 (Naidu et al., Nature 2026): black hole of 10^6 to 10^7 suns (plotted at 3 million) inside dense gas 'spanning about 10-100 au', the paper's figure drawn with a 40 au column. Radius = 40 AU. The mass may be off by orders of magnitude (the paper's own caveat)." },
+  { "name": "Black hole star (1,000 AU)", "slug": "black-hole-star-wide", "logR": 16.17, "logM": 39.80, "cat": "star", "z": 3, "aliases": ["black hole star wide"], "wiki": "Little_red_dot_(astronomical_object)", "_note": "The same object, MoM-BH*-1, at the size ISTA's write-up gives for the gas, about 1,000 AU (ista.ac.at, 'Black hole star: mirage or miracle'). Same mass as the 40 AU entry. Two entries until the size is settled (the author, 2026-12-28)." },
 
   { "name": "Globular Cluster", "logR": 19.78,  "logM": 38.30,  "cat": "galaxy", "z": 2, "wiki": "Globular_cluster" },
   { "name": "Dwarf Galaxy",     "logR": 21.0,   "logM": 40.5,   "cat": "galaxy", "z": 3, "wiki": "Dwarf_galaxy" },
