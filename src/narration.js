@@ -2395,10 +2395,12 @@ export async function startNarration(app) {
   /** A labelled point: { mark: [r, m], label, color? } (a candidate with no object of its own) */
   function drawMark(el, h, age) {
     const op = h.instant ? 1 : smooth(age / 0.6), x = sx(h.mark[0]), y = sy(h.mark[1]), col = h.color || "#ffd54f";
-    el.append("circle").attr("cx", x).attr("cy", y).attr("r", 5).attr("fill", col).attr("opacity", op);
-    el.append("circle").attr("cx", x).attr("cy", y).attr("r", 11).attr("fill", "none").attr("stroke", col).attr("stroke-width", 1.4).attr("opacity", 0.7 * op);
+    if (!h.bare) {   // (`bare: true`: the name alone, the thing itself is on the chart)
+      el.append("circle").attr("cx", x).attr("cy", y).attr("r", 5).attr("fill", col).attr("opacity", op);
+      el.append("circle").attr("cx", x).attr("cy", y).attr("r", 11).attr("fill", "none").attr("stroke", col).attr("stroke-width", 1.4).attr("opacity", 0.7 * op);
+    }
     const place = h.place || "right", vert = place === "above" || place === "below", gap = h.gap ?? 18;   // (above/below: centred, `gap` px off the point)
-    el.append("text").attr("class", "narr-tag narr-cand").attr("x", vert ? x : place === "left" ? x - 16 : x + 16)
+    el.append("text").attr("class", "narr-tag narr-cand").attr("x", vert ? x + (h.dx ?? 0) : place === "left" ? x - (h.gap ?? 16) : x + (h.gap ?? 16))
       .attr("y", place === "above" ? y - gap : place === "below" ? y + gap + 10 : y + 5)
       .attr("text-anchor", vert ? "middle" : place === "left" ? "end" : "start").attr("fill", col).attr("opacity", op).text((h.label || "").toUpperCase());
   }
@@ -3752,7 +3754,7 @@ export async function startNarration(app) {
     if (!U?.set.has(label)) return;
     const a = smooth(U.age / 0.5), w = label.length * 6.4 * AXIS_TEXT + 12, h = 17 * AXIS_TEXT;
     const x0 = anchor === "end" ? x - w + 4 : x - w / 2;
-    gUnits.insert("rect", "text").attr("x", x0).attr("y", y - h + 4 * AXIS_TEXT).attr("width", w).attr("height", h).attr("rx", 4)
+    d3.select(sel.node().parentNode).insert("rect", "text").attr("x", x0).attr("y", y - h + 4 * AXIS_TEXT).attr("width", w).attr("height", h).attr("rx", 4)
       .attr("fill", "#ffd54f").attr("opacity", 0.22 * a);
     sel.style("fill", "#ffd54f").style("font-weight", 700).style("opacity", 0.6 + 0.4 * a);
   }

@@ -51,6 +51,7 @@
 //   path3: { from: [r, m], to: [r, m], dur, wait, until, bend, rgb }  one thing turning into another.   chips3: words round a place.
 // What is loose or gathering sits on the sheet and rides its waves (the author, 2026-12-22: "the particles … should be
 // sitting on the wobbling field"). On the vertical frame the lens is wider and the words and pictures larger.
+import { planckPoint, PLANCK_POINT } from "./planck-point.js";
 import * as THREE from "./vendor/three/three.module.min.js";
 import { NL, NOISE, heatOf, skyMesh, makeLens, makeParticles } from "./narr-chart3d-look.js";
 import { drawOpening, openTracks } from "./narr-chart3d-open.js";
@@ -75,7 +76,7 @@ import { iconUrlForSize } from "./assets.js";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const mid0 = (pts) => pts[0].slice(0, 3);   // (an atom's cloud is round its nucleus)
 const BH = 28.13, CO = -37.45, RU = 28.2, K43 = Math.log10(4 * Math.PI / 3);   // log m = log r + BH; log m = −log r + CO; log ρ = log m − 3 log r − K43
-const APEX = [(CO - BH) / 2, (CO + BH) / 2];
+const APEX = [(CO - BH) / 2, (CO + BH) / 2]; let SING = null;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, u) => a + (b - a) * clamp(u);
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -245,7 +246,7 @@ export function createChart3D() {
     const sw = all.find(c => c.sweep3), F0 = track(all, "front3", 93.7, 4), SW = sw && { t0: sw.time, t1: sw.time + sw.sweep3.at(-1)[0], at: pathOf(sw.sweep3.map(([d, v]) => ({ t: sw.time + d, v: [v] }))) };   // sweep3: [[s after the cue, density] …]: the density line goes back to the start and runs out again
     return { cam: pathOf(keys), lines, objs, clumps, sweep: SW, front: (t) => SW && t >= SW.t0 && t <= SW.t1 ? SW.at(t)[0] : F0(t), bare: track(all, "bare3", 0), fars: all.filter(c => c.far3), fig: FIG = makeFigures(scene, all, OBJECTS, parts.u.uFog), ground: track(all, "ground3", 0), grid: track(all, "grid3", 0), wake: track(all, "wake3", 0), open: openTracks(all), ripple: track(all, "ripple3", 1),
       layers: track(all, "layers3", 0, 2), space: all.filter(c => c.space3).sort((a, b) => a.time - b.time), rho: track(all, "rho3", 0, 0.8), soup: all.filter(c => c.soup3).sort((a, b) => a.time - b.time), lens: track(all, "lens3", 0.55, 2), dot: track(all, "dot3", 0, 0.8), white: track(all, "white3", 0, 1.2),
-      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), glass: makeDroplets(all), port: makeAtomsPort(all), paper: makePaper(all), after: makeAfter(all), split: SPLIT = makeSplit(all), moment: MOM = makeMoment(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, skOff: all.find(c => c.starsOff3)?.time ?? 1e9, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
+      fine: track(all, "fine3", 1, 3), liftK: track(all, "lift3", 1, 3), ahead: track(all, "ahead3", -1, 2), own: track(all, "own3", -1, 2), has: tracks(all, "all3"), paths: all.filter(c => c.path3), sing: all.filter(c => c.sing3), glass: makeDroplets(all), port: makeAtomsPort(all), paper: makePaper(all), after: makeAfter(all), split: SPLIT = makeSplit(all), moment: MOM = makeMoment(all), booms: all.filter(c => c.boom3), chips: all.filter(c => c.chips3), wakeKeys: 0, skOff: all.find(c => c.starsOff3)?.time ?? 1e9, th: makeTheater(all), icons: readIcons(all), hud: tracks(all, "hud3"), fs: makeFieldSim(all), rails: makeRails(all), axes: makeAxes(all), cloud: makeGas(scene, all), dust: tracks(all, "dust3"), gas: tracks(all, "gas3"), pre: tracks(all, "pre3"), ages: all.find(c => c.ages3), drops: all.filter(c => c.drop3).sort((a, b) => a.time - b.time),
       hl: all.filter(c => "hl3" in c).sort((a, b) => a.time - b.time), labels: all.filter(c => c.label3).sort((a, b) => a.time - b.time) };
   }
 
@@ -412,6 +413,10 @@ export function createChart3D() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy"; ctx.drawImage(cv, 0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.scale(w / 720, w / 720);
     const text = (txt, x, y, rgb = [255, 255, 255], px = 20, a = 1, align = "center") => { if (a < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.22;
       ctx.strokeStyle = `rgba(0,0,0,${0.7 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb.map(Math.round)},${a})`; ctx.fillText(txt, x, y); };
+    // the singularity itself at the corner (src/planck-point.js), seen from where the camera is: `sing3: { k: 0..1, dur }` brings it in,
+    // `sing3: { burst: s }` sends it out in a flash (the author, 2026-12-28)
+    const sing = () => { if (P.sing.length) { let k = 0, bu = -1; for (const c of P.sing) if (c.time <= t) { if (c.sing3.burst) bu = (t - c.time) / c.sing3.burst; else k = lerp(k, c.sing3.k, ease((t - c.time) / (c.sing3.dur ?? 1))); } if (k > 0.01 && bu < 1 && (SING ??= planckPoint())) { const e = Math.max(0, bu), [x, y] = proj(APEX[0], sitY(...APEX), -APEX[1]), zv = -V.set(APEX[0], 0, -APEX[1]).applyMatrix4(cam.matrixWorldInverse).z, s = 0.8 * clamp(2.3 * HH / (2 * Math.tan(cam.fov * RAD / 2)) / zv, 21, 96) * (0.3 + 0.7 * k) * (1 + 0.025 * Math.sin(2.1 * t)) * (1 + 6 * e * (2 - e)); SING.draw(Math.min(1400, s * w / 720), t, { yaw: PLANCK_POINT.yaw + yaw * RAD });
+      ctx.globalAlpha = k * (1 - e) ** 1.5; ctx.drawImage(SING.canvas, x - s / 2, y - s / 2, s, s); ctx.globalAlpha = 1; } } };
     if (P.fig && P.fig.on(t) > 0.004 || P.fig?.birth) P.fig.rings(ctx, t, proj, sitY, dist);
     if (FG) P.fig.names(t, text, proj, HH / (2 * Math.tan(cam.fov * RAD / 2)) / dist);
     // how long ago the first of its kind was made, under its name (cue ages3: { name: words }, from that cue on; the author,
@@ -460,7 +465,7 @@ export function createChart3D() {
     drawPre(ctx, P.pre, { t, HH });
     drawOpening(ctx, proj, P.open, { t, HH, white: wh, front });
     drawPre(ctx, P.pre, { t, HH, late: true });
-    const PA = P.paper ? P.paper.on(t) : 0; if (PA > 0.004) { P.paper.draw(ctx, { ax: P.axes ? [P.axes.on(t), P.axes.side(t)] : [0, 0], R, cam, cv, w, h, t, HH, proj: PROJ.proj, dist, cr, cm, front }); if (!P.split && P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj, dist, crest: null, row: 0 }); }   // (the clock over the paper)
+    const PA = P.paper ? P.paper.on(t) : 0; if (PA <= 0.004) sing(); else { P.paper.draw(ctx, { ax: P.axes ? [P.axes.on(t), P.axes.side(t)] : [0, 0], R, cam, cv, w, h, t, HH, proj: PROJ.proj, dist, cr, cm, front }); sing(); if (!P.split && P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj, dist, crest: null, row: 0 }); }   // (the clock over the paper)
     if (P.moment) P.moment.draw(ctx, { t, HH, front, frontAt: P.front, proj: PROJ.proj, cr, cm, dist, paper: PA });
     if (P.axes) P.axes.draw(ctx, { t, HH, top: lerp(296, 700, P.split ? P.split.k(t) : 0), proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)) + PA, news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
     ctx.restore();

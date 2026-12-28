@@ -6,7 +6,7 @@
 // All of that is src/narr-planck.js (`spin:` phases, `overlay: "planck"`). At the end the chart itself turns over.
 // =============================================================
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
-const APEX = [-32.79, -4.66], PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff" };
+const APEX = [-32.79, -4.66], PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff", bare: true, gap: 22, dx: -12 };
 const COMPTON = { line: "compton" };
 
 export default {

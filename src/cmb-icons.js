@@ -7,6 +7,8 @@
 const LIVE={
  'observable-universe':()=>import('./cmb-object.js').then(m=>m.cmbObject()),
  'our-universe':()=>import('./event-horizon-object.js').then(m=>m.eventHorizonObject()),
+ // the Planck point, nested Hopf shells in light (the author, 2026-12-28); its still: scripts/planck-point-icon.mjs
+ 'big-bang':()=>import('./planck-point.js').then(m=>m.planckPoint()),
 };
 export async function startCmbIcons(chart,{busy=()=>false}={}){
  const q=new URLSearchParams(location.search);if(q.get('cmb3d')==='0')return;

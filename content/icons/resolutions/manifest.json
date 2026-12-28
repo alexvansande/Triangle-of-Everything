@@ -442,11 +442,11 @@
     ]
   },
   "big-bang": {
-    "fingerprint": "43da1703ae2b03767fa987310bef7a7f990f00d87d17c391ca90c38321138e42",
+    "fingerprint": "53ca71be5a2eea36a928da20c1398871d382b26b5970b0754404712af483a844",
     "baseWidth": 128,
     "source": "content/icons/src/big-bang.png",
     "reason": "matching master",
-    "sourceDifference": 1.7452189127604167,
+    "sourceDifference": 1.1290079752604167,
     "variants": [
       {
         "width": 256,

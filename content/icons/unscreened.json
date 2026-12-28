@@ -58,7 +58,8 @@
  },
  "big-bang": {
   "backing": "soft",
-  "master": true
+  "master": false,
+  "nativeTransparent": true
  },
  "bismuth": {
   "backing": "soft"

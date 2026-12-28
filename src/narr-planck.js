@@ -6,11 +6,12 @@
 //           smaller, one, hot, planck · time, spiral, side, frames, wl, fq, sz, back · flip, names, nope, pixels
 // The living screen is a true hexagon grid (every cell six neighbours, all as far), its corners pushed about; what is lit is a pattern that
 // takes one cell a frame, never more: a ring n cells from the middle is 6n frames, so its energy is 1/n of a Planck.
+import { planckPoint } from "./planck-point.js";
 import { drawProton } from "./narr-proton3d.js";
 import { drawCrystals, crystalsPending, ringAt, TURN, WIDE } from "./narr-crystals.js";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * clamp(u), lg = (a, b, u) => Math.exp(lerp(Math.log(a), Math.log(b), u));
 const h1 = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, h2 = (a, b) => h1(a * 1.31 + b * 57.93 + 3.3);
-const APEX = [-32.79, -4.66], GOLD = "#ffd54f", BLUE = "#9fd3ff", SQ3 = Math.sqrt(3);
+let PP; const APEX = [-32.79, -4.66], GOLD = "#ffd54f", BLUE = "#9fd3ff", SQ3 = Math.sqrt(3);
 const URLS = { earth: new URL("../content/icons/resolutions/512/earth.webp", import.meta.url).href, human: new URL("../content/icons/resolutions/512/human.webp", import.meta.url).href, "milky-way": new URL("../content/icons/resolutions/512/milky-way.webp", import.meta.url).href };
 const PICS = { earth: 0, human: 0, "milky-way": 0 };
 // old measures (the author's pictures, ChatGPT; a drawn stand-in until each is there)
@@ -76,8 +77,8 @@ export function drawPlanck(ctx, W, H, T, t, chart) {
       const km = Math.round((10000 * sm(v) + 30000 * w) / 100) * 100; word(`${km.toLocaleString("en-US")} km`, cx, y - R - 62 * S, 44, GOLD, k); word(w > 0.03 ? "once around" : "from the pole to the equator", cx, y - R - 30 * S, 21, "#ffffff", k); word("1 meter = this ÷ 10,000,000", cx, y + R + 38 * S, 24, "#cfe6ff", k * on("metre", 0.5, 1.2) * (1 - sm(w * 4))); word("÷ π = 12,700 km across", cx, y + R + 38 * S, 26, "#cfe6ff", k * sm((w - 0.6) / 0.4)); line(x - R, y, lerp(x - R, x + R, sm((w - 0.5) * 2)), y, "#ffffff", k * sm((w - 0.5) * 3), 3); } }
 
   // ── all the units from one point; the constants
-  if (T.extract != null && t >= T.extract && t < T.imposs + 0.8) { const al = span("extract", "imposs", 0.7, 0.7), k1 = 1 - on("const", 0.6); veil(al * 0.86); const ax = chart.X(APEX[0]), ay = chart.Y(APEX[1]); glow(ax, ay, 60 * S, "255,236,180", al * (0.7 + 0.2 * Math.sin(5 * t))); dot(ax, ay, 6 * S, "#fff", al);
-    [["u1", "length", "1.6 × 10^-35 m"], ["u2", "mass", "22 micrograms"], ["u3", "time", "5.4 × 10^-44 s"], ["u4", "energy", "2 billion joules"], ["u5", "temperature", "1.4 × 10^32 K"]].forEach(([k, n, v], i) => { const a = al * k1 * on(k, 0.35), y = ay + (i - 2) * 62 * S, x = lerp(96, 118, on(k, 0.5)) * S; line(ax + 8 * S, ay, x - 10 * S, y, "#ffe9a3", a * 0.55, 1.6); word(`1 Planck ${n}`, x, y - 11 * S, 28, GOLD, a, "left"); pow(v, x, y + 16 * S, 22, "#e6eefc", a, "left"); });
+  if (T.extract != null && t >= T.extract && t < T.imposs + 0.8) { const al = span("extract", "imposs", 0.7, 0.7), k1 = 1 - on("const", 0.6); veil(al * 0.86); const ax = chart.X(APEX[0]), ay = chart.Y(APEX[1]); { PP ??= planckPoint(); const z = 64 * S; if (PP) { PP.draw(z * 2, t); ctx.globalAlpha = al; ctx.drawImage(PP.canvas, ax - z / 2, ay - z / 2, z, z); ctx.globalAlpha = 1; } }
+    [["u1", "length", "1.6 × 10^-35 m"], ["u2", "mass", "22 micrograms"], ["u3", "time", "5.4 × 10^-44 s"], ["u4", "energy", "2 billion joules"], ["u5", "temperature", "1.4 × 10^32 K"]].forEach(([k, n, v], i) => { const a = al * k1 * on(k, 0.35), y = ay + (i - 2) * 62 * S, x = lerp(96, 118, on(k, 0.5)) * S; line(ax + 16 * S, ay + (y - ay) * 0.06, x - 10 * S, y, "#ffe9a3", a * 0.55, 1.6); word(`1 Planck ${n}`, x, y - 11 * S, 28, GOLD, a, "left"); pow(v, x, y + 16 * S, 22, "#e6eefc", a, "left"); });
     [["c", "speed of light"], ["G", "gravity"], ["ħ", "Planck’s constant"], ["k", "Boltzmann’s constant"]].forEach(([s, n], i) => { const a = al * on("const", 0.4, 0.5 + 0.55 * i), y = cy + (i - 1.5) * 76 * S; word(`${s} = 1`, cx, y - 8 * S, 46, "#ffffff", a); word(n, cx, y + 22 * S, 19, BLUE, a); }); }
 
   // ── measure three numbers, and work out where it is

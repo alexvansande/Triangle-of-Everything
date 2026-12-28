@@ -16,7 +16,7 @@ const NOSPIN = { trend: [nospin(Q), nospin(26.9)], color: RED }, EDGE = { trend:
 const OLD = { trend: [edge(APEX[0]), edge(26.9)], color: RED };
 const COMPTON = { line: "compton" };
 const real = (names, o = {}) => names.map((obj, i) => ({ obj, delay: 0.15 * i, ...o }));
-const PLANCK = { mark: APEX, label: "Planck point", place: "left", color: "#ffffff" };
+const PLANCK = { mark: APEX, label: "Planck point", place: "left", color: "#ffffff", bare: true, gap: 20 };
 const guide = (to, label, labelAt, o = {}) => ({ trend: [APEX, to], color: "#ffe9a3", dash: true, label, labelAt, ...o });
 
 export default {

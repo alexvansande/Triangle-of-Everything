@@ -51,11 +51,12 @@ export default {
     { at: "which forbids things", paper3: { con: 1, dur: 1.1 }, cam3: { r: -14.5, m: -21, d: 70, yaw: TILT, pitch: 56, dur: 3.4 } },
     // ---- the corner; the clock; the sheet is a liquid
     { at: "we’ll start our story", offset: -0.1, axes3: { on: 0, dur: 1.1 }, paper3: { apex: 1, bhn: 0, con: 0, dur: 1.2 }, cam3: { r: -29.6, m: -4.2, d: 21, yaw: TILT, pitch: 50, dur: 4.4 } },
-    { at: "those two lines meet", front3: 93.3, dur: 0.5 },
+    { at: "those two lines meet", front3: 93.3, dur: 0.5 }, { at: "those two lines meet", offset: 0.1, sing3: { k: 1, dur: 1.6 } },   // (the singularity, at the corner, until time starts)
     { at: "At the beginning", paper3: { hz: 0.8, temp: 0, apex: 0, dur: 2.4 } },
     { at: "the universe is one with", cam3: { r: -30.4, m: -6.3, d: 11.6, yaw: TILT + 4, pitch: 48, dur: 17.4 } },
     // the sheet lies still, its four inks in one line, until the zeroth second (the author, 2026-12-27): then it is a liquid, the inks come
     // apart a little, and the black one alone slows, sinks in places, and goes; what is left is brown
+    { at: "Right at the zeroth", offset: 0.2, sing3: { burst: 1.3 } },
     { at: "Right at the zeroth", offset: 0.1, paper3: { rip: 0.38, ab: 1, k: 0.16, dur: 1.4 } },
     // the clock, large: nothing on it yet; gravity separates, and it counts, and goes up to where it stays
     { at: "Right at the zeroth", offset: -0.1, clock3: { on: 1, dur: 0.5 } },

@@ -7,7 +7,7 @@
 // Field reference: docs/narration.md, "Scene fields". Rules: video/plans/visual-rules.md.
 const APEX = [-32.79, -4.66], RED = "#ff6e6e", CYAN = "#4dd0e1", GOLD = "#ffd54f";
 const edge = (r) => [r, r + 28.129], EDGE = { trend: [edge(26.9), edge(APEX[0])], color: RED }, COMPTON = { line: "compton" };
-const PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff" };
+const PLANCK = { mark: APEX, label: "Planck point", place: "above", color: "#ffffff", bare: true, gap: 22, dx: -12 };
 const v = (r, label, at, o = {}) => ({ trend: [[r, -3.6], [r, 7.2]], color: GOLD, label, labelAt: [r, at], draw: 0.5, ...o });
 const text = (s, y, color, o = {}) => ({ text: s, at: [0.5, y], screen: true, size: 26, color, ...o });
 
