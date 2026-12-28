@@ -284,3 +284,4 @@ await new Promise((res, rej) => spawn("ffmpeg", ["-hide_banner", "-loglevel", "e
   { stdio: "inherit" }).on("close", c => c ? rej(new Error("ffmpeg mux failed")) : res()));
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log("done:", OUT);
+process.exit(0);   // (a browser call left without an answer keeps its 15-minute timer, and Node waited for it with the video done: 2026-12-28)
