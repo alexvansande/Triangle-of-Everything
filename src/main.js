@@ -215,6 +215,17 @@ const SPECTRUM_BANDS = {
   "gamma-ray": [26.5, 1], "gev-gamma-ray": [27, 1],
 };
 
+// Static catalog names recur in dust placement and shadow passes.
+const nameSlugs = new Map();
+function cachedSlug(name) {
+  const hit = nameSlugs.get(name);
+  if (hit !== undefined) return hit;
+  const slug = nameToSlug(name);
+  if (typeof name === "string" && name.length <= 256 && nameSlugs.size < 8192)
+    nameSlugs.set(name, slug);
+  return slug;
+}
+
 function nameToSlug(name) {
   return name
     .toLowerCase()
@@ -2827,7 +2838,34 @@ function projectFreshLabels(layer) {
   });
 }
 function parallaxTranslation(o, point) { return "translate(" + (point.x-o.sx) + "," + (point.y-o.sy) + ")"; }
-function drawObjects() {
+// Connected components of the dots within sqrt(th2) px of each other, two or more strong, each handed
+// to visit(members) in the order they were found. Coordinates are packed into typed arrays; an earlier
+// component is closed, and the distance test is symmetric, so only later dots need testing.
+function visitClusters(projected, th2, visit) {
+  if (th2 < 0) return;
+  const count = projected.length;
+  const marked = new Uint8Array(count);
+  const xs = new Float64Array(count), ys = new Float64Array(count);
+  for (let i = 0; i < count; i++) { xs[i] = projected[i].sx; ys[i] = projected[i].sy; }
+  for (let i = 0; i < count; i++) {
+    if (marked[i]) continue;
+    const members = [projected[i]];
+    for (let head = 0; head < members.length; head++) {
+      const p = members[head], x = p.sx, y = p.sy;
+      for (let j = i + 1; j < count; j++) {
+        if (marked[j]) continue;
+        const dx2 = (x - xs[j]) ** 2;
+        if (dx2 > th2) continue;
+        if (dx2 + (y - ys[j]) ** 2 <= th2) { marked[j] = 1; members.push(projected[j]); }
+      }
+    }
+    if (members.length >= 2) visit(members);
+  }
+}
+
+// interactive: a user's own pan or zoom on the site (never a video's camera): the dust layer then
+// searches only the catalogue dots near the viewport (src/dust.js, ranksInView)
+function drawObjects({ interactive = false } = {}) {
   {
     const d = vd();
     // (the chart's own table: at any zoom; a video's lines: once the rows are readable, as its takes were cut)
@@ -2907,13 +2945,13 @@ function drawObjects() {
     px, py, hidden: !_dustEnabled || _bigBangMode,
     labels: _labelsEnabled && !DUST_LABELS_OFF && !_posterLabels, fillPictures: !!_iconFill,
     iconOf: _iconsEnabled && !_posterLabels ? (name,size,cat) => {
-      const slug=nameToSlug(name);
+      const slug=cachedSlug(name);
       if (_atomIconsHidden && cat === "atomic" && !_iconForce?.has(name)) return null;   // the periodic table is on
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug,size) || null;
     } : null,
-    iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:nameToSlug(name),cat}),
-    imagePriorityOf: (name,cat) => spaceImagePriority(nameToSlug(name),cat),
-    roomOf: (name, cat, logR) => iconRoomMult(nameToSlug(name), cat, logR),
+    iconSizeAt: (logR,name,cat) => icoSize * iconSizeMult({logR,slug:cachedSlug(name),cat}),
+    imagePriorityOf: (name,cat) => spaceImagePriority(cachedSlug(name),cat),
+    roomOf: (name, cat, logR) => iconRoomMult(cachedSlug(name), cat, logR),
   // (a forced one shows however small: the Eiffel Tower in a 16:9 video's wider shot)
   }).filter(p => (p.r*2 >= dustIconMin() || _iconForce?.has(p.name)) && !_iconHide?.has(p.name));
   const asObj = (o) => ({ o, sx:o.sx, sy:o.sy, room:roomR(o), imagePriority:o.imagePriority, importance:o.z ?? 3, curated:0 });
@@ -2970,57 +3008,39 @@ function drawObjects() {
   // --- Cluster detection: connected components within CLUSTER_THRESHOLD px ---
   const th2 = _posterLabels ? -1 : CLUSTER_THRESHOLD * CLUSTER_THRESHOLD; // poster: no clusters
   const clusters = [];
-  const assigned = new Set();
+  visitClusters(projected, th2, members => {
+    const groups = [...new Set(members.map(p => p.group).filter(Boolean))];
+    const hasSharedGroup = groups.length === 1 && members.every(p => p.group === groups[0]);
 
-  projected.forEach(o => {
-    if (assigned.has(o)) return;
-    const queue = [o];
-    const visited = new Set([o]);
-    while (queue.length) {
-      const p = queue.shift();
-      for (const q of projected) {
-        if (assigned.has(q) || visited.has(q)) continue;
-        const d2 = (p.sx - q.sx) ** 2 + (p.sy - q.sy) ** 2;
-        if (d2 <= th2) { visited.add(q); queue.push(q); }
+    if (members.length > 2 || hasSharedGroup) {
+      const cx = members.reduce((s, p) => s + p.sx, 0) / members.length;
+      const cy = members.reduce((s, p) => s + p.sy, 0) / members.length;
+      let label;
+      if (hasSharedGroup) {
+        label = groups[0];
+      } else {
+        const BH_SC = new Set(["primordial_bh", "stellar_bh", "supermassive_bh"]);
+        const subcats = [...new Set(members.map(p => p.subcat).filter(Boolean))];
+        // Exclude BH subcats — they get dedicated rotated labels along S line
+        const nonBH = subcats.filter(s => !BH_SC.has(s));
+        const catKey = Object.keys(CATEGORIES).find(k => CATEGORIES[k] === members[0].cat);
+        if (nonBH.length === 1 && SUBCAT_LABELS[nonBH[0]]) {
+          label = SUBCAT_LABELS[nonBH[0]];
+        } else if (nonBH.length >= 2 && nonBH.length <= 4) {
+          const parts = nonBH.map(s => SUBCAT_LABELS[s]).filter(Boolean);
+          label = parts.length >= 2 ? parts.slice(0, -1).join(", ") + " & " + parts[parts.length - 1] : catDisplayLabel(catKey);
+        } else if (nonBH.length === 0 && subcats.length > 0) {
+          // All subcats are BH — skip this cluster label (dedicated labels handle it)
+          label = null;
+        } else {
+          label = catDisplayLabel(catKey);
+        }
       }
-    }
-    if (visited.size >= 2) {
-      const members = [...visited];
-      members.forEach(p => assigned.add(p));
-
-      const groups = [...new Set(members.map(p => p.group).filter(Boolean))];
-      const hasSharedGroup = groups.length === 1 && members.every(p => p.group === groups[0]);
-
-      if (visited.size > 2 || hasSharedGroup) {
-        const cx = members.reduce((s, p) => s + p.sx, 0) / members.length;
-        const cy = members.reduce((s, p) => s + p.sy, 0) / members.length;
-        let label;
-        if (hasSharedGroup) {
-          label = groups[0];
-        } else {
-          const BH_SC = new Set(["primordial_bh", "stellar_bh", "supermassive_bh"]);
-          const subcats = [...new Set(members.map(p => p.subcat).filter(Boolean))];
-          // Exclude BH subcats — they get dedicated rotated labels along S line
-          const nonBH = subcats.filter(s => !BH_SC.has(s));
-          const catKey = Object.keys(CATEGORIES).find(k => CATEGORIES[k] === members[0].cat);
-          if (nonBH.length === 1 && SUBCAT_LABELS[nonBH[0]]) {
-            label = SUBCAT_LABELS[nonBH[0]];
-          } else if (nonBH.length >= 2 && nonBH.length <= 4) {
-            const parts = nonBH.map(s => SUBCAT_LABELS[s]).filter(Boolean);
-            label = parts.length >= 2 ? parts.slice(0, -1).join(", ") + " & " + parts[parts.length - 1] : catDisplayLabel(catKey);
-          } else if (nonBH.length === 0 && subcats.length > 0) {
-            // All subcats are BH — skip this cluster label (dedicated labels handle it)
-            label = null;
-          } else {
-            label = catDisplayLabel(catKey);
-          }
-        }
-        if (label !== null) {
-          clusters.push({ members, cx, cy, label, cat: members[0].cat });
-        } else {
-          // BH-only cluster: still suppress individual labels but no cluster label
-          members.forEach(o => { o._inCluster = true; o._clusterLabel = ""; });
-        }
+      if (label !== null) {
+        clusters.push({ members, cx, cy, label, cat: members[0].cat });
+      } else {
+        // BH-only cluster: still suppress individual labels but no cluster label
+        members.forEach(o => { o._inCluster = true; o._clusterLabel = ""; });
       }
     }
   });
@@ -3485,9 +3505,10 @@ function drawObjects() {
   // Dust fills whatever room the curated objects leave — it never sits on
   // a curated dot, icon or visible label.
   drawDust(lDust, {
+    invertX: interactive ? xS.invert : null, invertY: interactive ? yS.invert : null,
     px, py, cw, ch, mobile: _isMobile,
-    parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: nameToSlug,
-    bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[nameToSlug(name)] || 1),
+    parallax: parallaxOn(), reducedMotion:_reduceMotion, iconLayer: lIcons, depthKeyOf: cachedSlug,
+    bodySizeAt: (size, name) => size / (ICON_SIZE_MULT[cachedSlug(name)] || 1),
     visibilityEpoch: _objectVisibility.epoch,
     hidden: !_dustEnabled || _bigBangMode,
     pictures: _dustPictures,
@@ -3499,16 +3520,16 @@ function drawObjects() {
     // show it when there's room — not one a curated object already shows
     iconRoom: iconRoom(), iconMin: dustIconMin(),   // Settings → Icons (videos: setIconDensity)
     iconOf: _iconsEnabled && !_posterLabels ? (name, size) => {
-      const slug = nameToSlug(name);
+      const slug = cachedSlug(name);
       return CURATED_SLUGS.has(slug) ? null : iconUrlForSize(slug, size) || null;
     } : null,
     // as iconSizeMult, per-object multipliers included
-    iconSizeAt: (logR, name, cat) => icoSize * iconSizeMult({logR, slug: nameToSlug(name), cat}),
-    roomOf: (name, cat, logR) => iconRoomMult(nameToSlug(name), cat, logR),
-    imagePriorityOf: (name,cat) => spaceImagePriority(nameToSlug(name),cat),
+    iconSizeAt: (logR, name, cat) => icoSize * iconSizeMult({logR, slug: cachedSlug(name), cat}),
+    roomOf: (name, cat, logR) => iconRoomMult(cachedSlug(name), cat, logR),
+    imagePriorityOf: (name,cat) => spaceImagePriority(cachedSlug(name),cat),
     pictureChoice: _dustPictureChoice,   // chosen with the objects' pictures, in one pass
     iconBlend: (cat) => LUMINOUS_CATS.has(cat),   // luminous: no cast shadow
-    softSpaceOf:(cat,name)=>_softSpace&&isDiffuseSpaceArt(cat,nameToSlug(name)),
+    softSpaceOf:(cat,name)=>_softSpace&&isDiffuseSpaceArt(cat,cachedSlug(name)),
   }, {
     // Catalogue pictures share the same hierarchy: all curated candidates
     // outrank them, not just this frame's visible winners or moving labels.
@@ -3532,11 +3553,11 @@ function drawObjects() {
     // Stellar light and the transitional brown-dwarf shadow share one key.
     ...shownDots.filter(o=>o._showIcon&&STAR_BODY_FRAMES[o.slug]&&(STAR_GLOWS||BROWN_DWARFS.has(o.slug)))
       .map(o=>stellarShadowData({key:o.slug,slug:o.slug,sx:o.sx,sy:o.sy,r:icoSize*iconSizeMult(o)/2,logM:o.logM},o.color)),
-    ...dustIcons().filter(d=>STAR_BODY_FRAMES[nameToSlug(d.name)]&&(STAR_GLOWS||BROWN_DWARFS.has(nameToSlug(d.name))))
-      .map(d=>stellarShadowData({key:`dust:${d.i}`,...d,slug:nameToSlug(d.name)},"#ffd27a")),
+    ...dustIcons().filter(d=>STAR_BODY_FRAMES[cachedSlug(d.name)]&&(STAR_GLOWS||BROWN_DWARFS.has(cachedSlug(d.name))))
+      .map(d=>stellarShadowData({key:`dust:${d.i}`,...d,slug:cachedSlug(d.name)},"#ffd27a")),
     ...shownDots.filter(o => o._showIcon && (!iconIsLuminous(o) || SHADOWED_SCREEN_SPHERES.has(o.slug)))
       .map(o => ({ key: o.slug, sx: o.sx, sy: o.sy, r: icoSize * iconSizeMult(o) / 2, img: SHADOW_BY_SLUG[o.slug], round: SHADOW_SETTINGS_BY_SLUG[o.slug]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[o.slug]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[o.slug]?.registered || SHADOW_SETTINGS_BY_SLUG[o.slug]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[o.slug]?.anchorBase })),
-    ...dustIcons().filter(d => !d.blend || SHADOWED_SCREEN_SPHERES.has(nameToSlug(d.name))).map(d => ({ key: `dust:${d.i}`, ...d, img: SHADOW_BY_SLUG[nameToSlug(d.name)], round: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.registered || SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[nameToSlug(d.name)]?.anchorBase })),
+    ...dustIcons().filter(d => !d.blend || SHADOWED_SCREEN_SPHERES.has(cachedSlug(d.name))).map(d => ({ key: `dust:${d.i}`, ...d, img: SHADOW_BY_SLUG[cachedSlug(d.name)], round: SHADOW_SETTINGS_BY_SLUG[cachedSlug(d.name)]?.mode === "shared", roundOffsetScale: SHADOW_SETTINGS_BY_SLUG[cachedSlug(d.name)]?.roundOffsetScale, registered: SHADOW_SETTINGS_BY_SLUG[cachedSlug(d.name)]?.registered || SHADOW_SETTINGS_BY_SLUG[cachedSlug(d.name)]?.mode === "long", anchorBase: SHADOW_SETTINGS_BY_SLUG[cachedSlug(d.name)]?.anchorBase })),
   ],new Map(projected.map(o=>[o.slug,o])));
   drawDustShadows();
   const iconShadowKeys=new Set(lShadows.selectAll('g.icon-shadow').data().map(d=>d.key));
@@ -6977,7 +6998,7 @@ function redrawVectorsLight() {
   // user; see memory feedback-zoom-keep-labels.) If a transition feels slow,
   // the user records it slow and speeds it up in post — do NOT swap in the
   // dots-only renderer here; stranding the label layer is banned.
-  drawObjects();
+  drawObjects({ interactive: _userZoomGesture && !IN_VIDEO });
   drawHighlight();
   drawAxes();
   updateMinimap();
@@ -7148,8 +7169,11 @@ enableTrackpadPinch(svg.node(), [svg.node(), clickTargetContainer]);
 // chart shows the stills and never fetches the renderer and its molecules (public/hopf/)
 // (the chart draws them itself right after a pan/zoom redraw, so they don't trail a frame behind)
 let _hopfIcons = null, _cmbIcons = null;
-// the observable universe turning live, in 3D: the CMB around the zoom's cosmic web (src/cmb-object.js)
-startCmbIcons(document.getElementById("chart"), { busy: () => rafPending }).then(h => { _cmbIcons = h; });
+// the observable universe and Our Universe turning live, in 3D (src/cmb-object.js), in the videos only:
+// the plain chart shows their stills, as it does for the particles, Laniakea and the stars (the author,
+// 2026-12-25: redrawn every frame they cost half the frame rate whenever in view). ?cmb3d=1 shows them live.
+if (IN_VIDEO || new URLSearchParams(location.search).get("cmb3d") === "1")
+  startCmbIcons(document.getElementById("chart"), { busy: () => rafPending }).then(h => { _cmbIcons = h; });
 if (IN_VIDEO) startHopfIcons(document.getElementById("chart"), { busy: () => rafPending, dim: dollyDim }).then(h => { _hopfIcons = h; });
 let _laniakeaIcons = null;
 startLaniakeaIcons(document.getElementById("chart"), { busy: () => rafPending, dim: dollyDim }).then(h => { _laniakeaIcons = h; });

@@ -30,3 +30,33 @@ test('world positions and editorial order determine visibility, not pan or prior
   assert.deepEqual(select(objects.map(o=>({...o,sx:o.sx-1500,sy:o.sy+700}))),select(objects));
   assert.equal(priorityCircles(objects,p=>p.r,1,[{sx:0,sy:0,r:100}]).size,0);
 });
+
+// The packed routine against the plain one it replaced (2026-12-25): same winners, in the same
+// order, on random layouts with blockers, missing priorities and NaN positions.
+function plainPriorityCircles(items, radiusOf, room = 1, blockers = []) {
+  const reserved = blockers.map(o => ({ sx:o.sx, sy:o.sy, r:radiusOf(o), imagePriority:o.imagePriority ?? 1 }));
+  const visible = new Set();
+  for (const item of items) {
+    const r = radiusOf(item);
+    const blocked = reserved.some(other => {
+      if (other.imagePriority > (item.imagePriority ?? 1)) return false;
+      const distance = (r + other.r) * room;
+      return (item.sx-other.sx)**2 + (item.sy-other.sy)**2 < distance**2;
+    });
+    if (!blocked) visible.add(item);
+    reserved.push({sx:item.sx,sy:item.sy,r,imagePriority:item.imagePriority ?? 1});
+  }
+  return visible;
+}
+{
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  for (let t = 0; t < 500; t++) {
+    const n = 1 + Math.floor(rnd() * 80), span = 20 + rnd() * 900;
+    const all = Array.from({ length: n }, (_, id) => ({ id, sx: rnd() < .03 ? NaN : rnd() * span, sy: rnd() * span,
+      imagePriority: rnd() < .2 ? undefined : rnd() < .1 ? -Infinity : Math.floor(rnd() * 4), room: 2 + rnd() * 30 }));
+    const blockers = all.slice(0, Math.floor(rnd() * 5)), items = all.slice(blockers.length), room = .5 + rnd();
+    const ids = set => [...set].map(o => o.id).join();
+    assert.equal(ids(priorityCircles(items, c => c.room, room, blockers)), ids(plainPriorityCircles(items, c => c.room, room, blockers)));
+  }
+}
