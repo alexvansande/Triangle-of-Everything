@@ -98,7 +98,10 @@ async function renderRange(t0, t1, file, label) {
       // same 256-px compositor tile (device x 512-768 from the top), a tile captured before it was rastered (the author:
       // "a rectangle blinking in the top", and glows under objects blinking)
       "--run-all-compositor-stages-before-draw", "--disable-checker-imaging", "--disable-new-content-rendering-timeout",
-      "--disable-threaded-animation", "--disable-threaded-scrolling", "--disable-image-animation-resync"],
+      "--disable-threaded-animation", "--disable-threaded-scrolling", "--disable-image-animation-resync",
+      // the zoom's frame in the page's own process: in one of its own, Chrome 159 lays it out at 1/dpr of its size (2026-12-28: the
+      // flight of "A ruler for aliens" filled the top left 60% of a draft)
+      ...(ZOOM ? ["--disable-site-isolation-trials", "--disable-features=IsolateOrigins,site-per-process"] : [])],
   });
   browsers.add(browser);
   if (stalled) { await browser.close(); return; }

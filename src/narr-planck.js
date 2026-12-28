@@ -42,9 +42,9 @@ export function drawPlanck(ctx, W, H, T, t, chart) {
   // ══════════ part 1 ══════════
   // ── a message to a galaxy far away; the answer, a tiny black hole
   if (T.alien != null && t < T.hist + 0.95) { const al = 1, fly = ZOOM ? on("ans", 0.7) : 1; veil(al * fly); stars(al * fly);
-    const q = ZOOM ? 1 : on("ans", 0.9), gx = W * 0.68 - 6 * S * t, gy = H * 0.2; pic("milky-way", gx, gy, (150 + 3 * t) * S, al * (0.12 + 0.83 * (1 - q)), 0.35 + 0.012 * t);
+    const q = ZOOM ? 1 : on("ans", 0.9), gx = W * 0.68 - 6 * S * t, gy = H * 0.2; if (!ZOOM) pic("milky-way", gx, gy, (150 + 3 * t) * S, al * (0.12 + 0.83 * (1 - q)), 0.35 + 0.012 * t);
     // the message: what we'd send, a row of ticks, a ruler going out
-    const s = on("signal", 0.6) * (1 - on("ask", 0.8)), x0 = W * 0.2, y0 = H * 0.6; dot(x0, y0, 5 * S, "#a5f3b0", al * on("alien", 0.8, 0.4) * (1 - q)); glow(x0, y0, 26 * S, "150,240,180", 0.6 * al * on("alien", 0.8, 0.4) * (1 - q));
+    const s = (ZOOM ? 0 : 1) * on("signal", 0.6) * (1 - on("ask", 0.8)), x0 = W * 0.2, y0 = H * 0.6; dot(x0, y0, 5 * S, "#a5f3b0", al * on("alien", 0.8, 0.4) * (1 - q)); glow(x0, y0, 26 * S, "150,240,180", 0.6 * al * on("alien", 0.8, 0.4) * (1 - q));
     for (let i = 0; i < 9; i++) { const u = ((t * 0.42 + i / 9) % 1), X = lerp(x0, gx, u), Y = lerp(y0, gy, u), a = Math.atan2(gy - y0, gx - x0) + Math.PI / 2, L = (i % 3 ? 6 : 12) * S * (1 - 0.6 * u); line(X - Math.cos(a) * L, Y - Math.sin(a) * L, X + Math.cos(a) * L, Y + Math.sin(a) * L, "#a5f3b0", al * s * Math.sin(Math.PI * u), 2.6); }
     word("how long is “1”?", cx, ZOOM ? H * 0.68 : H * 0.42, 38, "#ffffff", al * on("signal", 0.5, 0.6) * (1 - on("ans", 0.6)));
     const z = on("tiny", 1.3), R = lg(lerp(20, 96, q), 5, z) * S; const gone = 1 - on("hist", 0.9); hole(cx, cy, R, al * on("ans", 0.9) * gone); word("tiny black holes", cx, cy + 62 * S, 34, GOLD, al * on("tiny", 0.5, 0.5) * gone); }
