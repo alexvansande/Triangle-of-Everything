@@ -31,7 +31,7 @@ EDL = [
  (T,"rule", 102.10, 107.02, {}),   # New forces and new particles emerge when the energy of the binding force keeping them together
  (T,"rule", 107.96, 110.42, {"gap": 0.3}),   # is higher than the background temperature of the universe.
  (T,"rule", 111.70, 116.62, {}),   # So one by one, every particle is created, like droplets of rain forming into a cloud.
- (T,"forces", 126.76, 127.44, {}),   # The forces separate.
+ (T,"forces", 126.76, 127.44, {"e": 128.0}),   # The forces separate.
  (T,"forces", 143.94, 146.24, {}),   # The strong force first, then the Higgs field.
  (T,"forces", 147.36, 149.46, {}),   # And now things require energy to change their speed.
  (T,"forces", 150.28, 150.74, {}),   # That's mass.

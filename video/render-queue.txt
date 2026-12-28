@@ -228,7 +228,9 @@
 # The author may record the voice again on Dec 28: a new take gets its own render, so this one isn't uploaded until the author says which.
 # 2026-12-28 (the author: "You can start rendering the four videos. Two of them are mostly ready in terms of visuals"): the Big Bang and the
 # black holes with the voice of rec116, then the two Planck parts (rec115; the author hasn't seen these two's pictures before the drafts of today).
-long-05-condensation
+# long-05-condensation
 short-13-spinning-black-holes
-short-14-planck-units
-short-15-planck-pixels
+# short-14-planck-units
+# short-15-planck-pixels
+# (later on 2026-12-28, the author: "spinning black holes: set it to full render tonight"; the Big Bang waits for a red dwarf line recorded again,
+# the two Planck parts for notes on the visuals: take the # off when they are ready)

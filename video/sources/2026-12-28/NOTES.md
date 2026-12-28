@@ -35,12 +35,12 @@ Humans, Earth and water as the bases; the two limits and the Planck point; const
 
 ### Wrong, left out
 - "It expands **inwards** by creating space all the time" (31 s): space doesn't expand inwards. The try before it, "it expands by creating space", is right and is the one used.
-- "But **light** may still survive around some red **waters**" (287 s): that is what three transcriptions hear; the script says "life" and "dwarfs". Take 3's sentence used instead.
+- "But **light** may still survive around some red **waters**" (287 s): that is what three transcriptions hear; the script says "life" and "dwarfs". Take 3's sentence used instead. The author will record this line again.
 
 ### Left out: true only in theory, and the video was over 3:00
 - "Then all the matter will have become energy again" (335 s): black holes do evaporate into light and particles, but the rest of matter goes only if protons decay, which has never been seen.
 - "Gravity will increase density" (248 s): right, but it repeats the line before it.
-- "The fields of the universe separate as they cool down in different rates" (135 s): cut short it sounded broken off (the author), so the try before it is used: "The forces separate." (126.8 s).
+- "The fields of the universe separate as they cool down in different rates" (135 s): cut short it sounded broken off (the author), so the try before it is used: "The forces separate." (126.8 s). A puff of breath ("ah") after "separate" (128.0-128.2 s) is cut (the author).
 
 ### Imprecise, kept
 - "Then electromagnetism and the weak force separate": spoken "separates".
