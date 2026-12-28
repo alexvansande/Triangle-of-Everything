@@ -60,3 +60,6 @@ The two limits, the condensation rule, mass from the Higgs field, plasma, water'
 
 ### Dive in the Planck realm, draft 3: on circles of cells
 Counting steps from cell to cell, all the cells n away make a hexagon. By distance they don't: the cells nearest to a true circle are the hexagon up to 4 cells out, and from 5 out they round off (36 cells for 5, 42 for 6, 54 for 8). `ringCells` in `src/narr-crystals.js` draws those, so "once around" is 54, 48, 42, 36, 24, 18, 12 and 6 frames.
+
+### The Big Bang: "nothing else can happen"
+"And nothing else can happen" (345.7 s), said right after "and nothing else will happen" (343.1 s) in the same recording, replaces it (the author, 2026-12-28).

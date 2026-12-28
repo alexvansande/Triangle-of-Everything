@@ -53,7 +53,8 @@ EDL = [
  (T,"late", 281.76, 284.72, {}),   # In a few trillion years, most of those stars will have faded,
  ("rec116b","late", 286.90, 289.19, {}),   # but life may still survive around some red dwarfs. (said "light": clipped after "li", a puff in the mix, patch-life.py)
  (T,"late", 298.50, 301.84, {}),   # And in ten to the hundred years, the last black holes will have evaporated.
- (T,"end", 341.36, 344.18, {}),   # The universe will be uniform, and nothing else will happen.
+ (T,"end", 341.36, 342.36, {}),   # The universe will be uniform,
+ (T,"end", 345.66, 347.00, {"gap": 0.16}),   # and nothing else can happen. (the try right after "will happen": the author, 2026-12-28)
  (T,"end", 352.76, 356.08, {}),   # The universe, once again, will be one with everything,
  (T,"end", 357.18, 359.20, {}),   # and the clocks will tick for the last time.
 ]

@@ -2454,7 +2454,7 @@ But in the meantime, the average density of the universe will keep decreasing. T
 
 In a few trillion years, most of those stars will have faded, but life may still survive around some red dwarfs. And in ten to the hundred years, the last black holes will have evaporated.
 
-The universe will be uniform, and nothing else will happen. The universe, once again, will be one with everything, and the clocks will tick for the last time.
+The universe will be uniform, and nothing else can happen. The universe, once again, will be one with everything, and the clocks will tick for the last time.
 
 ## Spinning black holes (short-13-spinning-black-holes)
 
