@@ -87,8 +87,8 @@ export function makeParticles(NB) {
   const balls = inst(new THREE.IcosahedronGeometry(0.5, 5), NB, { aRgb: 3, aFx: 2, aA: 1 }, new THREE.ShaderMaterial({ uniforms: u, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,   // (aA: how much of what is behind it a ball hides)
     vertexShader: V3.replace("attribute vec3 aRgb;", "attribute vec3 aRgb; attribute float aA; varying float vA;").replace("vF = aFx;", "vF = aFx; vA = aA;"),
     fragmentShader: `varying float vA; varying vec3 vN, vV, vC, vP, vK; varying vec2 vF; uniform float uT, uHeat; uniform vec3 uHot; ${FADE} ${NOISE}
-      void main() { vec3 n = normalize(vN), v = normalize(vV); float nv = max(dot(n, v), 0.0), fr = pow(1.0 - nv, 2.5), g = vF.x;
-        float s = fbm(vP * 5.0 + vF.y * 17.0 + vec3(0.0, 0.5 * uT, 0.0)), s2 = fbm(vP * 9.0 + 3.0 * s - vec3(0.4 * uT, 0.0, vF.y)), veins = pow(1.0 - abs(2.0 * s2 - 1.0), 9.0);
+      void main() { vec3 n = normalize(vN), v = normalize(vV); float nv = max(dot(n, v), 0.0), fr = pow(max(0.0, 1.0 - nv), 2.5), g = vF.x;
+        float s = fbm(vP * 5.0 + vF.y * 17.0 + vec3(0.0, 0.5 * uT, 0.0)), s2 = fbm(vP * 9.0 + 3.0 * s - vec3(0.4 * uT, 0.0, vF.y)), veins = pow(max(0.0, 1.0 - abs(2.0 * s2 - 1.0)), 9.0);
         float dif = max(dot(n, vK), 0.0), sp = pow(max(dot(n, normalize(vK + v)), 0.0), 70.0);
         vec3 solid = vC * (0.10 + 0.95 * dif) * (0.75 + 0.5 * s) + sp * 0.9 + fr * (vC * 0.5 + uHot * uHeat * 0.6);
         vec3 light = vC * (0.16 + 0.75 * s * s * nv + 1.9 * fr) + mix(vC, vec3(1.0), 0.18) * (0.8 * veins * nv + 0.5 * pow(nv, 9.0)) + sp * 0.8;
@@ -101,7 +101,7 @@ export function makeParticles(NB) {
       void main() { float nv = abs(dot(normalize(vN), normalize(vV))), run = 0.7 + 0.5 * sin(26.0 * vP.y - 9.0 * uT + vF.y * 6.0); gl_FragColor = vec4(mix(vC, vec3(1.0), 0.5 * (0.5 + vP.y)) * (0.25 + 1.5 * nv * nv) * run * vF.x * fade(vV), 0.0); }` }));
   const skins = inst(new THREE.IcosahedronGeometry(0.5, 5), 1400, { aRgb: 3, aFx: 2 }, new THREE.ShaderMaterial({ uniforms: u, ...add, vertexShader: V3,
     fragmentShader: `varying vec3 vN, vV, vC, vP; varying vec2 vF; uniform float uT; ${FADE} ${NOISE}
-      void main() { float nv = max(dot(normalize(vN), normalize(vV)), 0.0), fr = pow(1.0 - nv, 2.2), s = fbm(vP * 5.0 + vF.y * 9.0 + vec3(0.3 * uT)); gl_FragColor = vec4(vC * vF.x * (0.05 + 0.75 * fr * (0.5 + s)) * smoothstep(0.0, 0.12, nv) * fade(vV), 0.0); }` }));
+      void main() { float nv = max(dot(normalize(vN), normalize(vV)), 0.0), fr = pow(max(0.0, 1.0 - nv), 2.2), s = fbm(vP * 5.0 + vF.y * 9.0 + vec3(0.3 * uT)); gl_FragColor = vec4(vC * vF.x * (0.05 + 0.75 * fr * (0.5 + s)) * smoothstep(0.0, 0.12, nv) * fade(vV), 0.0); }` }));
   // nucleons: the twisted three-lobed die of the other videos and of the atom lab's nuclei (src/narr-diagrams.js protonDice,
   // public/hopf/atom-cloud.js), red, green and blue with a bright seam; a neutron is the same ball in grey. aN = (how far it
   // is squished: 0 three balls just pressed together, 1 the die; grey; -1 where its colours run the other way; alpha)
@@ -113,7 +113,7 @@ export function makeParticles(NB) {
     fragmentShader: `varying vec3 vN, vV, vP, vK; varying vec4 vA; ${FADE} ${DIE}
       void main() { vec3 p = normalize(vP), n = normalize(vN), v = normalize(vV); if (dot(n, v) < 0.0) n = -n; float U = mod((atan(p.y, p.x) * vA.z - 2.1 * vA.x * p.z) / TH + 0.5 * (1.0 - vA.x), 3.0), f = fract(U), w = max(fwidth(vP.x) + fwidth(vP.y), 0.004), seam = smoothstep(0.045 + w, 0.0, min(f, 1.0 - f)) * smoothstep(1.0, 0.8, abs(p.z));
         vec3 c = U < 1.0 ? vec3(1.0, 0.022, 0.022) : U < 2.0 ? vec3(0.022, 0.76, 0.08) : vec3(0.038, 0.17, 1.0); c = mix(c, vec3(0.50, 0.53, 0.62), vA.y);
-        float dif = max(dot(n, vK), 0.0), sp = pow(max(dot(n, normalize(vK + v)), 0.0), 40.0), rim = pow(1.0 - max(dot(n, v), 0.0), 2.0); vec3 L = c * (0.20 + 1.05 * dif) + 0.55 * sp + c * 0.45 * rim; L = mix(L, vec3(1.0), 0.42 * seam);
+        float dif = max(dot(n, vK), 0.0), sp = pow(max(dot(n, normalize(vK + v)), 0.0), 40.0), rim = pow(max(0.0, 1.0 - max(dot(n, v), 0.0)), 2.0); vec3 L = c * (0.20 + 1.05 * dif) + 0.55 * sp + c * 0.45 * rim; L = mix(L, vec3(1.0), 0.42 * seam);
         gl_FragColor = vec4(L * fade(vV) * vA.w, vA.w); }` }));
   // atoms as the atom lab has them: a cloud of dots, each a place the electron is, going round its nucleus. aC place and
   // radius; aE where the electron came in from, and how far it has spread into the cloud (0..1); aH colour and strength

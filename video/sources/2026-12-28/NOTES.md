@@ -69,3 +69,4 @@ Counting steps from cell to cell, all the cells n away make a hexagon. By distan
 - The zoom down starts from the whole Earth (dive stills from scale 7.5, `dive-stills.mjs`).
 - The spiral: every step, sideways or through time, crosses a face of a cell (checked over 400 frames). It is 6 cells out (was 4), a turn is 42 frames, and it opens as a round spiral.
 - The circles are the cells a true circle of that radius passes through; nothing random.
+- After draft 4 (the author, 2026-12-28): the black pixel that blinked on the spiral (110.93 s, one frame) was `pow(1.0 - |n·v|)` going below zero by rounding; guarded with `max(0.0, …)` here and in the other 3D shaders. The "1" at the vertex comes only when the chart turns over. Approved for the full render.

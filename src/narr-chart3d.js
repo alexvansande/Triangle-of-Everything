@@ -153,13 +153,13 @@ const GROUND = {
       vec2 gr = vec2(0.0); for (int i = 0; i < ${OCT}; i++) { if (uAmp[i] == 0.0) continue; float a = float(i) * 2.4, k = 6.2831853 / exp2(float(i) - 8.0); vec2 d = vec2(cos(a), sin(a)); gr += d * uAmp[i] * k * cos(k * dot(vec2(r, m), d) + uPh[i]); }
       gr *= uRip; { vec2 bq = (vec2(r, m) - uBox.xy) / (2.0 * uBox.z) + 0.5; if (uBK > 0.0 && min(min(bq.x, bq.y), min(1.0 - bq.x, 1.0 - bq.y)) > 0.0) gr += texture2D(uBump, bq).gb * uBK; }
       vec3 n = normalize(vec3(-gr.x, 1.0, gr.y)), V = cameraPosition - vW; float vd = length(V); V /= vd;
-      float dif = max(dot(n, uKey), 0.0) / uKey.y, fre = pow(1.0 - max(dot(n, V), 0.0), 4.0), sp = pow(max(dot(n, normalize(uKey + V)), 0.0), 90.0);
+      float dif = max(dot(n, uKey), 0.0) / uKey.y, fre = pow(max(0.0, 1.0 - max(dot(n, V), 0.0)), 4.0), sp = pow(max(dot(n, normalize(uKey + V)), 0.0), 90.0);
       float behind = smoothstep(-e, e, m - 3.0 * r - ${K43} - uFront);   // denser than the universe is now: already made
       float g = max(ln(r, 1.1), ln(m, 1.1)) * 0.6 + max(ln(r * 0.1, 1.3), ln(m * 0.1, 1.3)) + 0.55 * uG1 * max(ln(r * 5.0, 1.0), ln(m * 5.0, 1.0)) + 0.55 * uG2 * max(ln(r * 2.0, 1.0), ln(m * 2.0, 1.0)), lit = mix(uAhead, 1.0, behind);   // ahead of the front: the chart to come, dim
       vec3 L = c * lit * (0.3 + 0.7 * dif * dif) + vec3(0.28, 0.36, 0.85) * g * (0.09 + 0.10 * max(uG1, uG2)) * uGrid * lit;
       L += lit * uGround * (0.10 * sp * vec3(0.8, 0.85, 1.0) + 0.05 * fre * vec3(0.5, 0.45, 1.0));
       // the heat of the moment, in the ground itself: it glows, in veins that fold slowly
-      if (uHeat > 0.001) { vec3 q = vec3(r, m, 0.0) / uDist * 2.2; float w = fbm(q + vec3(0.0, 0.0, 0.11 * uT)), f = fbm(q * 1.7 + 2.5 * w + vec3(0.0, 0.0, 0.07 * uT)), ve = pow(1.0 - abs(2.0 * f - 1.0), 7.0);
+      if (uHeat > 0.001) { vec3 q = vec3(r, m, 0.0) / uDist * 2.2; float w = fbm(q + vec3(0.0, 0.0, 0.11 * uT)), f = fbm(q * 1.7 + 2.5 * w + vec3(0.0, 0.0, 0.07 * uT)), ve = pow(max(0.0, 1.0 - abs(2.0 * f - 1.0)), 7.0);
         L += uGround * uHeat * (0.6 + 0.4 * dif) * (uHot * (0.012 + 0.22 * ve * w) + vec3(0.30, 0.04, 0.34) * 0.16 * w * w); }
       // the edge of the moment's density: white, brightest where it is now
       { float d = (m - 3.0 * r - ${K43} - uFront) / 3.1623, b = d / min(min(0.13 * uDist, 5.0), 0.3 + 0.13 * max(93.1 - uFront, 0.0) / 3.1623); L += uWake * tri * behind * vec3(0.95) * exp(-max(b, 0.0) * 1.6); }
