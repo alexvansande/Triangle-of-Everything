@@ -33,8 +33,10 @@ if (has("--mix")) {
 if (has("--render")) for (const t of spec.takes) run("node", ["scripts/narration-render.mjs", t, "--url", URL, "--workers", process.env.WORKERS || "4", ...(full ? [] : ["--subframes", "1", "--dpr", "1.6666667"]), "--chrome", CHROME, "--out", `${pics}/${t}.mp4`]);
 if (has("--render") || has("--join")) {
   const n = len.map(l => Math.round(l * FPS)), out = `${pics}/${name}.mp4`;
-  run("ffmpeg", ["-v", "error", "-y", ...spec.takes.flatMap(t => ["-i", `${pics}/${t}.mp4`]), "-i", `${dir}/mix.m4a`, "-filter_complex",
-    spec.takes.map((_, i) => `[${i}:v]${i === last ? "" : `tpad=stop=30:stop_mode=clone,trim=end_frame=${n[i]},`}setpts=N/${FPS}/TB,fps=${FPS},format=yuv420p,setsar=1[v${i}]`).join(";") + ";" + spec.takes.map((_, i) => `[v${i}]`).join("") + `concat=n=${W.length}:v=1:a=0[v]`,
-    "-map", "[v]", "-map", `${W.length}:a`, "-c:v", "libx264", "-preset", "medium", "-crf", full ? "16" : "20", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out]);
+  // `dissolve: [s, s, …]`: the last picture of a chapter melts into the next over that long, after the join (0: a plain cut); the length stays
+  const D = spec.dissolve || [], v = spec.takes.map((_, i) => `[${i}:v]${i === last ? "" : `tpad=stop=90:stop_mode=clone,trim=end_frame=${n[i] + Math.round((D[i] || 0) * FPS)},`}settb=1/${FPS},setpts=N,fps=${FPS},format=yuv420p,setsar=1[v${i}]`);
+  let prev = "v0", frames = n[0]; for (let i = 1; i <= last; i++) { const d = D[i - 1] || 0, o = `j${i}`; v.push(d ? `[${prev}][v${i}]xfade=duration=${d}:offset=${frames / FPS}[${o}]` : `[${prev}][v${i}]concat=n=2:v=1:a=0,settb=1/${FPS},fps=${FPS}[${o}]`); prev = o; frames += n[i]; }
+  run("ffmpeg", ["-v", "error", "-y", ...spec.takes.flatMap(t => ["-i", `${pics}/${t}.mp4`]), "-i", `${dir}/mix.m4a`, "-filter_complex", v.join(";"),
+    "-map", `[${prev}]`, "-map", `${W.length}:a`, "-c:v", "libx264", "-preset", "medium", "-crf", full ? "16" : "20", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out]);
   console.log(out);
 }
