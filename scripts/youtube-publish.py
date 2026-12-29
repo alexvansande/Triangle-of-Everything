@@ -52,6 +52,18 @@ def load(p, default=None):
 
 
 # ---------- description ----------
+def chapters(v):
+    """The chapter list ("chapters": [["0:00", "title"], ...] in youtube.json). YouTube makes chapters of the times in a
+    description when the first is 0:00, there are three or more, in order, and each lasts 10 s or longer. Not for Shorts."""
+    L = v.get("chapters")
+    if not L:
+        return ""
+    secs = [sum(int(x) * 60 ** i for i, x in enumerate(reversed(t.split(":")))) for t, _ in L]
+    if secs[0] != 0 or len(L) < 3 or any(b - a < 10 for a, b in zip(secs, secs[1:])):
+        raise SystemExit(f'{v["take"]}: chapters must start at 0:00, be three or more, and last at least 10 s each')
+    return "\n\nChapters\n" + "\n".join(f"{t} {n}" for t, n in L)
+
+
 def description(v):
     """The blurb, then video/DESCRIPTION.md with the track filled in, then the
     incompetech credit block for the track."""
@@ -84,7 +96,7 @@ def description(v):
     # a take with no scene file (the zoom, rendered from the powers-of-ten tool) lists its images in youtube.json
     images = ("Images\n" + "\n".join(v["images"])) if v.get("images") else photo_credits(v["take"])
     # the music credit closes the Links section (the file's last paragraph), no blank line between
-    return f'{v["blurb"]}{watch}\n\n{body.strip()}\n{credit}\n' + (f"\n{images}\n" if images else "")
+    return f'{v["blurb"]}{chapters(v)}{watch}\n\n{body.strip()}\n{credit}\n' + (f"\n{images}\n" if images else "")
 
 
 def photo_credits(take):
