@@ -4740,7 +4740,7 @@ const creditsHTML = (track) => `<div id="narr-credits" aria-hidden="true"><div c
   <dl>
     <dt>Design and narration</dt><dd>Alex Van de Sande</dd>
     <dt>Inspired by the paper</dt><dd>“All objects and some questions”<span>Charles H. Lineweaver and Vihan M. Patel · Am. J. Phys. 2023</span></dd>
-    <dt>Music</dt><dd>${track ? `${[].concat(track).map(t => `“${t}”`).join(", ").replace(/, ([^,]*)$/, " and $1")} by ` : ""}Kevin MacLeod<span>incompetech.com · CC BY 4.0</span></dd>
+    <dt>Music</dt><dd>${track ? `${[].concat(track).map(t => `“${t}”`).join(", ").replace(/, ([^,]*)$/, " and $1")} by ` : ""}Kevin&nbsp;MacLeod<span>incompetech.com · CC BY 4.0</span></dd>
   </dl>
   <div class="nc-url"><span>More at</span>triangleofeverything.com</div>
 </div></div>`;

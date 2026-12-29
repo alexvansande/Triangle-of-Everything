@@ -30,7 +30,7 @@ if (has("--mix")) {
   fs.writeFileSync(`${dir}/words.json`, JSON.stringify({ audio: "audio.m4a", duration: at[last] + len[last], words: W.flatMap((w, i) => w.words.map(([x, a, e]) => [x, +(a + at[i]).toFixed(3), +(e + at[i]).toFixed(3)])) }));
   run(process.env.PYTHON || "python3", ["scripts/narration-sound.py", dir, `${dir}/timeline.json`]);
 }
-if (has("--render")) for (const t of spec.takes) run("node", ["scripts/narration-render.mjs", t, "--url", URL, "--workers", process.env.WORKERS || "4", ...(full ? [] : ["--subframes", "1", "--dpr", "1.6666667"]), "--chrome", CHROME, "--out", `${pics}/${t}.mp4`]);
+if (has("--render")) for (const t of spec.takes) run("node", [JSON.parse(fs.readFileSync("video/zoom-takes.json"))[t] ? "scripts/render-zoom-queued.mjs" : "scripts/narration-render.mjs", t, "--url", URL, "--workers", process.env.WORKERS || "4", ...(full ? [] : ["--subframes", "1", "--dpr", "1.6666667"]), "--chrome", CHROME, "--out", `${pics}/${t}.mp4`]);
 if (has("--render") || has("--join")) {
   const n = len.map(l => Math.round(l * FPS)), out = `${pics}/${name}.mp4`;
   // `dissolve: [s, s, …]`: the last picture of a chapter melts into the next over that long, after the join (0: a plain cut); the length stays

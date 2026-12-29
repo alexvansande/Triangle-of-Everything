@@ -753,3 +753,17 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
 - `port3: { on, dur, from: [r, m] }` and `port3: { catch: true }` (3D map): a round window with the atoms' simulation in it, out of a place on the map and back into it (`src/narr-atoms-port.js`, long-05-condensation).
 - `fx: "vanish"` with `sec` and `hits: [[s, pan, size], …]`: a small puff of air for each thing that goes out. The times for a scene are `window.__goneTimes()` on its page.
 - `rulers: { size, mass, dur }` (0..1): the chart's own two rulers brought in one at a time, each drawn along as it comes; with `units: true` to have them up (short-14).
+
+## Long videos in chapters (horizontal)
+
+Long videos 4 and 5 (`long-06-temperature`, `long-07-pixels`) are made of the Shorts' scenes, whose settings can't share one page. Each
+chapter is its own take (`public/narration/<take>`, `"stage": "landscape"`, credits 0.01 except the last) with a scene that imports its
+Short's scene. `video/chapters/<name>.json` lists the takes, the music and the dissolves between them.
+
+    PYTHON=<python with numpy> node scripts/narration-chapters.mjs <name> --mix       # the sound of the whole film
+    node scripts/narration-chapters.mjs <name> --render [--full]                      # each chapter's picture, then the film
+    node scripts/narration-chapters.mjs <name> --join                                 # only the joining again
+
+A chapter over the powers-of-ten zoom goes in `video/zoom-takes.json`. The last chapter's scene names every track in `backings` (credits).
+What draws over the chart reads its size from `src/narr-frame.js` (or `W > H` in a file narration.js imports at its top), so that it fits
+both shapes. The nightly queue does not know these films yet.

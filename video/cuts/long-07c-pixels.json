@@ -1,0 +1,12 @@
+{
+  "title": "long-07c-pixels",
+  "blurb": "",
+  "stage": "landscape",
+  "gap": 1.2,
+  "segments": [
+    {
+      "take": "short-15-planck-pixels",
+      "from": "See here we are"
+    }
+  ]
+}
