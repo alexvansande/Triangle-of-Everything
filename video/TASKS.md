@@ -92,6 +92,7 @@ Tuesdays 06:00 on YouTube, 08:30 on X. Nothing already scheduled moves: the Tues
 - 2027-03-23 Into the Planck realm (`short-15-planck-pixels`)
 - 2027-03-30 **the fifth long video** (spinning black holes and Planck)
 Not yet in `video/youtube.json` nor on X: each needs its upload, and its X text from the author.
+The author confirmed these dates (2026-12-28). **Maybe, in April** (first free Tuesday 2027-04-06): one last long video combining all the long ones (the author: "if nothing else comes up I might end all up with another long video that combines all the other long videos as the last to go in April"). Not decided. If it happens, the farewell line written for the end of the fifth video belongs there.
 
 ## In progress
 
