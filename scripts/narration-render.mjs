@@ -233,7 +233,7 @@ async function renderRange(t0, t1, file, label) {
       // the sub-frames, centred on t across the shutter, averaged
       acc.fill(0);
       for (let k = 0; k < SUB; k++) {
-        const ts = t + ((k + 0.5) / SUB - 0.5) * SHUTTER / FPS;
+        const ts = Math.max(0, t + ((k + 0.5) / SUB - 0.5) * SHUTTER / FPS);   // (never before the start: half of the first frame was black, 2026-12-29)
         await drawAt(ts, `; window.__vclock.step(${1000 / FPS / SUB})`);
         await waitPending(ts);
         const px = await sharp(Buffer.from(await shot(), "base64")).removeAlpha().resize(W, H).raw().toBuffer();

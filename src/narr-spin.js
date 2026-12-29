@@ -52,7 +52,7 @@ export function drawSpin(ctx, W, H, T, t, chart) {
     const al = bg, k0 = lg(118 * S / RE, 150 * S / 50000, sm((t - T.esc) / (T.deep - T.esc - 1.2))), k = t < T.deep ? k0 : lg(150 * S / 50000, HZ / RS, sm((t - T.deep) / (T.light + 0.9 - T.deep)));
     const X = Math.max(W, H), sq = T.squeeze, gone = on("deep", 1.6, 0.2);
     // the Earth: itself at first; as we go in past its surface, only its mass, at the middle
-    const er = RE * k; if (er < X * 3 && t < sq && earth?.complete) { ctx.globalAlpha = al * (1 - gone); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, er, 0, TAU); ctx.clip(); const z = er * 2.06; ctx.drawImage(earth, cx - z / 2, cy - z / 2, z, z); ctx.restore(); ctx.globalAlpha = 1; }
+    const er = RE * k; if (er < X * 3 && t < sq && earth?.complete) { ctx.globalAlpha = al * (1 - gone) * sm((X * 3 - er) / (X * 2.2)); /* gone by the size it stops being drawn at: it blinked out half lit, 2026-12-29 */ ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, er, 0, TAU); ctx.clip(); const z = er * 2.06; ctx.drawImage(earth, cx - z / 2, cy - z / 2, z, z); ctx.restore(); ctx.globalAlpha = 1; }
     if (gone > 0.01 && t < sq) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 26 * S); g.addColorStop(0, `rgba(190,225,255,${0.95 * al * gone})`); g.addColorStop(0.2, `rgba(120,190,255,${0.5 * al * gone})`); g.addColorStop(1, "rgba(90,160,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 26 * S, 0, TAU); ctx.fill(); word("all of the Earth’s mass", cx, cy + 40 * S, 19, "#cfe6ff", al * on("deep", 0.6, 0.9) * (1 - on("light", 0.5))); }
     // the rings, a distance and the speed needed there
     const RINGS = [50000, 20000, 10000, 1000, 100, 10, 1, 0.1, 0.01, 0.001, 1e-4, 1e-5]; let i = 0;
