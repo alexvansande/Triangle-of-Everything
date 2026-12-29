@@ -16,7 +16,10 @@
 // (`createFields`) steps the springs from the last cue, so a frame depends on the time it shows and a few seconds
 // before it. All in a 720 × 1280 frame.
 
-const TAU = Math.PI * 2, SP = 28, COLS = 30, ROWS = 29, N = COLS * ROWS, R0 = SP * 0.36;
+// (a 16:9 video, `globalThis.__narrWide` set by narration.js before this loads: a wider field, OI columns further left, drawn at the
+// frame's height and centred between the rulers: long video 4)
+const WIDE = !!globalThis.__narrWide, OI = WIDE ? 12 : 1, MX = WIDE ? 1.75 : 1, YTOP = 340, YSEE = 930;
+const TAU = Math.PI * 2, SP = 28, COLS = WIDE ? 52 : 30, ROWS = 29, N = COLS * ROWS, R0 = SP * 0.36;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, u) => a + (b - a) * clamp(u);
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -45,7 +48,7 @@ const label = (ctx, text, x, y, rgb, align = "left", a = 1, px = 30) => { ctx.fo
 function layer(o) {
   const P = new Array(N);
   for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
-    const x = (i - 1 + (j % 2) * 0.5) * SP + (o.ox || 0), y = o.y0 + SP * 0.5 + j * SP * 0.866 + (o.oy || 0), f = Math.exp(-j / (o.depth || 9));
+    const x = (i - OI + (j % 2) * 0.5) * SP + (o.ox || 0), y = o.y0 + SP * 0.5 + j * SP * 0.866 + (o.oy || 0), f = Math.exp(-j / (o.depth || 9));
     const p = { x: x + (o.sway ? o.sway(x) * f : 0), y: y + (o.surf ? o.surf(x) * f : 0), a: o.alpha ?? 1, g: o.glow || 0, l: 1, rgb: o.rgb, r: o.r || R0, f, gr: 0 };
     if (o.mod) o.mod(p, x, y, i, j);
     P[j * COLS + i] = p;
@@ -63,7 +66,7 @@ const near = (pts, d) => { const L = []; for (let a = 0; a < pts.length; a++) fo
 // everything swapping places (the author, 2026-12-10: "everything just goes into random places. Can they just go to
 // the nearest ones"). Greedy, shortest moves first; returns for each circle the index of its place.
 function nearestPlaces(pts) {
-  const G = []; for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) G.push([(i - 1 + (j % 2) * 0.5) * SP, 640 + SP * 0.5 + j * SP * 0.866]);
+  const G = []; for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) G.push([(i - OI + (j % 2) * 0.5) * SP, 640 + SP * 0.5 + j * SP * 0.866]);
   const n = Math.min(G.length, pts.length), C = [];
   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const d = (G[a][0] - pts[b][0]) ** 2 + (G[a][1] - pts[b][1]) ** 2; if (d < 200 * 200) C.push([d, a, b]); }
   C.sort((x, y) => x[0] - y[0]);
@@ -78,7 +81,7 @@ const swell = (t) => (x) => -22 * Math.sin(x * 0.012 - t * 1.4) - 9 * Math.sin(x
 // honeycomb, bond 23 px: 9% more room for each circle than in the water, so the crystal stands higher
 const HONEY = (() => { const b = 23.1, pts = [], bottom = 640 + SP * 0.5 + (ROWS - 1) * SP * 0.866;
   for (let v = 0; pts.length < N + 60; v++) for (let u = -40; u < 60; u++) { if ((((u - v) % 3) + 3) % 3 === 0) continue;
-    const x = u * b + v * b / 2 - 10, y = bottom - v * b * 0.866; if (x > -30 && x < 760) pts.push([x, y]); }
+    const x = u * b + v * b / 2 - 10, y = bottom - v * b * 0.866; if (x > (WIDE ? -340 : -30) && x < (WIDE ? 1090 : 760)) pts.push([x, y]); }
   const top = pts.slice(0, N).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
   const of = nearestPlaces(top), back = []; of.forEach((b, a) => { back[b] = a; });
   return { pts: of.map(b => top[b]), pairs: near(top, b * 1.08).map(([a, c]) => [back[a], back[c]]) }; })();
@@ -101,7 +104,7 @@ const FISH = (() => { const sp = 19, inside = (x, y) => (x / 150) ** 2 + (y / 70
   const pts = []; for (let j = -8; j <= 8; j++) for (let i = -14; i <= 10; i++) { const x = (i + (j % 2 ? 0.5 : 0)) * sp, y = j * sp * 0.866; if (inside(x, y) && Math.hypot(x - 96, y + 16) > 15) pts.push([x, y]); }
   // each place takes the nearest circle of the water still free, so the fish is made of the water it is in
   const home = [400, 900], used = new Uint8Array(N), of = [];
-  for (const [x, y] of pts) { let best = 1e18, k = 0; for (let n = 0; n < N; n++) { if (used[n]) continue; const j = Math.floor(n / COLS), i = n % COLS, d = ((i - 1 + (j % 2) * 0.5) * SP - home[0] - x) ** 2 + (640 + SP * 0.5 + j * SP * 0.866 - home[1] - y) ** 2; if (d < best) { best = d; k = n; } } used[k] = 1; of.push(k); }
+  for (const [x, y] of pts) { let best = 1e18, k = 0; for (let n = 0; n < N; n++) { if (used[n]) continue; const j = Math.floor(n / COLS), i = n % COLS, d = ((i - OI + (j % 2) * 0.5) * SP - home[0] - x) ** 2 + (640 + SP * 0.5 + j * SP * 0.866 - home[1] - y) ** 2; if (d < best) { best = d; k = n; } } used[k] = 1; of.push(k); }
   return { pts, of, home, is: used }; })();
 const FISH_RGB = [255, 160, 84];
 function fish(t, o, T = t) {
@@ -192,15 +195,15 @@ const MOL = {
 };
 const MATTER = (() => {
   const order = ["water", "rings", "co2", "water", "salt", "water", "o2", "ring", "water", "co2", "rings", "water", "co2", "water", "salt", "o2", "water", "salt", "co2", "water"];
-  const mols = order.map((kind, n) => ({ kind, x: 150 + (n % 4) * 150 + (hash(n, 61) - 0.5) * 50 + (Math.floor(n / 4) % 2) * 30, y: 190 + Math.floor(n / 4) * 205 + (hash(n, 62) - 0.5) * 70, rot: (hash(n, 63) - 0.5) * 1.6, ph: hash(n, 64) * TAU }));
+  const mols = order.map((kind, n) => ({ kind, x: 360 + MX * (150 + (n % 4) * 150 + (hash(n, 61) - 0.5) * 50 + (Math.floor(n / 4) % 2) * 30 - 360), y: 190 + Math.floor(n / 4) * 205 + (hash(n, 62) - 0.5) * 70, rot: (hash(n, 63) - 0.5) * 1.6, ph: hash(n, 64) * TAU }));
   let atoms = [], bonds = [];
   mols.forEach((m, mi) => { const base = atoms.length; MOL[m.kind].atoms.forEach(([el, x, y]) => atoms.push({ el, mi, x, y, by: m.y + y, bx: m.x + x })); MOL[m.kind].bonds.forEach(([a, b]) => bonds.push([base + a, base + b])); });
   // in rows from the top (as the grid's circles are numbered), each atom with a free place of its own for later
   const idx = atoms.map((_, n) => n).sort((a, b) => atoms[a].by - atoms[b].by), rank = [];
-  for (let r = 0; r < idx.length; r += 8) idx.slice(r, r + 8).sort((a, b) => atoms[a].bx - atoms[b].bx).forEach((a, c) => { rank[a] = r + c; atoms[a].gx = 50 + c * 89 + (hash(a, 65) - 0.5) * 44 + ((r / 8) % 2) * 30; atoms[a].gy = 120 + (r / 8) * 128 + (hash(a, 66) - 0.5) * 60; });
+  for (let r = 0; r < idx.length; r += 8) idx.slice(r, r + 8).sort((a, b) => atoms[a].bx - atoms[b].bx).forEach((a, c) => { rank[a] = r + c; atoms[a].gx = 360 + MX * (50 + c * 89 + (hash(a, 65) - 0.5) * 44 + ((r / 8) % 2) * 30 - 360); atoms[a].gy = 120 + (r / 8) * 128 + (hash(a, 66) - 0.5) * 60; });
   return { mols, atoms, bonds, rank, slot: rank.map((_, n) => rank.indexOf(n)) };   // slot[k]: the atom the k-th dozen of circles makes
 })();
-const ZC = [360, 610], ORB = [[128, 46, 0.3, 0], [128, 46, 1.35, 2.1], [128, 46, 2.4, 4.2], [74, 74, 0, 1]];   // an electron's path: a, b, tilt, phase
+const PXW = WIDE ? 1500 : 840, PXO = WIDE ? 390 : 60, ZC = [360, 610], ORB = [[128, 46, 0.3, 0], [128, 46, 1.35, 2.1], [128, 46, 2.4, 4.2], [74, 74, 0, 1]];   // an electron's path: a, b, tilt, phase
 function matter(t, o, T = t) {
   const st = o.stage || "mol", broke = st === "mol" ? 0 : st === "atoms" ? ease(t / 2.6) : ease((t + (o.since ?? 9)) / 2.6), zu = st === "atom" ? ease(t / 2) : st === "plasma" ? 1 : 0, Z = 1 + 2.5 * zu, loose = st === "plasma" ? t : -1;
   const place = (a) => { const A = MATTER.atoms[a], m = MATTER.mols[A.mi], th = m.rot + 0.3 * Math.sin(T * 0.4 + m.ph), c = Math.cos(th), sn = Math.sin(th);
@@ -217,7 +220,7 @@ function matter(t, o, T = t) {
     else { const [ea, eb, tilt, ph0] = ORB[role - 8], w = (role === 11 ? 3.4 : 2.3) * (a % 2 ? 1 : -1), ph = w * T + ph0 + a, ex = ea * Math.cos(ph), ey = eb * Math.sin(ph), c = Math.cos(tilt + a), sn = Math.sin(tilt + a);
       let px = x + (ex * c - ey * sn) * zu, py = y + (ex * sn + ey * c) * zu, snap = false;
       if (loose > 0) { const h1 = hash(n, 71), v = 110 + 150 * hash(n, 72), fx = px + Math.cos(h1 * TAU) * v * loose * ease(loose / 0.8), fy = py + Math.sin(h1 * TAU) * v * loose * ease(loose / 0.8);
-        px = ((fx + 60) % 840 + 840) % 840 - 60; py = ((fy + 60) % 1400 + 1400) % 1400 - 60; snap = Math.abs(px - fx) > 1 || Math.abs(py - fy) > 1 ? "wrap" : false; }
+        px = ((fx + PXO) % PXW + PXW) % PXW - PXO; py = ((fy + 60) % 1400 + 1400) % 1400 - 60; snap = Math.abs(px - fx) > 1 || Math.abs(py - fy) > 1 ? "wrap" : false; }
       P[n] = { x: px, y: py, a: zu, g: 0.9, l: 0, rgb: [143, 220, 255], r: lerp(2, 7, zu), gr: 0, fast: zu > 0.5, wrap: snap === "wrap" }; }
   }
   const body = (a) => MATTER.rank[a] * 12, BLUE = "111,182,255", YEL = "255,214,102";
@@ -235,7 +238,7 @@ function matter(t, o, T = t) {
       // straight line from the center to the electron, make it a yellow circle of its orbit"); at plasma the rings
       // break into dots that spread and fade
       const sa = st === "atom" ? zu : st === "plasma" ? 1 - ease(t / 0.35) : 0, sd = st === "plasma" ? clamp(1 - t / 1.3) * clamp(t / 0.12) : 0;
-      if (sa > 0.01 || sd > 0.01) for (let k = 0; k < 72; k++) { const c = Q[k * 12 + 1], a = MATTER.slot[k]; if (c.x < -150 || c.x > 870 || c.y < -150 || c.y > 1430) continue;
+      if (sa > 0.01 || sd > 0.01) for (let k = 0; k < 72; k++) { const c = Q[k * 12 + 1], a = MATTER.slot[k]; if (c.x < -150 - PXO + 60 || c.x > 870 + PXO - 60 || c.y < -150 || c.y > 1430) continue;
         for (let e = 8; e < 12; e++) { const [ea, eb, tilt] = ORB[e - 8], rot = tilt + a;
           if (sa > 0.01) { ctx.strokeStyle = `rgba(${YEL},${0.7 * sa})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(c.x, c.y, Math.max(1, ea * zu), Math.max(1, eb * zu), rot, 0, TAU); ctx.stroke(); }
           if (sd > 0.01) for (let d = 0; d < 14; d++) { const ph = d * TAU / 14, h1 = hash(k * 12 + e, d + 90), v = (15 + 55 * hash(k + d, e + 91)) * t, ex = ea * Math.cos(ph), ey = eb * Math.sin(ph);
@@ -249,7 +252,7 @@ function matter(t, o, T = t) {
 
 // ---- two waves collide (at 2.5 s): a droplet goes up, a hole of the same size goes down. No ring round either.
 const PX = 470;   // (right of the line and its names, now that the ruler stands further in)
-const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math.floor(n / COLS), i = n % COLS; d.push([Math.hypot((i - 1 + (j % 2) * 0.5) * SP - PX, j * SP * 0.866 * 1.6), n]); }
+const DROP = (() => { const d = []; for (let n = 0; n < N; n++) { const j = Math.floor(n / COLS), i = n % COLS; d.push([Math.hypot((i - OI + (j % 2) * 0.5) * SP - PX, j * SP * 0.866 * 1.6), n]); }
   return d.sort((a, b) => a[0] - b[0]).slice(0, 19).map(q => q[1]); })();
 // (the two waves tall and narrow: the author, 2026-12-10, "so it's more dramatic")
 function pair(t, o) {
@@ -288,7 +291,10 @@ function chart(t, o, T, env) {
   P.forEach((p) => { p.a = 0; p.g = 0; });
   DROP.forEach((n, k) => { const ring = k === 0 ? 0 : k < 7 ? 1 : 2, m = ring === 1 ? 6 : 12, a = ring ? (k - (ring === 1 ? 1 : 7)) * TAU / m + ring * 0.26 + T * 0.5 : 0, q = P[n];
     q.x = cx + Math.cos(a) * ring * sp; q.y = cy + Math.sin(a) * ring * sp; q.r = lerp(8, 1.6, u); q.rgb = GOLD; q.g = 1.2; q.a = 1 - gone; q.fast = u > 0.85; });
-  return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { al *= 1 - gone; const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
+  // `names: [[name, r, m, s, drop]]`: a name hung under its own place on the chart from second s on, `drop` below it (long video 4)
+  const hang = (ctx, al) => { if (!env || !o.names) return; for (const [name, r, m, s, drop, rgb = [255, 255, 255]] of o.names) { const a = al * ease((t - (o.t0 || 0) - s) / 0.35) * (1 - ease((t - (o.t0 || 0) - (o.until ?? 1e9)) / 0.5)); if (a <= 0.01) continue; const p = env.pt(r, m), X = p[0] + env.xL - env.pt(-m - 37.454, m)[0], Y = p[1], k = ease((t - (o.t0 || 0) - s) / 0.5);
+    ctx.strokeStyle = `rgba(${rgb},${0.75 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, lerp(34, 13, k), 0, TAU); ctx.moveTo(X, Y + 13); ctx.lineTo(X, Y + 13 + (drop - 13) * k); ctx.stroke(); clabel(ctx, name, X + 7, Y + drop + 8, rgb, "left", a, 26); } };
+  return { P, pairs: [], link: 0, over: (ctx, al, Q = P) => { hang(ctx, al); al *= 1 - gone; const q = Q[DROP[0]], R = lerp(58, 10, u), ra = al * clamp(t / 0.5);
     ctx.strokeStyle = `rgba(${GOLD},${0.9 * ra})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
     if (u < 0.5) label(ctx, "electron", q.x + 20, q.y - R - 16, GOLD, "center", ra * (1 - u * 2));   // (over it: beside it either panel cut it)
     if (!env || !o.proton) return;
@@ -441,7 +447,13 @@ export function createFields() {
       const u = Math.min(1, dt * 5); q.r += (p.r - q.r) * u; q.a += (p.a - q.a) * (p.snap ? 1 : u); q.g += (p.g - q.g) * u; q.l += (p.l - q.l) * u; q.solid += ((p.solid || 0) - q.solid) * u; q.gr = p.gr;
       for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
   }
-  return { draw(ctx, w, h, t, cues, env) { ENV = env;
+  return { draw(ctx, w, h, t, cues, env) {
+    // the frame of the pictures (720 wide, theirs) in the canvas: a tall video's is the canvas; a wide one's is as tall as the canvas,
+    // from YTOP down, its middle between the rulers; `env` is handed over in it
+    let sf = w / 720, ox = 0, oy = 0;
+    if (WIDE && env) { const k = w / 720; sf = h / YSEE; ox = (env.xL + (env.xR ?? 720)) / 2 * k - 360 * sf; oy = -YTOP * sf; const X = (x) => (x * k - ox) / sf, Y = (y) => (y * k - oy) / sf, e0 = env;
+      env = { ...e0, xL: X(e0.xL), xR: X(e0.xR ?? 720), yK: (K) => Y(e0.yK(K)), pt: (r, m) => { const [x, y] = e0.pt(r, m); return [X(x), Y(y)]; } }; }
+    ENV = env;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -454,7 +466,7 @@ export function createFields() {
     while (S.t < t - 1e-6) { const dt = Math.min(DT, t - S.t); S.t += dt; step(S.t >= t - 1e-6 ? T : at(c, S.t), dt); }
     // the scene's own extras (rings, names, the second field) come in with it; not again when the scene only changes its options
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8);
-    ctx.save(); ctx.scale(w / 720, w / 720);
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(sf, sf);
     T.under?.(ctx, u, S.Q); if (T.screen) ctx.globalCompositeOperation = "screen";
     drawLayer(ctx, { P: S.Q, pairs: T.pairs, link: T.link, reach: T.reach }); ctx.globalCompositeOperation = "source-over"; T.over?.(ctx, u, S.Q);
     ctx.restore(); return true;

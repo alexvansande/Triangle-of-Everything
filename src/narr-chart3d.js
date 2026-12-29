@@ -51,6 +51,7 @@
 //   path3: { from: [r, m], to: [r, m], dur, wait, until, bend, rgb }  one thing turning into another.   chips3: words round a place.
 // What is loose or gathering sits on the sheet and rides its waves (the author, 2026-12-22: "the particles … should be
 // sitting on the wobbling field"). On the vertical frame the lens is wider and the words and pictures larger.
+import { WIDE, VW } from "./narr-frame.js";
 import { planckPoint, PLANCK_POINT } from "./planck-point.js";
 import * as THREE from "./vendor/three/three.module.min.js";
 import { NL, NOISE, heatOf, skyMesh, makeLens, makeParticles } from "./narr-chart3d-look.js";
@@ -252,21 +253,21 @@ export function createChart3D() {
 
   return { draw(ctx, w, h, t, env) {
     if (!P) P = read(env.cues);
-    const HH = 720 * h / w, TALL = h > w, TX = TALL ? 1.65 : 1;
+    const HH = VW * h / w, TALL = h > w, TX = TALL ? 1.65 : 1;
     if (cv.width !== w || cv.height !== h) R.setSize(w, h, false); lens.size(w, h);
     const fsOn = P.fs ? P.fs.on(t) : 0, SPL = P.split, whole = !!SPL || fsOn < 0.999; if (whole) { drawChart(ctx, w, h, t, HH, TALL, TX); P.port?.draw(ctx, { R, lens, cam, cv, w, h, t, HH, proj: PROJ?.proj }); }   // (split: the chart is always there, under the upper half)
     PROJ = whole ? PROJ : null; let N = null; if (fsOn > 0.001) N = drawFields(ctx, w, h, t, HH, TX, fsOn);
-    const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, lab: clouds }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
-    if (SPL) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); SPL.drawCmb(ctx, t, SPL.cmb(t), HH, PROJ?.proj); if (P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: null, row: SPL.row(t) }); ctx.restore(); }
-    if (P.glass) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.glass.draw(ctx, { t, HH }); ctx.restore(); }   // last: it is on the screen, over everything but the words
-    if (P.after) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / 720, w / 720); P.after.draw(ctx, { t, HH, front: P.front(t) }); ctx.restore(); }
+    const front = P.front(t), rail = P.rails ? P.rails.on(t) : 0; if (rail > 0.004) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / VW, w / VW); P.rails.draw(ctx, { t, HH, front, pins: N?.pins, proj: PROJ?.proj, lab: clouds }); drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: PROJ?.crest ?? null, row: P.sweep && t > P.sweep.t0 ? 1 : rail }); ctx.restore(); }
+    if (SPL) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / VW, w / VW); SPL.drawCmb(ctx, t, SPL.cmb(t), HH, PROJ?.proj); if (P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: null, row: SPL.row(t) }); ctx.restore(); }
+    if (P.glass) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / VW, w / VW); P.glass.draw(ctx, { t, HH }); ctx.restore(); }   // last: it is on the screen, over everything but the words
+    if (P.after) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(w / VW, w / VW); P.after.draw(ctx, { t, HH, front: P.front(t) }); ctx.restore(); }
     return true;
   } };
 
   // ---- the fields and the ball pit (narr-fieldsim.js), over the chart by `a`
   function drawFields(ctx, w, h, t, HH, TX, a) {
-    cam.aspect = w / h; cam.fov = h > w ? 46 : 32; if (h > w) cam.setViewOffset(w, h, 0, (P.split ? 0.18 : 0.05) * h, w, h); else cam.clearViewOffset(); const front = P.front(t);
-    const N = P.fs.draw({ R, lens, cam, w, h, HH, t }); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (P.split) P.split.lay(ctx, cv, w, h, a); else { ctx.globalAlpha = a; ctx.drawImage(cv, 0, 0, w, h); ctx.globalAlpha = 1; } ctx.scale(w / 720, w / 720);
+    cam.aspect = w / h; cam.fov = h > w ? 46 : 42; if (h > w) cam.setViewOffset(w, h, 0, (P.split ? 0.18 : 0.05) * h, w, h); else if (WIDE) cam.setViewOffset(w, h, 0, 0.07 * h, w, h); else cam.clearViewOffset(); const front = P.front(t);
+    const N = P.fs.draw({ R, lens, cam, w, h, HH, t }); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (P.split) P.split.lay(ctx, cv, w, h, a); else { ctx.globalAlpha = a; ctx.drawImage(cv, 0, 0, w, h); ctx.globalAlpha = 1; } ctx.scale(w / VW, w / VW);
     const text = (s, x, y, rgb, px, al) => { if (al < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.24; ctx.strokeStyle = `rgba(0,0,0,${0.8 * al})`; ctx.strokeText(s, x, y); ctx.fillStyle = `rgba(${rgb},${al})`; ctx.fillText(s, x, y); };
     for (const q of N) { const al = q.a * a, R1 = Math.max(q.px * 0.72, 22) * (1 + 1.6 * (1 - ease(q.age / 0.7))), up = q.side !== "down", y = up ? q.y - R1 - 18 - (q.sub ? 30 : 0) : q.y + R1 + 40; ctx.strokeStyle = `rgba(255,236,180,${al * 0.9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, R1, 0, TAU); ctx.stroke(); text(q.txt, q.x, y, "255,214,102", 23, al); if (q.sub) text(q.sub, q.x, y + 30, "225,230,242", 13.5, al); }
     if (!P.split && P.hud.any && P.hud.at("on", t) > 0.01 && !(P.rails?.on(t) > 0.004)) drawHud(ctx, P.hud, { t, front, proj: () => [0, 0, 9], dist: 1, crest: null });
@@ -275,11 +276,11 @@ export function createChart3D() {
   function drawChart(ctx, w, h, t, HH, TALL, TX) {
     // ---- the camera
     const [cr, cm, cld, yaw, pitch] = P.cam(t), dist = Math.exp(cld), ps = pitch * RAD, ys = yaw * RAD, f = [Math.sin(ys), 0, -Math.cos(ys)];
-    cam.aspect = w / h; cam.fov = h > w ? 46 : 32; if (h > w) cam.setViewOffset(w, h, 0, (P.split ? lerp(0.05, -0.20, P.split.k(t)) : 0.05) * h, w, h); else cam.clearViewOffset(); cam.near = dist * 0.02; cam.far = dist * 40 + 400; cam.updateProjectionMatrix();
+    cam.aspect = w / h; cam.fov = h > w ? 46 : 42; if (h > w) cam.setViewOffset(w, h, 0, (P.split ? lerp(0.05, -0.20, P.split.k(t)) : 0.05) * h, w, h); else if (WIDE) cam.setViewOffset(w, h, 0, 0.07 * h, w, h); else cam.clearViewOffset(); cam.near = dist * 0.02; cam.far = dist * 40 + 400; cam.updateProjectionMatrix();
     cam.position.set(cr - f[0] * dist * Math.cos(ps), dist * Math.sin(ps), -cm - f[2] * dist * Math.cos(ps));
     cam.up.set(f[0] * 0.02, 1, f[2] * 0.02).normalize(); cam.lookAt(cr, 0, -cm); cam.updateMatrixWorld();
-    const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * HH / 2, V.z]; };
-    PROJ = { proj: (() => { const M = cam.matrixWorldInverse.clone(), Q = cam.projectionMatrix.clone(), U = new THREE.Vector3(); return (x, y, z) => { U.set(x, y, z).applyMatrix4(M).applyMatrix4(Q); return [(U.x + 1) * 360, (1 - U.y) * HH / 2, U.z]; }; })() };
+    const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * VW / 2, (1 - V.y) * HH / 2, V.z]; };
+    PROJ = { proj: (() => { const M = cam.matrixWorldInverse.clone(), Q = cam.projectionMatrix.clone(), U = new THREE.Vector3(); return (x, y, z) => { U.set(x, y, z).applyMatrix4(M).applyMatrix4(Q); return [(U.x + 1) * VW / 2, (1 - U.y) * HH / 2, U.z]; }; })() };
     const front = P.front(t), rip = P.ripple(t), sep = P.layers(t);
     // the four sheets, top to bottom: cyan, magenta, yellow, black; apart, each ripples on its own
     const fine = P.fine(t), LIFT = (k) => (1.5 - k) * 0.15 * dist * sep * P.liftK(t), own = P.own(t) < 0 ? sep : P.own(t), OK = [0, 1, 2, 3].map(k => octaves(t + k * own * 0.6, dist * fine, k * 2.1 * own, 1 + 0.35 * own * (1.5 - k))), O1 = OK[1];
@@ -386,7 +387,7 @@ export function createChart3D() {
       const zv = -V.set(ob.logR, bob, -ob.logM).applyMatrix4(cam.matrixWorldInverse).z, px = sz * (TALL ? 1.7 : 1) * clamp(dist / zv, 0.35, 1.8) * (0.6 + 0.4 * a), wide = px * 2 * zv * Math.tan(cam.fov * RAD / 2) / HH, y3 = bob + wide * 0.45, [x, y] = proj(ob.logR, y3, -ob.logM);
       shown.push({ name, ob, since, a, x, y, px, dC: zv, wide, y3, above: o.above, hh: o.hh ?? 0.5, left: o.left, label: o.label ?? ob.name.replace(/ \(.*/, "") }); }
     shown.sort((p, q) => q.dC - p.dC);
-    if (hopfR && shown.some(s => HOPF[s.name.toLowerCase()])) hopfR.resize(Math.min(768, Math.ceil(Math.max(...shown.map(s => s.px * w / 720)) / 64) * 64));
+    if (hopfR && shown.some(s => HOPF[s.name.toLowerCase()])) hopfR.resize(Math.min(768, Math.ceil(Math.max(...shown.map(s => s.px * w / VW)) / 64) * 64));
     shown.forEach((s, i) => { const key = s.name.toLowerCase(), hp = HOPF[key];
       if (hp === "proton" || hp === "neutron") {   // the same thing the viewer saw form: three quarks, their strings, the skin
         const D = s.wide * 0.86, x = s.ob.logR, y = s.y3, z = -s.ob.logM, sk = hp === "neutron" ? [0.55, 0.68, 1] : [1, 0.5, 0.26], q = [[255, 62, 58], [52, 224, 92], [58, 112, 255]].map(LIN);
@@ -410,12 +411,12 @@ export function createChart3D() {
     if (FG) for (const e of FG) if (e.q.star && e.px > 16 && nl < NL - 4) shine(e.q.r, e.y0 + 0.5 * e.w, -e.q.m, e.w * 0.8, e.q.star.T > 7000 ? [0.5, 0.7, 1] : e.q.star.T > 4500 ? [1, 0.75, 0.35] : [1, 0.35, 0.15], 1.1 * e.A);
     parts.end(); S.uNL.value = nl;
     lens.draw(scene, cam, { t, focus: dist, dof: P.lens(t) * (0.35 + 0.65 * clamp(1.6 - Math.log10(dist))), bloom: 0.075 + 0.05 * hk, vig: 0.55 });
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy"; ctx.drawImage(cv, 0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.scale(w / 720, w / 720);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "copy"; ctx.drawImage(cv, 0, 0, w, h); ctx.globalCompositeOperation = "source-over"; ctx.scale(w / VW, w / VW);
     const text = (txt, x, y, rgb = [255, 255, 255], px = 20, a = 1, align = "center") => { if (a < 0.02) return; px *= TX; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.22;
       ctx.strokeStyle = `rgba(0,0,0,${0.7 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb.map(Math.round)},${a})`; ctx.fillText(txt, x, y); };
     // the singularity itself at the corner (src/planck-point.js), seen from where the camera is: `sing3: { k: 0..1, dur }` brings it in,
     // `sing3: { burst: s }` sends it out in a flash (the author, 2026-12-28)
-    const sing = () => { if (P.sing.length) { let k = 0, bu = -1; for (const c of P.sing) if (c.time <= t) { if (c.sing3.burst) bu = (t - c.time) / c.sing3.burst; else k = lerp(k, c.sing3.k, ease((t - c.time) / (c.sing3.dur ?? 1))); } if (k > 0.01 && bu < 1 && (SING ??= planckPoint())) { const e = Math.max(0, bu), [x, y] = proj(APEX[0], sitY(...APEX), -APEX[1]), zv = -V.set(APEX[0], 0, -APEX[1]).applyMatrix4(cam.matrixWorldInverse).z, s = 0.8 * clamp(2.3 * HH / (2 * Math.tan(cam.fov * RAD / 2)) / zv, 21, 96) * (0.3 + 0.7 * k) * (1 + 0.025 * Math.sin(2.1 * t)) * (1 + 6 * e * (2 - e)); SING.draw(Math.min(1400, s * w / 720), t, { yaw: PLANCK_POINT.yaw + yaw * RAD });
+    const sing = () => { if (P.sing.length) { let k = 0, bu = -1; for (const c of P.sing) if (c.time <= t) { if (c.sing3.burst) bu = (t - c.time) / c.sing3.burst; else k = lerp(k, c.sing3.k, ease((t - c.time) / (c.sing3.dur ?? 1))); } if (k > 0.01 && bu < 1 && (SING ??= planckPoint())) { const e = Math.max(0, bu), [x, y] = proj(APEX[0], sitY(...APEX), -APEX[1]), zv = -V.set(APEX[0], 0, -APEX[1]).applyMatrix4(cam.matrixWorldInverse).z, s = 0.8 * clamp(2.3 * HH / (2 * Math.tan(cam.fov * RAD / 2)) / zv, 21, 96) * (0.3 + 0.7 * k) * (1 + 0.025 * Math.sin(2.1 * t)) * (1 + 6 * e * (2 - e)); SING.draw(Math.min(1400, s * w / VW), t, { yaw: PLANCK_POINT.yaw + yaw * RAD });
       ctx.globalAlpha = k * (1 - e) ** 1.5; ctx.drawImage(SING.canvas, x - s / 2, y - s / 2, s, s); ctx.globalAlpha = 1; } } };
     if (P.fig && P.fig.on(t) > 0.004 || P.fig?.birth) P.fig.rings(ctx, t, proj, sitY, dist);
     if (FG) P.fig.names(t, text, proj, HH / (2 * Math.tan(cam.fov * RAD / 2)) / dist);
@@ -456,7 +457,7 @@ export function createChart3D() {
 
     // ---- the opening: one dot, then all white
     const dot = P.dot(t), wh = P.white(t);
-    if (dot > 0.01) { const g = ctx.createRadialGradient(360, HH / 2, 0, 360, HH / 2, 26); g.addColorStop(0, `rgba(255,255,255,${dot})`); g.addColorStop(0.2, `rgba(255,255,255,${0.9 * dot})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(330, HH / 2 - 30, 60, 60); }
+    if (dot > 0.01) { const g = ctx.createRadialGradient(VW / 2, HH / 2, 0, VW / 2, HH / 2, 26); g.addColorStop(0, `rgba(255,255,255,${dot})`); g.addColorStop(0.2, `rgba(255,255,255,${0.9 * dot})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(VW / 2 - 30, HH / 2 - 30, 60, 60); }
     // ---- the theater's frame: the counters, and what the icons read on the two scales
     if (P.hud.any && P.hud.at("on", t) > 0.01) { let crest = null; const Ln = lineOf("front", front); { let best = 1e9; for (let i = 0; i <= 400; i++) { const e = i / 400, r = Ln.b[0] + (Ln.a[0] - Ln.b[0]) * e * e, m = Ln.b[1] + (Ln.a[1] - Ln.b[1]) * e * e, p = proj(r, sitY(r, m), -m); if (p[2] > 1 || p[2] < -1 || p[0] < 0 || p[0] > 712 || p[1] < 270 || p[1] > 1070) continue; const d = Math.hypot(p[0] - 640, p[1] - 800); if (d < best) { best = d; crest = p; } } } if (P.paper && !(P.sweep && t > P.sweep.t0)) crest = null; PROJ.crest = crest;
       const low = P.hud.at("on", t) * P.hud.at("low", t, 1); for (const ic of ICONS) { if (!ic.read || ic.zv < 0) continue; const a = 0.8 * low * ic.a * ease((ic.age - 0.5) / 0.6); if (a < 0.02) continue; const k = ease((ic.age - 0.5) / 1.1), g0 = proj(ic.r, sitY(ic.r, ic.m), -ic.m);   // along the chart's own grid to the scale on the Compton line
@@ -467,7 +468,7 @@ export function createChart3D() {
     drawPre(ctx, P.pre, { t, HH, late: true });
     const PA = P.paper ? P.paper.on(t) : 0; if (PA <= 0.004) sing(); else { P.paper.draw(ctx, { ax: P.axes ? [P.axes.on(t), P.axes.side(t)] : [0, 0], R, cam, cv, w, h, t, HH, proj: PROJ.proj, dist, cr, cm, front }); sing(); if (!P.split && P.hud.any && P.hud.at("on", t) > 0.01) drawHud(ctx, P.hud, { t, front, proj, dist, crest: null, row: 0 }); }   // (the clock over the paper)
     if (P.moment) P.moment.draw(ctx, { t, HH, front, frontAt: P.front, proj: PROJ.proj, cr, cm, dist, paper: PA });
-    if (P.axes) P.axes.draw(ctx, { t, HH, top: lerp(296, 700, P.split ? P.split.k(t) : 0), proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)) + PA, news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
+    if (P.axes) P.axes.draw(ctx, { t, HH, top: WIDE ? 90 : lerp(296, 700, P.split ? P.split.k(t) : 0), proj: PROJ.proj, cr, cm, dist, temp: P.rails ? P.rails.on(t) : 0, paper: P.white(t) * (1 - P.open.at("paint", t)) * (1 - P.open.at("fade", t)) + PA, news: [...ICONS.filter(q => q.zv > 0).map(q => ({ r: q.r, m: q.m, age: q.age })), ...shown.map(s => ({ r: s.ob.logR, m: s.ob.logM, age: t - s.since }))] });
     ctx.restore();
   }
 }

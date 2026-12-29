@@ -28,7 +28,7 @@ import { drawFire } from "./narr-fire.js";
 import { drawSpin, spinPending } from "./narr-spin.js";
 import { drawPlanck, planckPending, planckFlip } from "./narr-planck.js";
 import { createBalls } from "./narr-balls.js";
-import { createFields } from "./narr-fields.js";
+let createFields = null;   // (narr-fields.js, loaded once the frame's shape is known)
 import { drawHorizons, drawCenter, drawOwn, drawCosmos, drawCrush, drawFuse, drawWeak, drawDeut, drawSqueeze, drawDiamonds, drawEdge, drawObservable, edgePending, diagramsPending, drawAtoms, drawUraniumFlight, atomsPending, nucleonFrames } from "./narr-diagrams.js";
 import { drawCatalogue, cataloguePending } from "./narr-catalogue.js";
 import { drawP10, p10Pending, drawStar as drawNeutronStar } from "./narr-p10.js";
@@ -280,6 +280,8 @@ export async function startNarration(app) {
   SCENE = (await SCENES[`./narration-scenes/${take.scene || app.take}.js`]()).default;
   // `bare.fields: "3d"` (short-12-forces-melt-3d): the fields as shaded spheres, three.js loaded only for such a take
   make3D = null;
+  globalThis.__narrWide = (params.get("stage") || take.stage) === "landscape"; document.body.classList.toggle("narr-stage-wide", globalThis.__narrWide);
+  if (SCENE.bare?.fields) ({ createFields } = await import("./narr-fields.js"));
   if (SCENE.bare?.fields === "3d") { const m3 = await import("./narr-fields3d.js"); await m3.ready; make3D = m3.createFields3D; }
   // `chart3d: true` (long-04-big-bang): the whole picture is the chart in three dimensions, drawn by src/narr-chart3d.js
   // on a canvas of its own over the map (its cues: cam3, lines3, objs3 …)
@@ -656,7 +658,7 @@ export async function startNarration(app) {
   // (`turn.fit: true`: the scale follows the angle, just enough for the turned stage to cover the frame, so the chart
   // ends upright at its own size, its labels the chart's usual ones, not 1.96 times as big; the author, 2026-12-11:
   // "The label sizes are not the standard of our triangle chart … a lot of cut off labels like 'mpton lin'")
-  const turnS = () => { const T = SCENE.turn; if (!T) return 1; if (!T.fit) return T.scale ?? 1.96; const a = Math.abs(turnDeg) * Math.PI / 180; return Math.cos(a) + (window.innerHeight / window.innerWidth) * Math.sin(a); };
+  const turnS = () => { const T = SCENE.turn; if (!T) return 1; if (!T.fit) return T.scale ?? 1.96; const a = Math.abs(turnDeg) * Math.PI / 180; return Math.cos(a) + Math.max(window.innerHeight / window.innerWidth, window.innerWidth / window.innerHeight) * Math.sin(a); };
   // (`turn.open`, with `bare.panels`: from the cue `openChart` on, the chart's own dots, pictures and lines are there,
   // turned with it, its objects' names kept upright; so the turn back is only a turn, nothing fades in. The author,
   // 2026-12-11: "The triangle transition is very bad. It feels like you're fading from one to the other. Why not use
@@ -836,6 +838,7 @@ export async function startNarration(app) {
   const elements = makeElements({ cues, d3, sx: (r) => sx(r), sy: (m) => sy(m), size: () => ({ w: layer.clientWidth, h: layer.clientHeight }), layer,
     root: nsvg.insert("g", ".narr-hl").attr("class", "narr-els"), defs: nsvg.append("defs") });
   const capEl = document.getElementById("narr-caption");
+  if (SCENE.captionBottomWide && WIDE !== 1) capEl.style.bottom = SCENE.captionBottomWide;
   if (SCENE.captionBottom && WIDE === 1) capEl.style.bottom = SCENE.captionBottom;   // (a scene with an axis along the foot)
 
   // ---------- photo cutaways ----------
@@ -3535,12 +3538,14 @@ export async function startNarration(app) {
             gc.append("line").attr("x1", x - 5).attr("x2", x).attr("y1", tk.y).attr("y2", tk.y).attr("class", "narr-tick");
             gc.append("text").attr("x", x - 7).attr("y", tk.y + 3 * AXIS_TEXT).attr("text-anchor", "end").attr("class", "narr-unit narr-unit-minor").style("fill", tk.dim ? "rgba(255,255,255,0.55)" : fill).style("font-size", `${(tk.dim ? 7.5 : 8) * AXIS_TEXT}px`).text(tk.txt); }
           gc.append("text").attr("x", x - 5).attr("y", SH * 0.075).attr("text-anchor", "end").attr("class", "narr-axname").style("font-size", `${7 * AXIS_TEXT}px`).style("letter-spacing", "0.12em").text(title); };
-        const eT = (sfx) => { const o2 = []; for (let n = Math.ceil(mLo + EV_PER_G); n <= Math.floor(mHi + EV_PER_G); n++) { const b = 3 * Math.floor(n / 3), u = EVU[b]; if (u) o2.push({ y: sy(n - EV_PER_G), txt: `${10 ** (n - b)} ${u}${sfx}` }); } return o2; };
-        const gT = []; for (let n = Math.ceil(mLo); n <= Math.floor(mHi); n++) gT.push({ y: sy(n), txt: `10${SUP(n)} g` });
+        // (a wide frame pulled right out: a number every 3, 6 or 12 decades, as many as there is room for, grams only past the last name in eV)
+        const gap1 = Math.abs(sy(1) - sy(0)), step = [1, 3, 6, 12].find(k => k * gap1 >= 24) ?? 12, thin = (L) => globalThis.__narrWide ? L.filter(q => q.n % step === 0) : L;
+        const eT = (sfx) => { const o2 = []; for (let n = Math.ceil(mLo + EV_PER_G); n <= Math.floor(mHi + EV_PER_G); n++) { const b = 3 * Math.floor(n / 3), u = EVU[b]; if (u) o2.push({ y: sy(n - EV_PER_G), txt: `${10 ** (n - b)} ${u}${sfx}` , n }); } return thin(o2); };
+        const gT = []; for (let n = Math.ceil(mLo); n <= Math.floor(mHi); n++) gT.push({ y: sy(n), txt: `10${SUP(n)} g`, n });
         // (one mass axis, both units on it; the author, 2026-12-11: "There's no separate grams and mass axis. It's the same
         // mass axis with both units": eV/c² at its ticks, grams at theirs, a quarter of a decade off, dimmer)
         const xE = xL - Math.round(shift * KEEP), xM = xE - Math.round(CW * ECOL.a * KEEP);
-        col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, [...eT("/c²"), ...gT.map(q => ({ ...q, dim: true }))], "MASS", "#ffb38a");
+        col(xE, ECOL.a * KEEP, eT(""), "ENERGY", "#ffd9a0"); col(xM, PAN.M, [...eT("/c²"), ...(globalThis.__narrWide && gap1 < 46 ? thin(gT).filter(q => sy(-18) >= q.y) : gT).map(q => ({ ...q, dim: true }))], "MASS", "#ffb38a");
         // a new axis's name, large and upright along it, for a moment as it comes in ("Whenever a new axis appears show
         // briefly a vertical label with large font over it")
         const big = (x, at, name, wd) => { if (at == null) return; const d = t - at, o = Math.min(smooth(d / 0.35), 1 - smooth((d - 2.4) / 0.6)); if (o <= 0.01) return;
@@ -4770,6 +4775,11 @@ body.narr-reveal #chart text:not(.reg-label) { opacity: var(--narr-reveal-text, 
 body.narr-open #chart :is(g.chart-content, g.chart-labels, g.picture-layer) { opacity: var(--narr-open, 1); }
 body.narr-open #chart :is(g.chart-axes, g.mobile-rulers, rect.chart-border) { opacity: var(--narr-reveal, 0); }
 body.narr-open.narr-turn #chart text.obj-label { display: block !important; opacity: 1; transform-box: fill-box; transform-origin: 50% 50%; translate: var(--narr-push, 0px) calc(var(--narr-push, 0px) * -1); rotate: var(--narr-deg, 0deg); scale: var(--narr-unscale, 1); }
+body.narr-open.narr-turn.narr-stage-wide #chart text.obj-label[display="none"] { display: none !important; }
+body.narr-open.narr-turn.narr-stage-wide #chart text.obj-cluster-label { display: none !important; }
+/* a wide frame's chart on its side (long video 4): each name upright right under its own dot */
+body.narr-open.narr-turn.narr-stage-wide #chart text.obj-label { translate: calc(-50% + var(--narr-push, 0px) - 6px) calc(var(--narr-push, 0px) + 2px); }
+body.narr-open.narr-turn.narr-stage-wide #chart text.obj-label[text-anchor="end"] { translate: calc(50% + var(--narr-push, 0px) + 6px) calc(var(--narr-push, 0px) + 2px); }
 body.narr-bare #chart :is(g.chart-content, g.chart-labels, g.picture-layer, g.chart-axes, g.mobile-rulers, rect.chart-border, canvas.star-overlay, canvas.hopf-overlay, canvas.laniakea-overlay) { display: none !important; }
 .narr-bgrid { stroke: #fff; stroke-width: 1; }
 /* a cue's focus: every other object fades (pictures, dots, shadows, names, catalogue dust) */

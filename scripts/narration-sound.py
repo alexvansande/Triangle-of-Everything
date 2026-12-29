@@ -547,6 +547,9 @@ if seq:
         if n <= 0: continue
         seg = np.zeros((2, M)); seg[:, a:a + n] = trk[:, :n]
         g = np.clip((TC - k) / 2.5, 0, 1) * (np.clip((k - sg["at"]) / 2, 0, 1) if j == 0 else 1)
+        # (`fadeIn` / `fadeOut`: seconds, where two pieces meet away from a pause)
+        if sg.get("fadeIn"): g *= np.clip((k - sg["at"]) / sg["fadeIn"], 0, 1)
+        if sg.get("fadeOut"): g *= np.clip((min(until / SR, TC) - k) / sg["fadeOut"], 0, 1)
         for s0, e0, cut in cue_music:
             out_from, back = s0 - 2, (e0 + 4 if cut else e0 + 1)
             g *= np.clip(np.maximum((out_from - k) / 2, (k - back) / 3), 0, 1)

@@ -9,7 +9,8 @@ import * as THREE from "./vendor/three/three.module.min.js";
 // The plane runs three times as far as the frame needs and fades in a fog, so its end is never seen, and it slides
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
-const TAU = Math.PI * 2, GX = 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 72, ZN = 32, LEN = GZ * SP;
+const WIDE = !!globalThis.__narrWide, WU = WIDE ? 1280 : 720;   // (a 16:9 video: more columns, the writing on a frame 1280 wide; long video 4)
+const TAU = Math.PI * 2, GX = WIDE ? 112 : 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 72, ZN = 32, LEN = GZ * SP;
 // The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
 // camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
 // the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
@@ -462,6 +463,7 @@ export function createFields3D(look = LOOK) {
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
     }
+    if (WIDE) { const q = 1 - ease(tu * 2); cam.setViewOffset(w, h, 0.17 * w * q, 0.1 * h * q, w, h); }   // (the axis to the left, the ground higher, clear of the captions)
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
     const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
     gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
@@ -478,14 +480,14 @@ export function createFields3D(look = LOOK) {
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
     // a blurred copy laid over the far field and the nearest rows, before anything is written; gone in the pull-out
-    const ts = 1; if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / 720 * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
+    const ts = 1; if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / WU * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
       b.globalCompositeOperation = "destination-in"; const g = b.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.24, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.84, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)"); b.fillStyle = g; b.fillRect(0, 0, w, h);
       ctx.globalAlpha = ts; ctx.drawImage(TS, 0, 0); ctx.globalAlpha = 1; }
-    const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = 720 * h / w;
-    const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * 360, (1 - V.y) * 0.5 * HH, V.z]; };
+    const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = WU * h / w;
+    const proj = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) * WU / 2, (1 - V.y) * 0.5 * HH, V.z]; };
     const text = (txt, x, y, rgb, px, a, align = "center") => { if (a <= 0.02) return; ctx.font = `600 ${px}px Inter, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, px / 5);
       ctx.strokeStyle = `rgba(0,0,0,${0.6 * a})`; ctx.strokeText(txt, x, y); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillText(txt, x, y); };
-    ctx.save(); ctx.scale(w / 720, w / 720);
+    ctx.save(); ctx.scale(w / WU, w / WU);
     // the axis's numbers: flat, floating at their places on it; nearer ones larger
     const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
     const axisA = (1 - ease((t - END.bang - 0.2) / 0.5)) * axIn, marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
@@ -531,11 +533,11 @@ export function createFields3D(look = LOOK) {
           const o2 = D[side === "left" ? "right" : "left"], dx = D[side][0] - ax, dy = D[side][1] - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, sg = (-uy * (o2[0] - ax) + ux * (o2[1] - ay)) > 0 ? -1 : 1;
           let ang = Math.atan2(uy, ux); if (Math.abs(ang) > Math.PI / 2) ang += Math.PI;
           ctx.save(); ctx.translate(ax + ux * far - uy * sg * px * 0.95, ay + uy * far + ux * sg * px * 0.95); ctx.rotate(ang); text(txt, 0, px * 0.35, rgb, px, a); ctx.restore(); }); } }
-    for (const Lb of T.labels || []) { let x = Lb.x, y = Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
+    for (const Lb of T.labels || []) { let x = WIDE ? WU * 0.6 : Lb.x, y = WIDE ? 90 + (Lb.y - TOP) : Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
-    if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second
-      if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, 720, HH); }
+    if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : env?.scene?.bangHold ? 1 : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second
+      if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, WU, HH); }
       if (false && bs > 0.55) { const ea = ease((bs - 0.55) / 0.3), pts = [[0, 0], [60.9 * DEC, 0], [0, 60.9 * DEC]].map(([dx, dz]) => proj(XA + dx, 0, zA + dz));   // the whole triangle's edges
         ctx.strokeStyle = `rgba(255,255,255,${0.75 * ea})`; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); }
       // the time that goes with the density the front has reached, from the Planck time to today

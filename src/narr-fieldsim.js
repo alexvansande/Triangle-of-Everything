@@ -23,6 +23,7 @@
 //   underneath the layer, as if we were fading out the sheet covering it"): `flat` how tall the waves are drawn, `gain`
 //   the sheet's own light, `strong`, `push`, `em` the arrows (as in src/squeeze-sim.js: yellow pull, blue push, purple attract).
 //   fcam3: { x, y, d, yaw, pitch, dur }     flabel3: { of: "hero" | "helium" | "neutron", txt, sub, side } | null
+import { VW } from "./narr-frame.js";
 import * as THREE from "./vendor/three/three.module.min.js";
 import { makeParticles } from "./narr-chart3d-look.js";
 import { pathOf } from "./narr-chart3d.js";
@@ -209,7 +210,7 @@ export function makeFieldSim(cues) {
       if (t >= TS) { Z.sea.assign(s.sea || S, s.sea, TA); Z.sea.draw({ on: clamp((t - TS) / 2.2), cell: CW * (T.at("sp", t) <= 1.00001 ? 1 : 0.5), dip: T.at("dip", t), size: 0.017 + 0.085 * T.at("e", t), ring: RING, alpha: FAR * T.at("sea", t, 0.5), at: s.sea && s.nuclei.map(n => { const [x, y] = mixp(n); return [x, y, mean(x, y) + dp * 0.25]; }) }); } else Z.sea.draw({ on: 0, alpha: 0 });
       parts.end(); if (Z.gas) Z.gas.draw({ t, h, fov: cam.fov * RAD, fog, map: [0, 0, 1], near: 1 - FAR }); lens.draw(Z.scene, cam, { t, focus: d, dof: 0.2, bloom: 0.10, vig: 0.6 });
       // where the named things are on the frame
-      const V = new THREE.Vector3(), put = (o, D) => { const [x, y] = mixp(o); V.set(x, (t < TS + 1 ? H(0, x, y) : mean(x, y)) + D * lerp(-0.46, 0.2, ease((t - TS) / 2.5)) * (s.done.atom ? 0 : 1), -y).project(cam); const p = [(V.x + 1) * 360, (1 - V.y) * HH / 2]; const e = Math.tan(cam.fov * RAD / 2), z = -new THREE.Vector3(x, 0, -y).applyMatrix4(cam.matrixWorldInverse).z; return [...p, D * HH / (2 * z * e)]; }, out = [], PINS = [];
+      const V = new THREE.Vector3(), put = (o, D) => { const [x, y] = mixp(o); V.set(x, (t < TS + 1 ? H(0, x, y) : mean(x, y)) + D * lerp(-0.46, 0.2, ease((t - TS) / 2.5)) * (s.done.atom ? 0 : 1), -y).project(cam); const p = [(V.x + 1) * VW / 2, (1 - V.y) * HH / 2]; const e = Math.tan(cam.fov * RAD / 2), z = -new THREE.Vector3(x, 0, -y).applyMatrix4(cam.matrixWorldInverse).z; return [...p, D * HH / (2 * z * e)]; }, out = [], PINS = [];
       for (const q of names) { const end = hush.find(x => x > q.t + 0.01) ?? 1e9, a = ease((t - q.t) / 0.45) * (1 - ease((t - end + 0.1) / 0.35)) * (q.pin ? 1 - ease((t - q.t - (q.pin.wait ?? 0.9)) / 0.3) : 1); if (a < 0.02 && !(q.pin && t > q.t)) continue; const ob = q.of === "helium" ? s.blocks[0] : q.of === "neutron" ? s.G.find(g => g.n) : s.hg || s.hero; if (!ob) continue; const atom = s.done.atom && t > TA + 1, mol = q.of === "mol" && s.hhe; const D = atom ? 2 * T.at("ring", t, 0.42) : s.hg && t > TT + 1.5 ? 2 * T.at("q", t) * (1 - solid) + dp * solid * (q.of === "helium" ? 2 : 1) : T.at("q", t); const at = mol ? { px: (s.hg.px + s.hhe.px) / 2, py: (s.hg.py + s.hhe.py) / 2, x: (s.hg.x + s.hhe.x) / 2, y: (s.hg.y + s.hhe.y) / 2 } : ob; const [x, y, px] = put(at, D * (mol ? 1.7 : 1)); if (q.pin) PINS.push({ ...q.pin, t: q.t, x, y, px }); if (a > 0.02) out.push({ ...q, a, x, y, px, age: t - q.t }); }
       out.pins = PINS;
       return out; } };

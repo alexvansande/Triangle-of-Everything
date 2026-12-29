@@ -5,6 +5,7 @@
 // frame, and leans as that line does, from whatever side the camera looks.
 //   axes3: { on: 0..1, side, dur }     side 0: energy, at the left (and wavelength along the foot); 1: mass, at the right. One
 //   or the other, never both (the author, 2026-12-23).     what has just been put on the chart is read on both, for two seconds
+import { WIDE, VW } from "./narr-frame.js";
 import { tracks } from "./narr-chart3d-theater.js";
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, u) => a + (b - a) * clamp(u), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const PLANCK = -4.66, EV = 32.749, CY = "130,215,255", OR = "255,190,110";   // log10 g; 1 g is 10^32.749 eV
@@ -30,16 +31,16 @@ for (const L of [SIZE, ENERGY, MASS]) for (const q of L) q.gap = Math.min(99, ..
 
 export function makeAxes(cues) { const T = tracks(cues, "axes3"); if (!T.any) return null;
   return { on: (t) => T.at("on", t), side: (t) => T.at("side", t), draw(c, { t, HH, proj, cr, cm, dist, temp = 0, news = [], paper = 0, top = 296 }) { const on = T.at("on", t), ON = on, side = T.at("side", t), kE = ease(1 - 2 * side), kM = ease(2 * side - 1); if (on < 0.004 || !proj) return; let HALO = true;
-    const FY = 1176, XL = 80, XR = 626, TOP = top, LOW = 1052, h = 0.12 * dist;
+    const FY = WIDE ? 662 : 1176, XL = WIDE ? 104 : 80, XR = WIDE ? VW - 116 : 626, TOP = top, LOW = WIDE ? 640 : 1052, h = 0.12 * dist;
     const word = (s, x, y, px, rgb, al, align = "left", w = 600) => { if (al < 0.02) return; c.font = `${w} ${px}px Inter, sans-serif`; c.textAlign = align; c.lineJoin = "round"; c.lineWidth = px * 0.24; c.strokeStyle = `rgba(0,0,0,${0.8 * al})`; if (HALO) c.strokeText(s, x, y); c.fillStyle = `rgba(${rgb},${al})`; c.fillText(s, x, y); };
     const stroke = (x0, y0, x1, y1, rgb, al, w = 2, dash) => { if (al < 0.01) return; c.strokeStyle = `rgba(${rgb},${al})`; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); };
     // where the line of one size (or one mass) meets an edge, and how it leans there
     const sizeAt = (r) => { const a = proj(r, 0, -(cm - h)), b = proj(r, 0, -(cm + h)); if (a[2] > 1 || b[2] > 1 || Math.abs(b[1] - a[1]) < 1e-6) return null; const k = (b[0] - a[0]) / (b[1] - a[1]), l = Math.hypot(k, 1); return { x: a[0] + k * (FY - a[1]), y: FY, ux: -k / l, uy: -1 / l }; };
-    const massAt = (m, X) => { const a = proj(cr - h, 0, -m), b = proj(cr + h, 0, -m); if (a[2] > 1 || b[2] > 1 || Math.abs(b[0] - a[0]) < 1e-6) return null; const k = (b[1] - a[1]) / (b[0] - a[0]), l = Math.hypot(1, k), s = X < 360 ? 1 : -1; return { x: X, y: a[1] + k * (X - a[0]), ux: s / l, uy: s * k / l }; };
+    const massAt = (m, X) => { const a = proj(cr - h, 0, -m), b = proj(cr + h, 0, -m); if (a[2] > 1 || b[2] > 1 || Math.abs(b[0] - a[0]) < 1e-6) return null; const k = (b[1] - a[1]) / (b[0] - a[0]), l = Math.hypot(1, k), s = X < VW / 2 ? 1 : -1; return { x: X, y: a[1] + k * (X - a[0]), ux: s / l, uy: s * k / l }; };
     const read = (L, at, along, need, lim) => { const p0 = at(L === SIZE ? cr : cm), p1 = at((L === SIZE ? cr : cm) + 1); if (!p0 || !p1) return []; const s = Math.abs(along(p1) - along(p0)), out = []; for (const q of L) { const p = at(q[0]); if (!p) continue; const al = clamp((q.gap * s - need * (q[2] < 0 ? 0.7 : 1)) / (0.35 * need)) * lim(p, q[0]); out.push({ p, al, s: q[1], r: q[2], tick: lim(p, q[0]) * clamp((q.gap * s - 11) / 6) }); } return out; };
     const E = temp > 0.5 ? [] : read(ENERGY, (m) => massAt(m, XL), (p) => p.y, 27, (p, m) => clamp((p.y - TOP - 14) / 24) * clamp((LOW - p.y) / 24) * clamp((PLANCK + 0.4 - m) / 0.8) * (1 - 2 * temp));
     const M = read(MASS, (m) => massAt(m, XR), (p) => p.y, 27, (p, m) => clamp((p.y - TOP - 14) / 24) * clamp((LOW - p.y) / 24)); for (const q of E) { q.al *= kE; q.tick *= kE; } for (const q of M) { q.al *= kM; q.tick *= kM; }
-    const sum = (L) => clamp(L.reduce((a, q) => a + q.al, 0) / 1.5), eK = on * kE * (temp > 0.5 ? 0 : 1 - 2 * temp), mK = on * kM * sum(M), x0 = lerp(lerp(14, XL, eK), 138, 2 * temp), x1 = lerp(706, XR, mK);
+    const sum = (L) => clamp(L.reduce((a, q) => a + q.al, 0) / 1.5), eK = on * kE * (temp > 0.5 ? 0 : 1 - 2 * temp), mK = on * kM * sum(M), x0 = lerp(lerp(14, XL, eK), 138, 2 * temp), x1 = lerp(VW - 14, XR, mK);
     const S = read(SIZE, sizeAt, (p) => p.x, 64, (p) => clamp((p.x - x0 - 14) / 22) * clamp((x1 + 20 - p.x) / 22));
     // (a number that is read out clears the ones next to it)
     const L = news.filter(q => q.age >= 0 && q.age < 2.8).sort((a, b) => a.age - b.age).slice(0, 2), clearing = (q, at, along, room) => { if (!L[0]) return 1; const k = ease((L[0].age - 0.45) / 0.35) * (1 - ease((L[0].age - 2.1) / 0.6)), p = at(L[0]); return p ? 1 - k * clamp((room - Math.abs(along(p) - along(q.p))) / 12) : 1; };
@@ -51,20 +52,20 @@ export function makeAxes(cues) { const T = tracks(cues, "axes3"); if (!T.any) re
     const shift = (x) => lerp(66, -70, ease((x - 90) / 100));   // (beside the line that comes down there, not under it)
     for (const [Q, k, room] of [[S, 0, 100], [E, 1, 0], [M, 2, 48]]) for (const q of Q) if (P0[k].al > 0) q.al *= 1 - P0[k].al * clamp(k === 1 ? Math.min((q.p.y - P0[1].p.y + 92) / 10, (P0[1].p.y + 20 - q.p.y) / 10) : (room - Math.abs(k ? P0[k].p.y - q.p.y : P0[k].p.x + shift(P0[k].p.x) - q.p.x)) / 10);
     const INK = "255,255,255"; const ink = (on, flip) => { if (on < 0.01) return; HALO = !flip; c.save(); if (flip) c.globalCompositeOperation = "difference"; const eK1 = eK * on / ON, mK1 = mK * on / ON;
-    stroke(x0 === 138 ? 138 : 0, FY, 720, FY, INK, 0.8 * on, 2.2); stroke(XL, TOP - 26, XL, FY, INK, 0.8 * eK1, 2.2); stroke(XR, TOP - 26, XR, FY, INK, 0.8 * mK1, 2.2);
+    stroke(x0 === 138 ? 138 : 0, FY, VW, FY, INK, 0.8 * on, 2.2); stroke(XL, TOP - 26, XL, FY, INK, 0.8 * eK1, 2.2); stroke(XR, TOP - 26, XR, FY, INK, 0.8 * mK1, 2.2);
     const tick = (q, rgb, a) => { const L = q.r === 2 ? 15 : 30, al = a * Math.max(q.al, 0.4 * q.tick); stroke(q.p.x, q.p.y, q.p.x + q.p.ux * L, q.p.y + q.p.uy * L, rgb, al, q.al > 0.3 ? 2.6 : 1.6); if (q.al > 0.02) stroke(q.p.x + q.p.ux * L, q.p.y + q.p.uy * L, q.p.x + q.p.ux * (L + 60), q.p.y + q.p.uy * (L + 60), rgb, 0.16 * a * q.al, 1.4); };
     const fit = (s, x, y, room, rgb, al, align) => { let f = 17; c.font = `600 ${f}px Inter, sans-serif`; const w = c.measureText(s).width; if (w > room) f *= room / w; word(s, x, y, f, rgb, al, align); };
     for (const q of S) { tick(q, INK, on); fit(q.s, q.p.x, FY + 25, 86, INK, on * q.al, "center"); }
     for (const q of E) { tick(q, INK, on); fit(q.s, XL - 8, q.p.y + 6, XL - 12, INK, on * q.al, "right"); }
-    for (const q of M) { tick(q, INK, on); fit(q.s, XR + 8, q.p.y + 6, 720 - XR - 12, INK, on * q.al, "left"); }
+    for (const q of M) { tick(q, INK, on); fit(q.s, XR + 8, q.p.y + 6, VW - XR - 12, INK, on * q.al, "left"); }
     word("ENERGY", XL - 8, TOP - 34, 16, INK, eK1, "right", 700); word("MASS", XR + 8, TOP - 34, 16, INK, mK1, "left", 700);
-    for (const [s, a] of [["SIZE", 1 - kE], ["SIZE · WAVELENGTH", kE]]) word(s, 706, FY + 58, 17, INK, on * a, "right", 700);
+    for (const [s, a] of [["SIZE", 1 - kE], ["SIZE · WAVELENGTH", kE]]) word(s, VW - 14, FY + (WIDE ? 48 : 58), 17, INK, on * a, "right", 700);
     // the Planck length, energy (and temperature) and mass, marked where they cross
     for (const q of P0) { const al = on * q.al; if (al < 0.02) continue; stroke(q.p.x, q.p.y, q.p.x + q.p.ux * 46, q.p.y + q.p.uy * 46, INK, al, 5); const f = q.L0 === SIZE, X = f ? q.p.x + shift(q.p.x) : q.L0 === ENERGY ? XL - 8 : XR + 8, y0 = f ? FY + 26 : q.L0 === ENERGY ? q.p.y - 8 - 18 * (q.s.length - 1) : q.p.y + 6 - 9 * (q.s.length - 1); q.s.forEach((w, i) => word(w, X, y0 + (f ? 20 : 18) * i, 16.5, INK, al, f ? "center" : q.L0 === ENERGY ? "right" : "left", i < (f ? 1 : 2) ? 800 : 600)); }
     c.restore(); HALO = true; }; ink(ON, paper > 0.5);   // (one or the other: on black both are white, so nothing dims as the sheet fades)
     // what is new on the chart, read on both: the lines it stands on, out to the edges, and its numbers there
     L.forEach((q, i) => { const al = on * ease(q.age / 0.3) * (1 - ease((q.age - 2.1) / 0.6)) * (i ? 1 - ease(L[0].age / 0.3) : 1); if (al < 0.02) return; const o = proj(q.r, 0, -q.m), a = sizeAt(q.r), part = side < 0.5, b = part && (temp > 0.02 || q.m > PLANCK) ? null : massAt(q.m, part ? XL : XR); if (o[2] > 1) return; const k = ease(q.age / 0.7), kv = ease((q.age - 0.45) / 0.35);
-      const pill = (s, x, y, rgb, align) => { c.font = "700 20px Inter, sans-serif"; const w = c.measureText(s).width + 18; x = align === "left" ? x : align === "right" ? x - w : x - w / 2; x = clamp(x, 5, 715 - w); const v = al * kv; if (v < 0.02) return; c.fillStyle = `rgba(6,8,16,${0.96 * v})`; c.strokeStyle = `rgba(${rgb},${v})`; c.lineWidth = 2; c.beginPath(); c.roundRect(x, y - 17, w, 34, 9); c.fill(); c.stroke(); c.textAlign = "left"; c.fillStyle = `rgba(${rgb},${v})`; c.fillText(s, x + 9, y + 7); };
+      const pill = (s, x, y, rgb, align) => { c.font = "700 20px Inter, sans-serif"; const w = c.measureText(s).width + 18; x = align === "left" ? x : align === "right" ? x - w : x - w / 2; x = clamp(x, 5, VW - 5 - w); const v = al * kv; if (v < 0.02) return; c.fillStyle = `rgba(6,8,16,${0.96 * v})`; c.strokeStyle = `rgba(${rgb},${v})`; c.lineWidth = 2; c.beginPath(); c.roundRect(x, y - 17, w, 34, 9); c.fill(); c.stroke(); c.textAlign = "left"; c.fillStyle = `rgba(${rgb},${v})`; c.fillText(s, x + 9, y + 7); };
       if (a && a.x > x0 - 6 && a.x < x1 + 60) { stroke(o[0], o[1], lerp(o[0], a.x, k), lerp(o[1], FY, k), CY, 0.85 * al, 2.2, [8, 7]); pill(sizeOf(q.r), a.x, FY + 20, CY, "center"); }
-      if (b && b.y > TOP - 20 && b.y < FY - 30) { stroke(o[0], o[1], lerp(o[0], b.x, k), lerp(o[1], b.y, k), OR, 0.85 * al, 2.2, [8, 7]); pill(part ? energyOf(q.m) : massOf(q.m), part ? 5 : 715, b.y, OR, part ? "left" : "right"); } });
+      if (b && b.y > TOP - 20 && b.y < FY - 30) { stroke(o[0], o[1], lerp(o[0], b.x, k), lerp(o[1], b.y, k), OR, 0.85 * al, 2.2, [8, 7]); pill(part ? energyOf(q.m) : massOf(q.m), part ? 5 : VW - 5, b.y, OR, part ? "left" : "right"); } });
   } }; }

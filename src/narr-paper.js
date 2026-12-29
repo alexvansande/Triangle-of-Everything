@@ -12,6 +12,7 @@
 //     vt, hz the density lines and those across them; temp the lines of one temperature; ab how far apart the inks lie;
 //     rip the liquid; k the black ink's own slow waves and hollows, kout it gone; y the yellow's, cm the last two apart;
 //     bh, co the two limits, drawn and then flooded; bhn, con their names; dens, time, tax what is written; mom the moment's line
+import { WIDE, VW, FY } from "./narr-frame.js";
 import * as THREE from "./vendor/three/three.module.min.js";
 import { tracks } from "./narr-chart3d-theater.js";
 const Q = Math.sqrt(10), BH = 28.13, CO = -37.45, K43 = Math.log10(4 * Math.PI / 3), AP = [(CO - BH) / 2, (CO + BH) / 2], AV = (3 * AP[0] - AP[1]) / Q;
@@ -59,10 +60,10 @@ export function makePaper(cues) { const T = tracks(cues, "paper3"); if (!T.any) 
   const g = (k, t, d) => T.at(k, t, d);
   return { on: (t) => g("on", t),
     draw(ctx, { ax = [0, 0], R, cam, cv, w, h, t, HH, proj, dist, cr, cm, front }) { const on = g("on", t); if (on < 0.004) return; S ||= build(); const u = S.u, V = (k) => g(k, t);
-      u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uCam.value.copy(cam.position); u.uMid.value.set(cr, cm, 0); u.uDist.value = dist; u.uPx.value = 1.15 * w / 720; u.uT.value = t; u.uTax.value = g("tax", t); u.uAx.value.set(ax[0] * clamp(1 - 2 * ax[1]), ax[0] * clamp(2 * ax[1] - 1), ax[0]);
+      u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uCam.value.copy(cam.position); u.uMid.value.set(cr, cm, 0); u.uDist.value = dist; u.uPx.value = 1.15 * w / VW; u.uT.value = t; u.uTax.value = g("tax", t); u.uAx.value.set(ax[0] * clamp(1 - 2 * ax[1]), ax[0] * clamp(2 * ax[1] - 1), ax[0]);
       for (const [k, n] of [["ring", "uRing"], ["e", "uE"], ["vt", "uVt"], ["hz", "uHz"], ["temp", "uTemp"], ["ab", "uAb"], ["rip", "uRip"], ["k", "uK"], ["kout", "uKout"], ["y", "uY"], ["cm", "uCM"], ["gone", "uGone"]]) u[n].value = V(k);
       const bh = V("bh"), co = V("co"), wet = (p) => clamp((p - 0.3) / 0.7); u.uBH.value = wet(bh); u.uCO.value = wet(co);
-      R.setRenderTarget(null); R.render(S.scene, cam); ctx.save(); ctx.globalAlpha = on; ctx.drawImage(cv, 0, 0, 720, HH);
+      R.setRenderTarget(null); R.render(S.scene, cam); ctx.save(); ctx.globalAlpha = on; ctx.drawImage(cv, 0, 0, VW, HH);
       const C = (r, m) => proj(r, 0, -m), uv = (a, b) => C((a + 3 * b) / Q, (3 * a - b) / Q), ok = (p) => p[2] < 1 && p[2] > -1;
       const seg = (a, b, k, rgb, al, wd) => { if (al < 0.01 || k <= 0 || !ok(a) || !ok(b)) return; ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.lineWidth = wd; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); ctx.stroke(); };
       // words that lie on the paper: along a chart direction, squashed as the sheet is there
@@ -73,12 +74,12 @@ export function makePaper(cues) { const T = tracks(cues, "paper3"); if (!T.any) 
       const cu = (cr + 3 * cm) / Q, INK = "24,28,46", RD = "176,44,30", al0 = on;
       const vAt = (rho, y) => { const v = -(rho + K43) / Q; return cross(uv(cu - 0.1 * dist, v), uv(cu + 0.1 * dist, v), 1, y); };
       const dn = V("dens"), tm = V("time"), rhoC = (cm - 3 * cr) - K43, clear = (p) => { const inside = !(bh > 0.3 || co > 0.3); return inside ? 1 : 0.0; };
-      if (dn > 0.01 || tm > 0.01) for (let i = -9; i <= 9; i++) { const rho = 5 * Math.round(rhoC / 5) + 5 * i, y = 905, p = vAt(rho, y), q = vAt(rho, y - 120), n = vAt(rho - 10, 985), p2 = vAt(rho, 985); if (!p || !q || !n) continue; const gap = Math.abs(n[0] - p2[0]), few = Math.round(rho / 5) % 2 === 0 ? 1 : clamp((gap - 180) / 60), a = clamp((p[0] - 78) / 40) * clamp((712 - p[0]) / 30) * few * clear();
+      if (dn > 0.01 || tm > 0.01) for (let i = -9; i <= 9; i++) { const rho = 5 * Math.round(rhoC / 5) + 5 * i, y = WIDE ? 420 : 905, p = vAt(rho, y), q = vAt(rho, y - FY(120)), n = vAt(rho - 10, (WIDE ? 470 : 985)), p2 = vAt(rho, (WIDE ? 470 : 985)); if (!p || !q || !n) continue; const gap = Math.abs(n[0] - p2[0]), few = Math.round(rho / 5) % 2 === 0 ? 1 : clamp((gap - 180) / 60), a = clamp((p[0] - 78) / 40) * clamp((VW - 8 - p[0]) / 30) * few * clear();
         if (dn > 0.01) { ctx.save(); ctx.translate(p[0] - 7, p[1]); ctx.rotate(Math.atan2(q[1] - p[1], q[0] - p[0])); flat(`10${SUP(rho)} g/cm³`, 0, 0, 27, INK, a * al0 * ease(dn * 1.8 - 0.09 * Math.abs(i))); ctx.textAlign = "left"; ctx.restore(); }
-        if (tm > 0.01) { const x = (n[0] + p2[0]) / 2, lt = (5.65 - (rho - 5)) / 2; flat(`10${SUP(lt)} s`, x, 1012, Math.min(27, gap * 0.27), INK, (Math.round(rho / 5) % 2 === 0 ? 1 : 0) * al0 * ease(tm * 1.8 - 0.09 * Math.abs(i)) * clamp((x - 95) / 30) * clamp((690 - x) / 30) * clear()); } }
-      if (dn > 0.01) flat("DENSITY", 706, 700, 21, INK, dn * al0 * clear(), "right", 800); if (tm > 0.01) flat("TIME", 706, 1048, 21, INK, tm * al0 * clear(), "right", 800);
+        if (tm > 0.01) { const x = (n[0] + p2[0]) / 2, lt = (5.65 - (rho - 5)) / 2; flat(`10${SUP(lt)} s`, x, (WIDE ? 492 : 1012), Math.min(27, gap * 0.27), INK, (Math.round(rho / 5) % 2 === 0 ? 1 : 0) * al0 * ease(tm * 1.8 - 0.09 * Math.abs(i)) * clamp((x - 95) / 30) * clamp((VW - 30 - x) / 30) * clear()); } }
+      if (dn > 0.01) flat("DENSITY", VW - 14, FY(700), 21, INK, dn * al0 * clear(), "right", 800); if (tm > 0.01) flat("TIME", VW - 14, (WIDE ? 492 : 1048), 21, INK, tm * al0 * clear(), "right", 800);
       // the temperature, at the left: a number between each two lines
-      const tx = V("tax"); if (tx > 0.01) { const X = lerp(-90, 16, ease(tx)); for (let i = -9; i <= 9; i++) { const m = 5 * Math.round(cm / 5) + 5 * i + 2.5, p = cross(C(cr - 0.1 * dist, m), C(cr + 0.1 * dist, m), 0, X + 50); if (!p) continue; const p2 = cross(C(cr - 0.1 * dist, m + 5), C(cr + 0.1 * dist, m + 5), 0, X + 50), gap = p2 ? Math.abs(p2[1] - p[1]) : 0; flat(`10${SUP(m + 36.81)} K`, X, p[1] + 9, 26, RD, tx * al0 * clamp((p[1] - 330) / 40) * clamp((1050 - p[1]) / 40) * clamp((gap - 24) / 12), "left"); } flat("TEMPERATURE", X, 300, 21, RD, tx * al0, "left", 800); }
+      const tx = V("tax"); if (tx > 0.01) { const X = lerp(-90, 16, ease(tx)); for (let i = -9; i <= 9; i++) { const m = 5 * Math.round(cm / 5) + 5 * i + 2.5, p = cross(C(cr - 0.1 * dist, m), C(cr + 0.1 * dist, m), 0, X + 50); if (!p) continue; const p2 = cross(C(cr - 0.1 * dist, m + 5), C(cr + 0.1 * dist, m + 5), 0, X + 50), gap = p2 ? Math.abs(p2[1] - p[1]) : 0; flat(`10${SUP(m + 36.81)} K`, X, p[1] + 9, 26, RD, tx * al0 * clamp((p[1] - FY(330)) / 40) * clamp((FY(1050) - p[1]) / 40) * clamp((gap - 24) / 12), "left"); } flat("TEMPERATURE", X, FY(300), 21, RD, tx * al0, "left", 800); }
       // the two limits: the line, then the names in the dark past it
       const s2 = Math.SQRT1_2, far = 70, one = (p, d, rgb) => seg(C(AP[0] - d[0] * 0, AP[1] - d[1] * 0), C(AP[0] + d[0] * far, AP[1] + d[1] * far), ease(p / 0.45), rgb, al0 * clamp(p * 8), 6);
       one(bh, [s2, s2], "240,72,64"); one(co, [s2, -s2], "52,118,255");
