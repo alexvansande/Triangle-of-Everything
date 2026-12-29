@@ -2519,3 +2519,59 @@ Here we have a pattern running in circles. That’s a particle. The circle is it
 And if you could see time as a third dimension, we would not see them as circles, but as spirals going through time. And from the side, it’s a wave. Everything wiggles. And we can also measure it in pixels, or rather, frames. We can see its wavelength, we can see its frequency, its size.
 
 So the chart was really upside down all the time. I’ve been saying all this time that this is a chart of mass, energy, temperature, wavelength, but it’s not. In reality, deep down, everything is just a measure of pixels.
+
+## Up the temperatures to the Big Bang (long-06-temperature, long video 4)
+
+Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:51 + 3 s credits, natural speed. As the video says it:
+
+### What is water to a fish
+
+What is water to a fish? It’s made of it, it lives on it, and it’s also a carrier of every fundamental force that governs its life. Yet a fish probably doesn’t even know it exists. And water only exists on this brief temperature range. Below it, it crystallizes.
+
+Above a hundred, and that water is gone. So are those forces, and so is that fish. The force that decides if water is liquid or solid is mostly the electromagnetic force. And electromagnetic force itself also behaves differently depending on the temperature.
+
+### This is a temperature chart
+
+So this is a temperature chart. Most of the life as we know it will live on this range from zero to a hundred, and everything in this range gives off heat, which is just a kind of light on the infrared wavelength. Actually, everything made of matter is always giving off light in the electromagnetic spectrum, and the hotter it is, the faster its wave. So this is also a wavelength chart. At a thousand degrees, the waves reach a frequency our eyes evolved to see.
+
+That’s why fire shines in visible light. A faster wave carries off more energy. So this is also an energy chart. And as that energy grows, bonds break. Past six thousand degrees, electromagnetism can’t hold molecules any more.
+
+At ten thousand degrees, Celsius and Kelvin are basically the same. Atoms lose their electrons. This is now plasma. At six billion degrees, the photons of light are so energetic that if they collide, they will create an electron and an anti-electron. Light becomes matter, and matter has mass.
+
+So this is also a mass chart, and in here we have every fundamental particle that has mass. For every particle so far, its size is proportional to its wavelength. So this is also a size chart. But the proton, however, is an exception. Its mass is up here and its size down there.
+
+They are separate dimensions. How do we solve that? Well, it turns out that this was never a one-dimensional chart. This is where the proton really is. It’s off the line, and here it is with all other atomic nuclei.
+
+In fact, since now we have size and mass, we can place a lot of other things. Other atoms, the whole periodic table, humans, animals, planets, stars, galaxies. Turns out we’ve been looking at this chart wrong all this time. This is the real chart. It’s a triangle, and it contains everything.
+
+It contains the whole universe as it is right now, as it will become in the future, and as it was in the beginning of time. Because this is also a history chart. Because the Big Bang is the history of a cooling universe of decreasing density. So when we increase temperature and we increase density, we are rolling back time. That’s what we’ve been doing in places like the Large Hadron Collider.
+
+### From the proton to the bang
+
+If electromagnetism is what’s holding atoms together, what’s holding the proton itself is a strong force. And if light flows like liquid water, then the strong force is more like honey. But heat it to two trillion degrees, and now that strong force begins to melt. The protons melt away in a soup of quarks and gluons. And what can turn one quark into another is the weak force.
+
+It’s thicker, and its waves can’t reach very far. But a thousand times hotter, and it flows like light. So exactly, in fact, that the two forces, the electromagnetic and the weak force, can now be considered one: the electroweak force. Mass is just a number that decides how hard it is to change the movement of something. And that is decided by the Higgs field, a field that has been frozen solid since the first instants of time, except sometimes inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small dent.
+
+That’s the Higgs boson. This is the highest energy we have ever reached in a lab. Beyond this we have no experiments, only theories. And our best theories predict that a trillion times hotter, the strong force finally joins the other two in one grand unified force. Increase the temperature again, and we finally hit the ceiling, made of gravity.
+
+Here, any particle that becomes more massive will instantly become a black hole. This is where quantum mechanics and relativity meet. Beyond here we don’t even have theories any more, just poetry. It’s possible that at this point gravity joins the other three forces into one singularity, made of light, space, time, all in one. Has no up nor down, nor before nor after.
+
+It’s the highest energy state in the smallest possible space, lasting probably for the smallest possible unit of time. From here on, it can only do one thing. One very big bang.
+
+### The Big Bang as condensation
+
+Most people picture the Big Bang as a dot exploding into a void. I want you to drop that notion and instead think about infinity. The universe is infinite and has always been, so how can something be infinite and yet expand? The universe doesn’t grow outwards. It expands by creating space.
+
+So the history of the universe is really a story of decreasing density. And as that density decreases, so does the temperature. But you can’t start at infinite density. There is a line set by relativity: too much mass in too little space becomes a black hole. And there is a second, symmetrical line, set by quantum mechanics, which forbids things from being too small for their energy.
+
+We’ll start our story where those two lines meet. At the beginning, the universe is one with everything. Every force, particle and field is part of one singularity that we can’t comprehend, and that, for some reason, starts breaking apart. Right at the zeroth second, gravity separates, and space-time itself is created, and time starts to tick. So the history of the universe is really a story of condensation.
+
+New forces and new particles emerge when the energy of the binding force keeping them together is higher than the background temperature of the universe. So one by one, every particle is created, like droplets of rain forming into a cloud. The forces separate. The strong force first, then the Higgs field. And now things require energy to change their speed.
+
+That’s mass. Then electromagnetism and the weak force separate. Right now, the universe is a soup of quarks, gluons, photons and electrons. They are not actually things, but ripples in the fields of those forces. The protons condense when the temperature of the universe becomes cooler than the energy of the strong force.
+
+The universe is now a plasma. At eleven minutes old, it’s now as dense as water. Atoms then condense. The universe is now a gas, and light can finally travel through. This is where the light from the edge of the universe that we can still see today comes from.
+
+And as the average energy of the universe becomes lower than the binding energy of the Coulomb force, some atoms stick together, forming the first molecules. The universe now is as dense as the vacuum of space, but the force of gravity will keep clumps of gas together as clouds. And inside those clouds, the opposite will start to happen. And in the cores of stars, new elements will be forged, exploded and mixed, and make planets, rocks and sometimes even whales. But in the meantime, the average density of the universe will keep decreasing.
+
+Today, the universe is mostly dark energy, which keeps that expansion going, cooling everything down. In a few trillion years, most of those stars will have faded, but life might still survive around some red dwarfs. And in ten to the hundred years, the last black hole will have evaporated. The universe will be uniform, and nothing else can happen. The universe, once again, will be one with everything, and the clocks will tick for the last time.
