@@ -82,11 +82,12 @@ turn() {
   name=$(sed -n 's/^# take turns: *\([A-Za-z0-9_-]*\).*/\1/p' video/render-queue.txt | head -1)
   [ -n "$name" ] || return 0
   f="output/videos/turn-$name"
+  [ -n "$(pick)" ] || return 0   # (the last one of the round: the machine is free anyway)
   if [ -x "$f.cmd" ]; then log "turn: $name ($f.cmd)"; "$f.cmd" >> "$f.log" 2>&1; log "turn: $name done"; return 0; fi
   echo waiting > "$f"; log "turn: $name (waiting for $f to go)"
-  # they write "rendering" into it when they start; nobody there after 20 minutes: go on
+  # they write "rendering" into it when they start; nobody there after 5 minutes: go on (20 until 2026-12-29: "it's a waste to do nothing when there's a queue")
   for i in $(seq 240); do [ -e "$f" ] || break
-    [ "$i" -ge 20 ] && grep -qx waiting "$f" 2>/dev/null && { rm -f "$f"; log "turn: $name didn't answer, going on"; return 0; }
+    [ "$i" -ge 5 ] && grep -qx waiting "$f" 2>/dev/null && { rm -f "$f"; log "turn: $name didn't answer, going on"; return 0; }
     sleep 60; done
   [ -e "$f" ] && { rm -f "$f"; log "turn: $name took over 4 h, going on"; } || log "turn: $name done"
 }

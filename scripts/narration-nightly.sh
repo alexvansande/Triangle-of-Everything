@@ -28,17 +28,45 @@ log "nightly check"
 # matched itself and would hold the nightly forever); and a hand job that itself waits on this nightly is skipped, or
 # the two wait on each other (2026-11-09: a chain waiting on "narration-nightly.sh.running" and this loop on the chain
 # stalled the renders from 01:49 to 05:45). Hand jobs that must follow a round wait on narration-overnight.sh.running only.
-busy() {
-  for f in $(pgrep -fl '^(/bin/)?sh [^ ]*narration-overnight\.sh' | awk '{print $3}' | sort -u); do
+# A job counts only while it renders (the author, 2026-12-29: "check if there's a job really running before waiting all
+# night when there's a list of videos to be rendered"; the Hexagon diary's job had slept from 22:22 to 06:26, waiting on a
+# job that waited on it, with four videos behind it): one that has only slept for IDLE_MIN minutes in a row is passed by.
+IDLE_MIN=${IDLE_MIN:-15}
+# the jobs' process ids, one per line (the hand jobs that wait on this nightly left out)
+jobs_open() {
+  pgrep -fl '^(/bin/)?sh [^ ]*narration-overnight\.sh' | while read -r pid _ f _; do
     grep -q 'pgrep.*narration-nightly\.sh\.running' "$f" 2>/dev/null && [ "${f##*/}" != narration-overnight.sh.running ] && continue
-    return 0
+    echo "$pid"
   done
-  return 1
 }
-if busy; then
-  log "a render round is still running: checking when it ends"
-  while busy; do sleep 60; done
-fi
+# is anything under this process doing work: a program other than a shell or a sleep, the whole tree using over 2% of a core
+working() {
+  ps -axo pid=,ppid=,%cpu=,comm= | awk -v top="$1" '
+    { pid[NR] = $1; up[$1] = $2; cpu[$1] = $3; c = $4; sub(/.*\//, "", c); sub(/^-/, "", c); name[$1] = c }
+    END { for (i = 1; i <= NR; i++) { p = pid[i]; q = p; n = 0; while (q != top && q > 1 && n++ < 60) q = up[q]
+            if (q == top) { sum += cpu[p]; if (name[p] !~ /^(sh|bash|zsh|sleep|pgrep|grep|ps|awk)$/) work = 1 } }
+          exit !(work && sum > 2) }'
+}
+idle="" said="" passed=""   # idle: "pid:minutes" of the jobs found asleep
+while :; do
+  wait_for="" next=""
+  for p in $(jobs_open); do
+    case " $passed " in *" $p "*) continue ;; esac
+    n=0
+    if ! working "$p"; then
+      n=$(echo "$idle" | tr ' ' '\n' | sed -n "s/^$p://p"); n=$((${n:-0} + 1))
+      if [ "$n" -gt "$IDLE_MIN" ]; then
+        log "passed by, it only slept for $IDLE_MIN minutes: $(ps -o command= -p "$p") (pid $p)"; passed="$passed $p"; continue
+      fi
+    fi
+    next="$next $p:$n"; wait_for=1
+  done
+  idle=$next
+  [ -n "$wait_for" ] || break
+  [ -n "$said" ] || { log "a render job is open: waiting while it renders ($(for p in $(jobs_open); do ps -o command= -p "$p"; done | tr '\n' ';'))"; said=1; }
+  sleep "${POLL:-60}"
+done
+[ -n "$WAIT_ONLY" ] && { log "test: would go on now"; exit 0; }
 # (before the merge: a hand-started render may be reading this checkout)
 # a "# hold" line in the render queue: a session is still changing the videos; not tonight
 if grep -q '^# hold' video/render-queue.txt 2>/dev/null; then log "render queue on hold (video/render-queue.txt): nothing rendered tonight"; exit 0; fi

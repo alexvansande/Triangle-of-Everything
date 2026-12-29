@@ -255,6 +255,9 @@ is shared, so what's tuned there is what the videos show); `?stars=0` turns the 
   commit touched its own audio, captions or scene, or the code and pictures every short draws with
   (`src/` outside the scenes, `content/`, the photos, `public/hopf`, `public/spectrum`); a shared change
   renders it whole unless a queue note pins it to stretches (the author, 2026-10-30). Log: `output/videos/nightly.log`.
+  It waits for an open render job (`narration-overnight.sh.*`) only while that job is really rendering: one that has
+  only slept for 15 minutes is passed by, and the log says so. After each take the Hexagon session has 5 minutes to
+  take its turn, none after the last one (the author, 2026-12-29: "it's a waste to do nothing when there's a queue").
 - Pace (2026-10-27, M1 Max): about one 5-minute video per hour or two with motion blur. The
   author releases about one video a week, so one or two renders a night is plenty; render in
   number order.
