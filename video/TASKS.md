@@ -83,6 +83,16 @@ Updated 2026-12-28.
 - `video/scripts/long-04-05-to-record-2026-12-28.md` (sent to the author as a page): which video goes into which long one, the two scripts from the recorded words, and what to record. **Needed:** four joins and the red dwarfs line (under a minute). **Suggested:** the Big Bang of the fourth video whole, as one take (it changes take five times in 3:30). **Waiting on the author:** the recording; whether the fifth video ends the series (its closing line says so).
 - **X:** `scripts/x-publish.py queue --run` no longer posts (the author: "Make sure the script does not posts anything again. It should just keep the reply with a youtube link"); posting needs `--post`, which the login job doesn't pass. A post still starting with the warning sign is found all the same.
 
+### 2026-12-28, night: the slots after 16 February (the author: a long video goes "the next slot after the last short they include")
+Tuesdays 06:00 on YouTube, 08:30 on X. Nothing already scheduled moves: the Tuesdays were free from 23 February on.
+- 2027-02-23 Big Bang as condensation (`long-05-condensation`, a Short)
+- 2027-03-02 **the fourth long video** (the climb, the Big Bang, the heat death)
+- 2027-03-09 Spinning black holes (`short-13-spinning-black-holes`)
+- 2027-03-16 Universal units (`short-14-planck-units`)
+- 2027-03-23 Into the Planck realm (`short-15-planck-pixels`)
+- 2027-03-30 **the fifth long video** (spinning black holes and Planck)
+Not yet in `video/youtube.json` nor on X: each needs its upload, and its X text from the author.
+
 ## In progress
 
 - **The Coldest Temperatures** (`short-08-coldest`, the fire video). **Approved 2026-12-02 night**; full render done
