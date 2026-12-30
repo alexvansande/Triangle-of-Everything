@@ -53,8 +53,8 @@ const C0 = [MX, WIDE ? 11 : 7.5, 0];   // where the fish, the drop and the cube 
 // ceiling) the whole plane flows towards the apex, off the Compton line and off the black hole line.
 let SPILL = 1e9;
 const HOP = 0.8, hopOf = (T) => Math.sin(Math.PI * clamp((lkAt(T) - 17.35) / (29.0 - 17.35))) ** 2, WID = GX * SP;
-const floorXZ = (n, T) => { const j = Math.floor(n / GX), H = 1 + HOP * hopOf(T), f = Math.max(0, T - SPILL), xr = (n % GX) * SP + 0.5 - 3 * f;
-  return [XA + (f > 0 ? mod(xr + 7, WID) - 7 : xr) * H, (ZN - mod(j * SP - travel(T) + 5 * f, LEN)) * H, -j * SP]; };
+const floorXZ = (n, T) => { const j = Math.floor(n / GX), H = 1 + HOP * hopOf(T), e = 18 * hopOf(T), f = Math.max(0, T - SPILL), xr = (n % GX) * SP + 0.5 - 3 * f;
+  return [XA + (f > 0 ? mod(xr + 7, WID) - 7 : xr) * H, (ZN + e - mod(j * SP - travel(T) + 5 * f + e, LEN)) * H, -j * SP]; };   // (`e`: from higher up the plane has to come nearer, or its near end shows)
 // a plane of spheres at height h(x, z, n, zw); `rgb` a colour or (x, z, y, n) => colour
 // Past the black hole line there is no chart: the spheres that reach it pour off its edge (the author, 2026-12-11:
 // "at the black hole line they fall down like the edge of a flat earth"; then, later that day, "the balls are all moving
@@ -449,7 +449,7 @@ await document.fonts.load('700 150px "Barlow Condensed"').catch(() => {});
 })();
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uAl, uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
+  fragment: `varying vec3 vW; uniform float uAl, uK, uGlow, uFar, uBright, uGrid, uAxis, uLines; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -463,7 +463,7 @@ const GROUND = {
       // (543.5, 1443.5) px, 22.4 px along each edge to a power of ten.
       float dk = ${KA} - k; vec2 px = vec2(543.5 + 22.4 * (u + dk), 1443.5 + 22.4 * (dk - u)), uv = vec2(px.x / ${TILE.nc * TILE.px}.0, 1.0 - px.y / ${TILE.nr * TILE.px}.0);
       vec3 c = texture2D(uBg, uv).rgb * (0.95 + 0.06 * n);
-      c += (ln(k + u + 0.19, 1.2) + ln(k - u + ${WIDE ? 0.644 : 0.356}, 1.2)) * 0.17 * uGrid;                    // the chart's own grid: masses and sizes
+      c += (ln(k + u + 0.19, 1.2) + ln(k - u + ${WIDE ? 0.644 : 0.356}, 1.2)) * 0.17 * uGrid * uLines;                    // the chart's own grid: masses and sizes
       float inside = step(0.0, u) * step(k, ${KA}) * step(u + ${KA} - k, 60.9);   // the third edge: the universe's own size
       c = mix(c * 0.55, c, inside);   // the forbidden zone
       float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
@@ -475,6 +475,8 @@ const GROUND = {
       c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
       gl_FragColor = vec4(mix(c * uBright, vec3(${SKY}), smoothstep(110.0 * uFar, 230.0 * uFar, d)), uAl); }`,
 };
+// the colours of light, 0 violet … 1 red
+const RAINBOW = (u) => { const C = [[150, 70, 255], [70, 90, 255], [40, 190, 255], [60, 230, 110], [255, 235, 60], [255, 150, 40], [255, 55, 45]], x = clamp(u) * 6, i = Math.min(5, Math.floor(x)); return C[i].map((v, j) => lerp(v, C[i + 1][j], x - i)); };
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = (n) => (n < 0 ? "⁻" : "") + String(Math.abs(n)).split("").map(d => SUP[d]).join("");
 const BIG = [[12, "trillion"], [9, "billion"], [6, "million"]];
 function kelvin(n, mul) {   // 10^n × mul
@@ -500,7 +502,7 @@ export function createFields3D(look = LOOK) {
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
-  const gU = { uAl: { value: 1 }, uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uAxis: { value: 1 }, uBg: { value: bgTex } };
+  const gU = { uAl: { value: 1 }, uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uLines: { value: 1 }, uAxis: { value: 1 }, uBg: { value: bgTex } };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false, transparent: WIDE }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
@@ -622,6 +624,10 @@ export function createFields3D(look = LOOK) {
         cam.position.set(cx + dd * Math.cos(el) * Math.sin(yw), cy + dd * Math.sin(el), cz + dd * Math.cos(el) * Math.cos(yw)); cam.rotation.set(-el, yw, 0, "YXZ"); dist = tdist = dd; const fz4 = Math.max(1, dd / 100);
         ground.position.set(cx, -0.8, cz); ground.scale.setScalar(Math.max(1, dd / 60)); gU.uFar.value = Math.max(Zh, lerp(1, 2, w4) * fz4); scene.fog.near = 96 * fz4; scene.fog.far = 176 * fz4; } }
     cam.fov = lerp(30, 42, w4);
+    // seen from anywhere but the flight's own place, the plane of spheres would show its ends (the author, 2026-12-30: "like seeing the unpainted
+    // backside in a prop in a movie"): from far away there are none, and near the plane's far, near and right ends they shrink to nothing
+    if (w4 > 1e-3) { const near4 = ease((330 - tdist) / 170), k4 = ease(w4 * 9), soft = (x, z) => near4 * lerp(1, ease(Math.min(XA + WID - x, ZN - z, z - ZN + LEN) / 34), k4);
+      S.Q.forEach((q, n) => { const f = soft(q.x, q.z + (q.fr ? FO[1] : 0)); if (f < 0.999) put(n, { ...q, s: q.s * f }); }); for (let e = 0; e < EXTRA; e++) { const q = (T.X || [])[e]; if (q) { const f = soft(q.x, q.z); if (f < 0.999) put(N + e, { ...q, s: q.s * f }); } } mesh.instanceMatrix.needsUpdate = true; }
     if (decal) { const sD = env.scene.decal3; decal.visible = (!!TP || w4 > 0) && tdist > 260; if (decal.visible) { const v = sD.view, W3 = v.h * w / h, rl = v.roll * Math.PI / 180, ox = (0.5 - v.sx) * W3, oy = (0.5 - v.sy) * v.h;
         const R3 = [Math.cos(rl), 0, -Math.sin(rl)], U3 = [-Math.sin(rl), 0, -Math.cos(rl)]; const dA = ease((tdist - (w4 > 0 ? 300 : 700)) / (w4 > 0 ? 1500 : 2600)); if (w4 > 0) gU.uAl.value *= 1 - ease((dA - 0.75) / 0.25);   /* (far off only the picture shows, not the ground past its edges) */ lay(decal, [XA + ox * R3[0] - oy * U3[0], -0.7, zA + ox * R3[2] - oy * U3[2]], R3, U3, W3, v.h, WHITE, dA); } }
     if (WIDE) { const q = (1 - ease(tu * 2)) * (1 - ease(tw * 1.3)); const od = (n) => { const c = all.find(e => e.rail3 === n); return c ? ease((t - c.time) / 2.4) : 0; };   // (room for the rulers on the left as they come)
@@ -629,7 +635,7 @@ export function createFields3D(look = LOOK) {
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
     const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
     const roT = all.find(q => q.railsOut3)?.time ?? 1e9, railsOn = 1 - ease((t - roT) / 1.2);   // (the rulers go when the line stops being all there is)
-    gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
+    gU.uAxis.value = axIn; { const g = all.find(q => q.gridIn3); gU.uLines.value = g ? ease((t - g.time) / 1.8) : 1; }   /* `gridIn3`: no grid of sizes and masses until this cue, while the chart is still one line (the author, 2026-12-30) */ gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
     for (const o of WORDS.values()) o.visible = false; for (const o of ARROWS) o.visible = false; for (const o of LINES) if (o) o.visible = false;
     { const sc = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8); let na = 0; for (const f of T.flat || []) { const g = DIVE ? { ...f, at: [f.at[0], f.at[1] + FO[0], f.at[2] + FO[1]], a: f.a * sc } : { ...f, a: f.a * sc }; f.arrow ? putArrow(g, na++) : putWord(g); } }
     // the borders (the author, 2026-12-12: "flat words laying horizontally as if hovering over the chart above the waves …
@@ -641,7 +647,8 @@ export function createFields3D(look = LOOK) {
         putWord({ txt: b.txt, at: [b.x ?? XA + 3.2, BY, z + (b.near ? 1 : -1) * (0.9 + 0.23 * BH)], right: [1, 0, 0], up: [0, 0, -1], h: BH, sx: 0.72, rgb: b.rgb || WHITE, a, align: 0 }); } }
     // the rulers' lines and names on the ground (see `rail3` below), and `range3: [from, to]` (kelvin), a stretch of the line lit across the chart
     if (WIDE) { let nl = 40; const zK = (K) => -(K - lk) * DEC, bandAt = (t - (all.find(c => c.rail3 === "wavelength")?.time ?? 1e9)), wa = ease(bandAt / 0.9) * axIn * (1 - ease(tw * 1.8)) * railsOn, xW = XA + 50, vis = (z0, z1) => [Math.max(z0, -150), Math.min(z1, 60)];
-      if (wa > 0.02) for (const [nm, la, lb, rgb] of WBAND) { const K0 = Math.log10(0.2898) - la, K1 = Math.log10(0.2898) - lb, [z0, z1] = vis(zK(K1), zK(K0)); if (z1 <= z0) { nl++; continue; } const o = LINES[nl] || (LINES[nl] = flatMesh(unit, flatMat({}))); nl++; lay(o, [xW, 0.4, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], nm === "VISIBLE LIGHT" ? 1.1 : 0.6, z1 - z0, rgb, 0.95 * wa);
+      if (wa > 0.02) for (const [nm, la, lb, rgb] of WBAND) { const K0 = Math.log10(0.2898) - la, K1 = Math.log10(0.2898) - lb, [z0, z1] = vis(zK(K1), zK(K0)); if (z1 <= z0) { nl++; continue; } const o = LINES[nl] || (LINES[nl] = flatMesh(unit, flatMat({}))); nl++; lay(o, [xW, 0.4, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], nm === "VISIBLE LIGHT" ? 1.1 : 0.6, z1 - z0, rgb, nm === "VISIBLE LIGHT" ? 0 : 0.95 * wa);
+        if (nm === "VISIBLE LIGHT") for (let i = 0; i < 28; i++) { const za = lerp(zK(K1), zK(K0), i / 28), zb = lerp(zK(K1), zK(K0), (i + 1) / 28), s = LINES[100 + i] || (LINES[100 + i] = flatMesh(unit, flatMat({}))); if (zb < -150 || za > 60) continue; lay(s, [xW, 0.45, (za + zb) / 2], [1, 0, 0], [0, 0, -1], 2.6, zb - za + 0.03, RAINBOW((i + 0.5) / 28), wa); }   // (its own colours, violet at the hot end: "visible light marker deserves a rainbow", the author, 2026-12-30)
         const zc = nm === "VISIBLE LIGHT" ? (z0 + z1) / 2 : clamp(zK((K0 + K1) / 2), z0 + 10, Math.max(z0 + 10, Math.min(z1 - 10, 4))), ba = wa * (1 - ease(w4 * 2)) * ease((bandAt - 2.7) / 0.8) * clamp((zc + 120) / 40) * clamp((30 - zc) / 14) * clamp((z1 - z0 - 6) / 8); if (ba > 0.02) putWord({ txt: nm, at: [xW - 1.6, 1.5, zc], right: [1, 0, 0], up: [0, 0, -1], h: 4.2, sx: 0.72, rgb, a: ba, align: 1 }); }
       const RG = all.filter(c => "range3" in c && c.time <= t).pop(), ra = RG?.range3 ? ease((t - RG.time) / 0.6) : 0; if (ra > 0.02) { const [z0, z1] = [zK(Math.log10(RG.range3[1])), zK(Math.log10(RG.range3[0]))], o = LINES[60] || (LINES[60] = flatMesh(unit, flatMat({}))); lay(o, [XA + 70, 1.6, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], 140, z1 - z0, [255, 214, 102], 0.20 * ra * axIn); }
       for (const q of all) if (q.big3 && q.time <= t && t - q.time < 3.4) { const d = t - q.time, a = Math.min(ease(d / 0.35), 1 - ease((d - 2.6) / 0.7)) * axIn, [txt, x, rgb = WHITE, hb = 9.5, zb = -6] = q.big3; putWord({ txt, at: [XA + x, 2.2, zb], right: [0, 0, -1], up: [-1, 0, 0], h: hb, sx: 0.8, rgb, a, align: 0.5 }); } }
@@ -686,7 +693,7 @@ export function createFields3D(look = LOOK) {
           text(`${mul * 10 ** (e - b)} ${{ [-3]: "mm", [-6]: "µm", [-9]: "nm", [-12]: "pm", [-15]: "fm", [-18]: "am" }[b]}`, sp.x + 8 + px * 0.4, sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, WL.a * SL * sp.far * clamp((px - 8) / 3) * clamp((WU - 24 - sp.x) / 40), "left"); } }
       for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26) * (1 + 0.15 * w4), a = axisA * sp.far * ease((t - mt) / 0.5) * marksOut;
         ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
-        if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
+        if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) { const lx = sp.x + px * 0.6, ly = sp.y + px * 0.35; text(m.label, lx, ly, WHITE, px, a, "left"); if (WIDE && m.label === "visible light" && a > 0.02) { const lw = ctx.measureText(m.label).width, g = ctx.createLinearGradient(lx, 0, lx + lw, 0); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(${RAINBOW(1 - i / 8).map(v => Math.round(lerp(v, 255, 0.18)))},${a})`); ctx.fillStyle = g; ctx.fillText(m.label, lx, ly); } } }
       // the limits: a dashed line across the chart at the collider's reach and at the ceiling (the author, 2026-12-11)
       for (const q of all) { if (q.time > t || !q.limit3) continue; /* (the list is not in time order) */ const z = zOf(Math.log10(q.limit3.k)), [x0, y0, d0] = proj(XA, 0.2, z), [x1, y1, d1] = proj(XA + 80, 0.2, z), [tx, ty] = proj(XA + (q.limit3.dx ?? 24), 0.2, z + (q.limit3.dz ?? 0));
         if (d0 >= 1 || d1 >= 1 || z > 44 || z < -190) continue; const a = axisA * ease((t - q.time) / 0.6) * clamp((z + 190) / 60) * clamp((44 - z) / 8);

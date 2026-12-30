@@ -325,7 +325,7 @@ export function createChart3D() {
 
     // ---- the catalogue's own dots, and the gas between the stars
     dust.draw({ gate: P.moment ? front : null, t, h, dist, fov: cam.fov * RAD, big: P.dust.any ? P.dust.at("big", t, 1) : 1, born: P.dust.any ? P.dust.at("born", t, 1) : 1, K: ["stars", "worlds", "rest"].map(k => P.dust.any ? P.dust.at(k, t) : 0), W: Object.fromEntries(Object.keys(WAYS).map(k => [k, P.gas.any ? P.gas.at(k, t) : 0])) });
-    if (P.cloud) P.cloud.draw({ t, h, fov: cam.fov * RAD, fog: 2.7 * dist + 3 * (SK.k), map: [...SK.C, SK.k], clip: clamp((t - SK.t0) / 1.2), well: [SK.list[0].r, SK.list[0].m, 0.7, 0.2 * WELL[0]] });
+    if (P.cloud) P.cloud.draw({ t, h, fov: cam.fov * RAD, fog: 2.7 * dist + 3 * (SK.k), map: [...SK.C, SK.k], clip: 1, well: [SK.list[0].r, SK.list[0].m, 0.7, 0.2 * WELL[0]] });
     // ---- the clumps: loose in the air over the line, then gathered n by n up there, each group falling to its place
     parts.begin();
     if (SK) SK.list.forEach((s, i) => { const age = t - s.t; if (age < 0) return; const f = Math.exp(-age * 3.2) * clamp(age / 0.06), on = clamp(age / 0.15) * clamp((90 - dist) / 40) * (SKOFF < 1e8 ? 1 - ease((t - SKOFF) / 0.7) : 1); parts.spark(s.r, sitY(s.r, s.m) + 0.006 * dist, -s.m, dist * ((i ? 0.0095 : 0.03) + 0.035 * f), s.rgb, on * (SK.names ? 3.2 * f : 1.1 + 2.5 * f)); });   // (named ones stand there as the chart's own stars: only the flash)

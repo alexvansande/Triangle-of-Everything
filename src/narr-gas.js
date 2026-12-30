@@ -26,7 +26,7 @@ export function makeGas(scene, cues) { const st = readStars(cues), T = tracks(cu
         float t0 = aA.z - ${FALL.toFixed(1)} * (0.35 + 0.65 * (1.0 - aA.w * 0.75)), T1 = ${FALL.toFixed(1)} * (0.45 + 0.75 * aA.w), q = clamp((uT - t0) / T1, 0.0, 1.0), warm = 0.0;
         if (aA.w < 1.0) { vec2 d = p - aA.xy; float s = pow(1.0 - q * q, 0.66), an = 2.6 * (1.0 - s) + 0.5 * q; mat2 R = mat2(cos(an), sin(an), -sin(an), cos(an)); p = aA.xy + R * d * s; warm = smoothstep(0.45, 0.05, s); vis *= smoothstep(1.0, 0.93, q); }
         vec2 w = uMap.xy + uMap.z * p; float y = uMap.z * (0.4 + 1.4 * aP.z * aP.z); { vec2 d = w - uWell.xy; y -= uWell.w * exp(-dot(d, d) / (2.0 * uWell.z * uWell.z)); }
-        vis *= 1.0 - uClip * smoothstep(-0.15, 0.1, w.y - w.x - 28.13);
+        vis *= smoothstep(140.0, 88.0, abs(p.x)) * (1.0 - uClip * smoothstep(-0.15, 0.1, w.y - w.x - 28.13));   // (its sides thin out: no edge of it is seen from far)
         vec4 v = modelViewMatrix * vec4(w.x, y, -w.y, 1.0); float z = max(-v.z, 1e-3), fd = length(v.xyz) / uFog; vS = aH.x; float px = uPx * uMap.z / z;
         gl_PointSize = clamp(px * (vS > 0.5 ? 9.0 + 9.0 * aH.y : mix(1.15, 0.6, uWeb) + 0.5 * aH.y), vS > 0.5 ? 4.0 : 2.4 * uH, 220.0 * uH);
         vec3 c = mix(mix(vec3(0.10, 0.28, 0.95), vec3(0.42, 0.16, 0.90), smoothstep(0.3, 0.7, 0.5 + 0.5 * sin(p.x * 0.035 + p.y * 0.05))), vec3(0.12, 0.62, 0.85), step(0.72, aH.y) * 0.8); c = mix(c, vec3(1.0, 0.62, 0.28), warm);

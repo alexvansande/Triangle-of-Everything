@@ -332,3 +332,8 @@ White lines and dots on black, the key word in yellow, no more than three moving
   Their sound is a few small dull thumps (`scripts/sound_drops.py`), one as each big drop lets go: no pitch sliding up
   ("frogs"), and no recorded rain ("still weird"; "a small thump thump not a full rain").
 - "Infinity" (the dodecahedra): six rooms, turning inside them (`TURNS` in `src/narr-dodeca.js`), not a straight tunnel.
+- **No end of a set in the picture** (long 4, the author, 2026-12-30: "like seeing the unpainted backside in a prop in a movie"): a plane of
+  spheres, a field of gas or a ground thins out to nothing before its edge, whatever the camera does.
+- **A climb goes at one steady pace** through the lines said over it, so that nothing has to be rushed at its end.
+- **The chart's grid comes in with the second dimension**, not while the chart is still one line. Visible light is a rainbow.
+- **A long video's last picture stays to the very end**; the credits stand at its side (`creditsSide`), beside the room for YouTube's end screen.

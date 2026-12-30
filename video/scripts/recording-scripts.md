@@ -2522,7 +2522,7 @@ So the chart was really upside down all the time. I’ve been saying all this ti
 
 ## Up the temperatures to the Big Bang (long-06-temperature, long video 4)
 
-Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:58 of narration, then 17 s of music alone and 5 s credits (8:20), natural speed. As the video says it:
+Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 8:18 with the music and credits at the end, natural speed. The Large Hadron Collider line was cut on 30 December: its place is far too early for it, and two seconds of music play there instead. As the video says it:
 
 ### What is water to a fish
 
@@ -2544,7 +2544,7 @@ They are separate dimensions. How do we solve that? Well, it turns out that this
 
 In fact, since now we have size and mass, we can place a lot of other things. Other atoms, the whole periodic table, humans, animals, planets, stars, galaxies. Turns out we’ve been looking at this chart wrong all this time. This is the real chart. It’s a triangle, and it contains everything.
 
-It contains the whole universe as it is right now, as it will become in the future, and as it was in the beginning of time. Because this is also a history chart. Because the Big Bang is the history of a cooling universe of decreasing density. So when we increase temperature and we increase density, we are rolling back time. That’s what we’ve been doing in places like the Large Hadron Collider.
+It contains the whole universe as it is right now, as it will become in the future, and as it was in the beginning of time. Because this is also a history chart. Because the Big Bang is the history of a cooling universe of decreasing density. So when we increase temperature and we increase density, we are rolling back time. 
 
 ### From the proton to the bang
 

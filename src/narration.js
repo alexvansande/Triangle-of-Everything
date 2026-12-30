@@ -807,6 +807,7 @@ export async function startNarration(app) {
   if (WIDE !== 1) layer.classList.add("narr-wide");
   if (!RENDER) layer.classList.add("live");     // the player's own UI (renders have none)
   const track = SCENE.backings?.length ? SCENE.backings : SCENE.backing && (typeof SCENE.backing === "string" ? SCENE.backing : SCENE.backing.track);
+  window.__narrCreditsSide = !!SCENE.creditsSide;
   layer.innerHTML = `${SCENE.chart3d ? '<canvas id="narr-chart3d" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:#000"></canvas>' : ""}<canvas id="narr-balls" hidden></canvas><svg id="narr-svg"></svg><div id="narr-clips"></div><canvas id="narr-diagram" hidden></canvas><div id="narr-cover" hidden><img alt=""></div><div id="narr-photo"><div class="np-imgs"></div><div class="np-cap"></div></div><div id="narr-caption"></div>` + creditsHTML(track) +
     (RENDER ? "" : `<div id="narr-ui"><button id="narr-play" aria-label="Play">▶</button>
       <div id="narr-title">${SCENE.title || "The Triangle of Everything"}<span>${SCENE.title ? "the triangle of everything" : "narrated tour"} · tap to play</span></div>
@@ -3768,6 +3769,7 @@ export async function startNarration(app) {
   // axis in the beginning of the video the same style as the axis of the chart", the author, 2026-12-28)
   const rulerCues = cues.filter(c => c.rulers);
   const rulerAt = (k, t) => { let v = rulerCues.some(c => c.rulers[k] !== undefined) ? 0 : 1; for (const c of rulerCues) if (c.rulers[k] !== undefined && c.time <= t) v += (c.rulers[k] - v) * smooth((t - c.time) / (c.rulers.dur ?? 1)); return v; };
+  let metricX = [], metricY = [];   // where the rulers' metric labels stand in this frame
   function drawUnits(t) {
     const o = unitsOpacity(t), U = unitsHlAt(t);
     gUnits.attr("opacity", o).style("display", o > 0.01 ? null : "none");
@@ -3781,7 +3783,7 @@ export async function startNarration(app) {
     gUnits.append("rect").attr("x", 0).attr("y", yR - 16 * AXIS_TEXT).attr("width", SW).attr("height", 34 * AXIS_TEXT)
       .attr("fill", "url(#narr-fade-h)").attr("opacity", smooth(kS * 3));
     gUnits.append("line").attr("x1", 0).attr("x2", SW * kS).attr("y1", yR).attr("y2", yR).attr("class", "narr-axis");
-    const placed = [];
+    const placed = metricX = [];
     const runits = [...RADIUS_UNITS].filter(u => !/Planck|Hubble/.test(u.label)).sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0) || a.row - b.row);
     for (const u of runits) {
       const x = sx(u.logR);
@@ -3811,7 +3813,7 @@ export async function startNarration(app) {
     // vertical: mass, on the right as in the map (the left is kept for energy and temperature)
     gUnits.append("rect").attr("x", xR - 54 * AXIS_TEXT).attr("y", 0).attr("width", SW - xR + 54 * AXIS_TEXT).attr("height", SH).attr("fill", "url(#narr-fade-v)").attr("opacity", smooth(kM * 3));
     gUnits.append("line").attr("x1", xR).attr("x2", xR).attr("y1", SH * (1 - kM)).attr("y2", SH).attr("class", "narr-axis");
-    const placedY = [];
+    const placedY = metricY = [];
     for (const u of [...MASS_UNITS].sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0))) {
       if (/\/c²|Planck|electron|proton/.test(u.label) || (OLD_CUES.length && /\b(lb|oz)\b/.test(u.label))) continue;
       const y = sy(u.logM);
@@ -3858,15 +3860,19 @@ export async function startNarration(app) {
   function oldUnits(t, { SW, SH, yR, xR, gAll }) {
     const end = OLD_CUES.find(c => c.old === false)?.time ?? 1e9, a = 1 - smooth((t - end) / 0.45);
     if (a < 0.999) gAll.selectAll(".narr-tick, .narr-unit").each(function () { const n = d3.select(this); n.style("opacity", +getComputedStyle(this).opacity * smooth(1 - 2 * a)); }); else gAll.selectAll(".narr-tick, .narr-unit").style("opacity", 0);
-    if (a < 0.01) return;
-    const g = gAll.append("g"), side = (q) => q.k === "size", drop = 1 - a;
+    // after `old: false` the metric labels have the places they want, and the old units stay wherever that leaves room: on the size ruler all
+    // of them over the line, on the mass ruler between the metric ones (the author, 2026-12-30: "the other units can still stick around, as long
+    // as theres space for them. Metric takes precedence but not exclusivity")
+    const g = gAll.append("g"), side = (q) => q.k === "size", drop = 1 - a, gapTo = (at, o) => Math.min(1, Math.max(0, (Math.abs(o.at - at) - o.need) / 5 + 1));
     for (const L of [OLD_SIZE, OLD_MASS]) { const put = []; for (const q of L) {
       const at = side(q) ? sx(q.l - Math.log10(2)) : sy(q.l), w = side(q) ? q.n.length * 6.1 * AXIS_TEXT + 7 : 17 * AXIS_TEXT;
       let room = side(q) ? Math.min(1, Math.max(0, Math.min(at - w / 2 + 6, xR - 6 - at - w / 2) / 10)) : Math.min(1, Math.max(0, Math.min(at - SH * 0.06, yR - 24 - at) / 8));
-      for (const o of put) if (o.row === q.row) room = Math.min(room, Math.min(1, Math.max(0, (Math.abs(o.at - at) - (o.w + w) / 2) / 5 + 1)) * 1); put.push({ at, w, row: q.row });
-      const age = (t - q.t) / 0.4, o = smooth(age) * a; if (o < 0.01) continue; const pop = 1 + 0.5 * Math.exp(-4 * Math.max(0, t - q.t)) * Math.max(0, 1 - (t - q.t)), gold = q.lead ? 1 : Math.exp(-1.2 * Math.max(0, t - q.t)), fill = gold > 0.02 ? d3.interpolateRgb("#ffffff", "#ffd54f")(q.lead ? 0.9 : gold) : "#ffffff";
-      const ln = g.append("line").attr("class", "narr-tick").style("opacity", o * (0.45 + 0.55 * room)); side(q) ? ln.attr("x1", at).attr("x2", at).attr("y1", yR - 5).attr("y2", yR + 5) : ln.attr("x1", xR - 5).attr("x2", xR + 5).attr("y1", at).attr("y2", at);
-      if (o * room < 0.02) continue; const x = side(q) ? at : xR - 9, y = side(q) ? (q.row ? yR - 9 : yR + 6 + 9 * AXIS_TEXT) + 14 * drop : at + 3.5 * AXIS_TEXT;
+      const edge = room; let after = edge; if (a > 0.001) for (const o of put) if (o.row === q.row) room = Math.min(room, gapTo(at, { at: o.at, need: (o.w + w) / 2 }));
+      if (a < 0.999) { for (const o of put) after = Math.min(after, 1 - o.after * (1 - gapTo(at, { at: o.at, need: (o.w + w) / 2 }))); if (!side(q)) for (const y of metricY) after = Math.min(after, gapTo(at, { at: y, need: w })); }
+      room = a * room + (1 - a) * after * 0.85; put.push({ at, w, row: q.row, after });
+      const age = (t - q.t) / 0.4, o = smooth(age); if (o < 0.01) continue; const pop = 1 + 0.5 * Math.exp(-4 * Math.max(0, t - q.t)) * Math.max(0, 1 - (t - q.t)), gold = q.lead ? 1 : Math.exp(-1.2 * Math.max(0, t - q.t)), fill = d3.interpolateRgb("#ffffff", "#ffd54f")(q.lead ? 0.9 : Math.max(gold, 0.45 * drop));
+      const ln = g.append("line").attr("class", "narr-tick").style("opacity", o * (a * (0.45 + 0.55 * room) + (1 - a) * 0.8 * after)); side(q) ? ln.attr("x1", at).attr("x2", at).attr("y1", yR - 5).attr("y2", yR + 5) : ln.attr("x1", xR - 5).attr("x2", xR + 5).attr("y1", at).attr("y2", at);
+      if (o * room < 0.02) continue; const x = side(q) ? at : xR - 9, y = side(q) ? (q.row ? yR - 9 : yR + 6 + 9 * AXIS_TEXT + (-15 - 9 * AXIS_TEXT) * drop) : at + 3.5 * AXIS_TEXT;
       g.append("text").attr("class", "narr-unit").attr("text-anchor", side(q) ? "middle" : "end").attr("transform", `translate(${x},${y}) scale(${pop})`).style("fill", fill).style("opacity", o * room).text(q.n); } }
   }
   const defs = nsvg.append("defs");
@@ -4766,7 +4772,8 @@ function setAutoplay(v) {
 }
 
 // End credits: every video, short or long, closes on this card for a few seconds.
-const creditsHTML = (track) => `<div id="narr-credits" aria-hidden="true"><div class="nc-in">
+// (`creditsSide` in the scene: at the right, over the picture, which stays: room for YouTube's end screen beside them)
+const creditsHTML = (track) => `<div id="narr-credits" class="${window.__narrCreditsSide ? "nc-side" : ""}" aria-hidden="true"><div class="nc-in">
   <div class="nc-title">The Triangle<br>of Everything</div>
   <dl>
     <dt>Design and narration</dt><dd>Alex Van de Sande</dd>
@@ -4905,6 +4912,8 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
   font-family: Inter, system-ui, sans-serif; text-align: center; }
 #narr-credits .nc-in { width: min(84%, 560px); container-type: inline-size; }
 #narr-layer.narr-wide .nc-title { display: none; }
+#narr-credits.nc-side { justify-content: flex-end; background: linear-gradient(90deg, rgba(4,4,16,0) 48%, rgba(4,4,16,0.82) 74%); }
+#narr-credits.nc-side .nc-in { width: 32%; margin-right: 4%; }
 #narr-layer.narr-wide #narr-caption { bottom: 14%; }   /* 16:9: above the raised size ruler */   /* 16:9: no room for the title above the credits */
 .nc-title { font: 700 13.5cqi/0.92 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 7cqi; }
 #narr-credits dl { margin: 0; }

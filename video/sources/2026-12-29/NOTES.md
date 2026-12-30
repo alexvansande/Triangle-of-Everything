@@ -26,3 +26,6 @@
 
 ### Right
 0 to 100 degrees in the infrared; a thousand degrees and visible light; molecules gone past six thousand; plasma at ten thousand; electron pairs at six billion; protons melting at two trillion; the electroweak force a thousand times above that; as dense as water at eleven minutes; the last black holes at ten to the hundred years.
+
+### Changed after the cut (the author, 2026-12-30)
+- "That's what we've been doing in places like the Large Hadron Collider" is out (it comes long before the video talks about it); two seconds of music in its place.

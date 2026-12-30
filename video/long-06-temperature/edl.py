@@ -61,7 +61,7 @@ EDL = [
  (T,"history", 716.16, 718.02, {}),   # Because this is also a history chart.
  (T,"history", 745.16, 748.68, {}),   # Because the Big Bang is the history of a cooling universe of decreasing density.
  (T,"history", 749.86, 754.74, {}),   # So when we increase temperature and we increase density, we are rolling back time.
- (T,"history", 760.00, 763.24, {}),   # That's what we've been doing in places like the Large Hadron Collider.
+ # (T,"history", 760.00, 763.24, {}),   # out in draft 5 (the author, 2026-12-30: "Cut the line since it takes some time for us to talk about it"; 2 s of music instead, draft5_recut.py): That's what we've been doing in places like the Large Hadron Collider.
  (T,"strong", 309.14, 314.72, {}),   # If electromagnetism is what's holding atoms together, what's holding the proton itself is a strong force.
  (T,"strong", 318.98, 322.78, {}),   # And if light flows like liquid water, then the strong force is more like honey.
  (T,"strong", 330.78, 334.56, {}),   # But heat it to two trillion degrees, and now that strong force begins to melt.

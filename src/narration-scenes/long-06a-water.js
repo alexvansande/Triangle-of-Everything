@@ -73,6 +73,7 @@ export default { ...base, title: "What is water to a fish", captionBottomWide: "
     { at: "Its mass is up", offset: 0, marks: [M(10 ** 13.033, "11 trillion K", "a proton's mass")], k3d: 11.45 },
     { at: "its size down there", offset: 0, marks: [M(10 ** 13.033, "11 trillion K", "a proton's mass"), M(10 ** 12.416, "0.9 fm", "a proton's size")], k3d: 11.6 },
     { at: "They are separate", offset: 0, cam4: { ...LN(12.7, 0.85), d: 2.8, yaw: -41, pitch: 43, dur: 5 }, k3d: 11.7 },
+    { at: "was never a", offset: -0.25, gridIn3: true },
     { at: "was never a", offset: -0.7, railsOut3: true, axes3: { on: 1, side: 1, dur: 1.6 }, cam4: { r: -13.1, m: -23.6, d: 3.0, yaw: -25, pitch: 42, dur: 3.6 }, k3d: 11.8 },
     { at: "This is where the proton", offset: -0.35, field: ["nuclei", { proton: 0.1, lines: 0.8, still: 1.5 }], marks: [M(10 ** 13.033, "a proton's mass"), M(10 ** 12.416, "a proton's size")], news3: { r: -13.06, m: -23.777 }, k3d: 11.9 },
     { at: "off the line", offset: 0.5, cam4: { r: -12.75, m: -23.1, d: 3.9, yaw: -21, pitch: 43, dur: 1.5 } },

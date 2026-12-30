@@ -570,6 +570,8 @@ if seq:
             g *= np.clip(np.maximum((out_from - k) / 2, (k - back) / 3), 0, 1)
         # (`endGain`: dB more once the last word is said, eased in over 3 s: an ending of music alone)
         if sg.get("endGain"): g *= db(sg["endGain"] * np.clip((k - take["words"][-1][2]) / 3, 0, 1))
+        # (`lift`: [[from, to, dB] …]: a pause that is the music's own; up as the voice stops, down again by the next word)
+        for f0, f1, up in sg.get("lift") or []: g *= db(up * np.clip(np.minimum((k - f0) / 0.45, (f1 - k) / 0.4), 0, 1))
         level = db(lufs(voice[None]) - 9 - lufs(trk[:, :n]) + sg.get("gain", 0))
         music += seg * g * duck * level * swell
         done.append(f"music \"{sg['track']}\" at {sg['at']:.1f} s")

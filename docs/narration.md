@@ -772,12 +772,13 @@ both shapes. The nightly queue does not know these films yet.
 **Songs that end and begin** (the author, 2026-12-30: "time musics so one ends and the other begins at this point instead of just
 cutting them"). A track in `music` takes `parts: [[from, to], [from, null]]` (s into the track): the song made to fit by leaving out a
 stretch where it repeats itself, so it still ends on its own ending; `ring: true` lets its last notes die under the next song's first.
-The breaks between chapters go where the songs change. `endGain: dB` brings a track up once the last word is said.
+The breaks between chapters go where the songs change. `endGain: dB` brings a track up once the last word is said; `lift: [[take, from, to, dB]]`
+brings it up in a pause between two lines ("2 seconds of pure music": left alone it stays as low as under the voice).
 
 **A long video's ending** (the author, 2026-12-30: "Leave some seconds with no narration just music, then fade the triangle chart again
 (still on the same angle) and zoom out slowly then fade to black then credits"): about 20 s without words after the last one, which is also
 the most YouTube's end screen can take. Make the last take longer (`duration` in its words.json, its audio padded with silence), give it 5 s
-of credits, and let the song reach its own end over them. In long 5 the pixel screen does it with `spin: "away"` (it leans back and draws away) and a `black` cue. `back3: true` (chart3d) lets pictures that had gone (`gone3`) stand again.
+of credits, and let the song reach its own end over them. In long 5 the pixel screen does it with `spin: "away"` (it leans back and draws away) and a `black` cue. In long 4 (draft 5) the picture never goes to black: `creditsSide: true` stands the credits at the right over it, `creditsAfter: -5.6` brings them in that much before the take's end. `back3: true` (chart3d) lets pictures that had gone (`gone3`) stand again.
 
 **The 3D temperature line in long 4** (`src/narr-fields3d.js`, wide frames only), new cues: `top3: { view, from, to, dur }` turns the
 camera to look straight down on the line (`view`: `k` or `apex`, `sx`, `sy`, `h`, `roll`), so a flat chart can take over from the 3D one or

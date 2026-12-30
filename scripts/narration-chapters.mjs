@@ -24,7 +24,7 @@ if (has("--mix")) {
   const TL = await Promise.all(spec.takes.map(async t => { const p = await b.newPage(); await p.goto(`${URL}/?narrate=${t}&render=1`, { waitUntil: "load", timeout: 120000 }); await p.waitForFunction("window.__narr", { timeout: 120000 }); return p.evaluate("window.__narr.timeline()"); }));
   await b.close();
   const sound = TL.flatMap((tl, i) => (tl.sound || []).map(c => ({ ...c, s: c.s + at[i], e: c.e + at[i] })));
-  const music = spec.music.map(({ take = 0, ...m }) => ({ ...m, at: Math.max(0, at[take] + m.at) }));
+  const music = spec.music.map(({ take = 0, lift, ...m }) => ({ ...m, at: Math.max(0, at[take] + m.at), ...(lift ? { lift: lift.map(([k, from, to, dB]) => [at[k] + from, at[k] + to, dB]) } : {}) }));
   fs.writeFileSync(`${dir}/timeline.json`, JSON.stringify({ credits: TL[last].credits, sound, music }));
   run("ffmpeg", ["-v", "error", "-y", ...spec.takes.flatMap((t, i) => ["-i", `public/narration/${t}/${W[i].audio}`]), "-filter_complex",
     spec.takes.map((_, i) => `[${i}]apad,atrim=0:${len[i]},asetpts=N/SR/TB[a${i}]`).join(";") + ";" + spec.takes.map((_, i) => `[a${i}]`).join("") + `concat=n=${W.length}:v=0:a=1[o]`, "-map", "[o]", "-c:a", "aac", "-b:a", "256k", `${dir}/audio.m4a`]);
