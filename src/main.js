@@ -45,7 +45,7 @@ import {
   DENSITY_LINES, RADIUS_UNITS, MASS_UNITS, ENERGY_UNITS,
   CATEGORIES, SUBCAT_COLORS, SUBCAT_LABEL_COLORS, SUBCAT_LABELS, DUST_SOURCE_SUBCAT, ELEMENT_GUIDES, ELEMENTS_BY_Z, periodicCell, ELEMENT_TYPES, elementType, PERIODIC_FAMILIES, COMPOSITION, CAT_DISPLAY, DENSITY_SPHERE_C, EPOCH_BANDS,
   REFERENCE_LINES, EVENT_HORIZON_LOG_R, HUBBLE_LOG_R, DE_SITTER_LOG_R, CONNECTION_PATHS,
-  PBH_WINDOW, GLUON_RANGE, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
+  PBH_WINDOW, GLUON_RANGE, COSMIC_RAY_RANGE, ENERGY_BANDS, TEMPERATURE_ARROWS, WATER_RANGE, DENSITY_ARROWS,
   WIDTH_LOG_OFFSET, PHOTON_LAMBDA_OFFSET, WAVELENGTH_LINE_OFFSET,
 } from "./data.js";
 import objectsData from "./objects.json";
@@ -1854,6 +1854,7 @@ function drawDarkMatterRegions() {
   lDarkMatter.selectAll("*").remove();
   drawPbhWindow();
   drawGluonRange();
+  drawGluonRange(COSMIC_RAY_RANGE);   // cosmic rays: the same kind of line, one lane further out
 
   // WIMP label — near Compton line in particle region
   const wimpR = -16, wimpM = -22;
@@ -1960,27 +1961,27 @@ function drawPbhWindow() {
  *  that has the same thickness as every other dot … one rounded cap … the other cap just goes and disappears and
  *  fades out … a little bit above or below the line"): the dot's width, colour and glow, a round cap where the
  *  range starts, fading out upward, just beside the Compton line. Named like an object. */
-function drawGluonRange() {
+function drawGluonRange(RANGE = GLUON_RANGE) {
   if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
-  const [m0, m1] = GLUON_RANGE.logM;
+  const [m0, m1] = RANGE.logM;
   const col = CATEGORIES.particle.color, R = 2.8;             // the object dots' colour and radius
-  const open = (e) => { e.stopPropagation(); openInfoPanel(GLUON_RANGE.slug, GLUON_RANGE.title); setSidebarOpen(true); };
+  const open = (e) => { e.stopPropagation(); openInfoPanel(RANGE.slug, RANGE.title); setSidebarOpen(true); };
   const ppd = Math.abs(px(1) - px(0));
   const ang = screenAngle(-1);                         // the Compton line on screen
   const down = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];   // down the line (lower mass)
   const outward = [-down[1], down[0]];                 // beyond the line (down and to the left), where nothing can be
-  const d = R + 4.5;                                   // the line's middle, beside the Compton line
+  const d = R + 4.5 + (RANGE.lane || 0) * (R * 2 + 5);   // the line's middle, beside the Compton line (a second range sits one lane further out)
   const at = (m) => { const x = px(comptonR(m)), y = py(m); return [x + outward[0] * d, y + outward[1] * d]; };
   const [ax, ay] = at(m0), [bx, by] = at(m1);
   if (Math.max(ax, bx) < -60 || Math.min(ax, bx) > cw + 60 || Math.max(ay, by) < -60 || Math.min(ay, by) > ch + 60) return;
-  const g = lDarkMatter.append("g").attr("class", "gluon-range").style("cursor", "pointer").on("click", open);
+  const g = lDarkMatter.append("g").attr("class", "gluon-range" + (RANGE.lane ? " compton-range-" + RANGE.slug : "")).style("cursor", "pointer").on("click", open);
   // full strength from the lower end to solidTo, then fading to nothing at the top
-  const f = (GLUON_RANGE.solidTo - m0) / (m1 - m0);
-  const grad = g.append("defs").append("linearGradient").attr("id", "gluon-range-fade").attr("gradientUnits", "userSpaceOnUse")
+  const f = (RANGE.solidTo - m0) / (m1 - m0);
+  const grad = g.append("defs").append("linearGradient").attr("id", RANGE.slug + "-range-fade").attr("gradientUnits", "userSpaceOnUse")
     .attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by);
   [[0, 1], [f, 1], [1, 0]].forEach(([t, a]) => grad.append("stop").attr("offset", t).attr("stop-color", col).attr("stop-opacity", a));
   const stroke = (w, o) => g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by)
-    .attr("stroke", "url(#gluon-range-fade)").attr("stroke-width", w).attr("stroke-linecap", "round").attr("opacity", o);
+    .attr("stroke", `url(#${RANGE.slug}-range-fade)`).attr("stroke-width", w).attr("stroke-linecap", "round").attr("opacity", o);
   stroke(12, 0.1);        // the dots' glow
   stroke(R * 2, 0.85);    // the dot itself, stretched
   g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by).attr("stroke", "transparent").attr("stroke-width", 16);   // (to click)
@@ -1993,12 +1994,12 @@ function drawGluonRange() {
       .attr("font-size", fscale(10)).attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.85)")
       .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).attr("opacity", alpha).text(text);
   };
-  const fadeAt = (m) => m <= GLUON_RANGE.solidTo ? 1 : Math.max(0.4, 1 - (m - GLUON_RANGE.solidTo) / (m1 - GLUON_RANGE.solidTo));
-  const split = (GLUON_RANGE.hard.logM - GLUON_RANGE.soft.logM) * ppd > 60;   // room for both names, one above the other
+  const fadeAt = (m) => m <= RANGE.solidTo ? 1 : Math.max(0.4, 1 - (m - RANGE.solidTo) / (m1 - RANGE.solidTo));
+  const split = (RANGE.hard.logM - RANGE.soft.logM) * ppd > 60;   // room for both names, one above the other
   if (split) {
-    name(GLUON_RANGE.soft.logM, GLUON_RANGE.soft.label, 1);
-    name(GLUON_RANGE.hard.logM, GLUON_RANGE.hard.label, fadeAt(GLUON_RANGE.hard.logM));
-  } else name(m0 + Math.min(0.5, 14 / ppd), GLUON_RANGE.label, 1);
+    name(RANGE.soft.logM, RANGE.soft.label, 1);
+    name(RANGE.hard.logM, RANGE.hard.label, fadeAt(RANGE.hard.logM));
+  } else name(m0 + Math.min(0.5, 14 / ppd), RANGE.label, 1);
 }
 
 // =============================================================

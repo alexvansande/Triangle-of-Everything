@@ -967,6 +967,27 @@ export const GLUON_RANGE = {
 };
 
 // =============================================================
+// Cosmic rays: the energies at which particles arrive from space
+// =============================================================
+// Mostly protons and heavier nuclei, moving so fast that their energy is far above their rest mass: like
+// the photons and the gluons they sit on the Compton line by their energy (their wave, ħc/E). Drawn in
+// the gluons' style, one lane further out (the author, 2026-12-30: "adding cosmic rays as either objects
+// or just a range marker on the energy chart"). From about 1 GeV, below which the Sun's wind keeps most
+// of them out, at full strength up to the GZK suppression near 5×10¹⁹ eV (seen by HiRes, Auger and
+// Telescope Array), then fading to just past the highest ever recorded: the Oh-My-God particle,
+// 3.2×10²⁰ eV, Fly's Eye, 1991 (Bird et al. 1995). For scale: an LHC proton has 6.8×10¹² eV.
+export const COSMIC_RAY_RANGE = {
+  logM: [Math.log10(1e9 * 1.7827e-33), Math.log10(1e21 * 1.7827e-33)],      // 1 GeV … faded out by 10²¹ eV
+  solidTo: Math.log10(5e19 * 1.7827e-33),                                    // full strength up to the GZK suppression
+  lane: 1,
+  label: "Cosmic rays",
+  soft: { label: "Cosmic rays", logM: Math.log10(1e17 * 1.7827e-33) },
+  hard: { label: "Oh-My-God particle", logM: Math.log10(3.2e20 * 1.7827e-33) },
+  slug: "cosmic-ray",
+  title: "Cosmic rays",
+};
+
+// =============================================================
 // Energy Level Bands (left side of triangle)
 // =============================================================
 // Horizontal lines marking energy thresholds, with labels floating
