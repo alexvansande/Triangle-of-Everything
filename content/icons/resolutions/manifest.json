@@ -1027,11 +1027,11 @@
     "variants": []
   },
   "earth": {
-    "fingerprint": "9ea5eb1ae319e43ff68b1aa1a4d0772db3d3a9477feea5da1b66bf17468b0bf7",
+    "fingerprint": "5144dff27b7598b75fafedf3573ea02bb94f27a37514b2b61cfe166d26fcf25c",
     "baseWidth": 128,
     "source": "content/icons/src/earth.png",
     "reason": "matching master",
-    "sourceDifference": 2.2306111653645835,
+    "sourceDifference": 2.2762654622395835,
     "variants": [
       {
         "width": 256,
