@@ -568,6 +568,8 @@ if seq:
         for s0, e0, cut in cue_music:
             out_from, back = s0 - 2, (e0 + 4 if cut else e0 + 1)
             g *= np.clip(np.maximum((out_from - k) / 2, (k - back) / 3), 0, 1)
+        # (`endGain`: dB more once the last word is said, eased in over 3 s: an ending of music alone)
+        if sg.get("endGain"): g *= db(sg["endGain"] * np.clip((k - take["words"][-1][2]) / 3, 0, 1))
         level = db(lufs(voice[None]) - 9 - lufs(trk[:, :n]) + sg.get("gain", 0))
         music += seg * g * duck * level * swell
         done.append(f"music \"{sg['track']}\" at {sg['at']:.1f} s")

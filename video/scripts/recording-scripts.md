@@ -2522,7 +2522,7 @@ So the chart was really upside down all the time. I’ve been saying all this ti
 
 ## Up the temperatures to the Big Bang (long-06-temperature, long video 4)
 
-Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:59 + 3 s credits, natural speed. As the video says it:
+Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:58 of narration, then 17 s of music alone and 5 s credits (8:20), natural speed. As the video says it:
 
 ### What is water to a fish
 

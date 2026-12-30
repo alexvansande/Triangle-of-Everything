@@ -1,5 +1,5 @@
 {
-  "_about": "Long video 4 (rec117, 2026-12-29): four chapters, each its own take and page, joined by scripts/narration-chapters.mjs. Draft 3 (2026-12-30): chapter 1 is the 3D line up to the nuclei, chapter 2 the whole chart in 3D (narr-chart3d.js); `tail`: that much of the next chapter's sound at the end of a take's own, so its picture keeps moving through the dissolve. Music (the author, 2026-12-30): Fresh Air, whole, from the start; its last notes die at 4:48; Dreamer comes in on the bang",
+  "_about": "Long video 4 (rec117, 2026-12-29): four chapters, each its own take and page, joined by scripts/narration-chapters.mjs. Draft 3 (2026-12-30): chapter 1 is the 3D line up to the nuclei, chapter 2 the whole chart in 3D (narr-chart3d.js); `tail`: that much of the next chapter's sound at the end of a take's own, so its picture keeps moving through the dissolve. Music (the author, 2026-12-30): Fresh Air, whole, from the start; its last notes die at 4:48; Dreamer comes in on the bang; it plays whole, to its own end over the credits",
   "takes": [
     "long-06a-water",
     "long-06b-chart",
@@ -22,17 +22,8 @@
       "track": "Dreamer",
       "take": 2,
       "at": 128.4,
-      "parts": [
-        [
-          0,
-          86.63
-        ],
-        [
-          105.84,
-          null
-        ]
-      ],
-      "ring": true
+      "ring": true,
+      "endGain": 7
     }
   ],
   "tail": [
