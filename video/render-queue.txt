@@ -233,3 +233,5 @@
 # 2026-12-28, afternoon (the author, after draft 3: "Fix the axis, and then queue the video for a render tonight which will include the new
 # planck point"): Universal Units is in. The author is drawing the new icon for the Planck point: it goes in when it comes, before 23:50.
 # 2026-12-28, later (the author, after draft 11: "Big Bang as condensation is approved for rendering tonight"): the Big Bang is in.
+# 2026-12-30 (the author approved both, "just to be queued"): long videos 4 and 5 (long-06-temperature, long-07-pixels) in full quality tonight.
+# They are chapter films, which this queue can't render: a job of the "Triangle video (opus)" session starts them at 23:45, one after the other.
