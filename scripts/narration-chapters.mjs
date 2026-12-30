@@ -17,7 +17,8 @@ fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(pics, { recursive: true });
 const run = (c, a, o = {}) => execFileSync(c, a, { stdio: "inherit", ...o });
 // each chapter lasts a whole number of frames, in the sound as in the picture
 const W = spec.takes.map(t => JSON.parse(fs.readFileSync(`public/narration/${t}/words.json`))), last = W.length - 1;
-const len = W.map((w, i) => (i === last ? w.duration : Math.round(w.duration * FPS) / FPS)), at = len.map((_, i) => len.slice(0, i).reduce((a, b) => a + b, 0));
+// (`tail: [s, …]`: a take that runs on that long under the dissolve, so its picture does not stop there)
+const len = W.map((w, i) => (i === last ? w.duration : Math.round((w.duration - (spec.tail?.[i] || 0)) * FPS) / FPS)), at = len.map((_, i) => len.slice(0, i).reduce((a, b) => a + b, 0));
 if (has("--mix")) {
   const b = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox", "--use-angle=metal", "--mute-audio"] });
   const TL = await Promise.all(spec.takes.map(async t => { const p = await b.newPage(); await p.goto(`${URL}/?narrate=${t}&render=1`, { waitUntil: "load", timeout: 120000 }); await p.waitForFunction("window.__narr", { timeout: 120000 }); return p.evaluate("window.__narr.timeline()"); }));

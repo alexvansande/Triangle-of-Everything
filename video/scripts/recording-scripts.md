@@ -2522,7 +2522,7 @@ So the chart was really upside down all the time. I’ve been saying all this ti
 
 ## Up the temperatures to the Big Bang (long-06-temperature, long video 4)
 
-Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:51 + 3 s credits, natural speed. As the video says it:
+Recorded 29 December 2026 (rec117; the middle of the Big Bang is rec116), 7:59 + 3 s credits, natural speed. As the video says it:
 
 ### What is water to a fish
 
@@ -2552,7 +2552,7 @@ If electromagnetism is what’s holding atoms together, what’s holding the pro
 
 It’s thicker, and its waves can’t reach very far. But a thousand times hotter, and it flows like light. So exactly, in fact, that the two forces, the electromagnetic and the weak force, can now be considered one: the electroweak force. Mass is just a number that decides how hard it is to change the movement of something. And that is decided by the Higgs field, a field that has been frozen solid since the first instants of time, except sometimes inside the Large Hadron Collider, where for a fraction of a second we hit it hard enough to leave a small dent.
 
-That’s the Higgs boson. This is the highest energy we have ever reached in a lab. Beyond this we have no experiments, only theories. And our best theories predict that a trillion times hotter, the strong force finally joins the other two in one grand unified force. Increase the temperature again, and we finally hit the ceiling, made of gravity.
+That’s the Higgs boson. This is the highest energy we have ever reached in a lab. It’s possible that this is the hottest temperature anywhere in the universe, except maybe for some alien laboratory somewhere. Beyond this we have no experiments, only theories. And our best theories predict that a trillion times hotter, the strong force finally joins the other two in one grand unified force. Increase the temperature again, and we finally hit the ceiling, made of gravity.
 
 Here, any particle that becomes more massive will instantly become a black hole. This is where quantum mechanics and relativity meet. Beyond here we don’t even have theories any more, just poetry. It’s possible that at this point gravity joins the other three forces into one singularity, made of light, space, time, all in one. Has no up nor down, nor before nor after.
 

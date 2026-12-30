@@ -16,7 +16,7 @@ const say = (L, U) => { const u = pick(L, U), n = num(10 ** (L - u[0])); return 
 const LEN = [[-13, "fm"], [-10, "pm"], [-7, "nm"], [-4, "µm"], [-1, "mm"], [2, "m"], [5, "km"], [11, "M km"], [13.175, "AU", 0, 12.4], [17.976, "ly", 0, 17.4], [23.976, "M ly"], [26.976, "B ly"]];
 const ENE = [[-3, "meV"], [0, "eV"], [3, "keV"], [6, "MeV"], [9, "GeV"], [12, "TeV"], [15, "PeV"], [18, "EeV"]];
 const WGT = [[-18, "ag"], [-15, "fg"], [-12, "pg"], [-9, "ng"], [-6, "µg"], [-3, "mg"], [0, "g"], [3, "kg"], [6, "tons"], [12, "M tons"], [15, "B tons"], [18, "T tons"], [27.776, "Earths", 0, 26.4], [33.299, "Suns", 0, 31.8], [39.299, "M Suns"], [42.299, "B Suns"], [45.299, "T Suns"]];
-export const sizeOf = (r) => r < -15 ? `10${SUP(Math.round(r - 2))} m` : say(r, LEN), energyOf = (m) => m + EV > 20.5 ? `10${SUP(Math.round(m + EV))} eV` : say(m + EV, ENE), massOf = (m) => m < -18 ? `10${SUP(Math.round(m))} g` : say(m, WGT);
+export const sizeOf = (r) => r < -15 ? `10${SUP(Math.round(r - 2))} m` : say(r, LEN), energyOf = (m) => m + EV > 20.5 ? `10${SUP(Math.round(m + EV))} eV` : say(m + EV, ENE), massOf = (m) => m < -18 ? `${WIDE && Math.abs(m - Math.round(m)) > 0.02 ? `${(10 ** (m - Math.floor(m))).toFixed(1)}×10${SUP(Math.floor(m))}` : `10${SUP(Math.round(m))}`} g` : say(m, WGT);
 // [where, words, rank]: the first ranks are there from afar, the others come in as there is room
 const rank = (n, a, b) => n % a === 0 ? 0 : n % b === 0 ? 1 : 2;
 const SIZE = [], ENERGY = [], MASS = [];

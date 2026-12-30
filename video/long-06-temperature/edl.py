@@ -79,6 +79,7 @@ EDL = [
  (T,"higgs", 432.08, 436.02, {}),   # where for a fraction of a second we hit it hard enough to leave a small dent.
  (T,"higgs", 436.96, 437.80, {}),   # That's the Higgs boson.
  (T,"limit", 947.36, 949.86, {}),   # This is the highest energy we have ever reached in a lab.
+ (T,"limit", 451.30, 459.80, {}),   # It's possible that this is the hottest temperature anywhere in the universe, except maybe for some alien laboratory somewhere. (back in draft 3, 2026-12-30; put into the finished chapters by draft3_recut.py, 9 dB up to its neighbours' level)
  (T,"limit", 943.54, 946.20, {}),   # Beyond this we have no experiments, only theories.
  (T,"limit", 975.86, 980.98, {}),   # And our best theories predict that a trillion times hotter, the strong force finally joins the other two
  (T,"limit", 981.78, 983.54, {}),   # in one grand unified force.

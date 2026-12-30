@@ -780,5 +780,14 @@ brings in one more ruler; `big3: [text, x, rgb]` writes a name on the ground; `r
 block, `fire`), `bonds` (atoms held in the dents of the blue sea, `stage` 0 molecules, 1 atoms, 2 plasma) and `pair` (light into matter).
 Negative `t` cues are already done when the chapter starts.
 
+Draft 3 (the author, 2026-12-30: "you transition to a completely flat chart. Not so much … keep some perspective") has no flat chart: the
+line's engine carries the picture to the nuclei and `src/narr-chart3d.js` (chapter 2) takes over with the same camera under a 0.8 s dissolve.
+`cam4: { r, m, d, yaw, pitch, dur }` puts the line's camera where chart3d's `cam3` would be (same numbers, same frame) and `home4: s` brings
+it back to the line; `axes3` draws the same two rulers in both (`src/narr-axes.js`). `dive3: { dur }` starts under water and rises through
+the surface; the field scene `lake` freezes and boils it with the fish inside; `nuclei` lifts the proton off the line. `decal3` is now the 3D
+chart seen from straight above (`flat.webp`: `cam3` r 0, m −5, d 190, pitch 90, `ripple3: 0`, a 2048 × 1152 capture): make it again when the
+end of chapter 2 changes. In the chapters' JSON, `tail: [s, …]` is how much of the next chapter's sound a take runs on for, so that its
+picture still moves under the dissolve.
+
 **Digits that turn** (`counter` in `src/narr-planck.js`): a constant's digits stop one after another from the left; the last `loose` ones,
 which nobody knows, keep wandering. c and ħ are exact by definition (SI, 2019); G is 6.67430 ± 0.00015 × 10⁻¹¹ (CODATA 2022).

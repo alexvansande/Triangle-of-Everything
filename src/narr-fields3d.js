@@ -5,12 +5,13 @@
 // every sphere is pulled to the place the scene of the moment gives it, so a change of scene is the spheres travelling.
 // three.js (src/vendor/three, MIT) draws them on a canvas of its own, copied onto the video's.
 import * as THREE from "./vendor/three/three.module.min.js";
+import { makeAxes } from "./narr-axes.js";
 
 // The plane runs three times as far as the frame needs and fades in a fog, so its end is never seen, and it slides
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
 const WIDE = !!globalThis.__narrWide, WU = WIDE ? 1280 : 720;   // (a 16:9 video: more columns, the writing on a frame 1280 wide; long video 4)
-const TAU = Math.PI * 2, GX = WIDE ? 112 : 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = WIDE ? 1000 : 72, ZN = 32, LEN = GZ * SP;
+const TAU = Math.PI * 2, GX = WIDE ? 112 : 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = WIDE ? 1900 : 72, ZN = 32, LEN = GZ * SP;
 // The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
 // camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
 // the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
@@ -96,7 +97,8 @@ function fish(t, o, T) {
       if (d > 0) { p.y += d * (3.5 + 3.5 * h2); p.x += 1.6 * Math.sin(T * (1 + h2) + h1 * TAU) * clamp(d); p.z += 1.6 * Math.cos(T * (0.8 + h1) + h2 * TAU) * clamp(d); p.s = lerp(1, 0, (d - 0.8) / 3.2) * (1 + 0.5 * clamp(d)); p.rgb = mix(WATER, SMOKE, d / 1.2); }
       return p; }) }; }
   const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = MX + (WIDE ? 0 : 0.5) + (WIDE ? 1.6 : 2.6) * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
-  const P = shape(T, (n) => { const [x, y, z] = CLOUD[n], k = FISH.is[n];
+  const P = shape(T, (n) => { const q = swim(n); if (DIVE) q.fr = true; return q; });
+  function swim(n) { const [x, y, z] = CLOUD[n], k = FISH.is[n];
     // (the water is stuck to the graph too: it comes past as we go, and the fish swims into it)
     const zc = mod(z + 30 + travel(T) * 1.3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
     const wx = MX + x * (WIDE ? 1.7 : 1) + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = -34 + zc;
@@ -105,7 +107,7 @@ function fish(t, o, T) {
       return { x: cx + dx, y: cy + dy, z: dz, s: 0.42 * edge, rgb: WATER, wrap: true }; }
     // (the whole body bends as it swims, more towards the tail: the author, 2026-12-11, "all its body curving")
     const [fx, fy, fz] = FISH.pts[k], back = clamp((10 - fx) / 24), wag = (0.5 + 3.4 * back * back) * Math.sin(T * 4.6 + fx * 0.36), [rx, ry, rz] = rotY([fx * FS, fy * FS, (fz + wag) * FS], yaw);
-    return { x: lerp(wx, cx + rx, formed), y: lerp(wy, cy + ry, formed), z: lerp(wz, rz, formed), s: lerp(0.42, FS, formed), rgb: mix(WATER, FISH_RGB, formed), fast: formed > 0.95 }; });
+    return { x: lerp(wx, cx + rx, formed), y: lerp(wy, cy + ry, formed), z: lerp(wz, rz, formed), s: lerp(0.42, FS, formed), rgb: mix(WATER, FISH_RGB, formed), fast: formed > 0.95 }; }
   // The forces the water carries, shown and not said (the author, in the recording of 2026-12-12: "a 3D arrow moving up is
   // buoyancy. One against the fish, that's hydrodynamics. One to the side of the fish, that's a current"): three arrows
   // made of the same spheres, each coming in with its name
@@ -122,6 +124,33 @@ function fish(t, o, T) {
     const h0 = add(F, d, 12.6); arrow(1, h0, neg(d), sd, 4.6, 0.4 * Math.sin(T * 3.2 - 1), "HYDRODYNAMICS", add(add(add(F, d, 12.8), sd, 2.5), up, -4.4), d, neg(sd), 1);
     const c0 = [MX - 5, C0[1] - 1, 15.5]; arrow(2, c0, [0, 0, -1], [1, 0, 0], 6.5, 0, "CURRENT", [MX - 2.8, C0[1] - 1, 12.4], [1, 0, 0], [0, 0, -1], 0); }
   return { P, X, labels: L, flat: FL };
+}
+// `lake` (long video 4, the author, 2026-12-30: "instead of the cube … show the fish, then the camera moves upwards revealing the water
+// line (and the axis) and the fish stays underneath it somewhat visible. Then the water freezes and becomes a flat lake and the fish is still
+// swimming under but when the water boils the fish floats to the surface dead and fades out slowly by having their molecules also become
+// whatever the animation now requires"). `dive3: { dur }` on its first cue is the camera's rise. The fish and the water round it live in a
+// frame of their own (`fr`), `DIVE` below the chart: far under it at first, just under the surface once the camera is out.
+let DIVE = null;   // { t0, dur } while a take has a `dive3`
+const riseAt = (T) => { const u = clamp((T - DIVE.t0) / DIVE.dur); return u * u * u * (u * (6 * u - 15) + 10); };
+const camYAt = (e) => -20 + 70 * e, dropAt = (e) => 33 - 28 * (e < 0.3 ? ease(e / 0.3) : 1 - ease((e - 0.3) / 0.6));   // (it comes out of the water looking nearly level, so the surface crosses the frame as a line)
+const frameAt = (T) => { if (!DIVE) return [0, 0]; const e = riseAt(T), rel = e < 0.3 ? -39 + 27 * ease(e / 0.3) : -12 - 46 * ease((e - 0.3) / 0.7); return [camYAt(e) + rel - 11, -16 * e]; };
+function lake(t, o, T) {
+  const e = riseAt(T), [fy0, fz0] = frameAt(T), ph = o.phase, ice = ph === "ice", boil = ph === "boil", FS = 0.72, FR = fish(99, { form: -99 }, T).P;
+  const dead = boil ? ease((t - 0.7) / 1.5) : 0, up = boil ? ease((t - 0.9) / 2.0) : 0, gone = o.gone ?? 3.9, cx = MX + 1.6 * Math.sin(T * 0.45), cz = fz0;
+  const sw = swell(T, 0.55), on = ease((e - 0.12) / 0.15), frost = (x, z) => ice ? ease((52 * t - Math.hypot(x - cx, z - cz)) / 16) : boil ? 1 - ease(t / 0.7) : 0, FROST = [225, 240, 255];
+  // the surface: water, a sheet of ice that spreads out from over the fish, or steam; thinner over the fish, so it is seen
+  const top = (n) => { const [x, z] = floorXZ(n, T), u = frost(x, z), p = { x, y: sw(x, z) * (1 - u), z, s: on * lerp(1, 0.94, u) * (1 - 0.42 * gauss(Math.hypot(x - cx, z - cz - 4), 10)), rgb: mix(WATER, FROST, u), solid: 0.30 * u, fast: true, wrap: true };
+    if (x < XA) p.s = 0;
+    if (boil) { const h1 = hash(n, 6), h2 = hash(n, 7), d = t - 0.8 - 2.3 * h1; p.y += 0.9 * ease(t / 0.8) * Math.sin(9 * T + 40 * h1) * Math.sin(5 * T + 30 * h2);
+      if (d > 0) { p.y += d * (4.5 + 4 * h2); p.x += 1.6 * Math.sin(T * (1 + h2) + h1 * TAU) * clamp(d); p.z += 1.6 * Math.cos(T * (0.8 + h1) + h2 * TAU) * clamp(d); p.s *= lerp(1, 0, (d - 0.5) / 2.2) * (1 + 0.5 * clamp(d)); p.rgb = mix(WATER, SMOKE, d / 1.2); } }
+    return p; };
+  const X = [], P = new Array(N);
+  for (let n = 0; n < N; n++) { if (n >= NS) { P[n] = top(n); continue; } X.push(top(n));   // (the fish's own balls are the first ones: others stand in for them on the surface)
+    const k = FISH.is[n], q = FR[n]; if (k < 0) { const wy = q.y + fy0; q.s *= (1 - 0.6 * ease((e - 0.3) / 0.5)) * clamp((-1 - wy) / 3) * (boil ? 1 - ease(t / 1.2) : 1); q.fr = true; P[n] = q; continue; }
+    const [fx, fy, fz] = FISH.pts[k], back = clamp((10 - fx) / 24), wag = (0.5 + 3.4 * back * back) * Math.sin(T * 4.6 + fx * 0.36) * (1 - dead), a = Math.PI * 0.93 * dead, y1 = fy * Math.cos(a) - (fz + wag) * Math.sin(a), z1 = fy * Math.sin(a) + (fz + wag) * Math.cos(a);
+    const yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6) * (1 - dead), [rx, ry, rz] = rotY([fx * FS, y1 * FS, z1 * FS], yaw), h1 = hash(n, 8), g = boil ? ease((t - gone - 1.5 * h1) / 1.3) : 0, [hx, hz] = floorXZ(n, T);
+    P[n] = { x: lerp(cx + rx, hx, g), y: lerp(C0[1] + 1.2 * Math.sin(T * 0.8) * (1 - 0.7 * dead) + ry + 7.6 * up, -fy0, g) + 5 * Math.sin(Math.PI * g), z: lerp(rz, hz - fz0, g), s: lerp(FS, 1, g), rgb: mix(mix(FISH_RGB, [205, 190, 180], 0.75 * dead), [0, 229, 255], g), fast: true, fr: true }; }
+  return { P, X, flat: (o.arrows != null && t < 0.7 ? fish(t, { form: -99, arrows: -9 }, T).flat : []).map(f => ({ ...f, a: f.a * (1 - ease(t / 0.6)) })) };
 }
 function water(t, o, T) {
   // "if they hold": the whole plane held still, not the cube again (the author, 2026-12-11: the second cube "breaks
@@ -287,17 +316,35 @@ const DOTS = Array.from({ length: 76 }, (_, n) => { const y = 1 - 2 * (n + 0.5) 
 const EGOLD = [255, 205, 80], APINK = [255, 96, 190];
 function pair(t, o, T) {
   const MX = CX + (o.cx ?? 14.4);
-  const d = t - o.at, near = clamp(-d / 2.6), xo = 40 * near, PZ = -4, V = 13, on = ease((t - (o.from ?? 0)) / 0.8), G = [148, 116, 255], up = ease((d - 0.05) / 0.9), sep = 8.2 * ease((d - 0.1) / 1.3), burst = d > 0 ? Math.exp(-d / 0.7) : 0, sink = 1 - POST(o, t, "out", 1.1);
+  const d = t - o.at, near = clamp(-d / 2.6), xo = 40 * near, PZ = -4, V = 13, on = ease((t - (o.from ?? 0)) / 0.8), G = [148, 116, 255], up = ease((d - 0.05) / 0.9), sep = 0, burst = d > 0 ? Math.exp(-d / 0.7) : 0, sink = 1 - POST(o, t, "out", 1.1);
   const ph = (x, s) => { const q = x - (MX + s * xo); return gauss(q, 3.6) * Math.cos(2.3 * q); };
   const h = (x, z) => { let y = 0.3 * Math.sin(0.3 * xi(x, z) + 1.5 * T); const w = gauss(z - PZ, 5.5);
     if (d < 0.12) y += 3.4 * on * w * (ph(x, 1) + ph(x, -1)) * (d < 0 ? 1 : 1 - d / 0.12);
     if (d > 0) { const r = Math.hypot(x - MX, z - PZ), rh = Math.hypot(x - MX - sep, z - PZ); y += 2.6 * burst * Math.sin(1.1 * r - 9 * d) * Math.exp(-r / 14); y += sink * up * (-7.5 * Math.exp(-((rh / 4.3) ** 6)) + 1.1 * gauss(rh - 5.4, 0.9)); }
     return y; };
   const P = plane(T, h, (x, z, y) => { const w = gauss(z - PZ, 5.5), g = d < 0.12 ? on * clamp(w * (gauss(x - MX - xo, 4) + gauss(x - MX + xo, 4)) * 1.3) : 0; let c = mix(SEA, [214, 170, 255], g); if (d > 0) { const rh = Math.hypot(x - MX - sep, z - PZ); c = mix(c, APINK, sink * up * clamp(1.4 - Math.abs(rh - 4.6) / 1.5)); } return c; }, { fast: true });
-  const X = [], L = [], ey = 4.7 * up + 0.35 * Math.sin(1.7 * T) * up;
+  const X = [], L = [], ey = (WIDE ? 9.6 : 4.7) * ease((d - 0.05) / 1.5) + 0.35 * Math.sin(1.7 * T) * up;   // (over the hole it left: the author, 2026-12-30)
   if (d > 0) for (const v of DOTS) { const [x, y, z] = rotY(v, 0.8 * T); X.push({ x: MX - sep + 3.5 * x, y: ey + 3.5 * y, z: PZ + 3.5 * z, s: 1.12 * up * sink, rgb: dimmed(EGOLD, 0.62), solid: 2, halo: y > 0.55 ? 0.5 * up * sink : 0 }); }
-  const la = ease((d - 0.7) / 0.5) * sink; L.push({ txt: "electron", at: [MX - sep, ey + 6.2, PZ], rgb: EGOLD, px: 30, a: la }, { txt: "anti-electron", at: [MX + sep, ey + 6.2, PZ], rgb: APINK, px: 30, a: la });
+  const la = ease((d - 0.7) / 0.5) * sink; L.push({ txt: "electron", at: [MX - sep, ey + 6.2, PZ], rgb: EGOLD, px: 30, a: la }, { txt: "anti-electron", at: [MX + 14.5, 0.6, PZ + 1], rgb: APINK, px: 30, a: la });
   return { P, X, labels: L };
+}
+// `nuclei`: the line, and what is not on it (long video 4, the author, 2026-12-30: "keep some perspective … rotate the camera a little bit so
+// that it's not aligned with the Compton line anymore"). The proton where its size and its mass cross, a line to each of its two places on
+// the line, and every other nucleus up from it, each its protons and neutrons in a heap. `proton`, `nuclei`, `lines`: s into the scene.
+const cw = (r, m, lk) => [XA + DEC * (m + r + 37.454) / 2, -((m - r + 36.166) / 2 - lk) * DEC];   // a place on the chart (log cm, log g) on this ground
+const LUMPS = [[1, 0, "proton"], [2, 1, "helium nucleus"], [6, 6, "carbon nucleus"], [26, 30, "iron nucleus"], [92, 146, "uranium nucleus"]].map(([Z, Nn, name]) => { const A = Z + (Nn === 1 ? 2 : Nn), k = Math.min(A, 130);
+  return { name, A, r: A === 1 ? -13.06 : Math.log10(1.2 * A ** (1 / 3)) - 13, m: Math.log10(A * 1.6605) - 24, k, balls: Array.from({ length: k }, (_, i) => { const y = 1 - 2 * (i + 0.5) / k, a = i * 2.39996, R = k === 1 ? 0 : Math.cbrt((((i * 7) % k) + 0.6) / k), q = Math.sqrt(1 - y * y); return [R * q * Math.cos(a), R * y, R * q * Math.sin(a), hash(i, 77) < Z / A]; }) }; });
+const OTHERS = [2, 3, 6, 7, 9, 11, 14, 16, 19, 20, 23, 24, 27, 28, 31, 32, 35, 40, 45, 48, 51, 52, 59, 64, 70, 75, 80, 89, 98, 107, 119, 127, 138, 152, 165, 181, 197, 208, 222].map(A => ({ r: Math.log10(1.2 * A ** (1 / 3)) - 13, m: Math.log10(A * 1.6605) - 24 }));
+function nuclei(t, o, T) {
+  const lk = lkAt(T), X = [], L = [], DL = [], on = (k, d = 0.9) => ease((t - (o[k] ?? 1e9)) / d), sea = 1 - on("still", 2.5), pr = on("proton", 1.1), li = on("lines", 1.1), nu = (i) => ease((t - (o.nuclei ?? 1e9) - 0.13 * i) / 0.7);
+  const h = (x, z) => sea * 0.5 * (Math.sin(0.32 * xi(x, z) + 1.4 * T) + 0.4 * chop(x, z, 0.7 * T));
+  LUMPS.forEach((q, i) => { const a = i ? nu(2 + i * 2.2) : pr; if (a < 0.01) return; const [x, z] = cw(q.r, q.m, lk), R = i ? 0.62 * Math.cbrt(q.k) * 1.25 : 0, bs = i ? 1.45 : 1.9, y0 = 1.6 + R + 0.3 * Math.sin(1.3 * T + i) + 5 * (1 - a);
+    if (!i) QK3.forEach((c, k) => { const w = k * TAU / 3 + T * 1.1; X.push({ x: x + 1.3 * Math.cos(w), y: y0 + 0.9 + 0.2 * Math.sin(3 * T + k), z: z + 1.3 * Math.sin(w), s: 2.2 * a, rgb: c, solid: 1, halo: 0.9 * a }); });
+    else q.balls.forEach((b, n) => { const [bx, by, bz] = rotY(b, 0.5 * T); X.push({ x: x + R * bx, y: y0 + R * by, z: z + R * bz, s: bs * a, rgb: dimmed(b[3] ? [255, 116, 96] : [176, 190, 226], q.k > 40 ? 0.62 : 0.85), solid: 2, halo: n % 7 ? 0 : 0.25 * a }); });
+    L.push({ txt: q.name, at: [x, y0 + R + 3.2, z], rgb: i ? [225, 230, 240] : GOLD, px: i ? 20 : 28, a });
+    if (!i && li > 0.01) for (const K of [q.m + 36.81, -q.r - 0.644]) { const z1 = -(K - lk) * DEC; DL.push({ a: [x, 0.3, z], b: [lerp(x, XA, li), 0.3, lerp(z, z1, li)], rgb: GOLD, al: 0.9 }); } });
+  OTHERS.forEach((q, i) => { const a = nu(i * 0.28); if (a < 0.01) return; const [x, z] = cw(q.r, q.m, lk); X.push({ x, y: 0.8, z, s: 1.25 * a, rgb: [255, 170, 130], solid: 1, halo: 0.5 * a }); });
+  return { P: plane(T, h, SEA, { fast: t > 1.4 }).map(q => (q.s *= 0.9 * sea * clamp((q.z + 127) / 34), q)), X, labels: L, dash: DL };
 }
 // every field at once: three kinds of sphere in one plane, each kind stiff in its own colour until it joins the wave
 // At the ceiling everything stops: the spheres lie still on the chart, in colours taken from the background there (the
@@ -365,7 +412,7 @@ function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC;
     p.y = BANG_H * hi; p.rgb = mix(p.rgb, BANG_LIT, 0.45 * lit); p.solid = 0.5 * lit; /* lit, not white: each keeps its colour */ return p; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
-const SCENES = { glow, bonds, pair, fish, water, thick, matter, atom, unified, higgs, off, bang };
+const SCENES = { lake, nuclei, glow, bonds, pair, fish, water, thick, matter, atom, unified, higgs, off, bang };
 
 // how a sphere is drawn (`?look=` in the address, to compare): `glsl` sets gl_FragColor from base (its colour), lit
 // (the colour with light and shadow), ndv (1 facing the camera, 0 at its rim) and fr = 1 - ndv
@@ -402,7 +449,7 @@ await document.fonts.load('700 150px "Barlow Condensed"').catch(() => {});
 })();
 const GROUND = {
   vertex: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragment: `varying vec3 vW; uniform float uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
+  fragment: `varying vec3 vW; uniform float uAl, uK, uGlow, uFar, uBright, uGrid, uAxis; uniform sampler2D uBg;
     float ln(float x, float w) { float f = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(0.0, w * fwidth(x) + 0.0008, f); }
     vec3 pal(float k) { vec3 c = vec3(0.07, 0.09, 0.21);
       c = mix(c, vec3(0.16, 0.11, 0.42), smoothstep(7.0, 12.0, k)); c = mix(c, vec3(0.40, 0.10, 0.56), smoothstep(12.0, 15.5, k));
@@ -416,7 +463,7 @@ const GROUND = {
       // (543.5, 1443.5) px, 22.4 px along each edge to a power of ten.
       float dk = ${KA} - k; vec2 px = vec2(543.5 + 22.4 * (u + dk), 1443.5 + 22.4 * (dk - u)), uv = vec2(px.x / ${TILE.nc * TILE.px}.0, 1.0 - px.y / ${TILE.nr * TILE.px}.0);
       vec3 c = texture2D(uBg, uv).rgb * (0.95 + 0.06 * n);
-      c += (ln(k + u + 0.19, 1.2) + ln(k - u + 0.356, 1.2)) * 0.17 * uGrid;                    // the chart's own grid: masses and sizes
+      c += (ln(k + u + 0.19, 1.2) + ln(k - u + ${WIDE ? 0.644 : 0.356}, 1.2)) * 0.17 * uGrid;                    // the chart's own grid: masses and sizes
       float inside = step(0.0, u) * step(k, ${KA}) * step(u + ${KA} - k, 60.9);   // the third edge: the universe's own size
       c = mix(c * 0.55, c, inside);   // the forbidden zone
       float ax = (1.0 - smoothstep(0.07, 0.16, abs(vW.x - (${XA}.0)))) * step(k, ${KA});
@@ -426,7 +473,7 @@ const GROUND = {
       float bh = (1.0 - smoothstep(0.1, 0.3, abs(k - ${KA}) * ${DEC}.0)) * step(-0.02, u);   // the black hole line
       c = mix(c, vec3(1.0, 0.5, 0.48), bh);
       c += vec3(1.0, 0.95, 0.9) * uGlow * exp(-distance(vW.xz, vec2(${XA}.0, (uK - ${KA}) * ${DEC}.0)) / 9.0);   // the apex
-      gl_FragColor = vec4(mix(c * uBright, vec3(${SKY}), smoothstep(110.0 * uFar, 230.0 * uFar, d)), 1.0); }`,
+      gl_FragColor = vec4(mix(c * uBright, vec3(${SKY}), smoothstep(110.0 * uFar, 230.0 * uFar, d)), uAl); }`,
 };
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = (n) => (n < 0 ? "⁻" : "") + String(Math.abs(n)).split("").map(d => SUP[d]).join("");
 const BIG = [[12, "trillion"], [9, "billion"], [6, "million"]];
@@ -438,6 +485,12 @@ function kelvin(n, mul) {   // 10^n × mul
 
 /** `draw(ctx, w, h, t, cues, env)`, as createFields() of narr-fields.js; env.cues are all the take's cues (the flight's
  *  `k3d`, the marks, the ending) and env.scene the take's scene. */
+// the same path through keys as src/narr-chart3d.js's `cam3` (a monotone cubic, per number), so that one engine can take over from the other
+function pathOf4(keys) { const k = keys.filter((p, i) => i === 0 || p.t > keys[i - 1].t + 1e-3), n = k.length, dim = k[0].v.length, M = k.map(() => new Array(dim).fill(0));
+  for (let c = 0; c < dim; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((k[i + 1].v[c] - k[i].v[c]) / (k[i + 1].t - k[i].t));
+    if (n > 1) { M[0][c] = d[0]; M[n - 1][c] = d[n - 2]; } for (let i = 1; i < n - 1; i++) M[i][c] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]); }
+  return (T) => { if (T <= k[0].t) return k[0].v; if (T >= k[n - 1].t) return k[n - 1].v; let i = 0; while (k[i + 1].t < T) i++;
+    const h = k[i + 1].t - k[i].t, u = (T - k[i].t) / h, u2 = u * u, u3 = u2 * u; return k[i].v.map((p, c) => (2 * u3 - 3 * u2 + 1) * p + (u3 - 2 * u2 + u) * h * M[i][c] + (-2 * u3 + 3 * u2) * k[i + 1].v[c] + (u3 - u2) * h * M[i + 1][c]); }; }
 export function createFields3D(look = LOOK) {
   const TS = document.createElement("canvas"), cv = document.createElement("canvas"), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0x000000, 0);
@@ -447,8 +500,8 @@ export function createFields3D(look = LOOK) {
   Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 50, bottom: -50, near: 1, far: 200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.04; scene.add(sun);
   scene.fog = new THREE.Fog(0x000000, 96, 176);
   const bgTex = new THREE.CanvasTexture(BG); bgTex.colorSpace = THREE.NoColorSpace; bgTex.minFilter = THREE.LinearFilter; bgTex.generateMipmaps = false;
-  const gU = { uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uAxis: { value: 1 }, uBg: { value: bgTex } };
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
+  const gU = { uAl: { value: 1 }, uK: { value: 2 }, uGlow: { value: 0 }, uFar: { value: 1 }, uBright: { value: 1 }, uGrid: { value: 1 }, uAxis: { value: 1 }, uBg: { value: bgTex } };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShaderMaterial({ vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment, uniforms: gU, fog: false, depthWrite: false, transparent: WIDE }));   // (no depth: a wave's trough or the proton's dent is never hidden under it)
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.8, -150); ground.renderOrder = -1; scene.add(ground);
   const L = LOOKS[look] || LOOKS.plastic;
   const mat = new THREE.MeshStandardMaterial({ roughness: L.rough ?? 0.42, metalness: 0.05, transparent: true, depthWrite: L.depth !== false, blending: L.add ? THREE.AdditiveBlending : THREE.NormalBlending });
@@ -487,12 +540,13 @@ export function createFields3D(look = LOOK) {
   const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
   // the flat chart's own picture, laid on the ground where it belongs while the camera is far off (the scene's `decal3`)
   let decal = null; if (DECAL) { const tx = new THREE.Texture(DECAL); tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = R.capabilities.getMaxAnisotropy(); tx.needsUpdate = true; decal = flatMesh(unit, new THREE.ShaderMaterial({ uniforms: { m: { value: tx }, a: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec2 v; uniform sampler2D m; uniform float a; void main() { vec2 e = smoothstep(vec2(0.0), vec2(0.03), v) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - v); gl_FragColor = vec4(texture2D(m, v).rgb, a * e.x * e.y); }" })); decal.renderOrder = -0.5; decal.material.color = new THREE.Color(); }
-  let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
+  let PATH4 = null, AXES = null, S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
   const ZOUT = 2.5;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
-  const set = (T) => T.P.map(p => ({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
-  function step(T, dt) {
+  const set = (T) => T.P.map(p => ({ fr: p.fr, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: p.s, rgb: [...p.rgb], solid: p.solid || 0 }));
+  function step(T, dt) { const FO = frameAt(S.t);
     for (let n = 0; n < N; n++) { const q = S.Q[n], p = T.P[n], k = (p.fast ? 420 : 22) * (0.55 + 0.9 * hash(n, 9)), c = 2 * Math.sqrt(k) * (p.fast ? 1 : 0.85);
+      if (!!p.fr !== !!q.fr) { const g = p.fr ? -1 : 1; q.y += g * FO[0]; q.z += g * FO[1]; q.fr = p.fr; }
       if (p.snap || (p.wrap && (Math.abs(p.z - q.z) > 50 || Math.abs(p.x - q.x) > 40))) { q.x = p.x; q.y = p.y; q.z = p.z; q.vx = q.vy = q.vz = 0; }   // round from the near edge to the far one, both out of sight
       q.vx += (k * (p.x - q.x) - c * q.vx) * dt; q.vy += (k * (p.y - q.y) - c * q.vy) * dt; q.vz += (k * (p.z - q.z) - c * q.vz) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       const u = Math.min(1, dt * 5); q.s += (p.s - q.s) * u; q.solid = p.solid || 0; for (let i = 0; i < 3; i++) q.rgb[i] += (p.rgb[i] - q.rgb[i]) * u; }
@@ -500,7 +554,10 @@ export function createFields3D(look = LOOK) {
   return { draw(ctx, w, h, t, cues, env) { ENV = env;
     const all = env?.cues || [];
     if (pathOf !== all) { pathOf = all; const keys = all.filter(c => c.k3d != null).map(c => [c.time, c.k3d]); if (keys.length > 1) setPath(keys);
-      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, zoom: (all.find(c => c.zoom3d) || all.find(c => c.turn3d))?.time ?? 1e9, zoomEnd: all.find(c => c.zoomEnd3d)?.time, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null; }
+      END = { turn: all.find(c => c.turn3d)?.time ?? 1e9, zoom: (all.find(c => c.zoom3d) || all.find(c => c.turn3d))?.time ?? 1e9, zoomEnd: all.find(c => c.zoomEnd3d)?.time, bang: all.find(c => c.bang3d)?.time ?? 1e9, spill: all.find(c => c.spill3d)?.time ?? 1e9 }; SPILL = END.spill; S = null;
+      const dv = WIDE && all.find(c => c.dive3); DIVE = dv ? { t0: dv.time, dur: dv.dive3.dur } : null; const K4 = all.filter(c => c.cam4); PATH4 = null; AXES = makeAxes(all);
+      if (K4.length) { const keys = []; let last = null; for (const q of K4) { const v = [q.cam4.r, q.cam4.m, Math.log(q.cam4.d), q.cam4.yaw, q.cam4.pitch]; if (last && q.time > keys.at(-1).t + 0.05) keys.push({ t: q.time, v: last }); keys.push({ t: last ? q.time + (q.cam4.dur ?? 3) : q.time, v }); last = v; }
+        const hm = all.find(c => c.home4); PATH4 = { at: pathOf4(keys), t0: K4[0].time, dur: K4[0].cam4.dur ?? 3, th: hm?.time ?? 1e9, dh: hm?.home4 ?? 5 }; } }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     let k = -1; for (let i = 0; i < cues.length; i++) if (cues[i].time <= t) k = i;
     if (k < 0 || !cues[k].scene) { S = null; return false; }
@@ -511,7 +568,7 @@ export function createFields3D(look = LOOK) {
     }
     const T = at(c, t);
     while (S.t < t - 1e-6) { const dt = Math.min(DT, t - S.t); S.t += dt; step(S.t >= t - 1e-6 ? T : at(c, S.t), dt); }
-    const put = (n, p) => { const s = Math.max(0, p.s); M.makeScale(s, s, s); M.setPosition(p.x, p.y, p.z); mesh.setMatrixAt(n, M); aSolid.array[n] = p.solid || 0; mesh.setColorAt(n, col.setRGB(p.rgb[0] / 255, p.rgb[1] / 255, p.rgb[2] / 255, THREE.SRGBColorSpace)); };
+    const FO = frameAt(t), put = (n, p) => { const s = Math.max(0, p.s); M.makeScale(s, s, s); M.setPosition(p.x, p.y + (p.fr ? FO[0] : 0), p.z + (p.fr ? FO[1] : 0)); mesh.setMatrixAt(n, M); aSolid.array[n] = p.solid || 0; mesh.setColorAt(n, col.setRGB(p.rgb[0] / 255, p.rgb[1] / 255, p.rgb[2] / 255, THREE.SRGBColorSpace)); };
     S.Q.forEach((q, n) => put(n, q));
     for (let e = 0; e < EXTRA; e++) put(N + e, (T.X || [])[e] || { x: 0, y: -99, z: 0, s: 0, rgb: WHITE });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; aSolid.needsUpdate = true;
@@ -542,6 +599,9 @@ export function createFields3D(look = LOOK) {
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
     }
+    // out of the water (`dive3`): from under the surface up to the flight's own place
+    const e3 = DIVE ? riseAt(t) : 1, wet = 1 - ease((e3 - 0.3) / 0.45); gU.uAl.value = DIVE ? ease((e3 - 0.34) / 0.4) : 1; sun.position.y = 60 + (DIVE ? FO[0] * (1 - ease((e3 - 0.6) / 0.4)) : 0); sun.target.position.y = sun.position.y - 60;
+    if (e3 < 0.9999) { const cy = camYAt(e3) + 1.5 * Math.sin(0.07 * t) * e3; cam.position.y = cy; cam.lookAt(tmp.set(bx, cy - dropAt(e3), bz)); }
     // `top3: { at, view: { k | apex, sx, sy, h, roll }, from, to, dur }`: the camera goes up to look straight down on the chart, or comes
     // down from there, so that the flat chart of the next chapter (or the last) and this one are the same picture: a place on it (`k`, a
     // temperature on the line, or its apex) at a share (sx, sy) of the frame, `h` units from top to bottom, turned by `roll` (the author,
@@ -553,33 +613,45 @@ export function createFields3D(look = LOOK) {
         const dd = Math.exp(lerp(Math.log(dn), Math.log(dt), tw)), g = (dd - dn) / (dt - dn), el = lerp(el0, Math.PI / 2, ease(tw * (v.apex ? 1.5 : 1.15))), yw = lerp(yw0, rl, ease(tw * 1.1)), cx = lerp(tmp.x, tx, g), cy = lerp(tmp.y, 0, g), cz = lerp(tmp.z, tz, g);
         cam.position.set(cx + dd * Math.cos(el) * Math.sin(yw), cy + dd * Math.sin(el), cz + dd * Math.cos(el) * Math.cos(yw)); cam.rotation.set(-el, yw, 0, "YXZ"); dist = tdist = dd;
         ground.position.set(cx, -0.8, cz); ground.scale.setScalar(Math.max(1, dd / 60)); gU.uFar.value = Math.max(1, dd / 40); } }
-    if (decal) { const sD = env.scene.decal3; decal.visible = !!TP && tdist > 500; if (decal.visible) { const v = sD.view, W3 = v.h * w / h, rl = v.roll * Math.PI / 180, ox = (0.5 - v.sx) * W3, oy = (0.5 - v.sy) * v.h;
-        const R3 = [Math.cos(rl), 0, -Math.sin(rl)], U3 = [-Math.sin(rl), 0, -Math.cos(rl)]; lay(decal, [XA + ox * R3[0] - oy * U3[0], -0.7, zA + ox * R3[2] - oy * U3[2]], R3, U3, W3, v.h, WHITE, ease((tdist - 700) / 2600)); } }
+    // `cam4: { r, m, d, yaw, pitch, dur }`: the camera where src/narr-chart3d.js's `cam3` would have it (the place looked at, log cm and log g; the
+    // distance in powers of ten; the heading, -45 = along this line; the height in degrees), from the flight's own place over the first cue's
+    // `dur`; `home4: dur` goes back to the flight. The lens and the frame's shift go to that engine's too, so one can dissolve into the other.
+    let w4 = 0; if (PATH4 && t >= PATH4.t0) { const q5 = (u) => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }; w4 = q5((t - PATH4.t0) / PATH4.dur) * (1 - q5((t - PATH4.th) / PATH4.dh));
+      if (w4 > 1e-4) { const [r4, m4, ld, y4, p4] = PATH4.at(t), U = DEC * Math.SQRT1_2, [tx, tz] = cw(r4, m4, lk), dt = Math.exp(ld) * U, Dn = cam.position.clone().sub(tmp), dn = Dn.length(), el0 = Math.asin(Dn.y / dn), yw0 = Math.atan2(Dn.x, Dn.z), far4 = Math.abs(Math.log(dt / dn)) > 0.4, dd = Math.exp(lerp(Math.log(dn), Math.log(dt), w4)), g = far4 ? (dd - dn) / (dt - dn) : w4;
+        const el = lerp(el0, p4 * Math.PI / 180, w4), yw = lerp(yw0, -(y4 + 45) * Math.PI / 180, w4), cx = lerp(tmp.x, tx, g), cy = lerp(tmp.y, 0, g), cz = lerp(tmp.z, tz, g);
+        cam.position.set(cx + dd * Math.cos(el) * Math.sin(yw), cy + dd * Math.sin(el), cz + dd * Math.cos(el) * Math.cos(yw)); cam.rotation.set(-el, yw, 0, "YXZ"); dist = tdist = dd; const fz4 = Math.max(1, dd / 100);
+        ground.position.set(cx, -0.8, cz); ground.scale.setScalar(Math.max(1, dd / 60)); gU.uFar.value = Math.max(Zh, lerp(1, 2, w4) * fz4); scene.fog.near = 96 * fz4; scene.fog.far = 176 * fz4; } }
+    cam.fov = lerp(30, 42, w4);
+    if (decal) { const sD = env.scene.decal3; decal.visible = (!!TP || w4 > 0) && tdist > 260; if (decal.visible) { const v = sD.view, W3 = v.h * w / h, rl = v.roll * Math.PI / 180, ox = (0.5 - v.sx) * W3, oy = (0.5 - v.sy) * v.h;
+        const R3 = [Math.cos(rl), 0, -Math.sin(rl)], U3 = [-Math.sin(rl), 0, -Math.cos(rl)]; const dA = ease((tdist - (w4 > 0 ? 300 : 700)) / (w4 > 0 ? 1500 : 2600)); if (w4 > 0) gU.uAl.value *= 1 - ease((dA - 0.75) / 0.25);   /* (far off only the picture shows, not the ground past its edges) */ lay(decal, [XA + ox * R3[0] - oy * U3[0], -0.7, zA + ox * R3[2] - oy * U3[2]], R3, U3, W3, v.h, WHITE, dA); } }
     if (WIDE) { const q = (1 - ease(tu * 2)) * (1 - ease(tw * 1.3)); const od = (n) => { const c = all.find(e => e.rail3 === n); return c ? ease((t - c.time) / 2.4) : 0; };   // (room for the rulers on the left as they come)
-      cam.setViewOffset(w, h, (0.17 - 0.055 * od("energy") - 0.045 * od("mass")) * w * q, 0.1 * h * q, w, h); }   // (the axis to the left, the ground higher, clear of the captions)
+      cam.setViewOffset(w, h, (0.17 - 0.055 * od("energy") - 0.045 * od("mass")) * w * q * (1 - w4), lerp(0.1 * h * q, 0.07 * h, w4), w, h); }   // (the axis to the left, the ground higher, clear of the captions)
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
     const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
+    const roT = all.find(q => q.railsOut3)?.time ?? 1e9, railsOn = 1 - ease((t - roT) / 1.2);   // (the rulers go when the line stops being all there is)
     gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
     for (const o of WORDS.values()) o.visible = false; for (const o of ARROWS) o.visible = false; for (const o of LINES) if (o) o.visible = false;
-    { const sc = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8); let na = 0; for (const f of T.flat || []) f.arrow ? putArrow({ ...f, a: f.a * sc }, na++) : putWord({ ...f, a: f.a * sc }); }
+    { const sc = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8); let na = 0; for (const f of T.flat || []) { const g = DIVE ? { ...f, at: [f.at[0], f.at[1] + FO[0], f.at[2] + FO[1]], a: f.a * sc } : { ...f, a: f.a * sc }; f.arrow ? putArrow(g, na++) : putWord(g); } }
     // the borders (the author, 2026-12-12: "flat words laying horizontally as if hovering over the chart above the waves …
     // to accompany 3d lines that separate things … Crossing these is like crossing a border floating by"): a line across
     // the chart at its temperature, and past it the name of what is there (`near`: written on this side of the line)
-    { const ba = (1 - ease(zi / 0.4)) * axIn * (1 - ease(tw * 1.8)),   /* (gone as the camera closes in on the apex) */ BH = 4.6, BY = 2.7; let nl = 0;
+    { const ba = (1 - ease(zi / 0.4)) * axIn * (1 - ease(tw * 1.8)) * (1 - ease(w4 * 1.8)),   /* (gone as the camera closes in on the apex) */ BH = 4.6, BY = 2.7; let nl = 0;
       if (ba > 0.02) for (const b of env?.scene?.borders3 || []) { const z = -(Math.log10(b.k) - lk) * DEC, zr = z - fz, a = ba * clamp((zr + 185 * Zh) / 60) * clamp((36 - zr) / 14) * (b.k < 400 && all.some(c => c.waterOut3 && c.time <= t) ? 1 - ease((t - all.find(c => c.waterOut3).time) / 0.7) : 1); if (a < 0.02) continue;
         if (!b.noLine) putLine(nl++, XA, XA + 140, BY, z, 0.2, b.rgb || WHITE, 0.9 * a);
         putWord({ txt: b.txt, at: [b.x ?? XA + 3.2, BY, z + (b.near ? 1 : -1) * (0.9 + 0.23 * BH)], right: [1, 0, 0], up: [0, 0, -1], h: BH, sx: 0.72, rgb: b.rgb || WHITE, a, align: 0 }); } }
     // the rulers' lines and names on the ground (see `rail3` below), and `range3: [from, to]` (kelvin), a stretch of the line lit across the chart
-    if (WIDE) { let nl = 40; const zK = (K) => -(K - lk) * DEC, bandAt = (t - (all.find(c => c.rail3 === "wavelength")?.time ?? 1e9)), wa = ease(bandAt / 0.9) * axIn * (1 - ease(tw * 1.8)), xW = XA + 50, vis = (z0, z1) => [Math.max(z0, -150), Math.min(z1, 60)];
+    if (WIDE) { let nl = 40; const zK = (K) => -(K - lk) * DEC, bandAt = (t - (all.find(c => c.rail3 === "wavelength")?.time ?? 1e9)), wa = ease(bandAt / 0.9) * axIn * (1 - ease(tw * 1.8)) * railsOn, xW = XA + 50, vis = (z0, z1) => [Math.max(z0, -150), Math.min(z1, 60)];
       if (wa > 0.02) for (const [nm, la, lb, rgb] of WBAND) { const K0 = Math.log10(0.2898) - la, K1 = Math.log10(0.2898) - lb, [z0, z1] = vis(zK(K1), zK(K0)); if (z1 <= z0) { nl++; continue; } const o = LINES[nl] || (LINES[nl] = flatMesh(unit, flatMat({}))); nl++; lay(o, [xW, 0.4, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], nm === "VISIBLE LIGHT" ? 1.1 : 0.6, z1 - z0, rgb, 0.95 * wa);
-        const zc = nm === "VISIBLE LIGHT" ? (z0 + z1) / 2 : clamp(zK((K0 + K1) / 2), z0 + 10, Math.max(z0 + 10, Math.min(z1 - 10, 4))), ba = wa * ease((bandAt - 2.7) / 0.8) * clamp((zc + 120) / 40) * clamp((30 - zc) / 14) * clamp((z1 - z0 - 6) / 8); if (ba > 0.02) putWord({ txt: nm, at: [xW - 1.6, 1.5, zc], right: [1, 0, 0], up: [0, 0, -1], h: 4.2, sx: 0.72, rgb, a: ba, align: 1 }); }
+        const zc = nm === "VISIBLE LIGHT" ? (z0 + z1) / 2 : clamp(zK((K0 + K1) / 2), z0 + 10, Math.max(z0 + 10, Math.min(z1 - 10, 4))), ba = wa * (1 - ease(w4 * 2)) * ease((bandAt - 2.7) / 0.8) * clamp((zc + 120) / 40) * clamp((30 - zc) / 14) * clamp((z1 - z0 - 6) / 8); if (ba > 0.02) putWord({ txt: nm, at: [xW - 1.6, 1.5, zc], right: [1, 0, 0], up: [0, 0, -1], h: 4.2, sx: 0.72, rgb, a: ba, align: 1 }); }
       const RG = all.filter(c => "range3" in c && c.time <= t).pop(), ra = RG?.range3 ? ease((t - RG.time) / 0.6) : 0; if (ra > 0.02) { const [z0, z1] = [zK(Math.log10(RG.range3[1])), zK(Math.log10(RG.range3[0]))], o = LINES[60] || (LINES[60] = flatMesh(unit, flatMat({}))); lay(o, [XA + 70, 1.6, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], 140, z1 - z0, [255, 214, 102], 0.20 * ra * axIn); }
-      for (const q of all) if (q.big3 && q.time <= t && t - q.time < 3.4) { const d = t - q.time, a = Math.min(ease(d / 0.35), 1 - ease((d - 2.6) / 0.7)) * axIn, [txt, x, rgb = WHITE] = q.big3; putWord({ txt, at: [XA + x, 2.2, -6], right: [0, 0, -1], up: [-1, 0, 0], h: 9.5, sx: 0.8, rgb, a, align: 0.5 }); } }
+      for (const q of all) if (q.big3 && q.time <= t && t - q.time < 3.4) { const d = t - q.time, a = Math.min(ease(d / 0.35), 1 - ease((d - 2.6) / 0.7)) * axIn, [txt, x, rgb = WHITE, hb = 9.5, zb = -6] = q.big3; putWord({ txt, at: [XA + x, 2.2, zb], right: [0, 0, -1], up: [-1, 0, 0], h: hb, sx: 0.8, rgb, a, align: 0.5 }); } }
     R.render(scene, cam);
-    ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
+    ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h);
+    if (DIVE && wet > 0.01) { V.set(MX, 0, ZN).project(cam); const y0 = clamp((1 - V.y) / 2 * h, -h, h), under = camYAt(e3) < 0.1 && V.z > 1 ? 0 : y0, g = ctx.createLinearGradient(0, Math.min(under, 0), 0, h); g.addColorStop(0, `rgba(16,66,128,${wet})`); g.addColorStop(0.45, `rgba(9,38,92,${wet})`); g.addColorStop(1, `rgba(4,14,42,${wet})`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, under), w, h); }
+    ctx.drawImage(cv, 0, 0);
     // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
     // a blurred copy laid over the far field and the nearest rows, before anything is written; gone in the pull-out
-    const ts = 1 - ease(tw * 1.8); if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / WU * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
+    const ts = (1 - ease(tw * 1.8)) * (1 - ease(w4 * 1.2)); if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / WU * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
       b.globalCompositeOperation = "destination-in"; const g = b.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.24, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.84, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)"); b.fillStyle = g; b.fillRect(0, 0, w, h);
       ctx.globalAlpha = ts; ctx.drawImage(TS, 0, 0); ctx.globalAlpha = 1; }
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = WU * h / w;
@@ -590,7 +662,7 @@ export function createFields3D(look = LOOK) {
     // the axis's numbers: flat, floating at their places on it; nearer ones larger
     const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
     const axisA = (1 - ease((t - END.bang - 0.2) / 0.5)) * axIn, marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
-    const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && (tw > 0.05 || (z < 40 && z > -190)), far: Math.max(ease(tw * 2 - 0.4), clamp((z + 190) / 60) * clamp((44 - z) / 8)), dec: Math.abs(proj(XA, y, z)[1] - proj(XA, y, z - DEC)[1]) }; };
+    const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && (tw > 0.05 || (z < 40 + 60 * w4 && z > -190)), far: Math.max(ease(tw * 2 - 0.4), clamp((z + 190) / 60) * clamp((44 - z) / 8)), dec: Math.abs(proj(XA, y, z)[1] - proj(XA, y, z - DEC)[1]) }; };
     const TPX = (px, sp, small) => (tw < 0.01 ? px : lerp(px, sp.dec > (small ? 90 : 26) ? (small ? 13 : 15) : 0, ease(tw * 1.6 - 0.5)));
     const moT = all.find(q => q.marksOut3)?.time ?? 1e9, marksOut = 1 - ease((t - moT) / 0.9);   /* `marksOut3`: the marks fade (the author, 2026-12-18: "fade out the 10³² K since it's not showing any information") */
     if (axisA > 0.02) {
@@ -598,21 +670,21 @@ export function createFields3D(look = LOOK) {
         const sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.16)) continue;
         const px = TPX(clamp(sp.px * (mul === 1 ? 1.5 : 1.15), 0, mul === 1 ? 24 : 17), sp, mul > 1); if (px < (mul === 1 ? 7 : 9)) continue;
         ctx.font = `600 ${px}px Inter, sans-serif`; const tw = ctx.measureText(kelvin(n, mul)).width;
-        text(kelvin(n, mul), Math.max(tw + 6, sp.x - 8 - px * 0.5), sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, axisA * sp.far * clamp((px - (mul === 1 ? 7 : 9)) / 3) * clamp((sp.x - 4) / 30), "right"); }
+        text(kelvin(n, mul), Math.max(tw + 6, sp.x - 8 - px * 0.5), sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, railsOn * axisA * sp.far * clamp((px - (mul === 1 ? 7 : 9)) / 3) * clamp((sp.x - 4) / 30), "right"); }
       for (const nt of env?.scene?.tempNotes || []) { const K = Math.log10(nt.k), sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.3)) continue;
-        const px = TPX(clamp(sp.px * 1.2, 0, 19), sp, false); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85;
+        const px = TPX(clamp(sp.px * (1.2 + 0.9 * w4), 0, 19 + 7 * w4), sp, false); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85 * (1 - w4 * clamp((sp.y / HH - 0.80) / 0.05));
         ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.2, 0, TAU); ctx.fill(); text(nt.label, sp.x + px * 0.6, sp.y + px * 0.35, [225, 230, 240], px, a, "left"); }
       // the other rulers of the same line (`rail3: "wavelength" | "energy" | "mass"`, from a cue on): energy and mass left of the
       // temperatures, the wavelength of the light each temperature gives off on a line of its own to the right, in the light's colours;
       // each new one's name lies along it for a moment
-      if (WIDE) { const top = ease(tw), rl = (n) => { const q = all.find(c => c.rail3 === n); return q ? { t: q.time, a: axisA * ease((t - q.time) / 0.9) } : { a: 0, t: 1e9 }; }, WL = rl("wavelength"), EN = rl("energy"), MA = rl("mass"), SL = (1 - ease(zi * 3));
+      if (WIDE) { const top = ease(tw), rl = (n) => { const q = all.find(c => c.rail3 === n); return q ? { t: q.time, a: railsOn * axisA * ease((t - q.time) / 0.9) } : { a: 0, t: 1e9 }; }, WL = rl("wavelength"), EN = rl("energy"), MA = rl("mass"), SL = (1 - ease(zi * 3));
         const LC = lerp(Math.log10(0.2898), Math.log10(0.229), ease((t - (all.find(c => c.exact3)?.time ?? 1e9)) / 3)), xW = XA + lerp(50, 205, top), pre = { [-6]: "µ", [-3]: "m", 0: "", 3: "k", 6: "M", 9: "G", 12: "T", 15: "P", 18: "E" };
         const at = (x, K) => { const [px0, py0, d0] = proj(x, 0, zOf(K)), [px1] = proj(x + 1, 0, zOf(K)), z = zOf(K); return { x: px0, y: py0, u: Math.abs(px1 - px0), ok: d0 < 1 && (tw > 0.05 || (z < 40 && z > -150)), far: Math.max(ease(tw * 2 - 0.4), clamp((z + 150) / 50) * clamp((42 - z) / 8)) }; };
         const column = (x, a, name, rgb) => { if (a < 0.02) return; for (let e = -3; e <= 18; e++) { const K = e + 4.0647, sp = at(x, K); if (!sp.ok) continue; const b = 3 * Math.floor(e / 3), px = tw > 0.01 ? lerp(clamp(sp.u * 1.25, 0, 19), 13, ease(tw * 1.6 - 0.5)) : clamp(sp.u * 1.25, 0, 19); if (px < 8) continue; text(`${10 ** (e - b)} ${pre[b]}eV${name === "MASS" ? "/c²" : ""}`, sp.x, sp.y + px * 0.35, rgb, px, a * SL * sp.far * clamp((px - 8) / 3) * clamp((sp.x - 30) / 40), "right"); } };
         column(XA - lerp(11.5, 32, top), EN.a, "ENERGY", [255, 217, 160]); column(XA - lerp(21, 53, top), MA.a, "MASS", [255, 179, 138]);
         if (WL.a > 0.02) for (let e = -18; e <= -2; e++) for (const mul of [1, 2, 5]) { const K = LC - 2 - (e + Math.log10(mul)), sp = at(xW, K); if (!sp.ok) continue; const b = 3 * Math.floor(e / 3), px = lerp(clamp(sp.u * (mul === 1 ? 1.4 : 1.05), 0, mul === 1 ? 21 : 15), mul === 1 ? 13 : 0, ease(tw * 1.6 - 0.5)); if (px < 8) continue;
           text(`${mul * 10 ** (e - b)} ${{ [-3]: "mm", [-6]: "µm", [-9]: "nm", [-12]: "pm", [-15]: "fm", [-18]: "am" }[b]}`, sp.x + 8 + px * 0.4, sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, WL.a * SL * sp.far * clamp((px - 8) / 3) * clamp((WU - 24 - sp.x) / 40), "left"); } }
-      for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5) * marksOut;
+      for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26) * (1 + 0.15 * w4), a = axisA * sp.far * ease((t - mt) / 0.5) * marksOut;
         ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
         if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
       // the limits: a dashed line across the chart at the collider's reach and at the ceiling (the author, 2026-12-11)
@@ -624,6 +696,8 @@ export function createFields3D(look = LOOK) {
       if (ce?.ceil3) { const [x, y, d] = proj(XA + 16, 1, zOf(KA) - 4); if (d < 1) text(ce.ceil3, x, y - 10, [255, 150, 145], 26, axisA * ease((t - ce.time) / 0.5) * clamp((zOf(KA) + 190) / 60)); }
       if (li?.line3) { const [x, y, d] = proj(XA, 1, zOf(KA) + 22); if (d < 1) text(li.line3, x + 14, y, [235, 238, 245], 24, axisA * ease((t - li.time) / 0.5), "left"); }
     }
+    for (const q of T.dash || []) { const [x0, y0, d0] = proj(...q.a), [x1, y1, d1] = proj(...q.b); if (d0 >= 1 || d1 >= 1) continue; ctx.save(); ctx.setLineDash([9, 8]); ctx.lineWidth = 2.6; ctx.strokeStyle = `rgba(${q.rgb},${q.al})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
+    if (AXES && AXES.on(t) > 0.004 && w4 > 0.3) { const [r4, m4, ld] = PATH4.at(t); AXES.draw(ctx, { t, HH, proj: (r, _, nm) => { const [x, z] = cw(r, -nm, lk); return proj(x, 0, z); }, cr: r4, cm: m4, dist: Math.exp(ld), news: all.filter(c => c.news3 && c.time <= t).map(c => ({ ...c.news3, age: t - c.time })), top: 80 }); }
     ctx.globalCompositeOperation = "lighter";   // the solid spheres' glow
     for (const x of T.X || []) if (x.halo > 0.02 && x.s > 0.05) { const [hx, hy, hd] = proj(x.x, x.y, x.z), [hx1] = proj(x.x + 1, x.y, x.z), rr = Math.abs(hx1 - hx) * x.s * 1.15; if (hd >= 1) continue;
       const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); const far = bt > 0 ? 1 : clamp((x.z + 130) / 60); g.addColorStop(0, `rgba(${x.rgb},${0.38 * x.halo * u * far})`); /* far ones fade with the field's fog */ g.addColorStop(1, `rgba(${x.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(hx - rr, hy - rr, 2 * rr, 2 * rr); }
@@ -643,7 +717,7 @@ export function createFields3D(look = LOOK) {
           const o2 = D[side === "left" ? "right" : "left"], dx = D[side][0] - ax, dy = D[side][1] - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, sg = (-uy * (o2[0] - ax) + ux * (o2[1] - ay)) > 0 ? -1 : 1;
           let ang = Math.atan2(uy, ux); if (Math.abs(ang) > Math.PI / 2) ang += Math.PI;
           ctx.save(); ctx.translate(ax + ux * far - uy * sg * px * 0.95, ay + uy * far + ux * sg * px * 0.95); ctx.rotate(ang); text(txt, 0, px * 0.35, rgb, px, a); ctx.restore(); }); } }
-    for (const Lb of T.labels || []) { let x = WIDE ? WU * 0.6 : Lb.x, y = WIDE ? 90 + (Lb.y - TOP) : Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u * (1 - ease(tw * 5))); }
+    for (const Lb of T.labels || []) { let x = WIDE ? WU * 0.6 : Lb.x, y = WIDE ? 90 + (Lb.y - TOP) : Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u * (1 - ease(tw * 5)) * (decal ? 1 - ease(w4 * 6) : 1)); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
     if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : env?.scene?.bangHold ? 1 : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second

@@ -1,5 +1,5 @@
 {
-  "_about": "Long video 4 (rec117, 2026-12-29): four chapters, each its own take and page, joined by scripts/narration-chapters.mjs; the breaks moved on 2026-12-30 so that everything up to the mass chart, and the dive into the proton, are the 3D chart",
+  "_about": "Long video 4 (rec117, 2026-12-29): four chapters, each its own take and page, joined by scripts/narration-chapters.mjs. Draft 3 (2026-12-30): chapter 1 is the 3D line up to the nuclei, chapter 2 the whole chart in 3D (narr-chart3d.js); `tail`: that much of the next chapter's sound at the end of a take's own, so its picture keeps moving through the dissolve",
   "takes": [
     "long-06a-water",
     "long-06b-chart",
@@ -43,10 +43,10 @@
       "parts": [
         [
           0,
-          46.88
+          65.71
         ],
         [
-          133.28,
+          142.5,
           null
         ]
       ],
@@ -68,5 +68,10 @@
       ],
       "ring": true
     }
+  ],
+  "tail": [
+    0.8,
+    0.7,
+    0
   ]
 }

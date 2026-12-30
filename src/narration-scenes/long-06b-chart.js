@@ -1,49 +1,33 @@
-// Long video 4, chapter 2: the chart (rec117): short-11-temperature-chart on the new words, horizontal, from the size chart on (what
-// comes before is the 3D chart since 2026-12-30: long-06a-water); the upright line opens into the chart right after the atomic nuclei
-// (the author, in the take), everything finds its place on it, and it turns: the triangle, from which long-06c-forces dives.
-import OBJECTS from "../objects.json";
-import base from "./short-11-temperature-chart.js";
-const AT = { "Most of life": "Most of the life", "Below it freezes": null, "above it boils": null, "Past 6": "Past six", "there are no molecules": "hold molecules", "This is plasma": "This is now plasma",
-  "tens of thousands": "At ten thousand", "in here we have": "and in here we have", "The proton, however": "But the proton", "The mass is up": "Its mass is up",
-  "here are all the other": "and here it is with", "since we now have": "In fact, since", "Here's hydrogen": null, "Turns out we've": null, "This is the real": null, "a triangle": null, "it contains everything": null, "planets": null, "black holes": null,
-  "the whole universe": null, "as it will become": null, "as it was in": null, "because this is also": null };
-// the camera of a wide frame: the same temperatures from top to bottom, the line where the wide frame's columns put it (its share of
-// the width for each of the tall frame's), so the chart's edge stays under the ruler
-const TS = 1.96, R2 = Math.SQRT1_2, FXW = [[0.195, 0.181], [0.315, 0.267], [0.468, 0.38], [0.186, 0.176]];
-const wide = (c) => { const d = (c.r + c.m + 37.454) / 2, fx = 0.5 - d * TS / (c.span * R2), f = FXW.reduce((a, b) => (Math.abs(b[0] - fx) < Math.abs(a[0] - fx) ? b : a))[1], span = c.span * (16 / 9) ** 2, e = (0.5 - f) * span * R2 / TS;
-  return { ...c, r: +(c.r - d + e).toFixed(3), m: +(c.m - d + e).toFixed(3), span: +span.toFixed(2) }; };
-// temperature k at mid-height, `dec` decades from top to bottom, the line at `fx`
-const TATW = (k, dec, fx = 0.176) => { const m = Math.log10(k) - 36.81, span = Math.SQRT2 * TS * (16 / 9) * dec, e = (0.5 - fx) * span * R2 / TS; return { r: +(-37.454 - m + e).toFixed(3), m: +(m + e).toFixed(3), span: +span.toFixed(2), glide: true }; };
-export const TAT0 = (k, dec, fx = 0.468) => { const m = Math.log10(k) - 36.81, span = Math.SQRT2 * TS * (9 / 16) * dec, d = (0.5 - fx) * span * R2 / TS; return { r: +(-37.454 - m + d).toFixed(3), m: +(m + d).toFixed(3), span: +span.toFixed(2), glide: false }; };
-const key = (c) => (Array.isArray(c.at) ? c.at[0] : c.at);
-// while the chart lies on its side its names would run over each other: only these, one for each thing the voice names
-const SHOWN = new Set(["Hydrogen", "Carbon", "Uranium", "HIV", "Bacterium", "Red Blood Cell", "Pollen Grain", "Ant", "Human", "Blue Whale", "Great Pyramid", "Mt. Everest", "Moon", "Earth", "Jupiter", "Sun", "Betelgeuse", "Milky Way", "Laniakea"]);
-const FEW = [...new Set((Array.isArray(OBJECTS) ? OBJECTS : OBJECTS.objects).map(o => o.name).filter(n => !SHOWN.has(n))), "Bosons & Quarks", "Leptons & Quarks", "Leptons, Quarks & Bosons", "Bacteria & Viruses", "Stars", "Bosons"];
-const all = base.cues.map(c => { const k = key(c), n = c.cam ? { ...c, camWide: wide(c.cam) } : c; if (!k) return n; if (AT[k] === null) return null; const o = AT[k] ? { ...n, at: AT[k] } : n; return k === "it turns out" ? { ...o, hideLabels: FEW } : o; }).filter(Boolean);
-// it takes over from the 3D chart seen from straight above, every ruler named so far already there
-const cues = [...all.filter(c => c.t >= 9998), { t: -9, energyAxis: true, tempAxis: true, energyFade: 0, glowAxis: true, energyCol: "energy", massCol: true, dial: null, dialOff: true, field: ["chart"], tempMarks: false },
-  ...all.slice(all.findIndex(c => key(c) === "For every particle")).map(c => (key(c) === "For every particle" ? { ...c, cam: TAT0(5e11, 4.6), camWide: wide(TAT0(5e11, 4.6)), offset: 0.7, dur: 5.5, ease: "gentle" } : c))];
-const W = (16 / 9) ** 2, OUTW = { r: -2.2, m: -4.8, span: 80 * W }, cw = (c, v) => ({ cam: { ...v, span: v.span / W }, camWide: v, ...c });
-const BIGTAG = { arrow: true, solid: true, width: 4, color: "#ffd54f", labelPos: "start", labelSize: 2.1, draw: 0.8 };
-const NOW = { ...BIGTAG, from: { r: 12, m: 41 }, to: { obj: "Our Universe" }, label: "the universe now", labelAnchor: "end", labelDx: -6, labelDy: 18 };
-const FUTURE = { ...BIGTAG, from: { r: 46, m: -30 }, to: { obj: "Heat Death" }, label: "its future", labelAnchor: "start", labelDx: 8 };
-const BEGIN = { ...BIGTAG, from: { r: -50, m: 14 }, to: { r: -32.79, m: -4.66, mark: true }, label: "the beginning", labelAnchor: "middle", labelDy: -10 };
-const H1 = { density: 17.65, label: "a millionth of a second" }, H2 = { density: 1.14, label: "3 minutes" }, H3 = { density: -29.07, label: "now" };
-export default { ...base, title: "This is a temperature chart", credits: 0, poster: undefined, bare: { ...base.bare, goesOn: true }, start: { ...wide(TAT0(2.5e11, 5)), span: TAT0(2.5e11, 5).span },
-  cues: [...cues,
-    { at: "In fact, since", offset: 0.5, field: ["chart", { t0: 400, proton: true, own: true, nuclei: "done", fade: true, until: 12.6, names: [["atoms", -8.276, -23.78, 4.8, 46], ["humans", 1.93, 4.9, 7.3, 46], ["animals", 3.13, 8.18, 8.0, 92], ["planets", 8.8, 27.78, 8.5, 62], ["stars", 10.84, 33.3, 9.0, 142], ["galaxies", 22.7, 44.93, 9.45, 72]] }] },
-    cw({ at: "Other atoms", offset: -0.4, hideObjects: [], dur: 2, ease: "gentle" }, TATW(1e12, 20)),
-    cw({ at: "humans, animals", offset: -0.9, dur: 3, ease: "gentle" }, TATW(3e16, 40)),
-    cw({ at: "stars, galaxies", offset: -1.2, dur: 3.2, ease: "gentle" }, TATW(1e4, 70)),
-    // ── the whole chart, still on its side, turns upright: the triangle ──
-    cw({ at: "This is the real", offset: -1.0, reveal: "turn", hideLabels: null, dur: 2.8, ease: "gentle" }, { r: -2.2, m: -4.8, span: 74 * W }),
-    cw({ at: "It contains the whole", offset: -0.2, dur: 3.5, ease: "gentle", hl: [NOW] }, OUTW),
-    { at: "as it will become", offset: -0.2, hl: [NOW, FUTURE] },
-    { at: "as it was in", offset: -0.2, hl: [NOW, FUTURE, BEGIN] },
-    // ── history, forwards, then back: the lines come in as the universe thins, and go again as we roll it back ──
-    { at: "Because this is also", offset: -0.2, hl: [BEGIN, H1] },
-    { at: "history of a cooling", offset: 0, hl: [BEGIN, H1, H2] },
-    { at: "of decreasing density", offset: 0, hl: [BEGIN, H1, H2, H3] },
-    { at: "increase temperature", offset: 0, hl: [BEGIN, H1, H2] },
-    { at: "we are rolling back", offset: 0, hl: [BEGIN, H1] },
+// Long video 4, chapter 2: the whole chart (rec117), in three dimensions all the way (the author, 2026-12-30: "when we zoom out to the whole
+// triangle keep it 3d but far away. Then when I start talking about the chart being the history of the universe show the density line moving
+// from one side to the other and rotate the camera so that now density is vertical"). src/narr-chart3d.js, the engine of the condensation
+// chapter, takes over the camera long-06a-water leaves (`HAND`), backs away as things find their places, turns until size and mass are
+// square to the frame by "wrong all this time", and then until the lines of one density stand upright. long-06c-forces dives from `FAR`.
+import { HAND } from "./long-06a-water.js";
+export const UP = 18.435, FAR = { r: 1.5, m: 1.5, d: 158, yaw: UP, pitch: 55 };
+const NOW = -29.63, tag = (txt, at, o = {}) => ({ txt, at, px: 28, rgb: [255, 214, 102], dy: 0, ...o });
+const T_NOW = tag("the universe now", [28.2, 50], { dy: 6, align: "left", dx: 26 }), T_FUT = tag("its future", [28.2, -44], { dy: 6, dx: 26, align: "left" }), T_BEG = tag("the beginning", [-32.79, -4.66], { dx: -24, dy: 8, align: "right" });
+const NUCLEI = [["helium", -12.445, -23.177], ["carbon", -12.561, -22.7], ["iron", -12.338, -22.03], ["uranium", -12.129, -21.403]].map(([n, r, m], i) => ({ id: n, kind: "nucleus", r: i ? r : -12.72, m, size: 30 + 6 * i, label: `${n} nucleus`, lp: 13, side: "up", quiet: 1 }));
+export default {
+  title: "This is the real chart", credits: 0, poster: undefined, chart3d: true, captionBottomWide: "6%", start: { r: -2.2, m: -4.8, span: 92 },
+  sound: [{ at: "we can place", fx: "swish" }, { at: "humans, animals", fx: "swish" }, { at: "planets, stars", fx: "swish" }, { at: "wrong all this", fx: "whoosh", offset: -0.6 }, { at: "it contains everything", fx: "wind", offset: -0.5 }, { at: "history of a cooling", fx: "wind", offset: -0.3 }, { at: "we increase temperature", fx: "wind", offset: -0.2 }],
+  cues: [
+    { t: -9, cam3: HAND.a, ground3: 1, grid3: 1, wake3: 0, ripple3: 0.12, ahead3: 1, front3: -48, fig3: { element: 0, size: 0.62, tight: 0.75, name: 1, dur: 0.01 }, axes3: { on: 1, side: 1, dur: 0.01 }, lines3: { compton: { to: 1, from: 1, dur: 0.01, w: 0.5 }, bh: { to: 1, from: 1, dur: 0.01, w: 0.7 } }, objs3: { Proton: { size: 60 } }, icon3: NUCLEI },
+    { t: 0.02, cam3: { ...HAND.b, dur: HAND.dur } },
+    { at: "we can place", offset: -0.3, cam3: { r: -8.0, m: -20.4, d: 11, yaw: -10, pitch: 50, dur: 2.6 }, fig3: { element: 1, particle: 1, tight: 0.5, dur: 1 }, dust3: { rest: 0.8, dur: 1 }, lines3: { edge: { to: 1, dur: 0.1 } } },
+    { at: "Other atoms", offset: -0.1, cam3: { r: -7.2, m: -21.3, d: 7, yaw: -8, pitch: 46, dur: 2.8 }, icon3: NUCLEI.map(q => ({ id: q.id, off: 1 })) },
+    { at: "humans, animals", offset: -0.7, fig3: { all: 1, size: 1, tight: 0.5, dur: 0.5 }, dust3: { rest: 0.35, dur: 0.6 }, objs3: { Proton: false, Human: { size: 92 }, Elephant: { size: 96 }, "Blue Whale": { size: 128, hh: 0.2 } }, cam3: { r: 2.6, m: 6.0, d: 9, yaw: -6, pitch: 44, dur: 1.5 } },
+    { at: "planets, stars", offset: -0.4, objs3: { Human: false, Elephant: false, "Blue Whale": false }, cam3: { r: 13, m: 34, d: 46, yaw: -4, pitch: 52, dur: 1.7 } },
+    { at: "Turns out", offset: -0.2, fig3: { size: 1.35, name: 0, tight: 0.42, dur: 2.6 }, cam3: { r: 1, m: 9, d: 128, yaw: 0, pitch: 57, dur: 3.4 } },
+    { at: "This is the real", offset: -0.1, cam3: { r: 0.5, m: 5.2, d: 150, yaw: 1.5, pitch: 60, dur: 4.4 } },
+    // ── now, to come, and at first ──
+    { at: "It contains the whole", offset: 0.6, front3: NOW, dur: 1.2, lines3: { front: { to: 1, dur: 1, w: 1.5 } }, label3: [T_NOW] },
+    { at: "It contains the whole", offset: 0.1, axes3: { on: 0, dur: 1.2 }, cam3: { r: 2, m: -3, d: 176, yaw: 4, pitch: 58, dur: 6.5 } },
+    { at: "as it will become", offset: -0.1, label3: [T_FUT] },
+    { at: "as it was in", offset: -0.1, label3: [T_BEG] },
+    // ── its history: back to the corner, the camera turning so that one density is one upright line; out to now, and back again ──
+    { at: "Because this is also", offset: -0.3, cam3: { ...FAR, dur: 3.4 }, label3: [T_BEG], ahead3: 0.16, wake3: 0.7, front3: 91, dur: 1.9, axes3: { on: 0, dur: 1 } },
+    { at: "Because the Big Bang", offset: -0.2, moment3: { on: 1, dur: 0.6 } },
+    { at: "history of a cooling", offset: -0.2, front3: NOW, dur: 3.5, label3: [] },
+    { at: "when we increase", offset: 0.1, front3: 17.65, dur: 4.6 },
   ] };
