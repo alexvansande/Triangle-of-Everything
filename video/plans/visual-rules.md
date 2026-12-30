@@ -336,4 +336,4 @@ White lines and dots on black, the key word in yellow, no more than three moving
   spheres, a field of gas or a ground thins out to nothing before its edge, whatever the camera does.
 - **A climb goes at one steady pace** through the lines said over it, so that nothing has to be rushed at its end.
 - **The chart's grid comes in with the second dimension**, not while the chart is still one line. Visible light is a rainbow.
-- **A long video's last picture stays to the very end**; the credits stand at its side (`creditsSide`), beside the room for YouTube's end screen.
+- **A long video's last picture stays to the very end**; the credits stand at its side (`creditsSide`), beside the room for YouTube's end screen: large, left-aligned from the middle of the screen (the author, 2026-12-30: "fonts in the credits are too small"), the picture whole in the left half.

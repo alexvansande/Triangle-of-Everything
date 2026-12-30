@@ -4912,8 +4912,8 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
   font-family: Inter, system-ui, sans-serif; text-align: center; }
 #narr-credits .nc-in { width: min(84%, 560px); container-type: inline-size; }
 #narr-layer.narr-wide .nc-title { display: none; }
-#narr-credits.nc-side { justify-content: flex-end; background: linear-gradient(90deg, rgba(4,4,16,0) 48%, rgba(4,4,16,0.82) 74%); }
-#narr-credits.nc-side .nc-in { width: 32%; margin-right: 4%; }
+#narr-credits.nc-side { justify-content: flex-end; background: linear-gradient(90deg, rgba(4,4,16,0) 38%, rgba(4,4,16,0.82) 56%); }
+#narr-credits.nc-side .nc-in { width: 46%; margin-right: 4%; text-align: left; }   /* the text starts at the middle of the screen */
 #narr-layer.narr-wide #narr-caption { bottom: 14%; }   /* 16:9: above the raised size ruler */   /* 16:9: no room for the title above the credits */
 .nc-title { font: 700 13.5cqi/0.92 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 7cqi; }
 #narr-credits dl { margin: 0; }
@@ -4922,6 +4922,8 @@ body.narr-label-focus #chart text:not(.obj-label-related):not(.dust-name):not(.a
 #narr-credits dd span { display: block; margin-top: 0.8cqi; font-size: 3.4cqi; font-weight: 400; color: #a3a8d6; }
 .nc-url { margin-top: 6cqi; font: 700 7cqi/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.02em; color: #ffd54f; }
 .nc-url span { display: block; margin-bottom: 1.2cqi; font: 500 3.2cqi/1 Inter, system-ui, sans-serif; letter-spacing: 0.04em; color: #a3a8d6; }
+#narr-credits.nc-side dt { font-size: 4.3cqi; } #narr-credits.nc-side dd { font-size: 6.2cqi; } #narr-credits.nc-side dd span { font-size: 4.3cqi; line-height: 1.3; text-wrap: balance; }
+#narr-credits.nc-side .nc-url { font-size: 9cqi; } #narr-credits.nc-side .nc-url span { font-size: 4.2cqi; }
 #narr-caption span.now { color: #ffd54f; }
 #narr-ui { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 18px; background: rgba(0,0,0,0.35); color: #fff; font-family: Inter, system-ui, sans-serif; }

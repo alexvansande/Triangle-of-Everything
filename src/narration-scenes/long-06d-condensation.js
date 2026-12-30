@@ -12,12 +12,13 @@ const L4 = (to, dim, dur) => ({ to, dim, dur });
 const END = [
   { t: 183.2, bare3: 0, dur: 3.2 },
   { t: 183.2, ground3: 1, grid3: 0.6, ahead3: 1, wake3: 0, dur: 3.4, lines3: { bh: L4(1, 1, 3), compton: L4(1, 1, 3), edge: L4(1, 1, 3) } },
-  { t: 183.0, cam3: { r: 27, m: 2, d: 190, yaw: -28, pitch: 25, dur: 19 } },
+  { t: 183.0, cam3: { r: 66, m: 14, d: 240, yaw: 12, pitch: 38, dur: 19 } },
   { t: 183.0, back3: true, fig3: { ...ALL_OFF, all: 0, name: 0, dur: 0.01 }, dust3: { stars: 0, worlds: 0, rest: 0, dur: 0.01 } },
   { t: 184.6, fig3: { all: 1, name: 0, size: 1, tight: 0.36, dur: 3 }, dust3: { stars: 1, worlds: 1, rest: 0.8, dur: 3 } },
 ];
-export default { ...base, credits: 5, creditsAfter: -5.6, creditsSide: true, backings: ["Fresh Air", "Dreamer"], title: "The Big Bang as condensation", cues: [
+export default { ...base, credits: 5, creditsAfter: -3.8, creditsSide: true, backings: ["Fresh Air", "Dreamer"], title: "The Big Bang as condensation", cues: [
     // the dot that everyone pictures, going off into a void; then the endless sheet instead
-    base.cues[0], { at: "a dot exploding", offset: -0.2, paper3: { ring: 0.22, dur: 2.6 } },
+    { ...base.cues[0], t: -0.1 },   // (a hair before 0: at 0 the white sheet was not there yet, one black frame at 4:56 of draft 5)
+    { at: "a dot exploding", offset: -0.2, paper3: { ring: 0.22, dur: 2.6 } },
     { at: "think about infinity", offset: -0.2, paper3: { ring: 1, dur: 4 }, cam3: base.cues[1].cam3 },
     ...base.cues.slice(2).filter(c => !(c.at === "for the last time" && c.bare3 === 0)).map(c => (AT[c.at] ? { ...c, at: AT[c.at] } : c)), ...END] };
