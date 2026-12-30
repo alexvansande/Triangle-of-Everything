@@ -1987,9 +1987,12 @@ function drawGluonRange(RANGE = GLUON_RANGE) {
   g.append("line").attr("x1", ax).attr("y1", ay).attr("x2", bx).attr("y2", by).attr("stroke", "transparent").attr("stroke-width", 16);   // (to click)
   if (currentK < 2) return;
   // named like the objects: level, to the left of the line (its right is the Compton line and what sits on it)
-  const name = (m, text, alpha) => {
+  const name = (m, text, alpha, l = {}) => {
     const [x, y] = at(m);
-    g.append("text").attr("x", x - 9).attr("y", y + 3.5).attr("text-anchor", "end")
+    const slug = l.slug || RANGE.slug, title = l.title || (l.slug ? text : RANGE.title);
+    g.append("text").attr("data-range-slug", slug).attr("data-range-title", title)
+      .on("click", (e) => { e.stopPropagation(); openInfoPanel(slug, title); setSidebarOpen(true); })
+      .attr("x", x - 9).attr("y", y + 3.5).attr("text-anchor", "end")
       .attr("font-family", "Inter, sans-serif").attr("font-weight", 600).attr("letter-spacing", "0.5px")
       .attr("font-size", fscale(10)).attr("paint-order", "stroke").attr("stroke", "rgba(6,6,26,0.85)")
       .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).attr("opacity", alpha).text(text);
@@ -2002,7 +2005,7 @@ function drawGluonRange(RANGE = GLUON_RANGE) {
     RANGE.labels.forEach((l) => {
       const y = at(l.logM)[1];
       if (placed.some((q) => Math.abs(q - y) < fscale(10) + 3)) return;
-      placed.push(y); name(l.logM, l.label, fadeAt(l.logM));
+      placed.push(y); name(l.logM, l.label, fadeAt(l.logM), l);
     });
     return;
   }
@@ -6795,13 +6798,15 @@ function updateClickTargets() {
   // window, whose labels open the PBH article instead)
   lDarkMatter.selectAll("text").each(function() {
     const pbh = !!this.closest(".pbh-window");
+    // a name on the gluons' or the cosmic rays' range opens its own text, not the dark matter one
+    const rangeSlug = this.getAttribute("data-range-slug"), rangeTitle = this.getAttribute("data-range-title");
     try {
       const bbox = this.getBBox();
       if (bbox.width < 2 || bbox.height < 2) return;
       const div = document.createElement("button");
       div.type = "button";
       div.className = "click-target";
-      div.setAttribute("aria-label", pbh ? `${PBH_WINDOW.title} — learn more` : "Dark matter — learn more");
+      div.setAttribute("aria-label", rangeSlug ? `${rangeTitle} — learn more` : pbh ? `${PBH_WINDOW.title} — learn more` : "Dark matter — learn more");
       div.style.left = (bbox.x + margin.left - 2) + "px";
       div.style.top = (bbox.y + margin.top - 2) + "px";
       div.style.width = (bbox.width + 4) + "px";
@@ -6810,7 +6815,8 @@ function updateClickTargets() {
 
       div.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (pbh) openInfoPanel(PBH_WINDOW.slug, PBH_WINDOW.title);
+        if (rangeSlug) openInfoPanel(rangeSlug, rangeTitle);
+        else if (pbh) openInfoPanel(PBH_WINDOW.slug, PBH_WINDOW.title);
         else openInfoPanel("dark-matter-search", "The Search for Dark Matter");
         setSidebarOpen(true);
       });
