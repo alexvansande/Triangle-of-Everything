@@ -980,6 +980,7 @@ export const COSMIC_RAY_RANGE = {
   logM: [Math.log10(1e9 * 1.7827e-33), Math.log10(1e21 * 1.7827e-33)],      // 1 GeV … faded out by 10²¹ eV
   solidTo: Math.log10(5e19 * 1.7827e-33),                                    // full strength up to the GZK suppression
   lane: 1,
+  cat: "composite",   // the protons' and nuclei's orange, which is what cosmic rays are (the author, 2026-12-30: "use a different color from gluons")
   label: "Cosmic rays",
   soft: { label: "Cosmic rays", logM: Math.log10(1e17 * 1.7827e-33) },
   hard: { label: "Oh-My-God particle", logM: Math.log10(3.2e20 * 1.7827e-33) },

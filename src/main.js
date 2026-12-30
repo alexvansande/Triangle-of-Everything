@@ -1964,7 +1964,7 @@ function drawPbhWindow() {
 function drawGluonRange(RANGE = GLUON_RANGE) {
   if (IN_VIDEO) return;   // not in the videos until a scene asks for it: the published ones were made without it
   const [m0, m1] = RANGE.logM;
-  const col = CATEGORIES.particle.color, R = 2.8;             // the object dots' colour and radius
+  const col = CATEGORIES[RANGE.cat || "particle"].color, R = 2.8;             // the object dots' colour and radius
   const open = (e) => { e.stopPropagation(); openInfoPanel(RANGE.slug, RANGE.title); setSidebarOpen(true); };
   const ppd = Math.abs(px(1) - px(0));
   const ang = screenAngle(-1);                         // the Compton line on screen
