@@ -1995,6 +1995,17 @@ function drawGluonRange(RANGE = GLUON_RANGE) {
       .attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("fill", col).attr("opacity", alpha).text(text);
   };
   const fadeAt = (m) => m <= RANGE.solidTo ? 1 : Math.max(0.4, 1 - (m - RANGE.solidTo) / (m1 - RANGE.solidTo));
+  if (RANGE.labels) {
+    // several names along the range: the range's own name always, the others in the order listed, each only
+    // where it has a line of its own (so zooming in brings out the ones that sit close together)
+    const placed = [];
+    RANGE.labels.forEach((l) => {
+      const y = at(l.logM)[1];
+      if (placed.some((q) => Math.abs(q - y) < fscale(10) + 3)) return;
+      placed.push(y); name(l.logM, l.label, fadeAt(l.logM));
+    });
+    return;
+  }
   const split = (RANGE.hard.logM - RANGE.soft.logM) * ppd > 60;   // room for both names, one above the other
   if (split) {
     name(RANGE.soft.logM, RANGE.soft.label, 1);

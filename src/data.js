@@ -982,8 +982,17 @@ export const COSMIC_RAY_RANGE = {
   lane: 1,
   cat: "composite",   // the protons' and nuclei's orange, which is what cosmic rays are (the author, 2026-12-30: "use a different color from gluons")
   label: "Cosmic rays",
-  soft: { label: "Cosmic rays", logM: Math.log10(1e17 * 1.7827e-33) },
-  hard: { label: "Oh-My-God particle", logM: Math.log10(3.2e20 * 1.7827e-33) },
+  // names along the line, most important first: one is left out while it would sit on another (zoom in for it).
+  // The knee, the ankle and the GZK suppression are the spectrum's three bends (PDG review "Cosmic rays");
+  // Amaterasu: 2.44×10²⁰ eV, Telescope Array, 2021 (Science 382, 903, 2023).
+  labels: [
+    { label: "Cosmic rays",        logM: Math.log10(1e17 * 1.7827e-33) },
+    { label: "Oh-My-God particle", logM: Math.log10(3.2e20 * 1.7827e-33) },
+    { label: "The knee",           logM: Math.log10(3e15 * 1.7827e-33) },
+    { label: "The ankle",          logM: Math.log10(5e18 * 1.7827e-33) },
+    { label: "GZK limit",          logM: Math.log10(5e19 * 1.7827e-33) },
+    { label: "Amaterasu particle", logM: Math.log10(2.44e20 * 1.7827e-33) },
+  ],
   slug: "cosmic-ray",
   title: "Cosmic rays",
 };
