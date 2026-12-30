@@ -1,5 +1,5 @@
 {
-  "_about": "Long video 5 (2026-12-29): the three last Shorts of the series (13, 14, 15) as three chapters, no new recording; joined by scripts/narration-chapters.mjs",
+  "_about": "Long video 5 (2026-12-29): the three last Shorts of the series (13, 14, 15) as three chapters, no new recording; joined by scripts/narration-chapters.mjs. Draft 3 (the author, 2026-12-30): Immersed whole from the start, then Mesmerize as its last chord dies (4:07), 213 s of it taken out at a repeat, to its own end over the credits; 20 s without words at the end",
   "takes": [
     "long-07a-spin",
     "long-07b-units",
@@ -11,36 +11,27 @@
   ],
   "music": [
     {
-      "track": "Mesmerize",
+      "track": "Immersed",
       "take": 0,
       "at": 0,
-      "parts": [
-        [
-          0,
-          114.27
-        ],
-        [
-          221.15,
-          null
-        ]
-      ],
       "ring": true
     },
     {
-      "track": "Dreamer",
-      "take": 2,
-      "at": 0.3,
+      "track": "Mesmerize",
+      "take": 1,
+      "at": 84.0,
       "parts": [
         [
           0,
-          65.71
+          114.34
         ],
         [
-          142.5,
+          327.31,
           null
         ]
       ],
-      "ring": true
+      "ring": true,
+      "endGain": 12
     }
   ]
 }

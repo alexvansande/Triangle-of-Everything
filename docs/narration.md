@@ -753,6 +753,7 @@ bed: true         a quiet rhythmic music bed under the whole take, shaped by
 - `port3: { on, dur, from: [r, m] }` and `port3: { catch: true }` (3D map): a round window with the atoms' simulation in it, out of a place on the map and back into it (`src/narr-atoms-port.js`, long-05-condensation).
 - `fx: "vanish"` with `sec` and `hits: [[s, pan, size], …]`: a small puff of air for each thing that goes out. The times for a scene are `window.__goneTimes()` on its page.
 - `rulers: { size, mass, dur }` (0..1): the chart's own two rulers brought in one at a time, each drawn along as it comes; with `units: true` to have them up (short-14).
+- `old: ["inch", …] | "size" | "mass" | false`: the rulers in the measures people used before the metric system (`OLD_SIZE`, `OLD_MASS` in narration.js), no metric label until `old: false`. A list lights those in gold with the thing they come from; `"size"` / `"mass"` brings in the rest of that ruler (long-07b: inch, foot, yard, furlong, stone… until the word "metric"; the author, 2026-12-30).
 
 ## Long videos in chapters (horizontal)
 
@@ -776,7 +777,7 @@ The breaks between chapters go where the songs change. `endGain: dB` brings a tr
 **A long video's ending** (the author, 2026-12-30: "Leave some seconds with no narration just music, then fade the triangle chart again
 (still on the same angle) and zoom out slowly then fade to black then credits"): about 20 s without words after the last one, which is also
 the most YouTube's end screen can take. Make the last take longer (`duration` in its words.json, its audio padded with silence), give it 5 s
-of credits, and let the song reach its own end over them. `back3: true` (chart3d) lets pictures that had gone (`gone3`) stand again.
+of credits, and let the song reach its own end over them. In long 5 the pixel screen does it with `spin: "away"` (it leans back and draws away) and a `black` cue. `back3: true` (chart3d) lets pictures that had gone (`gone3`) stand again.
 
 **The 3D temperature line in long 4** (`src/narr-fields3d.js`, wide frames only), new cues: `top3: { view, from, to, dur }` turns the
 camera to look straight down on the line (`view`: `k` or `apex`, `sx`, `sy`, `h`, `roll`), so a flat chart can take over from the 3D one or

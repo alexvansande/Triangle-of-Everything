@@ -2580,7 +2580,7 @@ Today, the universe is mostly dark energy, which keeps that expansion going, coo
 
 (2026-12-30: “Well, I think the answer is one of my favorite objects: tiny black holes.” is out; chapter 1 has already told them.)
 
-Horizontal, 7:20, made on 2026-12-29 from the recordings of the Shorts 13, 14 and 15: nothing new to record. Left out: the two limits retold in 14 ("talking about black holes" to "There is a similar"; 13 has just told them) and the opening of 15, which repeats the end of 14.
+Horizontal, 7:32 (draft 3, 2026-12-30: 20 s of music alone at the end), made on 2026-12-29 from the recordings of the Shorts 13, 14 and 15: nothing new to record. Left out: the two limits retold in 14 ("talking about black holes" to "There is a similar"; 13 has just told them) and the opening of 15, which repeats the end of 14.
 
 ### Chapter 1, the black holes that spin
 

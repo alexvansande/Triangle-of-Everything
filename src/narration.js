@@ -3813,7 +3813,7 @@ export async function startNarration(app) {
     gUnits.append("line").attr("x1", xR).attr("x2", xR).attr("y1", SH * (1 - kM)).attr("y2", SH).attr("class", "narr-axis");
     const placedY = [];
     for (const u of [...MASS_UNITS].sort((a, b) => (U?.set.has(b.label) ? 1 : 0) - (U?.set.has(a.label) ? 1 : 0))) {
-      if (/\/c²|Planck|electron|proton/.test(u.label)) continue;
+      if (/\/c²|Planck|electron|proton/.test(u.label) || (OLD_CUES.length && /\b(lb|oz)\b/.test(u.label))) continue;
       const y = sy(u.logM);
       if (y < SH * 0.1 || y > yR - 24) continue;
       if (placedY.some(p => Math.abs(p - y) < 17 * AXIS_TEXT)) continue;
@@ -3844,6 +3844,30 @@ export async function startNarration(app) {
     gUnits.append("text").attr("transform", `translate(${xR + 13},${SH * 0.16}) rotate(-90)`).attr("text-anchor", "end")
       .attr("class", "narr-axname").style("opacity", passed(0.85, kM) < 1 ? 0.7 * passed(0.85, kM) : null).text("MASS →");
     if (kM < 0.999) gUnits.selectAll(".narr-tick, .narr-unit").each(function () { const n = d3.select(this), q = +getComputedStyle(this).opacity; n.style("opacity", q * passed(1 - +(n.attr("y") ?? n.attr("y1")) / SH, kM)); }); }
+    if (OLD_CUES.length) oldUnits(t, { SW, SH, yR, xR, gAll });
+  }
+  // A cue's `old: ["inch", …] | "size" | "mass" | false`: the rulers in the measures people used before the metric system, each from the
+  // cue that names it on ("size", "mass": all that are left of that ruler, one after another, outwards), until `old: false` (the author,
+  // 2026-12-30: "dont show metric units until I say the word metric … put all weird historical units like a furlong on the chart").
+  // [name, log10 of cm or g, which goes first where there is little room, its row: 0 under the line, 1 over it]. English measures.
+  const OLD_CUES = cues.filter(c => c.old !== undefined).sort((a, b) => a.time - b.time);
+  const OLD_SIZE = [["inch", 2.54, 0, 0], ["foot", 30.48, 0, 0], ["yard", 91.44, 0, 1], ["furlong", 20116.8, 1, 1], ["mile", 160934, 1, 0], ["barleycorn", 0.847, 2, 1], ["league", 482803, 2, 1], ["fathom", 182.9, 2, 0], ["chain", 2011.7, 2, 0], ["hand", 10.16, 3, 1], ["rod", 502.9, 3, 1], ["line", 0.2117, 3, 0], ["point", 0.0353, 3, 1]].map(([n, v, p, row]) => ({ n, l: Math.log10(v), p, row, k: "size" }));
+  const OLD_MASS = [["grain", 0.0648, 0], ["stone", 6350, 0], ["pound", 453.6, 1], ["ounce", 28.35, 1], ["ton", 1.016e6, 1], ["pennyweight", 1.555, 2], ["hundredweight", 50802, 2], ["carat", 0.205, 3], ["shekel", 8.4, 3]].map(([n, v, p]) => ({ n, l: Math.log10(v), p, k: "mass" }));
+  { const born = (q) => { const c = OLD_CUES.find(c => Array.isArray(c.old) && c.old.includes(q.n)); if (c) { q.t = c.time; q.lead = true; return; } const g = OLD_CUES.find(c => c.old === q.k); q.t = g ? g.time + 0.13 * [...(q.k === "size" ? OLD_SIZE : OLD_MASS)].filter(o => o.p > 0).sort((a, b) => a.p - b.p || a.l - b.l).indexOf(q) * (q.k === "size" ? 1 : 0.7) : 1e9; };
+    OLD_SIZE.forEach(born); OLD_MASS.forEach(born); }
+  function oldUnits(t, { SW, SH, yR, xR, gAll }) {
+    const end = OLD_CUES.find(c => c.old === false)?.time ?? 1e9, a = 1 - smooth((t - end) / 0.45);
+    if (a < 0.999) gAll.selectAll(".narr-tick, .narr-unit").each(function () { const n = d3.select(this); n.style("opacity", +getComputedStyle(this).opacity * smooth(1 - 2 * a)); }); else gAll.selectAll(".narr-tick, .narr-unit").style("opacity", 0);
+    if (a < 0.01) return;
+    const g = gAll.append("g"), side = (q) => q.k === "size", drop = 1 - a;
+    for (const L of [OLD_SIZE, OLD_MASS]) { const put = []; for (const q of L) {
+      const at = side(q) ? sx(q.l - Math.log10(2)) : sy(q.l), w = side(q) ? q.n.length * 6.1 * AXIS_TEXT + 7 : 17 * AXIS_TEXT;
+      let room = side(q) ? Math.min(1, Math.max(0, Math.min(at - w / 2 + 6, xR - 6 - at - w / 2) / 10)) : Math.min(1, Math.max(0, Math.min(at - SH * 0.06, yR - 24 - at) / 8));
+      for (const o of put) if (o.row === q.row) room = Math.min(room, Math.min(1, Math.max(0, (Math.abs(o.at - at) - (o.w + w) / 2) / 5 + 1)) * 1); put.push({ at, w, row: q.row });
+      const age = (t - q.t) / 0.4, o = smooth(age) * a; if (o < 0.01) continue; const pop = 1 + 0.5 * Math.exp(-4 * Math.max(0, t - q.t)) * Math.max(0, 1 - (t - q.t)), gold = q.lead ? 1 : Math.exp(-1.2 * Math.max(0, t - q.t)), fill = gold > 0.02 ? d3.interpolateRgb("#ffffff", "#ffd54f")(q.lead ? 0.9 : gold) : "#ffffff";
+      const ln = g.append("line").attr("class", "narr-tick").style("opacity", o * (0.45 + 0.55 * room)); side(q) ? ln.attr("x1", at).attr("x2", at).attr("y1", yR - 5).attr("y2", yR + 5) : ln.attr("x1", xR - 5).attr("x2", xR + 5).attr("y1", at).attr("y2", at);
+      if (o * room < 0.02) continue; const x = side(q) ? at : xR - 9, y = side(q) ? (q.row ? yR - 9 : yR + 6 + 9 * AXIS_TEXT) + 14 * drop : at + 3.5 * AXIS_TEXT;
+      g.append("text").attr("class", "narr-unit").attr("text-anchor", side(q) ? "middle" : "end").attr("transform", `translate(${x},${y}) scale(${pop})`).style("fill", fill).style("opacity", o * room).text(q.n); } }
   }
   const defs = nsvg.append("defs");
   defs.append("filter").attr("id", "narr-soft").attr("x", "-50%").attr("y", "-50%").attr("width", "200%").attr("height", "200%")
