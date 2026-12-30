@@ -1,17 +1,1 @@
-{
-  "title": "long-07b-units",
-  "blurb": "",
-  "stage": "landscape",
-  "gap": 1.2,
-  "segments": [
-    {
-      "take": "short-14-planck-units",
-      "to": "we do have that point"
-    },
-    {
-      "take": "short-14-planck-units",
-      "from": "Where the two lines meet",
-      "to": "measuring the wrong things"
-    }
-  ]
-}
+{"title": "long-07b-units", "blurb": "", "stage": "landscape", "gap": 1.2, "segments": [{"take": "short-14-planck-units", "to": "what would you base it on"}, {"take": "short-14-planck-units", "from": "Historically when we", "to": "we do have that point"}, {"take": "short-14-planck-units", "from": "Where the two lines meet", "to": "measuring the wrong things"}], "_note": "2026-12-30: “Well, I think the answer is one of my favorite objects: tiny black holes.” is out (the author: chapter 1 has told them already)"}

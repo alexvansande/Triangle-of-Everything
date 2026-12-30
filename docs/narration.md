@@ -767,3 +767,18 @@ Short's scene. `video/chapters/<name>.json` lists the takes, the music and the d
 A chapter over the powers-of-ten zoom goes in `video/zoom-takes.json`. The last chapter's scene names every track in `backings` (credits).
 What draws over the chart reads its size from `src/narr-frame.js` (or `W > H` in a file narration.js imports at its top), so that it fits
 both shapes. The nightly queue does not know these films yet.
+
+**Songs that end and begin** (the author, 2026-12-30: "time musics so one ends and the other begins at this point instead of just
+cutting them"). A track in `music` takes `parts: [[from, to], [from, null]]` (s into the track): the song made to fit by leaving out a
+stretch where it repeats itself, so it still ends on its own ending; `ring: true` lets its last notes die under the next song's first.
+The breaks between chapters go where the songs change.
+
+**The 3D temperature line in long 4** (`src/narr-fields3d.js`, wide frames only), new cues: `top3: { view, from, to, dur }` turns the
+camera to look straight down on the line (`view`: `k` or `apex`, `sx`, `sy`, `h`, `roll`), so a flat chart can take over from the 3D one or
+hand back to it, with no fade; `decal3` (scene) lays the flat chart's picture on the ground for that; `rail3: "wavelength" | "energy" | "mass"`
+brings in one more ruler; `big3: [text, x, rgb]` writes a name on the ground; `range3: [K, K]` marks a stretch; field scenes `glow` (a warm
+block, `fire`), `bonds` (atoms held in the dents of the blue sea, `stage` 0 molecules, 1 atoms, 2 plasma) and `pair` (light into matter).
+Negative `t` cues are already done when the chapter starts.
+
+**Digits that turn** (`counter` in `src/narr-planck.js`): a constant's digits stop one after another from the left; the last `loose` ones,
+which nobody knows, keep wandering. c and ħ are exact by definition (SI, 2019); G is 6.67430 ± 0.00015 × 10⁻¹¹ (CODATA 2022).

@@ -1,9 +1,46 @@
 {
   "_about": "Long video 5 (2026-12-29): the three last Shorts of the series (13, 14, 15) as three chapters, no new recording; joined by scripts/narration-chapters.mjs",
-  "takes": ["long-07a-spin", "long-07b-units", "long-07c-pixels"],
-  "dissolve": [1, 0.3],
+  "takes": [
+    "long-07a-spin",
+    "long-07b-units",
+    "long-07c-pixels"
+  ],
+  "dissolve": [
+    1,
+    0.3
+  ],
   "music": [
-    { "track": "Mesmerize", "take": 0, "at": 0, "fadeOut": 4 },
-    { "track": "Dreamer", "take": 2, "at": -1, "fadeIn": 3, "fadeOut": 6 }
+    {
+      "track": "Mesmerize",
+      "take": 0,
+      "at": 0,
+      "parts": [
+        [
+          0,
+          114.27
+        ],
+        [
+          221.15,
+          null
+        ]
+      ],
+      "ring": true
+    },
+    {
+      "track": "Dreamer",
+      "take": 2,
+      "at": 0.3,
+      "parts": [
+        [
+          0,
+          65.71
+        ],
+        [
+          142.5,
+          null
+        ]
+      ],
+      "ring": true
+    }
   ]
 }

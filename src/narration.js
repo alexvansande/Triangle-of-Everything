@@ -123,7 +123,7 @@ function resolveScene(words) {
       t = (c.atEnd ? hit.e : hit.s) + (c.offset ?? -0.25);
       cursor = hit.s;
     }
-    cues.push({ ...c, time: Math.max(0, t) });
+    cues.push({ ...c, time: Math.max(c.t < 0 ? c.t : 0, t) });   // (t below 0: long since true when the take starts)
   }
   window.__narrMissing = missing;
   if (missing.length) console.warn(`[narration] ${missing.length} cue phrase(s) not found:`, missing);
@@ -282,7 +282,7 @@ export async function startNarration(app) {
   make3D = null;
   globalThis.__narrWide = (params.get("stage") || take.stage) === "landscape"; document.body.classList.toggle("narr-stage-wide", globalThis.__narrWide);
   if (SCENE.bare?.fields) ({ createFields } = await import("./narr-fields.js"));
-  if (SCENE.bare?.fields === "3d") { const m3 = await import("./narr-fields3d.js"); await m3.ready; make3D = m3.createFields3D; }
+  if (SCENE.bare?.fields === "3d") { const m3 = await import("./narr-fields3d.js"); await m3.ready; if (SCENE.decal3) await m3.loadDecal(base + SCENE.decal3.src); make3D = m3.createFields3D; }
   // `chart3d: true` (long-04-big-bang): the whole picture is the chart in three dimensions, drawn by src/narr-chart3d.js
   // on a canvas of its own over the map (its cues: cam3, lines3, objs3 …)
   let chart3d = null, chart3dPending = () => 0;
@@ -3554,7 +3554,7 @@ export async function startNarration(app) {
           // (no dark column under it any more: the author, 2026-12-18, "you don't need to put a black rectangle also")
           gb.append("text").attr("transform", `translate(${x},${SH * 0.42}) rotate(-90)`).attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("class", "narr-axbig").text(name); };
         const cueT = (k, v) => cues.find(c => v === undefined ? c[k] : c[k] === v)?.time;
-        big(xL - shift / 2, 0.4, "TEMPERATURE", shift); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH", WCW); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY", CW);
+        if (!SCENE.bare.goesOn) big(xL - shift / 2, 0.4, "TEMPERATURE", shift); big(xRb + WCW / 2, cueT("glowAxis", true), "WAVELENGTH", WCW); big(xE - CW / 2, cues.find(c => c.energyCol)?.time, "ENERGY", CW);
         big(xM - MW / 2, cueT("massCol"), "MASS", MW); big(SW - SCW / 2, cueT("sizeCol"), "SIZE", SCW);
         gEnergy.append("line").attr("x1", xL).attr("x2", xL).attr("y1", 0).attr("y2", SH).attr("class", "narr-axis"); }
       // the energy column: one name a decade, its own thin line, sliding in from the left edge; eV turns to eV/c² and
@@ -4348,6 +4348,7 @@ export async function startNarration(app) {
   function renderAt(t) {
     window.__cmbIconTime = t;   // the live universe turns by the take's clock (src/cmb-icons.js)
     curT = t;
+    const lying = REVEAL ? document.getElementById("chart") : null; if (lying) delete lying.dataset.turned;
     const turned = SCENE.overlay === "planck" ? document.getElementById("chart") : null;
     if (turned?.dataset.turned) { turned.style.transform = ""; delete turned.dataset.turned; }   // flat, while everything finds its place
     const co_ = CREDITS ? clamp01((t - speechEnd - 0.15 - (SCENE.creditsAfter ?? 0)) / 0.5) : 0;    // the end card fades in after the last word (`creditsAfter` s later: the picture finishes first)
@@ -4376,6 +4377,10 @@ export async function startNarration(app) {
     // them on their next frame: draw the live stars now, or the renderer can catch the still picture (short-06b-atoms'
     // closing neutron star blinked blue, the author, 2026-12-01)
     app.drawLiveStars?.();
+    // a chart lying on its side (`turn`): its live pictures (stars, Laniakea, particles) are placed by where things are on the
+    // screen, on layers that turn with it, so they were turned twice and slid off the triangle (the author, 2026-12-30: "objects
+    // that are stuck to the screen"): drawn with the chart flat, then turned with it
+    if (lying && Math.abs(turnDeg) > 0.01) { const tr = lying.style.transform; lying.style.transform = ""; app.drawLiveIcons?.(); lying.style.transform = tr; lying.dataset.turned = 1; }
     // the whole chart turned over, like a card (src/narr-planck.js), its live pictures drawn flat first and turned with it
     if (turned) { const a = planckFlip(SPIN_T, t); if (a > 0.01) { app.drawLiveIcons?.(); turned.dataset.turned = 1; turned.style.transform = `perspective(1400px) rotateX(${a.toFixed(3)}deg)`; turned.style.transformOrigin = "50% 50%"; document.body.style.background = document.documentElement.style.background = "#0b0a1c"; } }
     if (chart3d) { const cv3 = layer.querySelector("#narr-chart3d"), dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(layer.clientWidth * dpr), chh = Math.round(layer.clientHeight * dpr);
@@ -4450,6 +4455,8 @@ export async function startNarration(app) {
     now: () => curT,     // the take's time on screen (the live Hopf pictures animate by it)
     settle(t) { const { view } = camera(t); app.setCamera(view, false); app.bgNoiseSettle(); overlay(); },
     camera: (t) => camera(t).view,
+    // where a place on the chart is in the frame, as shares of its width and height (to match the 3D chart's camera to it)
+    pt: (r, m) => { const W2 = layer.clientWidth / 2, H2 = layer.clientHeight / 2, a = turnDeg * Math.PI / 180, S = REVEAL ? turnS() : 1, x = sx(r) - W2, y = sy(m) - H2; return [(W2 + S * (x * Math.cos(a) - y * Math.sin(a))) / (2 * W2), (H2 + S * (x * Math.sin(a) + y * Math.cos(a))) / (2 * H2)]; },
     pending: () => chart3dPending() + (Object.keys(SPIN_T).length ? (SCENE.overlay === "planck" ? planckPending(SPIN_T) : spinPending()) : 0) + elementCloudsPending() + (window.__cmbIconPending || 0) + diagramsPending(DIAGRAM_KINDS) + (DIAGRAM_KINDS.catalogue ? cataloguePending() : 0) + (DIAGRAM_KINDS.p10 ? p10Pending() : 0) + (DIAGRAM_KINDS.atoms ? atomsPending() : 0) + (DIAGRAM_KINDS.edge ? edgePending() : 0) + app.tilesPending() + app.iconsPending() + (app.dustReady() ? 0 : 1) +
       [...photoImgs.values()].filter(im => !im.complete).length +
       [...photoBox.querySelectorAll("img")].filter(im => !im.complete).length +

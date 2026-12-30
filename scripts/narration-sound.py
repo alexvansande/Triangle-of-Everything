@@ -523,6 +523,19 @@ TRACKS = {"Fretless": "Fretless.mp3", "Immersed": "Immersed.mp3", "Dreamer": "Dr
 # starts or it ends, each at the backing's level; no fades at the joins (a track restarting where
 # its rise lands on a pause, the author, 2026-10-31), the first fading in, all out by the credits.
 seq = TL.get("music")
+# `parts: [[from, to], [from, null]]` (s into the track): the track shortened or lengthened to fit, so that it begins with its
+# own beginning and ends with its own ending (the author, 2026-12-30: "time musics so one ends and the other begins at this
+# point instead of just cutting them"). Each join is where the piece repeats itself, lined up to the sample, 80 ms across.
+def spliced(path, parts):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2).T; X = int(0.08 * SR); out = None
+    for p, q in parts:
+        i, j = int(p * SR), x.shape[1] if q is None else int(q * SR)
+        if out is None: out = x[:, i:j]; end = j; continue
+        w = int(0.25 * SR); ref = x[:, end - w:end + w].sum(0); best = max(range(-int(0.06 * SR), int(0.06 * SR), 4), key=lambda d: float(np.dot(ref, x[:, i + d - w:i + d + w].sum(0))))
+        i += best; u = np.linspace(0, np.pi / 2, X)
+        out = np.concatenate([out[:, :-X], out[:, -X:] * np.cos(u) ** 2 + x[:, i - X:i] * np.sin(u) ** 2, x[:, i:j]], axis=1); end = j
+    return out
 if seq:
     k = np.arange(M) / SR
     talk_k = np.clip((20 * np.log10(follower(voice, 0.08, 0.5) + 1e-9) + 48) / 18, 0, 1)
@@ -543,13 +556,15 @@ if seq:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(sg.get("offset", 0)), "-i", path, "-t", str(max(0, (until - a) / SR) + 1),
                               "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
         trk = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2).T
-        n = min(trk.shape[1], until - a, M - a)
+        if sg.get("parts"): trk = spliced(path, sg["parts"])
+        # (`ring`: its own last notes die away under the next one's first)
+        n = min(trk.shape[1], M - a) if sg.get("ring") else min(trk.shape[1], until - a, M - a)
         if n <= 0: continue
         seg = np.zeros((2, M)); seg[:, a:a + n] = trk[:, :n]
         g = np.clip((TC - k) / 2.5, 0, 1) * (np.clip((k - sg["at"]) / 2, 0, 1) if j == 0 else 1)
         # (`fadeIn` / `fadeOut`: seconds, where two pieces meet away from a pause)
         if sg.get("fadeIn"): g *= np.clip((k - sg["at"]) / sg["fadeIn"], 0, 1)
-        if sg.get("fadeOut"): g *= np.clip((min(until / SR, TC) - k) / sg["fadeOut"], 0, 1)
+        if sg.get("fadeOut"): g *= np.clip((min((a + n) / SR if sg.get("ring") else until / SR, TC) - k) / sg["fadeOut"], 0, 1)
         for s0, e0, cut in cue_music:
             out_from, back = s0 - 2, (e0 + 4 if cut else e0 + 1)
             g *= np.clip(np.maximum((out_from - k) / 2, (k - back) / 3), 0, 1)

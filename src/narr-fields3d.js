@@ -10,7 +10,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 // under the camera all the time (the author, 2026-12-11: "at least 3 times longer but with a sort of opacity fog …
 // the camera is always moving over the balls, never stops"). The first NS spheres also make the fish, the drop and the cube.
 const WIDE = !!globalThis.__narrWide, WU = WIDE ? 1280 : 720;   // (a 16:9 video: more columns, the writing on a frame 1280 wide; long video 4)
-const TAU = Math.PI * 2, GX = WIDE ? 112 : 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = 72, ZN = 32, LEN = GZ * SP;
+const TAU = Math.PI * 2, GX = WIDE ? 112 : 56, GZ = 144, N = GX * GZ, NS = 1728, SP = 1.12, EXTRA = WIDE ? 1000 : 72, ZN = 32, LEN = GZ * SP;
 // The chart itself is the ground (the author, 2026-12-11: "the whole chart is 3D … the lines, the background … and the
 // camera is moving towards larger and larger temperatures slowly … always the same zoom … as if the balls are stuck in
 // the graph, and as if you're navigating the graph"): the temperature axis runs away from the camera at x = XA, DEC
@@ -39,7 +39,10 @@ const mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 const val = (v, t, d) => v == null ? d : Array.isArray(v) ? lerp(v[0], v[1], ease(t / (v[2] || 1.5))) : v;
 const WATER = [70, 150, 255], ICE = [215, 235, 255], FISH_RGB = [255, 140, 60], GOLD = [255, 205, 80], WHITE = [255, 255, 255], SMOKE = [190, 195, 205];
 const HIGGS = [196, 170, 255], STRONG = [255, 232, 0];
-const C0 = [CX, 7.5, 0];   // where the fish, the drop and the cube are
+// (a wide frame looks past the axis to its right, `setViewOffset` below, so its middle is not over CX: the author, 2026-12-30, "the
+// fish and the cube are off center horizontally")
+const MX = WIDE ? CX + 14.4 : CX;
+const C0 = [MX, WIDE ? 11 : 7.5, 0];   // where the fish, the drop and the cube are
 
 // ---- the places ----
 // a sphere's place on the plane at video time T: its row comes towards the camera and, past the near edge (below the
@@ -92,11 +95,11 @@ function fish(t, o, T) {
     return { P: plane(T, h, WATER).map((p, n) => { const h1 = hash(n, 6), h2 = hash(n, 7), d = t - melt - 3.2 * h1;
       if (d > 0) { p.y += d * (3.5 + 3.5 * h2); p.x += 1.6 * Math.sin(T * (1 + h2) + h1 * TAU) * clamp(d); p.z += 1.6 * Math.cos(T * (0.8 + h1) + h2 * TAU) * clamp(d); p.s = lerp(1, 0, (d - 0.8) / 3.2) * (1 + 0.5 * clamp(d)); p.rgb = mix(WATER, SMOKE, d / 1.2); }
       return p; }) }; }
-  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = CX + 0.5 + 2.6 * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
+  const formed = ease((t - (o.form ?? 0)) / 1.8), yaw = 0.5 + 0.3 * Math.sin(T * 0.4) + 0.12 * Math.sin(T * 4.6), FS = 0.72, cx = MX + (WIDE ? 0 : 0.5) + (WIDE ? 1.6 : 2.6) * Math.sin(T * 0.45), cy = C0[1] + 1.2 * Math.sin(T * 0.8);
   const P = shape(T, (n) => { const [x, y, z] = CLOUD[n], k = FISH.is[n];
     // (the water is stuck to the graph too: it comes past as we go, and the fish swims into it)
     const zc = mod(z + 30 + travel(T) * 1.3, 64), edge = clamp(zc / 6) * clamp((64 - zc) / 6);
-    const wx = CX + x + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = -34 + zc;
+    const wx = MX + x * (WIDE ? 1.7 : 1) + 1.2 * Math.sin(T * 0.5 + n), wy = y + 1.2 * Math.cos(T * 0.43 + n * 1.3), wz = -34 + zc;
     if (k < 0) { // the water gives way round the fish
       let dx = wx - cx, dy = wy - cy, dz = wz, q = Math.hypot(dx / 9, dy / 5, dz / 4.5); if (q < 1 && formed > 0.02) { const m = lerp(1, 1 / Math.max(q, 0.2), formed); dx *= m; dy *= m; dz *= m; }
       return { x: cx + dx, y: cy + dy, z: dz, s: 0.42 * edge, rgb: WATER, wrap: true }; }
@@ -117,7 +120,7 @@ function fish(t, o, T) {
     const b0 = add(F, up, 5.4); arrow(0, b0, up, d, 6.2, 0.5 * Math.sin(T * 3.2), "BUOYANCY", add(add(b0, up, 3.4), d, 2.2), d, up, 0);
     // (the drag: at the nose, against it; its name under the fish's front, lying flat)
     const h0 = add(F, d, 12.6); arrow(1, h0, neg(d), sd, 4.6, 0.4 * Math.sin(T * 3.2 - 1), "HYDRODYNAMICS", add(add(add(F, d, 12.8), sd, 2.5), up, -4.4), d, neg(sd), 1);
-    const c0 = [CX - 5, C0[1] - 1, 15.5]; arrow(2, c0, [0, 0, -1], [1, 0, 0], 6.5, 0, "CURRENT", [CX - 2.8, C0[1] - 1, 12.4], [1, 0, 0], [0, 0, -1], 0); }
+    const c0 = [MX - 5, C0[1] - 1, 15.5]; arrow(2, c0, [0, 0, -1], [1, 0, 0], 6.5, 0, "CURRENT", [MX - 2.8, C0[1] - 1, 12.4], [1, 0, 0], [0, 0, -1], 0); }
   return { P, X, labels: L, flat: FL };
 }
 function water(t, o, T) {
@@ -225,6 +228,77 @@ function matter(t, o, T) {
     return 3.3 * Math.min(1.2, m) * up; };
   return { P: plane(T, h, (x, z, y) => mix([46, 74, 130], y > 2.5 ? [255, 255, 255] : [0, 229, 255], y / 2.2), { fast: true }) };
 }
+
+// ---- up the line from water to matter (long video 4, the author, 2026-12-30: "from 0:41 to 1:41 we should do an animation more similar
+// to the rest of the video where the number line is in 3d and moving up the temperature, not the 2d balls with temperature going up") ----
+const SEA = [64, 138, 255], POST = (o, t, k, d) => ease((t - (o[k] ?? 1e9)) / d);
+// what a warm body's light looks like at a temperature (log10 K): too red to see, then red, orange, yellow, white
+const HOT = [[2.4, [92, 26, 30]], [2.75, [150, 34, 30]], [3.02, [214, 62, 28]], [3.12, [255, 128, 44]], [3.35, [255, 196, 110]], [3.6, [255, 240, 214]]];
+const hot = (k) => { let i = 0; while (i < HOT.length - 2 && k > HOT[i + 1][0]) i++; return mix(HOT[i][1], HOT[i + 1][1], (k - HOT[i][0]) / (HOT[i + 1][0] - HOT[i][0])); };
+// `glow`: a block of matter over the electromagnetic field, going up the temperatures with us. It shakes, and the field carries its
+// light off in rings, closer together the hotter it is. `fire` (s into the scene): its balls let go and rise as a flame.
+const CN = 9, BLOCK = Array.from({ length: CN ** 3 }, (_, n) => [(n % CN) - 4, (Math.floor(n / CN) % CN) - 4, Math.floor(n / CN / CN) - 4]).filter(c => Math.max(...c.map(Math.abs)) === 4);   // (its skin: the balls' light adds up)
+const dimmed = (c, a) => c.map(v => v * a);
+const kap = (k) => lerp(0.55, 2.0, (k - 2.5) / 0.75);   // the rings' wave number on the field
+function glow(t, o, T) {
+  const t0 = T - t, k = lkAt(T), up = o.shown ? 1 : ease(t / 1.3), K = kap(k), rgb = hot(k), rgbs = mix(SEA, rgb, 0.85), fu = POST(o, t, "fire", 1.5), out = 1 - POST(o, t, "out", 0.9);
+  let ph = 0; for (let q = t0; q < T; q += 0.1) ph += kap(lkAt(q)) * 7.5 * Math.min(0.1, T - q);   // (the rings leave at one speed, whatever their length)
+  const wave = (d) => Math.sin(K * d - ph) * Math.exp(-d / 34) * clamp(d / 6 - 0.6), H = (x, z) => 0.35 * Math.sin(0.3 * xi(x, z) + 1.2 * T);
+  const P = plane(T, (x, z) => { const d = Math.hypot(x - MX, z); return H(x, z) + 1.25 * up * out * wave(d); }, (x, z) => { const d = Math.hypot(x - MX, z), w = clamp(wave(d) * 1.5); return mix(SEA, rgbs, up * out * w); }, { fast: t > 1.2 });
+  const X = [], a = 0.22 * T, sh = 0.10 + 0.5 * clamp((k - 2.5) / 0.8), y0 = 11 + (1 - up) * 14, s0 = 1.12 * up * out;
+  BLOCK.forEach((c, n) => { const h = hash(n, 71), h2 = hash(n, 72), h3 = hash(n, 73), j = (m) => sh * 0.5 * Math.sin(T * (17 + 9 * hash(n, m)) + 50 * hash(n, m + 3)), [bx, by, bz] = rotY([c[0] * 1.16 + j(74), c[1] * 1.16 + j(75), c[2] * 1.16 + j(76)], 0.5 + a);
+    let x = MX + bx, y = y0 + by, z = bz, s = s0, col = dimmed(mix(rgb, [255, 235, 200], 0.12 * (h - 0.5) + 0.05 * clamp((k - 3) * 3)), 0.42 + 0.16 * h), solid = 2;
+    if (fu > 0) { const p = (h + T * (0.42 + 0.22 * h2)) % 1, R = 5.4 * Math.sqrt(h3) * (1 - 0.8 * p) , an = TAU * h2 + 1.5 * p + 0.6 * T, sw = 1.6 * p * Math.sin(2.1 * T - 5 * p);
+      x = lerp(x, MX + R * Math.cos(an) + sw, fu); y = lerp(y, 2.2 + 20 * p ** 0.9, fu); z = lerp(z, R * Math.sin(an) * 0.8, fu); s = lerp(s, 1.75 * (1 - p) ** 0.8 * clamp(p * 9), fu) * out;
+      col = mix(col, dimmed(p < 0.3 ? mix([255, 226, 150], [255, 170, 50], p / 0.3) : mix([255, 150, 40], [190, 26, 12], (p - 0.3) / 0.6), 0.5), fu); }
+    X.push({ x, y, z, s, rgb: col, solid, halo: n % 9 ? 0 : 0.4 * up * out * clamp((k - 2.75) / 0.4) }); });
+  return { P, X };
+}
+// `bonds`: the electromagnetic field holds matter in its dents (the author: "the atom and the nuclei are held in place by a sea of blue
+// balls, which first has holes deep enough to hold two atoms together as a molecule, then the holes are more shallow and it holds just
+// an atom and the electron then it's just too shallow for even that and we have plasma"). One stage number, 0 molecules, 1 atoms, 2
+// plasma, from the cues' `stage: [from, to, over]`; the hotter places up the line go a little ahead. The balls only ever move.
+const MOLS = (() => { const L = []; for (let j = 0; j < 8; j++) for (let c = 0; c < 5; c++) { const i = j * 5 + c; L.push({ i, k: 3.30 + 0.54 * j + 0.05 * (hash(i, 81) - 0.5) + (c % 2 ? 0.27 : 0), x: XA + 11 + 20 * c + 2.4 * (hash(i, 82) - 0.5), a: 0.9 * (hash(i, 83) - 0.5) }); }
+  return L; })();
+function bonds(t, o, T) {
+  const lk = lkAt(T), st = Array.isArray(o.stage) ? lerp(o.stage[0], o.stage[1], ease(t / o.stage[2])) : o.stage ?? 0, up = o.shown ? 1 : ease((t - 0.2) / 1.1), X = [], L = [], hotb = clamp((lk - 3.4) / 0.9);
+  const V = MOLS.map(q => ({ ...q, z: -(q.k - lk) * DEC })).filter(q => q.z > -150 && q.z < 46).map(q => { const e = o.stage && Array.isArray(o.stage) && o.stage[0] !== o.stage[1] ? 0.12 * clamp(-q.z / 60, -1, 1) : 0, u = clamp(st + e * Math.sin(Math.PI * clamp(st % 1)), 0, 2);
+    const u1 = ease(u), u2 = ease(u - 1), sep = lerp(2.7, 6.2, u1) + 1.5 * u2, th = q.a + 0.35 * Math.sin(0.5 * T + q.i), dx = Math.cos(th) * sep, dz = Math.sin(th) * sep * 0.85, bump = 0.35 * hotb * Math.sin(9 * T + q.i);
+    return { ...q, u1, u2, depth: lerp(9.5, 5.4, u1) * (1 - u2), sig: lerp(4.9, 3.7, u1), nu: [[q.x + dx + bump, q.z + dz], [q.x - dx - bump, q.z - dz]] }; });
+  const amp = lerp(0.35, 1.7, clamp(st / 2) ** 1.6), wv = (x, z) => amp * (Math.sin(0.32 * xi(x, z) + 2.0 * T) + 0.5 * chop(x, z, T));
+  const h = (x, z) => { let d = 0, still = 0; for (const q of V) { if (q.u2 > 0.99 || Math.abs(x - q.x) > 18 || Math.abs(z - q.z) > 18) continue; let g = 0; for (const [nx, nz] of q.nu) g = Math.max(g, gauss(Math.hypot(x - nx, z - nz), q.sig)); const m = gauss(Math.hypot(x - q.x, z - q.z), q.sig) * (1 - q.u1); g = Math.max(g, m); d = Math.max(d, q.depth * up * g); still = Math.max(still, g * (1 - q.u2)); }
+    return wv(x, z) * (1 - 0.8 * still) - d; };
+  const f = V.find(q => q.i === (o.focus ?? 6)) || focus(V);
+  for (const q of V) { q.nu.forEach(([nx, nz], j) => { const other = q.nu[1 - j], fx = nx + 3 * q.u2 * Math.sin(0.6 * T + q.i + 2 * j), fz = nz + 3 * q.u2 * Math.cos(0.5 * T + 2 * q.i + j), y = h(fx, fz) + 1.2 + 0.4 * q.u2;
+      QK3.forEach((c, k) => { const w = k * TAU / 3 + T * 1.1 + q.i + j; X.push({ x: fx + 1.1 * Math.cos(w), y: y + 0.3 + 0.15 * Math.sin(3 * T + k), z: fz + 1.1 * Math.sin(w), s: 1.65 * up, rgb: c, solid: 1, halo: 0.6 * up }); });
+      // its electron: round both nuclei while they share it, round its own once they part, then away
+      const an = 2.6 * T + q.i * 1.7 + j * Math.PI, sh = [q.x + 7.4 * Math.cos(an) * Math.cos(q.a) - 4.6 * Math.sin(an) * Math.sin(q.a), q.z + 7.4 * Math.cos(an) * Math.sin(q.a) + 4.6 * Math.sin(an) * Math.cos(q.a)], own = [nx + 4.2 * Math.cos(an * 1.3), nz + 4.2 * Math.sin(an * 1.3)], fr = [q.x + 11 * Math.cos(0.7 * T + 2.4 * q.i + 3 * j), q.z + 9 * Math.sin(0.55 * T + 1.7 * q.i + 2 * j)];
+      const ex = lerp(lerp(sh[0], own[0], q.u1), fr[0], q.u2), ez = lerp(lerp(sh[1], own[1], q.u1), fr[1], q.u2), ey = h(ex, ez) + 1.0;
+      X.push({ x: ex, y: ey, z: ez, s: 1.2 * up, rgb: [200, 246, 255], solid: 1, halo: up });
+      if (q === f && j === 0) L.push({ txt: "electron", at: [ex, ey + 1.9, ez], rgb: [200, 246, 255], px: 22, a: 0.9 * up * clamp(q.u1 * 3 - 1.6) }); }); }
+  if (o.fire0) for (const p of glow(o.fire0 + t, { shown: true, fire: -9, out: o.fire0 }, T).X) if (p.s > 0.03) X.push(p);   // the flame goes out as the molecules come
+  const nm = (txt, a) => a > 0.02 && L.push({ txt, x: 360, y: TOP + 6 * Math.sin(1.1 * T), rgb: WHITE, px: 40, a: a * up });
+  if (o.names) { nm("molecules", 1 - ease((st - 0.35) / 0.3)); nm("atoms", ease((st - 0.6) / 0.3) * (1 - ease((st - 1.35) / 0.3))); nm("plasma", ease((st - 1.6) / 0.3)); }
+  return { P: plane(T, h, SEA, { fast: t > 1.4 }), X, labels: L };
+}
+// `pair`: two photons run at each other over the field and, where they meet, an electron is lifted out of the sea: the hole it leaves
+// is the anti-electron (the author, 2026-12-10). `at`: seconds into the scene; the sea's level is the middle of it all.
+const DOTS = Array.from({ length: 76 }, (_, n) => { const y = 1 - 2 * (n + 0.5) / 76, a = n * 2.39996, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a)]; });
+const EGOLD = [255, 205, 80], APINK = [255, 96, 190];
+function pair(t, o, T) {
+  const MX = CX + (o.cx ?? 14.4);
+  const d = t - o.at, near = clamp(-d / 2.6), xo = 40 * near, PZ = -4, V = 13, on = ease((t - (o.from ?? 0)) / 0.8), G = [148, 116, 255], up = ease((d - 0.05) / 0.9), sep = 8.2 * ease((d - 0.1) / 1.3), burst = d > 0 ? Math.exp(-d / 0.7) : 0, sink = 1 - POST(o, t, "out", 1.1);
+  const ph = (x, s) => { const q = x - (MX + s * xo); return gauss(q, 3.6) * Math.cos(2.3 * q); };
+  const h = (x, z) => { let y = 0.3 * Math.sin(0.3 * xi(x, z) + 1.5 * T); const w = gauss(z - PZ, 5.5);
+    if (d < 0.12) y += 3.4 * on * w * (ph(x, 1) + ph(x, -1)) * (d < 0 ? 1 : 1 - d / 0.12);
+    if (d > 0) { const r = Math.hypot(x - MX, z - PZ), rh = Math.hypot(x - MX - sep, z - PZ); y += 2.6 * burst * Math.sin(1.1 * r - 9 * d) * Math.exp(-r / 14); y += sink * up * (-7.5 * Math.exp(-((rh / 4.3) ** 6)) + 1.1 * gauss(rh - 5.4, 0.9)); }
+    return y; };
+  const P = plane(T, h, (x, z, y) => { const w = gauss(z - PZ, 5.5), g = d < 0.12 ? on * clamp(w * (gauss(x - MX - xo, 4) + gauss(x - MX + xo, 4)) * 1.3) : 0; let c = mix(SEA, [214, 170, 255], g); if (d > 0) { const rh = Math.hypot(x - MX - sep, z - PZ); c = mix(c, APINK, sink * up * clamp(1.4 - Math.abs(rh - 4.6) / 1.5)); } return c; }, { fast: true });
+  const X = [], L = [], ey = 4.7 * up + 0.35 * Math.sin(1.7 * T) * up;
+  if (d > 0) for (const v of DOTS) { const [x, y, z] = rotY(v, 0.8 * T); X.push({ x: MX - sep + 3.5 * x, y: ey + 3.5 * y, z: PZ + 3.5 * z, s: 1.12 * up * sink, rgb: dimmed(EGOLD, 0.62), solid: 2, halo: y > 0.55 ? 0.5 * up * sink : 0 }); }
+  const la = ease((d - 0.7) / 0.5) * sink; L.push({ txt: "electron", at: [MX - sep, ey + 6.2, PZ], rgb: EGOLD, px: 30, a: la }, { txt: "anti-electron", at: [MX + sep, ey + 6.2, PZ], rgb: APINK, px: 30, a: la });
+  return { P, X, labels: L };
+}
 // every field at once: three kinds of sphere in one plane, each kind stiff in its own colour until it joins the wave
 // At the ceiling everything stops: the spheres lie still on the chart, in colours taken from the background there (the
 // author, 2026-12-11: "colours that are similar to the colours on the background at that point").
@@ -291,7 +365,7 @@ function bang(t, o, T, env) { const zA = -(KA - lkAt(T)) * DEC;
     p.y = BANG_H * hi; p.rgb = mix(p.rgb, BANG_LIT, 0.45 * lit); p.solid = 0.5 * lit; /* lit, not white: each keeps its colour */ return p; }) };
 }
 const off = (t, o, T) => ({ P: Array.from({ length: N }, (_, n) => park(n, T)) });   // the ceiling: no field any more
-const SCENES = { fish, water, thick, matter, atom, unified, higgs, off, bang };
+const SCENES = { glow, bonds, pair, fish, water, thick, matter, atom, unified, higgs, off, bang };
 
 // how a sphere is drawn (`?look=` in the address, to compare): `glsl` sets gl_FragColor from base (its colour), lit
 // (the colour with light and shadow), ndv (1 facing the camera, 0 at its rim) and fr = 1 - ndv
@@ -307,6 +381,8 @@ const LOOKS = {
   pearl: { rough: 0.18, glsl: "gl_FragColor.rgb = lit + pow(fr, 2.5) * mix(vec3(0.45, 0.8, 1.0), vec3(1.0, 0.55, 0.9), nn.y * 0.5 + 0.5) * 0.95;" },
 };
 const LOOK = "plastic";
+// the light a temperature gives off: name, longest and shortest wavelength (log10 cm), colour
+const WBAND = [["INFRARED", -1, -4.155, [224, 86, 74]], ["VISIBLE LIGHT", -4.155, -4.398, [255, 255, 255]], ["ULTRAVIOLET", -4.398, -6, [180, 140, 255]], ["X-RAYS", -6, -9, [111, 182, 255]], ["GAMMA RAYS", -9, -18, [125, 255, 176]]];
 
 // ---- the chart as the ground: its colour by temperature, its grid of sizes and masses (diagonals here), the axis with
 // its ticks, the forbidden zone left of the axis and past the ceiling, the black hole line across; far away it fades
@@ -318,6 +394,7 @@ const TILE = { z: 4, c0: 1, r0: 3, nc: 4, nr: 6, px: 512, sx: 46.1 / 2, sy: 43.5
 const BG = document.createElement("canvas"); BG.width = TILE.nc * TILE.px; BG.height = TILE.nr * TILE.px;
 // Loaded before the first frame: narration.js awaits `ready` after importing this module. (Not a top-level await:
 // the site's build targets don't have it, and it broke `vite build`.)
+let DECAL = null; export const loadDecal = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { DECAL = im; ok(); }; im.onerror = () => no(new Error(`no picture ${src}`)); im.src = src; });
 export const ready = (async () => {
 await Promise.all(Array.from({ length: TILE.nc * TILE.nr }, (_, k) => new Promise((done) => { const c = k % TILE.nc, r = Math.floor(k / TILE.nc), im = new Image();
   im.onload = () => { BG.getContext("2d").drawImage(im, c * TILE.px, r * TILE.px); done(); }; im.onerror = done; im.src = `${import.meta.env.BASE_URL}tiles/z${TILE.z}/tile_${TILE.c0 + c}_${TILE.r0 + r}.webp`; })));
@@ -395,7 +472,7 @@ export function createFields3D(look = LOOK) {
   const flatMat = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false, ...o });
   const WORDS = new Map(), ARROWS = [], LINES = [], unit = new THREE.PlaneGeometry(1, 1), vR = new THREE.Vector3(), vU = new THREE.Vector3(), vN = new THREE.Vector3();
   const flatMesh = (geo, m) => { const o = new THREE.Mesh(geo, m); o.matrixAutoUpdate = false; o.frustumCulled = false; o.renderOrder = 3; o.visible = false; scene.add(o); return o; };
-  const lay = (o, at, right, up, w, h, rgb, a) => { vR.set(...right).normalize(); vU.set(...up).normalize(); vN.crossVectors(vR, vU);
+  const lay = (o, at, right, up, w, h, rgb, a) => { vR.set(...right).normalize(); vU.set(...up).normalize(); vN.crossVectors(vR, vU); if (o.material.uniforms?.a) o.material.uniforms.a.value = a;
     o.matrix.makeBasis(vR.multiplyScalar(w), vU.multiplyScalar(h), vN).setPosition(at[0], at[1], at[2]); o.matrixWorldNeedsUpdate = true; o.material.opacity = a; o.material.color.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace); o.visible = a > 0.02; };
   const FPX = 150, WH = 230;
   function word(txt) { let o = WORDS.get(txt); if (o) return o;
@@ -408,6 +485,8 @@ export function createFields3D(look = LOOK) {
   const arrowGeo = new THREE.ShapeGeometry(new THREE.Shape([[0, -0.075], [0.68, -0.075], [0.68, -0.21], [1, 0], [0.68, 0.21], [0.68, 0.075], [0, 0.075]].map(([x, y]) => new THREE.Vector2(x, y))));
   const putArrow = (f, n) => { const o = ARROWS[n] || (ARROWS[n] = flatMesh(arrowGeo, flatMat({}))); lay(o, f.at, f.dir, f.perp, f.len, f.len, f.rgb, f.a); };
   const putLine = (n, x0, x1, y, z, wd, rgb, a) => { const o = LINES[n] || (LINES[n] = flatMesh(unit, flatMat({}))); lay(o, [(x0 + x1) / 2, y, z], [1, 0, 0], [0, 0, -1], x1 - x0, wd, rgb, a); };
+  // the flat chart's own picture, laid on the ground where it belongs while the camera is far off (the scene's `decal3`)
+  let decal = null; if (DECAL) { const tx = new THREE.Texture(DECAL); tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = R.capabilities.getMaxAnisotropy(); tx.needsUpdate = true; decal = flatMesh(unit, new THREE.ShaderMaterial({ uniforms: { m: { value: tx }, a: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec2 v; uniform sampler2D m; uniform float a; void main() { vec2 e = smoothstep(vec2(0.0), vec2(0.03), v) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - v); gl_FragColor = vec4(texture2D(m, v).rgb, a * e.x * e.y); }" })); decal.renderOrder = -0.5; decal.material.color = new THREE.Color(); }
   let S = null, ENV = null, pathOf = null, END = {}, APEX_S = null;
   const ZOUT = 2.5;   /* after the bang the camera backs away only this far: the spheres stay spheres (the author, 2026-12-18) */
   const DT = 1 / 30, at = (c, t) => (SCENES[c.scene] || water)(t - c.time + (c.o.t0 || 0), c.o, t, ENV);
@@ -463,24 +542,44 @@ export function createFields3D(look = LOOK) {
       ground.position.set(tx, -0.8, tz); ground.scale.setScalar(Math.max(1, dist / 40));
       scene.fog.near = dist * 50; scene.fog.far = dist * 60; gU.uFar.value = Math.max(1, dist / 20); gU.uGrid.value = 1 - ease(bw * 30);
     }
-    if (WIDE) { const q = 1 - ease(tu * 2); cam.setViewOffset(w, h, 0.17 * w * q, 0.1 * h * q, w, h); }   // (the axis to the left, the ground higher, clear of the captions)
+    // `top3: { at, view: { k | apex, sx, sy, h, roll }, from, to, dur }`: the camera goes up to look straight down on the chart, or comes
+    // down from there, so that the flat chart of the next chapter (or the last) and this one are the same picture: a place on it (`k`, a
+    // temperature on the line, or its apex) at a share (sx, sy) of the frame, `h` units from top to bottom, turned by `roll` (the author,
+    // 2026-12-30: "dont fade, truly transition it by zooming in and rotating. Everything is the same 3d chart")
+    const TP = WIDE ? all.filter(q => q.top3 && q.time <= t).pop() : null; let tw = 0, tdist = 0;
+    if (TP) { const o3 = TP.top3, v = o3.view, e = clamp((t - TP.time) / (o3.dur ?? 4)), s3 = e * e * e * (e * (6 * e - 15) + 10); tw = lerp(o3.from ?? 0, o3.to ?? 1, s3);
+      if (tw > 1e-4) { const Dn = cam.position.clone().sub(tmp), dn = Dn.length(), el0 = Math.asin(Dn.y / dn), yw0 = Math.atan2(Dn.x, Dn.z), dt = v.h / 2 / Math.tan(Math.PI / 12), rl = (v.roll || 0) * Math.PI / 180;
+        const az = v.apex ? zA : -(v.k - lk) * DEC, ox = (0.5 - v.sx) * v.h * w / h, oy = (0.5 - v.sy) * v.h, tx = XA + ox * Math.cos(rl) + oy * Math.sin(rl), tz = az - ox * Math.sin(rl) + oy * Math.cos(rl);
+        const dd = Math.exp(lerp(Math.log(dn), Math.log(dt), tw)), g = (dd - dn) / (dt - dn), el = lerp(el0, Math.PI / 2, ease(tw * (v.apex ? 1.5 : 1.15))), yw = lerp(yw0, rl, ease(tw * 1.1)), cx = lerp(tmp.x, tx, g), cy = lerp(tmp.y, 0, g), cz = lerp(tmp.z, tz, g);
+        cam.position.set(cx + dd * Math.cos(el) * Math.sin(yw), cy + dd * Math.sin(el), cz + dd * Math.cos(el) * Math.cos(yw)); cam.rotation.set(-el, yw, 0, "YXZ"); dist = tdist = dd;
+        ground.position.set(cx, -0.8, cz); ground.scale.setScalar(Math.max(1, dd / 60)); gU.uFar.value = Math.max(1, dd / 40); } }
+    if (decal) { const sD = env.scene.decal3; decal.visible = !!TP && tdist > 500; if (decal.visible) { const v = sD.view, W3 = v.h * w / h, rl = v.roll * Math.PI / 180, ox = (0.5 - v.sx) * W3, oy = (0.5 - v.sy) * v.h;
+        const R3 = [Math.cos(rl), 0, -Math.sin(rl)], U3 = [-Math.sin(rl), 0, -Math.cos(rl)]; lay(decal, [XA + ox * R3[0] - oy * U3[0], -0.7, zA + ox * R3[2] - oy * U3[2]], R3, U3, W3, v.h, WHITE, ease((tdist - 700) / 2600)); } }
+    if (WIDE) { const q = (1 - ease(tu * 2)) * (1 - ease(tw * 1.3)); const od = (n) => { const c = all.find(e => e.rail3 === n); return c ? ease((t - c.time) / 2.4) : 0; };   // (room for the rulers on the left as they come)
+      cam.setViewOffset(w, h, (0.17 - 0.055 * od("energy") - 0.045 * od("mass")) * w * q, 0.1 * h * q, w, h); }   // (the axis to the left, the ground higher, clear of the captions)
     cam.near = clamp(dist * 0.02, 0.05, 40); cam.far = Math.max(700, dist * 4); cam.updateProjectionMatrix();
     const axT = all.find(q => q.axis3)?.time ?? -9, axIn = ease((t - axT) / 0.9);   /* the axis comes in when it is named (the author, 2026-12-11) */
     gU.uAxis.value = axIn; gU.uBright.value = 1; gU.uK.value = lk; gU.uGlow.value = tu * (0.5 + 0.2 * Math.sin(t * 2.2)) * (1 - ease(bt / 0.8));
-    for (const o of WORDS.values()) o.visible = false; for (const o of ARROWS) o.visible = false; for (const o of LINES) o.visible = false;
+    for (const o of WORDS.values()) o.visible = false; for (const o of ARROWS) o.visible = false; for (const o of LINES) if (o) o.visible = false;
     { const sc = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8); let na = 0; for (const f of T.flat || []) f.arrow ? putArrow({ ...f, a: f.a * sc }, na++) : putWord({ ...f, a: f.a * sc }); }
     // the borders (the author, 2026-12-12: "flat words laying horizontally as if hovering over the chart above the waves …
     // to accompany 3d lines that separate things … Crossing these is like crossing a border floating by"): a line across
     // the chart at its temperature, and past it the name of what is there (`near`: written on this side of the line)
-    { const ba = (1 - ease(zi / 0.4)) * axIn,   /* (gone as the camera closes in on the apex) */ BH = 4.6, BY = 2.7; let nl = 0;
-      if (ba > 0.02) for (const b of env?.scene?.borders3 || []) { const z = -(Math.log10(b.k) - lk) * DEC, zr = z - fz, a = ba * clamp((zr + 185 * Zh) / 60) * clamp((36 - zr) / 14); if (a < 0.02) continue;
+    { const ba = (1 - ease(zi / 0.4)) * axIn * (1 - ease(tw * 1.8)),   /* (gone as the camera closes in on the apex) */ BH = 4.6, BY = 2.7; let nl = 0;
+      if (ba > 0.02) for (const b of env?.scene?.borders3 || []) { const z = -(Math.log10(b.k) - lk) * DEC, zr = z - fz, a = ba * clamp((zr + 185 * Zh) / 60) * clamp((36 - zr) / 14) * (b.k < 400 && all.some(c => c.waterOut3 && c.time <= t) ? 1 - ease((t - all.find(c => c.waterOut3).time) / 0.7) : 1); if (a < 0.02) continue;
         if (!b.noLine) putLine(nl++, XA, XA + 140, BY, z, 0.2, b.rgb || WHITE, 0.9 * a);
         putWord({ txt: b.txt, at: [b.x ?? XA + 3.2, BY, z + (b.near ? 1 : -1) * (0.9 + 0.23 * BH)], right: [1, 0, 0], up: [0, 0, -1], h: BH, sx: 0.72, rgb: b.rgb || WHITE, a, align: 0 }); } }
+    // the rulers' lines and names on the ground (see `rail3` below), and `range3: [from, to]` (kelvin), a stretch of the line lit across the chart
+    if (WIDE) { let nl = 40; const zK = (K) => -(K - lk) * DEC, bandAt = (t - (all.find(c => c.rail3 === "wavelength")?.time ?? 1e9)), wa = ease(bandAt / 0.9) * axIn * (1 - ease(tw * 1.8)), xW = XA + 50, vis = (z0, z1) => [Math.max(z0, -150), Math.min(z1, 60)];
+      if (wa > 0.02) for (const [nm, la, lb, rgb] of WBAND) { const K0 = Math.log10(0.2898) - la, K1 = Math.log10(0.2898) - lb, [z0, z1] = vis(zK(K1), zK(K0)); if (z1 <= z0) { nl++; continue; } const o = LINES[nl] || (LINES[nl] = flatMesh(unit, flatMat({}))); nl++; lay(o, [xW, 0.4, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], nm === "VISIBLE LIGHT" ? 1.1 : 0.6, z1 - z0, rgb, 0.95 * wa);
+        const zc = nm === "VISIBLE LIGHT" ? (z0 + z1) / 2 : clamp(zK((K0 + K1) / 2), z0 + 10, Math.max(z0 + 10, Math.min(z1 - 10, 4))), ba = wa * ease((bandAt - 2.7) / 0.8) * clamp((zc + 120) / 40) * clamp((30 - zc) / 14) * clamp((z1 - z0 - 6) / 8); if (ba > 0.02) putWord({ txt: nm, at: [xW - 1.6, 1.5, zc], right: [1, 0, 0], up: [0, 0, -1], h: 4.2, sx: 0.72, rgb, a: ba, align: 1 }); }
+      const RG = all.filter(c => "range3" in c && c.time <= t).pop(), ra = RG?.range3 ? ease((t - RG.time) / 0.6) : 0; if (ra > 0.02) { const [z0, z1] = [zK(Math.log10(RG.range3[1])), zK(Math.log10(RG.range3[0]))], o = LINES[60] || (LINES[60] = flatMesh(unit, flatMat({}))); lay(o, [XA + 70, 1.6, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], 140, z1 - z0, [255, 214, 102], 0.20 * ra * axIn); }
+      for (const q of all) if (q.big3 && q.time <= t && t - q.time < 3.4) { const d = t - q.time, a = Math.min(ease(d / 0.35), 1 - ease((d - 2.6) / 0.7)) * axIn, [txt, x, rgb = WHITE] = q.big3; putWord({ txt, at: [XA + x, 2.2, -6], right: [0, 0, -1], up: [-1, 0, 0], h: 9.5, sx: 0.8, rgb, a, align: 0.5 }); } }
     R.render(scene, cam);
     ctx.fillStyle = `rgb(${SKY.map(v => Math.round(v * 255))})`; ctx.fillRect(0, 0, w, h); ctx.drawImage(cv, 0, 0);
     // tilt shift (the author, 2026-12-11: "a tilt shift blur to the top and a bit of the bottom (not on the labels)"):
     // a blurred copy laid over the far field and the nearest rows, before anything is written; gone in the pull-out
-    const ts = 1; if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / WU * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
+    const ts = 1 - ease(tw * 1.8); if (ts > 0.02) { if (TS.width !== w || TS.height !== h) { TS.width = w; TS.height = h; } const b = TS.getContext("2d"); b.globalCompositeOperation = "copy"; b.filter = `blur(${(w / WU * 7).toFixed(1)}px)`; b.drawImage(cv, 0, 0); b.filter = "none";
       b.globalCompositeOperation = "destination-in"; const g = b.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.24, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.84, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.9)"); b.fillStyle = g; b.fillRect(0, 0, w, h);
       ctx.globalAlpha = ts; ctx.drawImage(TS, 0, 0); ctx.globalAlpha = 1; }
     const u = k > 0 && cues[k - 1].scene === c.scene ? 1 : ease((t - c.time) / 0.8), HH = WU * h / w;
@@ -491,17 +590,28 @@ export function createFields3D(look = LOOK) {
     // the axis's numbers: flat, floating at their places on it; nearer ones larger
     const zOf = (K) => -(K - lk) * DEC, live = (c0) => { let v; for (const q of all) { if (q.time > t) break; if (q[c0] !== undefined) v = q; } return v; };
     const axisA = (1 - ease((t - END.bang - 0.2) / 0.5)) * axIn, marks = (live("marks")?.marks || []), mt = live("marks")?.time ?? 0;
-    const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && z < 40 && z > -190, far: clamp((z + 190) / 60) * clamp((44 - z) / 8) }; };
+    const spot = (K, y = 0) => { const z = zOf(K), [x0, y0, d0] = proj(XA, y, z), [x1] = proj(XA + 1, y, z); return { x: x0, y: y0, px: Math.abs(x1 - x0), ok: d0 < 1 && (tw > 0.05 || (z < 40 && z > -190)), far: Math.max(ease(tw * 2 - 0.4), clamp((z + 190) / 60) * clamp((44 - z) / 8)), dec: Math.abs(proj(XA, y, z)[1] - proj(XA, y, z - DEC)[1]) }; };
+    const TPX = (px, sp, small) => (tw < 0.01 ? px : lerp(px, sp.dec > (small ? 90 : 26) ? (small ? 13 : 15) : 0, ease(tw * 1.6 - 0.5)));
     const moT = all.find(q => q.marksOut3)?.time ?? 1e9, marksOut = 1 - ease((t - moT) / 0.9);   /* `marksOut3`: the marks fade (the author, 2026-12-18: "fade out the 10³² K since it's not showing any information") */
     if (axisA > 0.02) {
-      for (let n = Math.floor(lk - 1); n <= Math.min(32, Math.ceil(lk + 5)); n++) for (const mul of [1, 2, 5]) { const K = n + Math.log10(mul); if (K > KA) continue;
+      for (let n = Math.floor(lk - (tw > 0.05 ? 4 : 1)); n <= Math.min(32, Math.ceil(lk + 5)); n++) for (const mul of [1, 2, 5]) { const K = n + Math.log10(mul); if (K > KA) continue;
         const sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.16)) continue;
-        const px = clamp(sp.px * (mul === 1 ? 1.5 : 1.15), 0, mul === 1 ? 24 : 17); if (px < (mul === 1 ? 7 : 9)) continue;
+        const px = TPX(clamp(sp.px * (mul === 1 ? 1.5 : 1.15), 0, mul === 1 ? 24 : 17), sp, mul > 1); if (px < (mul === 1 ? 7 : 9)) continue;
         ctx.font = `600 ${px}px Inter, sans-serif`; const tw = ctx.measureText(kelvin(n, mul)).width;
         text(kelvin(n, mul), Math.max(tw + 6, sp.x - 8 - px * 0.5), sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, axisA * sp.far * clamp((px - (mul === 1 ? 7 : 9)) / 3) * clamp((sp.x - 4) / 30), "right"); }
       for (const nt of env?.scene?.tempNotes || []) { const K = Math.log10(nt.k), sp = spot(K); if (!sp.ok || marks.some(m => Math.abs(Math.log10(m.k) - K) < 0.3)) continue;
-        const px = clamp(sp.px * 1.2, 0, 19); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85;
+        const px = TPX(clamp(sp.px * 1.2, 0, 19), sp, false); if (px < 9) continue; const a = axisA * sp.far * clamp((px - 9) / 3) * 0.85;
         ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.2, 0, TAU); ctx.fill(); text(nt.label, sp.x + px * 0.6, sp.y + px * 0.35, [225, 230, 240], px, a, "left"); }
+      // the other rulers of the same line (`rail3: "wavelength" | "energy" | "mass"`, from a cue on): energy and mass left of the
+      // temperatures, the wavelength of the light each temperature gives off on a line of its own to the right, in the light's colours;
+      // each new one's name lies along it for a moment
+      if (WIDE) { const top = ease(tw), rl = (n) => { const q = all.find(c => c.rail3 === n); return q ? { t: q.time, a: axisA * ease((t - q.time) / 0.9) } : { a: 0, t: 1e9 }; }, WL = rl("wavelength"), EN = rl("energy"), MA = rl("mass"), SL = (1 - ease(zi * 3));
+        const LC = lerp(Math.log10(0.2898), Math.log10(0.229), ease((t - (all.find(c => c.exact3)?.time ?? 1e9)) / 3)), xW = XA + lerp(50, 205, top), pre = { [-6]: "µ", [-3]: "m", 0: "", 3: "k", 6: "M", 9: "G", 12: "T", 15: "P", 18: "E" };
+        const at = (x, K) => { const [px0, py0, d0] = proj(x, 0, zOf(K)), [px1] = proj(x + 1, 0, zOf(K)), z = zOf(K); return { x: px0, y: py0, u: Math.abs(px1 - px0), ok: d0 < 1 && (tw > 0.05 || (z < 40 && z > -150)), far: Math.max(ease(tw * 2 - 0.4), clamp((z + 150) / 50) * clamp((42 - z) / 8)) }; };
+        const column = (x, a, name, rgb) => { if (a < 0.02) return; for (let e = -3; e <= 18; e++) { const K = e + 4.0647, sp = at(x, K); if (!sp.ok) continue; const b = 3 * Math.floor(e / 3), px = tw > 0.01 ? lerp(clamp(sp.u * 1.25, 0, 19), 13, ease(tw * 1.6 - 0.5)) : clamp(sp.u * 1.25, 0, 19); if (px < 8) continue; text(`${10 ** (e - b)} ${pre[b]}eV${name === "MASS" ? "/c²" : ""}`, sp.x, sp.y + px * 0.35, rgb, px, a * SL * sp.far * clamp((px - 8) / 3) * clamp((sp.x - 30) / 40), "right"); } };
+        column(XA - lerp(11.5, 32, top), EN.a, "ENERGY", [255, 217, 160]); column(XA - lerp(21, 53, top), MA.a, "MASS", [255, 179, 138]);
+        if (WL.a > 0.02) for (let e = -18; e <= -2; e++) for (const mul of [1, 2, 5]) { const K = LC - 2 - (e + Math.log10(mul)), sp = at(xW, K); if (!sp.ok) continue; const b = 3 * Math.floor(e / 3), px = lerp(clamp(sp.u * (mul === 1 ? 1.4 : 1.05), 0, mul === 1 ? 21 : 15), mul === 1 ? 13 : 0, ease(tw * 1.6 - 0.5)); if (px < 8) continue;
+          text(`${mul * 10 ** (e - b)} ${{ [-3]: "mm", [-6]: "µm", [-9]: "nm", [-12]: "pm", [-15]: "fm", [-18]: "am" }[b]}`, sp.x + 8 + px * 0.4, sp.y + px * 0.35, mul === 1 ? WHITE : [185, 195, 215], px, WL.a * SL * sp.far * clamp((px - 8) / 3) * clamp((WU - 24 - sp.x) / 40), "left"); } }
       for (const m of marks) { const sp = spot(Math.log10(m.k)); if (!sp.ok) continue; const px = clamp(sp.px * 1.6, 13, 26), a = axisA * sp.far * ease((t - mt) / 0.5) * marksOut;
         ctx.fillStyle = `rgba(255,214,102,${a})`; ctx.beginPath(); ctx.arc(sp.x, sp.y, px * 0.22, 0, TAU); ctx.fill();
         if (m.ruler) text(m.ruler, sp.x - 8 - px * 0.4, sp.y + px * 0.35, GOLD, px, a, "right"); if (m.label) text(m.label, sp.x + px * 0.6, sp.y + px * 0.35, WHITE, px, a, "left"); }
@@ -533,7 +643,7 @@ export function createFields3D(look = LOOK) {
           const o2 = D[side === "left" ? "right" : "left"], dx = D[side][0] - ax, dy = D[side][1] - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, sg = (-uy * (o2[0] - ax) + ux * (o2[1] - ay)) > 0 ? -1 : 1;
           let ang = Math.atan2(uy, ux); if (Math.abs(ang) > Math.PI / 2) ang += Math.PI;
           ctx.save(); ctx.translate(ax + ux * far - uy * sg * px * 0.95, ay + uy * far + ux * sg * px * 0.95); ctx.rotate(ang); text(txt, 0, px * 0.35, rgb, px, a); ctx.restore(); }); } }
-    for (const Lb of T.labels || []) { let x = WIDE ? WU * 0.6 : Lb.x, y = WIDE ? 90 + (Lb.y - TOP) : Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u); }
+    for (const Lb of T.labels || []) { let x = WIDE ? WU * 0.6 : Lb.x, y = WIDE ? 90 + (Lb.y - TOP) : Lb.y; if (Lb.at) [x, y] = proj(...Lb.at); text(Lb.txt, x, y, Lb.rgb, Lb.px || 30, (Lb.a ?? 1) * u * (1 - ease(tw * 5))); }
     // one very big bang (the author: "we see a boom, a flash there, and then … a white wall coming towards the camera,
     // and then boom, that's it"): a flash at the apex, then a wall of light crossing the ground to us, counting the time
     if (bt > -0.15) { const fl = bt < 0 ? ease((bt + 0.15) / 0.15) : env?.scene?.bangHold ? 1 : 1 - ease((bt - 0.2) / 0.45);   // the flash: a fraction of a second
