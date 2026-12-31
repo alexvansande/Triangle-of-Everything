@@ -1,0 +1,126 @@
+{
+ "long-06-temperature": {
+  "title": "THE BIG BANG VERTEX",
+  "width": 1010,
+  "sub": [
+   "The hottest temperature in the smallest",
+   "space for the shortest possible time"
+  ],
+  "marks": [
+   {
+    "t": "RELATIVITY",
+    "x": 952,
+    "y": 462,
+    "a": -45,
+    "s": 38,
+    "c": "red",
+    "sp": 5
+   },
+   {
+    "t": "QUANTUM MECHANICS",
+    "x": 976,
+    "y": 878,
+    "a": 45,
+    "s": 36,
+    "c": "cyan",
+    "sp": 4
+   },
+   {
+    "t": "EVERYTHING",
+    "x": 330,
+    "y": 800,
+    "a": 0,
+    "s": 60,
+    "c": "w",
+    "sp": 1
+   },
+   {
+    "t": "STARTED HERE",
+    "x": 330,
+    "y": 868,
+    "a": 0,
+    "s": 60,
+    "c": "w",
+    "sp": 1
+   },
+   {
+    "d": "M 560 815 Q 700 800 762 690",
+    "tip": "772 670",
+    "a": -62
+   }
+  ]
+ },
+ "long-07-pixels": {
+  "title": "THE PLANCK POINT",
+  "width": 1040,
+  "sub": [
+   "Spinning black holes and a truly universal system of units"
+  ],
+  "marks": [
+   {
+    "t": "RELATIVITY",
+    "x": 790,
+    "y": 512,
+    "a": -45,
+    "s": 40,
+    "c": "red",
+    "sp": 5
+   },
+   {
+    "t": "QUANTUM MECHANICS",
+    "x": 806,
+    "y": 898,
+    "a": 45,
+    "s": 34,
+    "c": "cyan",
+    "sp": 3
+   },
+   {
+    "t": "1 PLANCK",
+    "x": 300,
+    "y": 712,
+    "a": 0,
+    "s": 76,
+    "c": "w",
+    "sp": 1
+   },
+   {
+    "d": "M 500 688 L 575 688",
+    "tip": "600 688",
+    "a": 0
+   }
+  ],
+  "bars": {
+   "x": 945,
+   "y": 390,
+   "w": 950,
+   "h": 500,
+   "cols": [
+    [
+     "#5b9be0",
+     0,
+     "SMALLEST",
+     "LENGTH"
+    ],
+    [
+     "#5fbf8f",
+     0,
+     "SHORTEST",
+     "TIME"
+    ],
+    [
+     "#e0704f",
+     1,
+     "HOTTEST",
+     "TEMPERATURE"
+    ],
+    [
+     "#a184dc",
+     0.52,
+     "GRAIN",
+     "OF SAND?"
+    ]
+   ]
+  }
+ }
+}

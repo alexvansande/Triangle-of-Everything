@@ -407,6 +407,154 @@
       "blurb": "One Planck length is the smallest anything can be, but one Planck of temperature is the hottest. Why are some of them the minimum and others the maximum? Our universe is not some kind of pixel running in a computer, but it can be useful to think of it as if it was one: patterns in a field that move one pixel per frame, particles running in circles, and a smallest circle that is also the hottest anything can be.",
       "music": "Dreamer",
       "publishAt": "2027-03-23T06:00:00-03:00"
+    },
+    {
+      "take": "long-06-temperature",
+      "title": "The Triangle of Everything: The Big Bang Vertex",
+      "blurb": "What is water to a fish? It only exists in a brief range of temperatures, and so do the forces that hold everything together. We go up the thermometer: molecules break, atoms lose their electrons, light becomes matter, and the forces melt into one another until there is a single one left, at the hottest temperature in the smallest space for the shortest possible time. Then we let it all cool down again: the history of the universe as a story of condensation, from the Big Bang to the last black hole.",
+      "music": [
+        "Fresh Air",
+        "Dreamer"
+      ],
+      "publishAt": "2027-03-02T06:00:00-03:00",
+      "chapters": [
+        [
+          "0:00",
+          "What is water to a fish?"
+        ],
+        [
+          "0:34",
+          "This is a temperature chart"
+        ],
+        [
+          "1:05",
+          "When bonds break"
+        ],
+        [
+          "1:25",
+          "When light becomes matter"
+        ],
+        [
+          "1:57",
+          "The chart becomes a triangle"
+        ],
+        [
+          "2:34",
+          "Rolling back time"
+        ],
+        [
+          "2:49",
+          "The strong force melts"
+        ],
+        [
+          "3:08",
+          "The weak force and the Higgs field"
+        ],
+        [
+          "4:00",
+          "Beyond any experiment"
+        ],
+        [
+          "4:27",
+          "One single force"
+        ],
+        [
+          "4:57",
+          "The Big Bang isn’t an explosion"
+        ],
+        [
+          "5:37",
+          "Where the two lines meet"
+        ],
+        [
+          "6:00",
+          "A story of condensation"
+        ],
+        [
+          "6:41",
+          "Protons, atoms and the first light"
+        ],
+        [
+          "7:09",
+          "Stars, planets and whales"
+        ],
+        [
+          "7:30",
+          "The end of time"
+        ]
+      ]
+    },
+    {
+      "take": "long-07-pixels",
+      "title": "The Triangle of Everything: The Planck Point",
+      "blurb": "I said something incorrect in the previous videos: that every black hole sits exactly on one line. A black hole can spin, spin is also energy, and that draws a second limit, which crosses the quantum line at exactly the Planck point. Anyone, anywhere in the universe, can calculate that point, so it gives us a truly universal system of units: length, mass, time, energy and temperature. And why are some of those units the smallest anything can be, and others the largest? Maybe we are measuring the wrong things.",
+      "music": [
+        "Immersed",
+        "Mesmerize"
+      ],
+      "publishAt": "2027-03-30T06:00:00-03:00",
+      "chapters": [
+        [
+          "0:00",
+          "I said something incorrect"
+        ],
+        [
+          "0:31",
+          "A vertex wrong by a factor of two"
+        ],
+        [
+          "1:10",
+          "The speed you need to escape"
+        ],
+        [
+          "1:33",
+          "Spin is also energy"
+        ],
+        [
+          "2:02",
+          "The real limit"
+        ],
+        [
+          "2:44",
+          "Units you could share with an alien"
+        ],
+        [
+          "3:05",
+          "The metric system"
+        ],
+        [
+          "3:22",
+          "A point anyone can measure"
+        ],
+        [
+          "4:10",
+          "How tall are you in Plancks?"
+        ],
+        [
+          "4:39",
+          "Why are they so extreme?"
+        ],
+        [
+          "5:09",
+          "Energy instead of mass"
+        ],
+        [
+          "5:40",
+          "As if it was a screen"
+        ],
+        [
+          "6:15",
+          "A particle running in circles"
+        ],
+        [
+          "6:36",
+          "Spirals through time"
+        ],
+        [
+          "6:56",
+          "The chart was upside down"
+        ]
+      ]
     }
   ]
 }

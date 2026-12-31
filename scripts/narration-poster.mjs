@@ -41,6 +41,7 @@ for (const take of process.argv.slice(2).filter(a => !a.startsWith("--"))) {
   await p.evaluate("window.__vclock.freeze()");
   for (let t = tw; t < at - 1e-6; t += 1 / 30) await p.evaluate(`window.__narr.renderAt(${t}); window.__vclock.step(${1000 / 30})`);
   await p.evaluate(`window.__narr.renderAt(${at}); window.__vclock.step(${1000 / 30})`);
+  if (process.env.CSS) await p.addStyleTag({ content: process.env.CSS });   // CSS=".narr-units{display:none}": a still without the axes
   const missing = await p.evaluate("window.__narrMissing");
   if (missing?.length) console.warn(`${take}: not found:`, missing.join(", "));
   const file = path.join(OUT, `${take}${WIDE ? "-wide" : ""}.jpg`);
