@@ -1,52 +1,71 @@
 {
  "long-06-temperature": {
   "title": "THE BIG BANG VERTEX",
-  "width": 1010,
-  "sub": [
-   "The hottest temperature in the smallest",
-   "space for the shortest possible time"
-  ],
+  "x": 300,
+  "width": 1320,
+  "top": 52,
+  "sub": [],
+  "shade": true,
   "marks": [
    {
+    "t": "QUANTUM MECHANICS",
+    "x": 560,
+    "y": 724,
+    "a": -29.8,
+    "s": 46,
+    "c": "w",
+    "sp": 4
+   },
+   {
     "t": "RELATIVITY",
-    "x": 952,
-    "y": 462,
-    "a": -45,
-    "s": 38,
+    "x": 1300,
+    "y": 668,
+    "a": 27.3,
+    "s": 46,
     "c": "red",
     "sp": 5
    },
    {
-    "t": "QUANTUM MECHANICS",
-    "x": 976,
-    "y": 878,
-    "a": 45,
-    "s": 36,
-    "c": "cyan",
-    "sp": 4
+    "d": "M 960 702 L 960 640",
+    "tip": "960 598",
+    "a": -90,
+    "c": "y"
    },
    {
-    "t": "EVERYTHING",
-    "x": 330,
-    "y": 800,
+    "t": "SINGULARITY",
+    "x": 960,
+    "y": 776,
     "a": 0,
-    "s": 60,
-    "c": "w",
-    "sp": 1
+    "s": 66,
+    "c": "y",
+    "sp": 2
    },
    {
-    "t": "STARTED HERE",
-    "x": 330,
-    "y": 868,
+    "t": "The hottest temperature",
+    "x": 960,
+    "y": 850,
     "a": 0,
-    "s": 60,
+    "s": 54,
     "c": "w",
-    "sp": 1
+    "sp": 0
    },
    {
-    "d": "M 560 815 Q 700 800 762 690",
-    "tip": "772 670",
-    "a": -62
+    "t": "at the smallest size for the",
+    "x": 960,
+    "y": 918,
+    "a": 0,
+    "s": 54,
+    "c": "w",
+    "sp": 0
+   },
+   {
+    "t": "shortest possible amount of time",
+    "x": 960,
+    "y": 986,
+    "a": 0,
+    "s": 54,
+    "c": "w",
+    "sp": 0
    }
   ]
  },
