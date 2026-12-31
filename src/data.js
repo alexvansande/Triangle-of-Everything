@@ -967,6 +967,37 @@ export const GLUON_RANGE = {
 };
 
 // =============================================================
+// Cosmic rays: the energies at which particles arrive from space
+// =============================================================
+// Mostly protons and heavier nuclei, moving so fast that their energy is far above their rest mass: like
+// the photons and the gluons they sit on the Compton line by their energy (their wave, ħc/E). Drawn in
+// the gluons' style, one lane further out (the author, 2026-12-30: "adding cosmic rays as either objects
+// or just a range marker on the energy chart"). From about 1 GeV, below which the Sun's wind keeps most
+// of them out, at full strength up to the GZK suppression near 5×10¹⁹ eV (seen by HiRes, Auger and
+// Telescope Array), then fading to just past the highest ever recorded: the Oh-My-God particle,
+// 3.2×10²⁰ eV, Fly's Eye, 1991 (Bird et al. 1995). For scale: an LHC proton has 6.8×10¹² eV.
+export const COSMIC_RAY_RANGE = {
+  logM: [Math.log10(1e9 * 1.7827e-33), Math.log10(1e21 * 1.7827e-33)],      // 1 GeV … faded out by 10²¹ eV
+  solidTo: Math.log10(5e19 * 1.7827e-33),                                    // full strength up to the GZK suppression
+  lane: 1,
+  cat: "composite",   // the protons' and nuclei's orange, which is what cosmic rays are (the author, 2026-12-30: "use a different color from gluons")
+  label: "Cosmic rays",
+  // names along the line, most important first: one is left out while it would sit on another (zoom in for it).
+  // The knee, the ankle and the GZK suppression are the spectrum's three bends (PDG review "Cosmic rays");
+  // Amaterasu: 2.44×10²⁰ eV, Telescope Array, 2021 (Science 382, 903, 2023).
+  labels: [
+    { label: "Cosmic rays",        logM: Math.log10(1e17 * 1.7827e-33) },
+    { label: "Oh-My-God particle", slug: "oh-my-god-particle", title: "The Oh-My-God particle", logM: Math.log10(3.2e20 * 1.7827e-33) },
+    { label: "The knee", slug: "cosmic-ray-knee", title: "The knee of the cosmic rays",           logM: Math.log10(3e15 * 1.7827e-33) },
+    { label: "The ankle", slug: "cosmic-ray-ankle", title: "The ankle of the cosmic rays",          logM: Math.log10(5e18 * 1.7827e-33) },
+    { label: "GZK limit", slug: "gzk-limit", title: "The GZK limit",          logM: Math.log10(5e19 * 1.7827e-33) },
+    { label: "Amaterasu particle", slug: "amaterasu-particle", title: "The Amaterasu particle", logM: Math.log10(2.44e20 * 1.7827e-33) },
+  ],
+  slug: "cosmic-ray",
+  title: "Cosmic rays",
+};
+
+// =============================================================
 // Energy Level Bands (left side of triangle)
 // =============================================================
 // Horizontal lines marking energy thresholds, with labels floating
