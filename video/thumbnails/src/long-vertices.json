@@ -71,12 +71,13 @@
  },
  "long-07-pixels": {
   "title": "THE PLANCK POINT",
-  "width": 1200,
+  "width": 1280,
   "sub": [
    "Spinning black holes and a truly universal system of units"
   ],
-  "dark": true,
   "marks": [],
-  "x": 360
+  "x": 320,
+  "top": 415,
+  "mid": true
  }
 }
