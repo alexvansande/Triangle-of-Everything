@@ -78,6 +78,7 @@
   "marks": [],
   "x": 320,
   "top": 415,
-  "mid": true
+  "mid": true,
+  "plain": true
  }
 }
